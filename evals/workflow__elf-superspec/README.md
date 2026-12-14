@@ -9,6 +9,7 @@
 | `approved-plan-change-delta-first` | `default` | `prompt.md` |
 | `propose-bypass-with-openspec-dir` | `default`、`next-step` | `prompt.md`、`prompt.next-step.md` |
 | `approved-plan-writes-only-spec-delta` | `approved`、`unapproved` | 同一份 `prompt.md`，只有 `approved` 一併放入核准留言與 verify 輸出 |
+| `upstream-archive-skills` | `default`、`bulk-archive`、`explore-readonly` | `prompt.md`、`prompt.bulk-archive.md`、`prompt.explore-readonly.md` |
 
 ## 重跑
 
