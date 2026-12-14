@@ -646,23 +646,35 @@ bindings:
             while (i < rest.length && /\s/.test(rest[i])) i += 1;
             return rest[i] === '>' ? start + i + 1 : -1;
           }
-          // HTML 開標籤在標籤名稱後只能是空白、`/` 或 `>`；`<https://…>` 之類不是標籤。
-          if (!/[\s/>]/.test(rest[i] || '')) return -1;
-          let quote = '';
-          for (; i < rest.length; i += 1) {
-            const ch = rest[i];
-            if (quote !== '') {
-              if (ch === quote) quote = '';
-              continue;
+          // 開標籤：標籤名稱後只能是 '>'、'/>'，或空白後接完整 HTML 屬性語法。
+          for (;;) {
+            if (rest[i] === '>') return start + i + 1;
+            if (rest[i] === '/' && rest[i + 1] === '>') return start + i + 2;
+            if (i >= rest.length || !/\s/.test(rest[i])) return -1;
+            while (i < rest.length && /\s/.test(rest[i])) i += 1;
+            if (rest[i] === '>') return start + i + 1;
+            if (rest[i] === '/' && rest[i + 1] === '>') return start + i + 2;
+            if (!/[A-Za-z_:]/.test(rest[i] || '')) return -1;
+            i += 1;
+            while (i < rest.length && /[A-Za-z0-9_.:-]/.test(rest[i])) i += 1;
+            let j = i;
+            while (j < rest.length && /\s/.test(rest[j])) j += 1;
+            if (rest[j] === '=') {
+              i = j + 1;
+              while (i < rest.length && /\s/.test(rest[i])) i += 1;
+              const quote = rest[i];
+              if (quote === '"' || quote === "'") {
+                i += 1;
+                while (i < rest.length && rest[i] !== quote) i += 1;
+                if (i >= rest.length) return -1;
+                i += 1;
+              } else {
+                const valueStart = i;
+                while (i < rest.length && !/["'=<>`\s]/.test(rest[i])) i += 1;
+                if (i === valueStart) return -1;
+              }
             }
-            if (ch === '"' || ch === "'") {
-              quote = ch;
-              continue;
-            }
-            if (ch === '<') return -1;
-            if (ch === '>') return start + i + 1;
           }
-          return -1;
         }
 
         // 在散文片段中切出 inline code span、HTML 註解與 inline raw HTML 標籤，其他部分交給 transform；

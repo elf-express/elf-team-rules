@@ -564,6 +564,7 @@ const cases = [
       ['清單 fence 內空行', '- item\n  ```\n  code\n\n  echo "E-544"\n  ```\n'],
       ['空清單項目追蹤空白＋較深 fence 開啟', '-   \n    ```\n  echo "E-544"\n    ```\n'],
       ['段落後的整行 inline HTML 標籤屬性', 'paragraph\n<input value="E-544">\n'],
+      ['無效 HTML 標籤屬性內含反引號開啟 code span', 'Text <span `prefix> E-544`\n'],
       ['HTML 區塊 div', '<div>\necho "E-544"\n</div>\n'],
       ['HTML 區塊 table', '<table><td>echo "E-544"</td></table>\n'],
       ['HTML 區塊 details', '<details>\necho "E-544"\n</details>\n'],
@@ -1159,6 +1160,18 @@ const cases = [
   }],
   ['6.5l 驗證：quoted list 惰性續行的 4 空格 # 行不切開 inline code -> stop', () => {
     const base = '> - item `echo E-544\n    # 更多` 完成\n';
+    const modified = base.replace('E-544', '[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)');
+    assert.notStrictEqual(approval.hashDescription(modified), approval.hashDescription(base));
+    const dir = mkApprovalsDir();
+    const created = approval.createCredential(planInput({ description: PLAN_DESC + '\n' + base }), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(created.ok, true, created.reason);
+    const r = approval.verifyCredential(planInput({ description: PLAN_DESC + '\n' + modified }), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(r.ok, false);
+    assert.strictEqual(r.action, 'stop');
+    assert.match(r.reason, /雜湊不符/);
+  }],
+  ['6.5m 驗證：無效 inline HTML 屬性不吞掉 code span 反引號 -> stop', () => {
+    const base = 'Text <span `prefix> E-544`\n';
     const modified = base.replace('E-544', '[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)');
     assert.notStrictEqual(approval.hashDescription(modified), approval.hashDescription(base));
     const dir = mkApprovalsDir();
