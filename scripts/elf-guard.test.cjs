@@ -443,6 +443,48 @@ const cases = [
       approval.hashDescription('說明 中文\n'),
     );
   }],
+  ['4.12 Linear issue 自動連結與純文字 E-<n> 同雜湊（angle 網址、percent-encoding、slug 差異）', () => {
+    const base = approval.hashDescription('步驟 1.2 依 E-544 完成\n');
+    const variants = [
+      '步驟 1.2 依 [E-544](https://linear.app/elf-express/issue/E-544/plan-slug) 完成\n',
+      '步驟 1.2 依 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87) 完成\n',
+      '步驟 1.2 依 [E-544](https://linear.app/elf-express/issue/E-544/plan-%e4%b8%ad%e6%96%87) 完成\n',
+      '步驟 1.2 依 [E-544](<https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87>) 完成\n',
+      '步驟 1.2 依 [E-544](https://linear.app/elf-express/issue/E-544) 完成\n',
+      '步驟 1.2 依 [E-544](https://linear.app/elf-express/issue/E-544/) 完成\n',
+      '步驟 1.2 依 [E-544](https://linear.app/elf-express/issue/E-544/other-%E8%98%87%E9%A1%8C) 完成\n',
+    ];
+    for (const text of variants) assert.strictEqual(approval.hashDescription(text), base, text);
+    assert.strictEqual(
+      approval.normalizeDescription('見 [E-544](https://linear.app/elf-express/issue/E-544/x) 完\n'),
+      '見 E-544 完\n',
+    );
+  }],
+  ['4.13 非 elf-express 的 Linear 網址、非 Linear 網址、編號或連結文字不同 -> 不當成純文字 E-<n>', () => {
+    const plain = approval.hashDescription('見 E-544\n');
+    const others = [
+      '見 [E-545](https://linear.app/elf-express/issue/E-545/slug)\n',
+      '見 [E-544](https://linear.app/elf-express/issue/E-545/slug)\n',
+      '見 [E-545](https://linear.app/elf-express/issue/E-544/slug)\n',
+      '見 [E-544](https://linear.app/other-team/issue/E-544/slug)\n',
+      '見 [E-544](https://example.com/issue/E-544/slug)\n',
+      '見 [issue E-544](https://linear.app/elf-express/issue/E-544/slug)\n',
+    ];
+    for (const text of others) assert.notStrictEqual(approval.hashDescription(text), plain, text);
+    // 非 issue 的 Markdown 連結仍照舊：只解網址 percent-encoding，換 slug 或文字仍不同。
+    const nonIssue = '見 [E-544](https://x/issue/E-544/plan-中文)\n';
+    assert.strictEqual(
+      approval.hashDescription('見 [E-544](https://x/issue/E-544/plan-%E4%B8%AD%E6%96%87)\n'),
+      approval.hashDescription(nonIssue),
+    );
+    assert.notStrictEqual(approval.hashDescription('見 [E-544](https://x/issue/E-544/other-slug)\n'), approval.hashDescription(nonIssue));
+    assert.notStrictEqual(approval.hashDescription(nonIssue), plain);
+  }],
+  ['4.14 Linear issue 連結保留時，checkbox 勾選狀態仍被吸收', () => {
+    const unchecked = '- [ ] 步驟 1.2：依 E-544 完成，另見 [E-545](https://linear.app/elf-express/issue/E-545/slug)\n';
+    const checked = '- [x] 步驟 1.2：依 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87) 完成，另見 [E-545](https://linear.app/elf-express/issue/E-545/other)\n';
+    assert.strictEqual(approval.hashDescription(checked), approval.hashDescription(unchecked));
+  }],
   ['5.1 沒有留言 -> 不通過', () => {
     const r = approval.findApproval([]);
     assert.strictEqual(r.ok, false);
@@ -707,6 +749,32 @@ const cases = [
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/sha256:[0-9a-f]{64}/, legacy));
     assert.strictEqual(approval.verifyCredential(planInput({ description: encoded }), { plan: 'E-399', approvalsDir: dir }).ok, true);
     const r = approval.verifyCredential(planInput({ description: encoded + '多一行\n' }), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(r.ok, false);
+    assert.strictEqual(r.action, 'stop');
+  }],
+  ['6.5b 驗證：Linear 自動連結改動 -> 新憑證通過；上一版與 2026-12-09 前 legacy 的舊雜湊仍通過', () => {
+    const plain = PLAN_DESC + '見 E-544 說明\n';
+    const linked = PLAN_DESC + '見 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87-slug) 說明\n';
+    const dir = mkApprovalsDir();
+    const created = approval.createCredential(planInput({ description: plain }), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(created.ok, true, created.reason);
+    // create 一律寫新正規化的雜湊，與上一版、legacy 都不同。
+    const prev = approval.previousHashDescription(linked);
+    const legacy = approval.legacyHashDescription(linked);
+    assert.strictEqual(guard.readCredential(dir, 'E-399').plan_hash, approval.hashDescription(linked));
+    assert.notStrictEqual(prev, approval.hashDescription(linked));
+    assert.notStrictEqual(legacy, prev);
+    // 核准後純文字 E-544 被轉成 Linear 自動連結 -> 仍通過。
+    assert.strictEqual(approval.verifyCredential(planInput({ description: linked }), { plan: 'E-399', approvalsDir: dir }).ok, true);
+    // 上一版（E-522：解網址編碼、不正規化 Linear issue 連結）算出的舊雜湊仍通過。
+    const file = path.join(dir, 'E-399.yaml');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/sha256:[0-9a-f]{64}/, prev));
+    assert.strictEqual(approval.verifyCredential(planInput({ description: linked }), { plan: 'E-399', approvalsDir: dir }).ok, true);
+    // 2026-12-09 前的 legacy 雜湊仍通過。
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/sha256:[0-9a-f]{64}/, legacy));
+    assert.strictEqual(approval.verifyCredential(planInput({ description: linked }), { plan: 'E-399', approvalsDir: dir }).ok, true);
+    // 其他文字改了仍不通過。
+    const r = approval.verifyCredential(planInput({ description: linked + '多一行\n' }), { plan: 'E-399', approvalsDir: dir });
     assert.strictEqual(r.ok, false);
     assert.strictEqual(r.action, 'stop');
   }],

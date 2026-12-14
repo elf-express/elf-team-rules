@@ -22,6 +22,8 @@ const CHECKED_RE = /^([ \t]*)- \[[xX]\]/;
 const ISSUE_TAG_RE = /<issue\b[^>]*?\bid="([^"]*)"[^>]*>/g;
 // Markdown 連結的網址部分：`](https://…)` 或 `](<https://…>)`。
 const MD_LINK_URL_RE = /\]\((<?)(https?:\/\/[^)\s<>]+)(>?)\)/g;
+// Linear 自動產生的 issue 連結：`[E-<n>](https://linear.app/elf-express/issue/E-<n>/…)` 或 `](<https://…>)`。
+const LINEAR_ISSUE_LINK_RE = /\[(E-\d+)\]\((<?)(https?:\/\/linear\.app\/elf-express\/issue\/(E-\d+)(?:\/[^)\s<>]*)?)(>?)\)/g;
 const MODIFIED_RE = /^計畫已修改 v(\d+)/;
 const REVOKED_RE = /^核准撤回/;
 const APPROVED_RE = /^計畫已核准(?: v(\d+))?（(\d{4}-\d{2}-\d{2})，審計員：([^）\n]+)）/;
@@ -44,10 +46,28 @@ function decodeUrl(url) {
   }
 }
 
-// 正規化 Plan 描述（E-397 第 18 點）：換行統一為 LF；圍欄外行首的已勾 checkbox 改回未勾；
-// <issue> 連結標籤只保留 id 屬性；Markdown 連結網址的 percent-encoding 解回原字元；結尾恰好一個 LF。
-// Linear 用 patch 勾選步驟時會把連結裡的中文網址重新編碼（E-522，2026-12-09），所以網址只差編碼不算修改。
+// Linear issue 自動連結正規化成與純文字 E-<n> 相同：只認連結文字與網址編號相同的 elf-express issue 連結，
+// angle 網址與 slug（含 percent-encoding）不影響；非 issue 或編號不同的連結原樣留給 Markdown 連結規則。
+function normalizeLinearIssueLinks(text) {
+  return text.replace(LINEAR_ISSUE_LINK_RE, (match, linkText, open, _url, issueId, close) => {
+    if (linkText !== issueId || (open === '<') !== (close === '>')) return match;
+    return linkText;
+  });
+}
+
+// 正規化 Plan 描述（E-397 第 18 點；E-522、E-567）：換行統一為 LF；圍欄外行首的已勾 checkbox 改回未勾；
+// <issue> 連結標籤只保留 id 屬性；Linear issue 自動連結正規化成純文字 E-<n>；Markdown 連結網址的
+// percent-encoding 解回原字元；結尾恰好一個 LF。
+// Linear 用 patch 勾選步驟時會把連結裡的中文網址重新編碼，並把純文字 E-<n> 轉成 Linear issue 連結
+// （E-522，2026-12-09；E-567，2026-12-14），所以這些寫法差異不算修改。
 function normalizeDescription(text) {
+  return normalizeLinearIssueLinks(legacyNormalizeDescription(text))
+    .replace(MD_LINK_URL_RE, (_, open, url, close) => `](${open}${decodeUrl(url)}${close})`);
+}
+
+// E-522（2026-12-09）到 E-567 的正規化：解 Markdown 連結網址的 percent-encoding，但不認 Linear issue 自動連結。
+// 只用來認上一版建立的舊憑證，新憑證不用。
+function previousNormalizeDescription(text) {
   return legacyNormalizeDescription(text).replace(MD_LINK_URL_RE, (_, open, url, close) => `](${open}${decodeUrl(url)}${close})`);
 }
 
@@ -71,6 +91,11 @@ function sha256(text) {
 
 function hashDescription(text) {
   return sha256(normalizeDescription(text));
+}
+
+// 上一版（E-522）正規化的雜湊：verify 用它認 2026-12-09 之後、E-567 之前建立的憑證。
+function previousHashDescription(text) {
+  return sha256(previousNormalizeDescription(text));
 }
 
 // 舊正規化的雜湊：verify 用它認 2026-12-09 之前建立的憑證。
@@ -215,8 +240,10 @@ function verifyCredential(input, { plan, approvalsDir = defaultApprovalsDir() } 
     return { ok: false, reason: `目前有效的核准留言是 ${found.comment.id}，不是憑證引用的那則`, action: 'recreate' };
   }
   const hash = hashDescription(input.description);
-  // 舊雜湊比新雜湊嚴格（多看網址編碼），相符代表描述一字未改，所以舊憑證照樣通過。
-  if (hash !== credential.plan_hash && legacyHashDescription(input.description) !== credential.plan_hash) {
+  // 相容舊版正規化：2026-12-09 前（不看連結網址編碼）與上一版（解網址編碼、不認 Linear issue 自動連結）
+  // 算出的舊憑證照樣通過；create 一律寫新雜湊。
+  const legacyHashes = [previousHashDescription(input.description), legacyHashDescription(input.description)];
+  if (hash !== credential.plan_hash && !legacyHashes.includes(credential.plan_hash)) {
     return { ok: false, reason: `Plan 描述雜湊不符（憑證 ${credential.plan_hash}，目前 ${hash}）`, action: 'stop' };
   }
   return { ok: true, credential };
@@ -298,6 +325,7 @@ function main(argv) {
 module.exports = {
   normalizeDescription,
   hashDescription,
+  previousHashDescription,
   legacyHashDescription,
   normalizeComment,
   findApproval,
