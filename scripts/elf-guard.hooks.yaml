@@ -471,56 +471,80 @@ bindings:
           });
         }
 
-        // 把 tab 對齊 4 欄，回傳行首縮排的欄數。
-        function leadingColumns(ws) {
-          let cols = 0;
+        // 從 startColumn 起算 tab 對齊 4 欄後的欄數；leadingColumns 是從行首起算的縮排欄數。
+        function advanceColumns(ws, startColumn) {
+          let cols = startColumn;
           for (const ch of ws) cols = ch === '\t' ? cols + 4 - (cols % 4) : cols + 1;
           return cols;
         }
 
+        function leadingColumns(ws) {
+          return advanceColumns(ws, 0);
+        }
+
+        function leadingColumnsFrom(ws, startColumn) {
+          return advanceColumns(ws, startColumn) - startColumn;
+        }
+
         // 判斷是否為 fenced code 的開啟行；只接受相對於目前清單容器縮排 0–3 欄的 fence。
-        function fenceOpening(line, containerIndent) {
+        function fenceOpening(line, containerIndent, startColumn) {
           const lead = /^[ \t]*/.exec(line)[0];
-          if (leadingColumns(lead) > containerIndent + 3) return null;
+          if (leadingColumnsFrom(lead, startColumn) > containerIndent + 3) return null;
           const m = FENCE_OPEN_RE.exec(line.slice(lead.length));
           return m ? { char: m[1][0], len: m[1].length } : null;
         }
 
         // 關閉 fence 的縮排同樣只允許相對於 fence 容器 0–3 欄；更深的縮排是 code 內容。
-        function isFenceClosing(line, fence) {
+        function isFenceClosing(line, fence, startColumn) {
           const lead = /^[ \t]*/.exec(line)[0];
-          if (leadingColumns(lead) > fence.allowedIndent) return false;
+          if (leadingColumnsFrom(lead, startColumn) > fence.allowedIndent) return false;
           const m = FENCE_CLOSE_RE.exec(line);
           return Boolean(m) && m[1][0] === fence.char && m[1].length >= fence.len;
         }
 
-        // 逐一剝除行首 blockquote 標記（最多 maxDepth 層），回傳剩下的內容與實際剝除層數。
+        // 逐一剝除行首 blockquote 標記（最多 maxDepth 層），回傳剩下的內容、實際剝除層數與內容起始欄。
+        // 標記後可接一個空白；若是 tab 只消耗一欄，其餘欄數轉成空白留在內容開頭。
         function peelBlockquotes(line, allowedFirst, maxDepth) {
           let content = line;
           let depth = 0;
           let allowed = allowedFirst;
+          let startColumn = 0;
           while (depth < maxDepth) {
             const m = /^([ \t]*)>/.exec(content);
-            if (!m || leadingColumns(m[1]) > allowed) break;
+            if (!m) break;
+            const leadWidth = leadingColumnsFrom(m[1], startColumn);
+            if (leadWidth > allowed) break;
+            const afterMarker = startColumn + leadWidth + 1;
             content = content.slice(m[0].length);
-            if (content.startsWith(' ') || content.startsWith('\t')) content = content.slice(1);
+            if (content.startsWith(' ')) {
+              content = content.slice(1);
+              startColumn = afterMarker + 1;
+            } else if (content.startsWith('\t')) {
+              const tabEnd = afterMarker + (4 - (afterMarker % 4));
+              const leftover = tabEnd - (afterMarker + 1);
+              content = ' '.repeat(leftover) + content.slice(1);
+              startColumn = afterMarker + 1;
+            } else {
+              startColumn = afterMarker;
+            }
             depth += 1;
             allowed = 3;
           }
-          return { content, depth };
+          return { content, depth, startColumn };
         }
 
         // 判斷行首是否開啟 CommonMark HTML 字面區塊；close 為 null 表示到空行為止。
+        // interrupts 表示 type 1–6 可打斷段落；type 7（整行完整標籤）不能打斷段落。
         function htmlBlockStart(content) {
           const s = content.replace(/^[ \t]*/, '');
-          if (s.startsWith('<!--')) return { close: HTML_COMMENT_END_RE };
+          if (s.startsWith('<!--')) return { close: HTML_COMMENT_END_RE, interrupts: true };
           const raw = /^<(pre|script|style|textarea)(?:[\s>]|$)/i.exec(s);
-          if (raw) return { close: new RegExp(`</${raw[1]}\\s*>`, 'i') };
-          if (s.startsWith('<?')) return { close: /\?>/ };
-          if (s.startsWith('<![CDATA[')) return { close: /\]\]>/ };
-          if (/^<![A-Z]/.test(s)) return { close: />/ };
-          if (HTML_BLOCK_TAG_RE.test(s)) return { close: null };
-          if (!/^<\/?issue(?:[\s/>]|$)/i.test(s) && HTML_COMPLETE_TAG_RE.test(s)) return { close: null };
+          if (raw) return { close: new RegExp(`</${raw[1]}\\s*>`, 'i'), interrupts: true };
+          if (s.startsWith('<?')) return { close: /\?>/, interrupts: true };
+          if (s.startsWith('<![CDATA[')) return { close: /\]\]>/, interrupts: true };
+          if (/^<![A-Z]/.test(s)) return { close: />/, interrupts: true };
+          if (HTML_BLOCK_TAG_RE.test(s)) return { close: null, interrupts: true };
+          if (HTML_COMPLETE_TAG_RE.test(s)) return { close: null, interrupts: false };
           return null;
         }
 
@@ -617,27 +641,39 @@ bindings:
             i = end;
 
             if (fence) {
-              pushLiteral(raw);
               const peeled = peelBlockquotes(line, fence.peelAllowed, fence.depth);
-              if (isFenceClosing(peeled.content, fence)) fence = null;
-              continue;
+              const lead = /^[ \t]*/.exec(peeled.content)[0];
+              const inContainer = peeled.depth >= fence.depth
+                && (/^[ \t]*$/.test(peeled.content) || leadingColumnsFrom(lead, peeled.startColumn) >= fence.container);
+              if (inContainer) {
+                pushLiteral(raw);
+                if (isFenceClosing(peeled.content, fence, peeled.startColumn)) fence = null;
+                continue;
+              }
+              fence = null;
             }
             if (htmlBlock) {
               const peeled = peelBlockquotes(line, htmlBlock.peelAllowed, htmlBlock.depth);
-              if (htmlBlock.close === null) {
-                if (/^[ \t]*$/.test(peeled.content)) {
-                  htmlBlock = null;
-                  pushProse();
-                  segments.push({ literal: false, text: raw });
-                  paragraphOpen = false;
+              const lead = /^[ \t]*/.exec(peeled.content)[0];
+              const inContainer = peeled.depth >= htmlBlock.depth
+                && (/^[ \t]*$/.test(peeled.content) || leadingColumnsFrom(lead, peeled.startColumn) >= htmlBlock.container);
+              if (inContainer) {
+                if (htmlBlock.close === null) {
+                  if (/^[ \t]*$/.test(peeled.content)) {
+                    htmlBlock = null;
+                    pushProse();
+                    segments.push({ literal: false, text: raw });
+                    paragraphOpen = false;
+                    continue;
+                  }
+                  pushLiteral(raw);
                   continue;
                 }
                 pushLiteral(raw);
+                if (htmlBlock.close.test(peeled.content)) htmlBlock = null;
                 continue;
               }
-              pushLiteral(raw);
-              if (htmlBlock.close.test(peeled.content)) htmlBlock = null;
-              continue;
+              htmlBlock = null;
             }
             // 純空白行不關閉清單；但沒有 blockquote 標記的空白行會結束 blockquote。
             if (/^[ \t]*$/.test(line)) {
@@ -661,11 +697,13 @@ bindings:
             const peeled = peelBlockquotes(line, outerAllowed, Infinity);
             let depth = peeled.depth;
             let content = peeled.content;
+            let startColumn = peeled.startColumn;
 
             // 惰性續行：blockquote 段落未結束時，沒有 `>` 的續行仍屬同一個 inline 段落。
             if (depth === 0 && prevDepth > 0 && paragraphOpen && line.trim() !== '') {
               depth = prevDepth;
               content = line;
+              startColumn = 0;
             }
             if (depth !== prevDepth) {
               while (listStacks.length <= depth) listStacks.push([]);
@@ -683,15 +721,15 @@ bindings:
             }
 
             const contentLead = /^[ \t]*/.exec(content)[0];
-            const indent = leadingColumns(contentLead);
+            const indent = leadingColumnsFrom(contentLead, startColumn);
             while (stack.length > 0 && indent < stack[stack.length - 1]) stack.pop();
             const container = stack.length > 0 ? stack[stack.length - 1] : 0;
             const relative = indent - container;
 
-            const opened = fenceOpening(content, container);
+            const opened = fenceOpening(content, container, startColumn);
             if (opened) {
               pushLiteral(raw);
-              fence = { ...opened, depth, peelAllowed: outerAllowed, allowedIndent: container + 3 };
+              fence = { ...opened, depth, container, peelAllowed: outerAllowed, allowedIndent: container + 3 };
               paragraphOpen = false;
               prevDepth = depth;
               continue;
@@ -700,10 +738,10 @@ bindings:
             // HTML 字面區塊與註解（相對於目前容器縮排 0–3 欄）。
             if (relative >= 0 && relative <= 3) {
               const html = htmlBlockStart(content);
-              if (html) {
+              if (html && (html.interrupts || !paragraphOpen)) {
                 pushLiteral(raw);
                 const closedSameLine = html.close !== null && html.close.test(content);
-                if (!closedSameLine) htmlBlock = { close: html.close, depth, peelAllowed: outerAllowed };
+                if (!closedSameLine) htmlBlock = { close: html.close, depth, container, peelAllowed: outerAllowed };
                 paragraphOpen = false;
                 prevDepth = depth;
                 continue;
@@ -758,8 +796,9 @@ bindings:
                 continue;
               }
               pushProse();
-              const markerCols = leadingColumns(marker[1]);
-              const spaces = leadingColumns(marker[3]);
+              const markerCols = leadingColumnsFrom(marker[1], startColumn);
+              const afterMarker = startColumn + markerCols + marker[2].length;
+              const spaces = advanceColumns(marker[3], afterMarker) - afterMarker;
               stack.push(markerCols + marker[2].length + (spaces >= 1 && spaces <= 4 ? spaces : 1));
               prose += raw;
               paragraphOpen = restNonEmpty;

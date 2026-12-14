@@ -540,6 +540,8 @@ const cases = [
       ['indented code', '前文\n\n    echo "E-544"\n'],
       ['tab indented code', '前文\n\n\techo "E-544"\n'],
       ['indented code（清單內）', '- [ ] 步驟 1：\n\n      echo "E-544"\n'],
+      ['tab 清單縮排的 indented code', '-\titem\n\n        echo "E-544"\n'],
+      ['tab 有序清單縮排的 indented code', '1.\titem\n\n        echo "E-544"\n'],
       ['inline code', '執行 `echo "E-544"` 完成\n'],
       ['雙反引號 inline code', '執行 ``echo "E-544"`` 完成\n'],
       ['跨行 inline code', '執行 `echo\nE-544` 完成\n'],
@@ -549,10 +551,18 @@ const cases = [
       ['blockquote fenced code', '> ```bash\n> echo "E-544"\n> ```\n'],
       ['blockquote tilde fence', '> ~~~\n> echo "E-544"\n> ~~~\n'],
       ['blockquote indented code', '>     echo "E-544"\n'],
+      ['blockquote tab 縮排的 indented code', '>\t  echo "E-544"\n'],
+      ['blockquote 未引用的關閉 fence', '> ```\n> code\n```\necho "E-544"\n```\n'],
+      ['blockquote tilde 未引用的關閉 fence', '> ~~~\n> code\n~~~\necho "E-544"\n~~~\n'],
+      ['巢狀 blockquote 較淺的關閉 fence', '> > ```\n> > code\n> ```\n> echo "E-544"\n> ```\n'],
+      ['清單 fence 縮排不足的關閉 fence', '- item\n  ```\n  code\n```\necho "E-544"\n```\n'],
+      ['清單 fence 內空行', '- item\n  ```\n  code\n\n  echo "E-544"\n  ```\n'],
       ['HTML 區塊 div', '<div>\necho "E-544"\n</div>\n'],
       ['HTML 區塊 table', '<table><td>echo "E-544"</td></table>\n'],
       ['HTML 區塊 details', '<details>\necho "E-544"\n</details>\n'],
       ['HTML 完整標籤區塊', '<my-widget>\necho "E-544"\n</my-widget>\n'],
+      ['HTML type 7 完整標籤區塊', '<span>\necho "E-544"\n'],
+      ['HTML type 7 <issue> 完整標籤區塊', '<issue id="a">\n    echo "E-544"\n'],
       ['HTML 註解', '前文 <!-- E-544 --> 完\n'],
       ['HTML 註解（--!>）', '前文 <!-- E-544 --!> 完\n'],
     ];
@@ -634,6 +644,7 @@ const cases = [
       ['- [ ] 步驟\n      E-544\n', '- [ ] 步驟\n      [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87)\n'],
       ['第一行\n2. E-544\n', '第一行\n2. [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87)\n'],
       ['第一行\n    [x](https://x/中文)\n', '第一行\n    [x](https://x/%E4%B8%AD%E6%96%87)\n'],
+      ['para\n<span>\n見 E-544\n', 'para\n<span>\n見 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87)\n'],
     ];
     for (const [a, b] of variants) assert.strictEqual(approval.hashDescription(a), approval.hashDescription(b), b);
   }],
@@ -1064,6 +1075,25 @@ const cases = [
       assert.strictEqual(r.ok, false, underline);
       assert.strictEqual(r.action, 'stop', underline);
       assert.match(r.reason, /雜湊不符/, underline);
+    }
+  }],
+  ['6.5h 驗證：容器深度不符的 fence 關閉、tab 縮排清單與 blockquote code 的連結改動 -> stop', () => {
+    const cases = [
+      ['blockquote 未引用的關閉 fence', '> ```\n> code\n```\necho "E-544"\n```\n'],
+      ['清單 fence 縮排不足的關閉 fence', '- item\n  ```\n  code\n```\necho "E-544"\n```\n'],
+      ['tab 清單縮排的 indented code', '-\titem\n\n        echo "E-544"\n'],
+      ['tab blockquote 縮排的 indented code', '>\t  echo "E-544"\n'],
+    ];
+    for (const [name, base] of cases) {
+      const modified = base.replace('E-544', '[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)');
+      assert.notStrictEqual(modified, base, name);
+      const dir = mkApprovalsDir();
+      const created = approval.createCredential(planInput({ description: PLAN_DESC + base }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(created.ok, true, created.reason);
+      const r = approval.verifyCredential(planInput({ description: PLAN_DESC + modified }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(r.ok, false, name);
+      assert.strictEqual(r.action, 'stop', name);
+      assert.match(r.reason, /雜湊不符/, name);
     }
   }],
   ['6.6 驗證：撤回、留言消失 -> revoke；有 v2 核准 -> recreate', () => {
