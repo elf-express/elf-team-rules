@@ -106,7 +106,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 ### 0. 找到或建立工作單
 
-repo 根目錄有 `openspec/` 時，還沒載入 `workflow__elf-superspec` 就先載入；之後每一步的規格層動作照它的 `references/openspec-spec-layer.md`。沒有 `openspec/` 時照原流程。
+**先看 repo 根目錄有沒有 `openspec/`。** 有就 MUST 在判斷下表的步驟之前讀 `workflow__elf-superspec` 的 `SKILL.md`（單一開發工作單、hotfix 也要讀，由它判斷走不走規格層）；之後每一步的規格層動作照它的 `references/openspec-spec-layer.md`。沒有 `openspec/` 時照原流程，回覆也不提規格層。
 
 - **有編號**（如 `E-31`）：`get_issue` 讀取。是 Spec 就再讀子 issue（label `Plan`）；是 Plan 就先讀父 issue（Spec）。依下表判斷在哪一步，從那裡接續，**不要從頭來**：
 
