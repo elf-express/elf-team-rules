@@ -637,6 +637,17 @@ const cases = [
     ];
     for (const [a, b] of variants) assert.strictEqual(approval.hashDescription(a), approval.hashDescription(b), b);
   }],
+  ['4.22 Setext 標題後緊接的縮排 code 視為字面值，插入連結會改變雜湊；之後的散文連結仍等價', () => {
+    for (const underline of ['===', '---']) {
+      const base = `Heading\n${underline}\n    echo "E-544"\n`;
+      const changed = `Heading\n${underline}\n    echo "[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)"\n`;
+      assert.notStrictEqual(approval.hashDescription(changed), approval.hashDescription(base), underline);
+      assert.ok(approval.normalizeDescription(changed).includes('[E-544]('), underline);
+      const prose = `Heading\n${underline}\n見 E-544\n`;
+      const proseLinked = `Heading\n${underline}\n見 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87)\n`;
+      assert.strictEqual(approval.hashDescription(prose), approval.hashDescription(proseLinked), underline);
+    }
+  }],
   ['5.1 沒有留言 -> 不通過', () => {
     const r = approval.findApproval([]);
     assert.strictEqual(r.ok, false);
@@ -1041,6 +1052,19 @@ const cases = [
     const badVersionFile = path.join(dir, 'E-399.yaml');
     fs.writeFileSync(badVersionFile, fs.readFileSync(badVersionFile, 'utf8').replace(`plan_hash_version: ${guard.PLAN_HASH_VERSION}`, 'plan_hash_version: bogus'));
     assert.strictEqual(guard.readCredential(dir, 'E-399'), null);
+  }],
+  ['6.5g 驗證：Setext 標題後緊接的縮排 code 改成 Linear 連結 -> 雜湊不符、stop', () => {
+    for (const underline of ['===', '---']) {
+      const base = PLAN_DESC + `Heading\n${underline}\n    echo "E-544"\n`;
+      const modified = PLAN_DESC + `Heading\n${underline}\n    echo "[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)"\n`;
+      const dir = mkApprovalsDir();
+      const created = approval.createCredential(planInput({ description: base }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(created.ok, true, created.reason);
+      const r = approval.verifyCredential(planInput({ description: modified }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(r.ok, false, underline);
+      assert.strictEqual(r.action, 'stop', underline);
+      assert.match(r.reason, /雜湊不符/, underline);
+    }
   }],
   ['6.6 驗證：撤回、留言消失 -> revoke；有 v2 核准 -> recreate', () => {
     const dir = mkApprovalsDir();

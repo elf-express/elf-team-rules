@@ -389,6 +389,7 @@ bindings:
         const FENCE_CLOSE_RE = /^[ \t]*(`{3,}|~{3,})[ \t]*$/;
         const LIST_MARKER_RE = /^([ \t]*)([-+*]|\d{1,9}[.)])([ \t]+|$)/;
         const HEADING_RE = /^[ \t]{0,3}#{1,6}(?:[ \t]|$)/;
+        const SETEXT_HEADING_RE = /^[ \t]{0,3}(?:=+|-+)[ \t]*$/;
         const THEMATIC_BREAK_RE = /^[ \t]{0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
         // HTML 註解結尾：`-->` 與 HTML 規格允許的 `--!>` 都算。
         const HTML_COMMENT_END_RE = /--!?>/;
@@ -720,6 +721,14 @@ bindings:
               continue;
             }
 
+            // Setext 標題底線（=== 或 ---）結束段落，後續縮排行才算 indented code。
+            if (paragraphOpen && SETEXT_HEADING_RE.test(content)) {
+              prose += raw;
+              pushProse();
+              paragraphOpen = false;
+              prevDepth = depth;
+              continue;
+            }
             if (THEMATIC_BREAK_RE.test(content)) {
               pushProse();
               segments.push({ literal: false, text: raw });
