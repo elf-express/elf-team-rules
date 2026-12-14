@@ -591,7 +591,59 @@ bindings:
           return -1;
         }
 
-        // 在散文片段中切出 inline code span 與 HTML 註解，其他部分交給 transform；
+        // 從 text[start] 的 '<' 開始比對 CommonMark inline raw HTML（註解、PI、宣告、CDATA、開／關標籤），
+        // 回傳結束索引（不含）或 -1。標籤屬性內的值是字面值，不交給 Markdown 連結正規化。
+        function inlineHtmlTagEnd(text, start) {
+          const rest = text.slice(start);
+          if (rest.startsWith('<!--')) {
+            const m = HTML_COMMENT_END_RE.exec(rest.slice(4));
+            return m ? start + 4 + m.index + m[0].length : -1;
+          }
+          if (rest.startsWith('<![CDATA[')) {
+            const end = rest.indexOf(']]>', 9);
+            return end === -1 ? -1 : start + end + 3;
+          }
+          if (rest.startsWith('<?')) {
+            const end = rest.indexOf('?>', 2);
+            return end === -1 ? -1 : start + end + 2;
+          }
+          if (/^<![A-Z]/.test(rest)) {
+            const end = rest.indexOf('>', 2);
+            return end === -1 ? -1 : start + end + 1;
+          }
+          let i = 1;
+          let closing = false;
+          if (rest[i] === '/') {
+            closing = true;
+            i += 1;
+          }
+          if (!/[A-Za-z]/.test(rest[i] || '')) return -1;
+          i += 1;
+          while (i < rest.length && /[A-Za-z0-9-]/.test(rest[i])) i += 1;
+          if (closing) {
+            while (i < rest.length && /\s/.test(rest[i])) i += 1;
+            return rest[i] === '>' ? start + i + 1 : -1;
+          }
+          // HTML 開標籤在標籤名稱後只能是空白、`/` 或 `>`；`<https://…>` 之類不是標籤。
+          if (!/[\s/>]/.test(rest[i] || '')) return -1;
+          let quote = '';
+          for (; i < rest.length; i += 1) {
+            const ch = rest[i];
+            if (quote !== '') {
+              if (ch === quote) quote = '';
+              continue;
+            }
+            if (ch === '"' || ch === "'") {
+              quote = ch;
+              continue;
+            }
+            if (ch === '<') return -1;
+            if (ch === '>') return start + i + 1;
+          }
+          return -1;
+        }
+
+        // 在散文片段中切出 inline code span、HTML 註解與 inline raw HTML 標籤，其他部分交給 transform；
         // 沒有成對結尾的反引號照 CommonMark 只是一般文字，不形成 code span。
         function transformInlineLiteral(text, transform) {
           let out = '';
@@ -606,13 +658,12 @@ bindings:
               i += 2;
               continue;
             }
-            if (text.startsWith('<!--', i)) {
-              const commentEnd = HTML_COMMENT_END_RE.exec(text.slice(i + 4));
-              if (commentEnd) {
-                const closeEnd = i + 4 + commentEnd.index + commentEnd[0].length;
+            if (text[i] === '<') {
+              const tagEnd = inlineHtmlTagEnd(text, i);
+              if (tagEnd !== -1) {
                 flush(i);
-                out += text.slice(i, closeEnd);
-                i = closeEnd;
+                out += text.slice(i, tagEnd);
+                i = tagEnd;
                 proseStart = i;
                 continue;
               }
@@ -834,7 +885,8 @@ bindings:
               const markerCols = leadingColumnsFrom(marker[1], startColumn);
               const afterMarker = startColumn + markerCols + marker[2].length;
               const spaces = advanceColumns(marker[3], afterMarker) - afterMarker;
-              const contentCol = markerCols + marker[2].length + (spaces >= 1 && spaces <= 4 ? spaces : 1);
+              // CommonMark：只有空白內容的清單項目，padding 固定算 1 欄，後面的空白不算進內容縮排。
+              const contentCol = markerCols + marker[2].length + (restNonEmpty && spaces >= 1 && spaces <= 4 ? spaces : 1);
               stack.push(contentCol);
               prose += raw;
               paragraphOpen = restNonEmpty;

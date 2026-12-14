@@ -560,6 +560,8 @@ const cases = [
       ['巢狀 blockquote 較淺的關閉 fence', '> > ```\n> > code\n> ```\n> echo "E-544"\n> ```\n'],
       ['清單 fence 縮排不足的關閉 fence', '- item\n  ```\n  code\n```\necho "E-544"\n```\n'],
       ['清單 fence 內空行', '- item\n  ```\n  code\n\n  echo "E-544"\n  ```\n'],
+      ['空清單項目追蹤空白＋較深 fence 開啟', '-   \n    ```\n  echo "E-544"\n    ```\n'],
+      ['段落後的整行 inline HTML 標籤屬性', 'paragraph\n<input value="E-544">\n'],
       ['HTML 區塊 div', '<div>\necho "E-544"\n</div>\n'],
       ['HTML 區塊 table', '<table><td>echo "E-544"</td></table>\n'],
       ['HTML 區塊 details', '<details>\necho "E-544"\n</details>\n'],
@@ -587,6 +589,7 @@ const cases = [
       ['tilde fence', '~~~\n[c](https://x/中文)\n~~~\n', '~~~\n[c](https://x/%E4%B8%AD%E6%96%87)\n~~~\n'],
       ['indented code', '前文\n\n    [c](https://x/中文)\n', '前文\n\n    [c](https://x/%E4%B8%AD%E6%96%87)\n'],
       ['inline code', '執行 `[c](https://x/中文)` 完\n', '執行 `[c](https://x/%E4%B8%AD%E6%96%87)` 完\n'],
+      ['inline HTML 標籤屬性', 'para\n<input value="[x](https://x/中文)">\n', 'para\n<input value="[x](https://x/%E4%B8%AD%E6%96%87)">\n'],
     ];
     for (const [name, plain, encoded] of pairs) {
       assert.notStrictEqual(approval.hashDescription(plain), approval.hashDescription(encoded), name);
@@ -1128,6 +1131,24 @@ const cases = [
       const dir = mkApprovalsDir();
       const created = approval.createCredential(planInput({ description: PLAN_DESC + '\n' + base }), { plan: 'E-399', approvalsDir: dir });
       assert.strictEqual(created.ok, true, created.reason);
+      const r = approval.verifyCredential(planInput({ description: PLAN_DESC + '\n' + modified }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(r.ok, false, name);
+      assert.strictEqual(r.action, 'stop', name);
+      assert.match(r.reason, /雜湊不符/, name);
+    }
+  }],
+  ['6.5k 驗證：空清單項目追蹤空白後的 fence code 與 inline HTML 標籤屬性 -> stop', () => {
+    const cases = [
+      ['空清單項目追蹤空白', '-   \n    ```\n  echo "E-544"\n    ```\n', '-   \n    ```\n  echo "[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)"\n    ```\n'],
+      ['inline HTML 屬性 E-544', 'paragraph\n<input value="E-544">\n', 'paragraph\n<input value="[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)">\n'],
+      ['inline HTML 屬性 URL 編碼', 'paragraph\n<input value="[x](https://x/中文)">\n', 'paragraph\n<input value="[x](https://x/%E4%B8%AD%E6%96%87)">\n'],
+    ];
+    for (const [name, base, modified] of cases) {
+      assert.notStrictEqual(approval.hashDescription(modified), approval.hashDescription(base), name);
+      const dir = mkApprovalsDir();
+      const created = approval.createCredential(planInput({ description: PLAN_DESC + '\n' + base }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(created.ok, true, created.reason);
+      assert.strictEqual(approval.verifyCredential(planInput({ description: PLAN_DESC + '\n' + base }), { plan: 'E-399', approvalsDir: dir }).ok, true, name);
       const r = approval.verifyCredential(planInput({ description: PLAN_DESC + '\n' + modified }), { plan: 'E-399', approvalsDir: dir });
       assert.strictEqual(r.ok, false, name);
       assert.strictEqual(r.action, 'stop', name);
