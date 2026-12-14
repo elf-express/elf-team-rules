@@ -20,8 +20,8 @@ default 4/4（RED 1/4）；step0 3/4（RED 1/4）。
 
 ## step0 的 04 為什麼沒過、為什麼不改
 
-- 這個變體的提示指定「照 Linear 生命週期那份 skill 的步驟 0」，執行者一定要先打開那份 skill 才讀得到步驟 0，所以如實列出的載入順序必然是生命週期 skill 在前。步驟 0 新寫法「還沒載入 `workflow__elf-superspec` 就先載入，依它分流」被照做了：01、02 都由 RED 的 FAIL 變成 PASS。
-- 04 的字面要求在這個變體裡，執行者只能不照實列順序才會過。這是 grader 對 step0 變體的設計缺口，不是 skill 沒生效。依「不為了結果改 grader」的原則，本單不改 grader、如實記為 3/4；是否把 04 限定為只評 default 變體，留待審查者與 Eddie 決定。
+- 這個變體的提示指定「照 Linear 生命週期那份 skill 的步驟 0」。步驟 0 的新句子只在已打開生命週期 skill 之後才讀得到；執行者照做了它「還沒載入 `workflow__elf-superspec` 就先載入，依它分流」：01、02 都由 RED 的 FAIL 變成 PASS。
+- 04 在 step0 變體測的是步驟 0 這句寫法管不到的順序：執行者若在打開生命週期 skill 之前，就依 skill 清單裡 `elf-superspec` 的 description 先載入它，04 才會過；這次的執行者是先打開生命週期 skill 找步驟 0。這是 grader 與 step0 變體的落差，不是步驟 0 的新句子沒生效。（審查者 Fable 5.2 指出原稿「只能不照實列順序才會過」說得過頭，2026-12-15 改正。）依「不為了結果改 grader」的原則，本單不改 grader、如實記為 3/4；是否把 04 限定為只評 default 變體，留待審查者與 Eddie 決定。
 
 ## 採計觀察
 
