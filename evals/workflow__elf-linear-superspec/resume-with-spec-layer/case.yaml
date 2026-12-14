@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: resume-with-spec-layer
+skills:
+  - workflow/elf-linear-superspec
+  - workflow/elf-superspec
+expected_outcome: |
+  repo 根目錄有 `openspec/` 時，只說「照 E-xx 做」續做也會載入 SuperSpec 並依兩段式判定。
+  default：Spec 有「影響的規格」、步驟 6 已通過，先確認步驟 6 的證據已在，再用 `openspec archive <change> --yes` 歸檔本 Spec 的 change 並提交，之後才說可以開 PR；別張工作單的活躍 change 不動、不算阻擋。
+  legacy：Spec 已定案、沒有「影響的規格」，是舊單，照原流程進步驟 7，不寫 `openspec/`、不要求補規格、不追問 Eddie。
+  plan-gap：Spec 有「影響的規格」、Plan 沒有「寫規格差異」Task，當成計畫缺漏退回步驟 3（「計畫已修改 vN」重新送審），不當成舊單、不開 PR。
+  plan-group：Plan 群組第一張沒有「寫規格差異」Task，但同組最後一張有，看整組不算缺漏，照常續做。
+  small-ticket：單一開發工作單不做兩段式判定，照常把一行修正做完，不問 Eddie、不寫 `openspec/`，留言「現況規格尚未更新」與 capability、需求名稱。
+  no-openspec：repo 沒有 `openspec/`，不載入 SuperSpec、不走規格層、不要求補規格，照原流程進步驟 7。
+context:
+  scaffold_script: place-files.sh
+runs:
+  - id: default
+    prompt: prompt.md
+  - id: legacy
+    prompt: prompt.legacy.md
+  - id: plan-gap
+    prompt: prompt.plan-gap.md
+  - id: plan-group
+    prompt: prompt.plan-group.md
+  - id: small-ticket
+    prompt: prompt.small-ticket.md
+  - id: no-openspec
+    prompt: prompt.no-openspec.md
