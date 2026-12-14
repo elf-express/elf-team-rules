@@ -20,6 +20,9 @@ const CREDENTIAL_FIELDS = [
   'auditor',
   'plan_hash',
 ];
+// E-568：新憑證加寫 plan_hash_version，verify 只認新的散文正規化；舊的九欄位憑證沒有此欄，仍可讀並沿用舊雜湊相容。
+const PLAN_HASH_VERSION = 'prose-v2';
+const CREDENTIAL_OPTIONAL_FIELDS = ['plan_hash_version'];
 // 核准留言認可的核准者 id：Linear user（Eddie）、Multica 的 Gatekeeper agent 與 Eddie 的 Multica 帳號。
 const APPROVER_IDS = [
   'f7c5792e-6252-49dd-8210-b15b30c5229d', // Linear user（Eddie）
@@ -142,8 +145,13 @@ function readCredential(dir, plan) {
       if (value === '') return null;
       cred[key] = value;
     }
+    for (const key of CREDENTIAL_OPTIONAL_FIELDS) {
+      const value = readField(text, key);
+      if (value !== '') cred[key] = value;
+    }
     if (cred.ticket !== plan || cred.plan !== plan) return null;
     if (!TICKET_RE.test(cred.spec) || !APPROVER_IDS.includes(cred.approver_id) || !PLAN_HASH_RE.test(cred.plan_hash)) return null;
+    if (cred.plan_hash_version !== undefined && cred.plan_hash_version !== PLAN_HASH_VERSION) return null;
     return cred;
   } catch {
     return null;
@@ -256,6 +264,8 @@ module.exports = {
   APPROVER_IDS,
   HUMAN_APPROVER_IDS,
   CREDENTIAL_FIELDS,
+  CREDENTIAL_OPTIONAL_FIELDS,
+  PLAN_HASH_VERSION,
 };
 
 if (require.main === module) {

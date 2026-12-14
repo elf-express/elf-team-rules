@@ -19,7 +19,7 @@ Guard 是 Claude Code 的 PreToolUse hook：分支 `e-<N>`（Orca）或 `<類型
 | 4 | 目標路徑往上找不到 `.git` | 放行 |
 | 5 | 該 repo 目前 branch 不是 `e-<數字>`，也不是 `<類型>/e-<數字>-<英文短名>`（類型 `feat`、`fix`、`docs`、`chore`、`test`、`hotfix`；短名小寫英數字，以 `-` 連接；含 detached HEAD） | 放行 |
 | 6 | 找不到對應狀態檔，或狀態檔 `ticket` 與 `plan` 都解析不出值 | 放行 |
-| 7 | 核准憑證存在且通過格式檢查（九欄皆非空、`ticket`＝`plan`＝檔名、`approver_id` 在核准者名單內、`plan_hash` 為 sha256） | 放行 |
+| 7 | 核准憑證存在且通過格式檢查（九個必要欄位皆非空、`ticket`＝`plan`＝檔名、`approver_id` 在核准者名單內、`plan_hash` 為 sha256；若有 `plan_hash_version` 必須是 `prose-v2`） | 放行 |
 | 8 | 目標在 repo 內的 `docs/superpowers/` 底下 | 放行 |
 | 9 | 其餘 | 擋 |
 
@@ -94,8 +94,9 @@ id 比對只能排除其他帳號與其他 agent。Linear MCP 以 Eddie 的帳�
 | `approved_at` | 留言文字裡的日期，`YYYY-MM-DD` |
 | `auditor` | 留言文字裡的審計員 |
 | `plan_hash` | 核准時 Plan 描述正規化後的雜湊，`sha256:` 加 64 個小寫十六進位 |
+| `plan_hash_version` | 選填（E-568，2026-12-14）；新憑證寫 `prose-v2`，代表 `plan_hash` 用 Markdown 散文限定的正規化。舊的九欄位憑證沒有此欄，仍視為有效並沿用舊雜湊相容 |
 
-九欄缺任一欄、`ticket` 或 `plan` 與檔名不同、`approver_id` 不在核准者名單內、`plan_hash` 格式不對，Guard 都視為未核准。E-377 的舊四欄位核准檔（`ticket`、`approved_at`、`auditor`、`linear_comment_id`）因此一律視為未核准，不做相容。
+九個必要欄位缺任一欄、`ticket` 或 `plan` 與檔名不同、`approver_id` 不在核准者名單內、`plan_hash` 格式不對，或 `plan_hash_version` 不是 `prose-v2`，Guard 都視為未核准。E-377 的舊四欄位核准檔（`ticket`、`approved_at`、`auditor`、`linear_comment_id`）因此一律視為未核准，不做相容。
 
 ### 建立器用法
 
@@ -155,7 +156,7 @@ exit code：0＝成功、1＝驗證不通過、2＝參數錯誤。stdout 印稽�
 
 核准後 Plan 描述照這七步正規化，雜湊改變就失效，要重新核准。勾選狀態、換行格式、結尾換行數、`<issue>` 連結的 `href` 寫法、Markdown 散文中的 Linear issue 自動連結與純文字 `E-<n>` 的寫法差異（含 angle 網址、網址 percent-encoding 與 slug）、Markdown 散文一般連結網址的 percent-encoding 寫法不算修改；checkbox 的新增、刪除或文字修改、`<issue>` 連結的 `id` 或內文改變、Linear issue 連結的單號或連結文字改變、Markdown 散文連結換了網址（含 slug）或文字，以及 fenced／indented／inline code、blockquote 內 code 或 HTML 字面上下文內把 `E-<n>` 換成 Linear 連結或插入殼層字元等非換行差異都算修改（第 4、5 步不改 code；第 2、3 步的 checkbox 與 `<issue>` 標籤仍照原規則全文處理）。
 
-第 4 步是 2026-12-14（E-567）加的，第 5 步是 2026-12-09（E-522）加的；E-568（2026-12-14）起兩步都只套用在 Markdown 散文，code 與 HTML 字面上下文不做第 4、5 步（第 1 步換行正規化與第 2、3 步原規則不變）。`verify` 以目前描述算出新雜湊，另外也接受上一版（沒有第 4 步、第 5 步仍套用全文）與 2026-12-09 前 legacy（同時沒有第 4、5 步）的舊雜湊。舊憑證建立時是純文字 `E-<n>`、後來 Linear 把該行轉成連結，新雜湊會等於當時以純文字算出的舊雜湊，仍會通過；舊憑證建立時描述已含 Linear issue 連結、之後未再改動，目前描述用舊規則也算出原雜湊，同樣通過。舊雜湊不把純文字 `E-<n>` 與自動連結視為相同，legacy 還多看連結網址編碼，所以把 code 內的 `E-<n>` 改成 Linear 連結在舊雜湊下也無法吸收；若核准後 Linear 對一份原本已含 Linear issue 連結的描述再改動另一個純文字 `E-<n>`，新舊雜湊都無法吸收，`verify` 仍會失敗，須由審計員依原核准留言重建憑證。E-567 版本（全文正規化 Linear 連結）的雜湊因為會吸收 code 內的連結改動，不列為相容雜湊。`create` 一律寫新雜湊。
+第 4 步是 2026-12-14（E-567）加的，第 5 步是 2026-12-09（E-522）加的；E-568（2026-12-14）起兩步都只套用在 Markdown 散文，code 與 HTML 字面上下文不做第 4、5 步（第 1 步換行正規化與第 2、3 步原規則不變）。`create` 一律寫新雜湊，並在憑證寫入 `plan_hash_version: prose-v2`；`verify` 對有版本的憑證只接受依這七步算出的新雜湊，不再試舊演算法，避免新憑證被舊演算法在 code 內網址編碼的差異吸收。沒有 `plan_hash_version` 的舊九欄位憑證仍相容：`verify` 另外接受上一版（沒有第 4 步、第 5 步仍套用全文）與 2026-12-09 前 legacy（同時沒有第 4、5 步）的舊雜湊。舊憑證建立時是純文字 `E-<n>`、後來 Linear 把該行轉成連結，新雜湊會等於當時以純文字算出的舊雜湊，仍會通過；舊憑證建立時描述已含 Linear issue 連結、之後未再改動，目前描述用舊規則也算出原雜湊，同樣通過。舊雜湊不把純文字 `E-<n>` 與自動連結視為相同，legacy 還多看連結網址編碼，所以把 code 內的 `E-<n>` 改成 Linear 連結在舊雜湊下也無法吸收；若核准後 Linear 對一份原本已含 Linear issue 連結的描述再改動另一個純文字 `E-<n>`，新舊雜湊都無法吸收，`verify` 仍會失敗，須由審計員依原核准留言重建憑證。E-567 版本（全文正規化 Linear 連結）的雜湊因為會吸收 code 內的連結改動，不列為相容雜湊。舊九欄位憑證仍帶有舊演算法本身的相容風險；要改用嚴格的散文正規化，由審計員依原核准留言重新 `create` 新版憑證。
 
 ### 驗證時點與撤回
 

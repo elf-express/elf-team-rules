@@ -12,7 +12,14 @@ const os = require('node:os');
 const path = require('node:path');
 const { URL } = require('node:url');
 
-const { APPROVER_IDS, HUMAN_APPROVER_IDS, CREDENTIAL_FIELDS, readCredential } = require('./elf-guard.cjs');
+const {
+  APPROVER_IDS,
+  HUMAN_APPROVER_IDS,
+  CREDENTIAL_FIELDS,
+  CREDENTIAL_OPTIONAL_FIELDS,
+  PLAN_HASH_VERSION,
+  readCredential,
+} = require('./elf-guard.cjs');
 
 const TICKET_RE = /^E-\d+$/;
 // 憑證欄位值不得含換行、# 與引號：單層 YAML 的行級解析會把它們讀成別的意思。
@@ -576,14 +583,16 @@ function createCredential(input, { plan, approvalsDir = defaultApprovalsDir() } 
     approved_at: found.approvedAt,
     auditor: found.auditor,
     plan_hash: hashDescription(input.description),
+    plan_hash_version: PLAN_HASH_VERSION,
   };
-  for (const key of CREDENTIAL_FIELDS) {
+  const allFields = [...CREDENTIAL_FIELDS, ...CREDENTIAL_OPTIONAL_FIELDS];
+  for (const key of allFields) {
     if (!SAFE_VALUE_RE.test(credential[key])) return { ok: false, reason: `欄位 ${key} 的值不能寫入憑證：${credential[key]}` };
   }
   const file = path.join(approvalsDir, plan + '.yaml');
   try {
     fs.mkdirSync(approvalsDir, { recursive: true });
-    writeAtomic(file, CREDENTIAL_FIELDS.map((key) => `${key}: ${credential[key]}\n`).join(''));
+    writeAtomic(file, allFields.map((key) => `${key}: ${credential[key]}\n`).join(''));
   } catch (err) {
     return { ok: false, reason: `寫入核准憑證失敗：${err.message}` };
   }
@@ -606,9 +615,12 @@ function verifyCredential(input, { plan, approvalsDir = defaultApprovalsDir() } 
     return { ok: false, reason: `目前有效的核准留言是 ${found.comment.id}，不是憑證引用的那則`, action: 'recreate' };
   }
   const hash = hashDescription(input.description);
-  // 相容舊版正規化：2026-12-09 前（不看連結網址編碼）與上一版（解網址編碼、不認 Linear issue 自動連結）
-  // 算出的舊憑證照樣通過；create 一律寫新雜湊。
-  const legacyHashes = [previousHashDescription(input.description), legacyHashDescription(input.description)];
+  // 有 plan_hash_version 的新憑證只認散文正規化的新雜湊；沒有版本欄位的舊憑證才相容 2026-12-09 前
+  // legacy 與上一版（解網址編碼、不認 Linear issue 自動連結）的舊雜湊。這樣舊憑證不會立即失效，
+  // 新憑證也不會被舊演算法的 code 內網址編碼差異吸收。create 一律寫新雜湊與新版本。
+  const legacyHashes = credential.plan_hash_version === PLAN_HASH_VERSION
+    ? []
+    : [previousHashDescription(input.description), legacyHashDescription(input.description)];
   if (hash !== credential.plan_hash && !legacyHashes.includes(credential.plan_hash)) {
     return { ok: false, reason: `Plan 描述雜湊不符（憑證 ${credential.plan_hash}，目前 ${hash}）`, action: 'stop' };
   }

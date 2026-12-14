@@ -48,7 +48,7 @@ function mkRepo({ branch = 'e-377', worktree = false, stateFile = 'E-367.yaml', 
 }
 
 const STATE_E377 = 'ticket: E-367\nphase: plan\nplan: E-377\n';
-// 新格式核准憑證（E-399，九個欄位）；overrides 的值為 null 時省略該欄。
+// 核准憑證（E-399，九個必要欄位）；overrides 的值為 null 時省略該欄；create 產生的新憑證另寫 plan_hash_version。
 function credentialText(plan, spec, overrides = {}) {
   const values = {
     ticket: plan,
@@ -66,6 +66,13 @@ function credentialText(plan, spec, overrides = {}) {
     .filter(([, v]) => v !== null)
     .map(([k, v]) => `${k}: ${v}\n`)
     .join('');
+}
+// 把 create 寫出的新憑證改回沒有 plan_hash_version 的舊九欄位格式，並換成指定的舊雜湊。
+function overwriteWithLegacyHash(file, oldHash) {
+  const text = fs.readFileSync(file, 'utf8')
+    .replace(/^plan_hash_version: .*\n/m, '')
+    .replace(/sha256:[0-9a-f]{64}/, oldHash);
+  fs.writeFileSync(file, text);
 }
 // 舊 E-377 四欄位核准檔，新版 Guard 一律視為未核准。
 const OLD_APPROVAL = 'ticket: E-377\napproved_at: 2026-10-21T10:00:00+08:00\nauditor: Eddie\nlinear_comment_id: 1a2b3c\n';
@@ -724,6 +731,7 @@ const cases = [
       approved_at: '2026-10-28',
       auditor: 'OpenAI Codex',
       plan_hash: approval.hashDescription(PLAN_DESC),
+      plan_hash_version: guard.PLAN_HASH_VERSION,
     });
     assert.strictEqual(run(target, approvalsDir).decision, 'allow');
     assert.strictEqual(approval.verifyCredential(input, { plan: 'E-4', approvalsDir }).ok, true);
@@ -825,7 +833,7 @@ const cases = [
     }
     assert.deepStrictEqual(fs.readdirSync(dir), []);
   }],
-  ['6.1 有效輸入 -> 建立九欄位憑證、不留暫存檔', () => {
+  ['6.1 有效輸入 -> 建立含 plan_hash_version 的憑證、不留暫存檔', () => {
     const dir = mkApprovalsDir();
     const r = approval.createCredential(planInput(), { plan: 'E-399', approvalsDir: dir });
     assert.strictEqual(r.ok, true, r.reason);
@@ -840,6 +848,7 @@ const cases = [
       approved_at: '2026-10-25',
       auditor: 'Codex',
       plan_hash: approval.hashDescription(PLAN_DESC),
+      plan_hash_version: guard.PLAN_HASH_VERSION,
     });
     assert.deepStrictEqual(fs.readdirSync(dir), ['E-399.yaml']);
   }],
@@ -891,7 +900,7 @@ const cases = [
     const file = path.join(dir, 'E-399.yaml');
     const legacy = approval.legacyHashDescription(encoded);
     assert.notStrictEqual(legacy, approval.hashDescription(encoded));
-    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/sha256:[0-9a-f]{64}/, legacy));
+    overwriteWithLegacyHash(file, legacy);
     assert.strictEqual(approval.verifyCredential(planInput({ description: encoded }), { plan: 'E-399', approvalsDir: dir }).ok, true);
     const r = approval.verifyCredential(planInput({ description: encoded + '多一行\n' }), { plan: 'E-399', approvalsDir: dir });
     assert.strictEqual(r.ok, false);
@@ -909,7 +918,7 @@ const cases = [
     assert.strictEqual(created.ok, true, created.reason);
     const file = path.join(dir, 'E-399.yaml');
     for (const oldHash of [oldPlain, approval.legacyHashDescription(plain)]) {
-      fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/sha256:[0-9a-f]{64}/, oldHash));
+      overwriteWithLegacyHash(file, oldHash);
       assert.strictEqual(approval.verifyCredential(planInput({ description: linked }), { plan: 'E-399', approvalsDir: dir }).ok, true);
     }
     // 舊憑證建立時描述已含 Linear 連結、之後未改：上一版與 legacy 對目前描述算出的雜湊仍通過。
@@ -923,7 +932,7 @@ const cases = [
     assert.notStrictEqual(prev, approval.hashDescription(linked));
     assert.notStrictEqual(legacy, prev);
     for (const oldHash of [prev, legacy]) {
-      fs.writeFileSync(linkedFile, fs.readFileSync(linkedFile, 'utf8').replace(/sha256:[0-9a-f]{64}/, oldHash));
+      overwriteWithLegacyHash(linkedFile, oldHash);
       assert.strictEqual(approval.verifyCredential(planInput({ description: linked }), { plan: 'E-399', approvalsDir: dir2 }).ok, true);
     }
     // 其他文字改了仍不通過。
@@ -939,7 +948,7 @@ const cases = [
     assert.strictEqual(created.ok, true, created.reason);
     // 用上一版建立器（不正規化 Linear 連結）在 before 上會存的雜湊。
     const file = path.join(dir, 'E-399.yaml');
-    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/sha256:[0-9a-f]{64}/, approval.previousHashDescription(before)));
+    overwriteWithLegacyHash(file, approval.previousHashDescription(before));
     const r = approval.verifyCredential(planInput({ description: after }), { plan: 'E-399', approvalsDir: dir });
     assert.strictEqual(r.ok, false);
     assert.strictEqual(r.action, 'stop');
@@ -995,7 +1004,7 @@ const cases = [
     const current = fs.readFileSync(file, 'utf8');
     for (const oldHash of [approval.previousHashDescription(base), approval.legacyHashDescription(base)]) {
       assert.notStrictEqual(oldHash, approval.hashDescription(base));
-      fs.writeFileSync(file, current.replace(/sha256:[0-9a-f]{64}/, oldHash));
+      fs.writeFileSync(file, current.replace(/^plan_hash_version: .*\n/m, '').replace(/sha256:[0-9a-f]{64}/, oldHash));
       assert.strictEqual(approval.verifyCredential(planInput({ description: base }), { plan: 'E-399', approvalsDir: dir }).ok, true);
       for (const [name, description] of variants) {
         const r = approval.verifyCredential(planInput({ description }), { plan: 'E-399', approvalsDir: dir });
@@ -1003,6 +1012,35 @@ const cases = [
         assert.strictEqual(r.action, 'stop', name);
       }
     }
+  }],
+  ['6.5f 新憑證寫 plan_hash_version，只認新雜湊；code 內 Markdown 網址多加一層編碼不得靠舊雜湊通過', () => {
+    const base = PLAN_DESC + '```bash\n見 [x](https://x/a%20b)\n```\n';
+    const modified = PLAN_DESC + '```bash\n見 [x](https://x/a%2520b)\n```\n';
+    const dir = mkApprovalsDir();
+    const created = approval.createCredential(planInput({ description: base }), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(created.ok, true, created.reason);
+    const cred = guard.readCredential(dir, 'E-399');
+    assert.strictEqual(cred.plan_hash_version, guard.PLAN_HASH_VERSION);
+    assert.strictEqual(cred.plan_hash, approval.hashDescription(base));
+    assert.strictEqual(approval.verifyCredential(planInput({ description: base }), { plan: 'E-399', approvalsDir: dir }).ok, true);
+    // 上一版（E-522）正規化對多一層編碼的 code 網址解一次，正好等於 base 的新雜湊；新憑證不得用舊雜湊吸收。
+    assert.strictEqual(approval.previousHashDescription(modified), approval.hashDescription(base));
+    assert.notStrictEqual(approval.hashDescription(modified), approval.hashDescription(base));
+    const r = approval.verifyCredential(planInput({ description: modified }), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(r.ok, false);
+    assert.strictEqual(r.action, 'stop');
+    assert.match(r.reason, /雜湊不符/);
+    // 沒有版本欄位的舊九欄位憑證仍可用上一版雜湊驗證；未知版本欄位視為無效憑證。
+    const legacyDir = mkApprovalsDir();
+    writeFile(path.join(legacyDir, 'E-399.yaml'), credentialText('E-399', 'E-397', {
+      linear_comment_id: 'c1',
+      plan_hash: approval.previousHashDescription(base),
+    }));
+    assert.strictEqual(guard.readCredential(legacyDir, 'E-399').plan_hash_version, undefined);
+    assert.strictEqual(approval.verifyCredential(planInput({ description: base }), { plan: 'E-399', approvalsDir: legacyDir }).ok, true);
+    const badVersionFile = path.join(dir, 'E-399.yaml');
+    fs.writeFileSync(badVersionFile, fs.readFileSync(badVersionFile, 'utf8').replace(`plan_hash_version: ${guard.PLAN_HASH_VERSION}`, 'plan_hash_version: bogus'));
+    assert.strictEqual(guard.readCredential(dir, 'E-399'), null);
   }],
   ['6.6 驗證：撤回、留言消失 -> revoke；有 v2 核准 -> recreate', () => {
     const dir = mkApprovalsDir();
