@@ -48,17 +48,25 @@ function decodeUrl(url) {
   }
 }
 
-// slug 只允許單一路徑段；解碼後不得含路徑分隔、query／fragment、控制字元，也不得是 dot-segment。
+// slug 只允許單一路徑段；反覆解 percent-encoding 後不得含路徑分隔、query／fragment、控制字元，
+// 也不得是 dot-segment（避免雙重編碼的 `%252e%252e` 之類在伺服器解碼後變成 `..`）。
 function isValidLinearIssueSlug(slug) {
   if (slug === '') return true;
-  let decoded;
-  try {
-    decoded = decodeURIComponent(slug);
-  } catch {
-    return false;
+  let decoded = slug;
+  for (let i = 0; i < 3; i += 1) {
+    if (decoded === '.' || decoded === '..') return false;
+    if (/[\s\\/?#\u0000-\u001f\u007f]/.test(decoded)) return false;
+    if (!decoded.includes('%')) return true;
+    let next;
+    try {
+      next = decodeURIComponent(decoded);
+    } catch {
+      return false;
+    }
+    if (next === decoded) return false;
+    decoded = next;
   }
-  if (decoded === '.' || decoded === '..') return false;
-  return !/[\s\\/?#\u0000-\u001f\u007f]/.test(decoded);
+  return false;
 }
 
 // 用 URL 解析器驗證 Linear issue 連結：解析後的 team、issue 單號要與連結文字相同，且不允許多餘路徑段、

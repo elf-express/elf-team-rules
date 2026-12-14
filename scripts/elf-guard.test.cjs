@@ -513,6 +513,8 @@ const cases = [
       '見 [E-544](https://linear.app/elf-express/issue/E-544/%2e%2e/E-545/slug)\n',
       '見 [E-544](https://linear.app/elf-express/issue/E-544/..)\n',
       '見 [E-544](https://linear.app/elf-express/issue/E-544/slug%2F..%2FE-545)\n',
+      '見 [E-544](https://linear.app/elf-express/issue/E-544/%252e%252e%252fE-545)\n',
+      '見 [E-544](https://linear.app/elf-express/issue/E-544/%252e%252e)\n',
       '見 [E-544](https://linear.app/elf-express/issue/E-544/a/b)\n',
     ];
     for (const text of traversal) {
@@ -843,6 +845,7 @@ const cases = [
       PLAN_DESC + '見 [E-544](https://linear.app/elf-express/issue/E-544/../E-545/slug)\n',
       PLAN_DESC + '見 [E-544](https://linear.app/elf-express/issue/E-544/%2e%2e/E-545/slug)\n',
       PLAN_DESC + '見 [E-544](https://linear.app/elf-express/issue/E-544/slug%2F..%2FE-545)\n',
+      PLAN_DESC + '見 [E-544](https://linear.app/elf-express/issue/E-544/%252e%252e%252fE-545)\n',
     ]) {
       const r = approval.verifyCredential(planInput({ description: text }), { plan: 'E-399', approvalsDir: dir });
       assert.strictEqual(r.ok, false, text);
