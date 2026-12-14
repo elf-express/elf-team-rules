@@ -485,6 +485,28 @@ const cases = [
     const checked = '- [x] 步驟 1.2：依 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87) 完成，另見 [E-545](https://linear.app/elf-express/issue/E-545/other)\n';
     assert.strictEqual(approval.hashDescription(checked), approval.hashDescription(unchecked));
   }],
+  ['4.15 Linear issue 連結只認 https 且不含 query／fragment；圖片與跳脫連結不正規化', () => {
+    const plain = approval.hashDescription('見 E-544\n');
+    const others = [
+      '見 [E-544](http://linear.app/elf-express/issue/E-544/slug)\n',
+      '見 [E-544](https://linear.app/elf-express/issue/E-544/slug#comment-1)\n',
+      '見 [E-544](https://linear.app/elf-express/issue/E-544/slug?foo=1)\n',
+    ];
+    for (const text of others) assert.notStrictEqual(approval.hashDescription(text), plain, text);
+    assert.ok(approval.normalizeDescription('見 [E-544](https://linear.app/elf-express/issue/E-544/slug#comment-1)\n').includes('#comment-1'));
+    assert.ok(approval.normalizeDescription('見 [E-544](https://linear.app/elf-express/issue/E-544/slug?foo=1)\n').includes('?foo=1'));
+    // 圖片語法與跳脫的連結文字都不是自動連結。
+    assert.ok(approval.normalizeDescription('見 ![E-544](https://linear.app/elf-express/issue/E-544/slug)\n').includes('![E-544]'));
+    assert.ok(approval.normalizeDescription('見 \\[E-544](https://linear.app/elf-express/issue/E-544/slug)\n').includes('\\[E-544]'));
+    assert.notStrictEqual(
+      approval.hashDescription('見 ![E-544](https://linear.app/elf-express/issue/E-544/slug)\n'),
+      approval.hashDescription('見 !E-544\n'),
+    );
+    assert.notStrictEqual(
+      approval.hashDescription('見 \\[E-544](https://linear.app/elf-express/issue/E-544/slug)\n'),
+      approval.hashDescription('見 \\E-544\n'),
+    );
+  }],
   ['5.1 沒有留言 -> 不通過', () => {
     const r = approval.findApproval([]);
     assert.strictEqual(r.ok, false);
@@ -752,29 +774,50 @@ const cases = [
     assert.strictEqual(r.ok, false);
     assert.strictEqual(r.action, 'stop');
   }],
-  ['6.5b 驗證：Linear 自動連結改動 -> 新憑證通過；上一版與 2026-12-09 前 legacy 的舊雜湊仍通過', () => {
+  ['6.5b 驗證：Linear 自動連結改動 -> 新憑證通過；實際遷移與舊雜湊仍通過', () => {
     const plain = PLAN_DESC + '見 E-544 說明\n';
     const linked = PLAN_DESC + '見 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87-slug) 說明\n';
+    // 舊憑證建立時是純文字：上一版與 legacy 存的是 plain 的舊雜湊，Linear 轉成連結後新雜湊等於它。
+    const oldPlain = approval.previousHashDescription(plain);
+    assert.strictEqual(oldPlain, approval.hashDescription(linked));
+    assert.strictEqual(approval.legacyHashDescription(plain), oldPlain);
     const dir = mkApprovalsDir();
     const created = approval.createCredential(planInput({ description: plain }), { plan: 'E-399', approvalsDir: dir });
     assert.strictEqual(created.ok, true, created.reason);
-    // create 一律寫新正規化的雜湊，與上一版、legacy 都不同。
+    const file = path.join(dir, 'E-399.yaml');
+    for (const oldHash of [oldPlain, approval.legacyHashDescription(plain)]) {
+      fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/sha256:[0-9a-f]{64}/, oldHash));
+      assert.strictEqual(approval.verifyCredential(planInput({ description: linked }), { plan: 'E-399', approvalsDir: dir }).ok, true);
+    }
+    // 舊憑證建立時描述已含 Linear 連結、之後未改：上一版與 legacy 對目前描述算出的雜湊仍通過。
+    const dir2 = mkApprovalsDir();
+    approval.createCredential(planInput({ description: linked }), { plan: 'E-399', approvalsDir: dir2 });
+    const linkedFile = path.join(dir2, 'E-399.yaml');
     const prev = approval.previousHashDescription(linked);
     const legacy = approval.legacyHashDescription(linked);
-    assert.strictEqual(guard.readCredential(dir, 'E-399').plan_hash, approval.hashDescription(linked));
+    // create 一律寫新正規化的雜湊，與上一版、legacy 都不同。
+    assert.strictEqual(guard.readCredential(dir2, 'E-399').plan_hash, approval.hashDescription(linked));
     assert.notStrictEqual(prev, approval.hashDescription(linked));
     assert.notStrictEqual(legacy, prev);
-    // 核准後純文字 E-544 被轉成 Linear 自動連結 -> 仍通過。
-    assert.strictEqual(approval.verifyCredential(planInput({ description: linked }), { plan: 'E-399', approvalsDir: dir }).ok, true);
-    // 上一版（E-522：解網址編碼、不正規化 Linear issue 連結）算出的舊雜湊仍通過。
-    const file = path.join(dir, 'E-399.yaml');
-    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/sha256:[0-9a-f]{64}/, prev));
-    assert.strictEqual(approval.verifyCredential(planInput({ description: linked }), { plan: 'E-399', approvalsDir: dir }).ok, true);
-    // 2026-12-09 前的 legacy 雜湊仍通過。
-    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/sha256:[0-9a-f]{64}/, legacy));
-    assert.strictEqual(approval.verifyCredential(planInput({ description: linked }), { plan: 'E-399', approvalsDir: dir }).ok, true);
+    for (const oldHash of [prev, legacy]) {
+      fs.writeFileSync(linkedFile, fs.readFileSync(linkedFile, 'utf8').replace(/sha256:[0-9a-f]{64}/, oldHash));
+      assert.strictEqual(approval.verifyCredential(planInput({ description: linked }), { plan: 'E-399', approvalsDir: dir2 }).ok, true);
+    }
     // 其他文字改了仍不通過。
-    const r = approval.verifyCredential(planInput({ description: linked + '多一行\n' }), { plan: 'E-399', approvalsDir: dir });
+    const r = approval.verifyCredential(planInput({ description: linked + '多一行\n' }), { plan: 'E-399', approvalsDir: dir2 });
+    assert.strictEqual(r.ok, false);
+    assert.strictEqual(r.action, 'stop');
+  }],
+  ['6.5c 驗證：核准後在原本已含 Linear 連結的描述再轉換另一個 E-<n> -> 舊雜湊無法吸收、仍 stop', () => {
+    const before = PLAN_DESC + '見 [E-1](https://linear.app/elf-express/issue/E-1/slug) 與 E-544\n';
+    const after = PLAN_DESC + '見 [E-1](https://linear.app/elf-express/issue/E-1/slug) 與 [E-544](https://linear.app/elf-express/issue/E-544/slug)\n';
+    const dir = mkApprovalsDir();
+    const created = approval.createCredential(planInput({ description: before }), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(created.ok, true, created.reason);
+    // 用上一版建立器（不正規化 Linear 連結）在 before 上會存的雜湊。
+    const file = path.join(dir, 'E-399.yaml');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/sha256:[0-9a-f]{64}/, approval.previousHashDescription(before)));
+    const r = approval.verifyCredential(planInput({ description: after }), { plan: 'E-399', approvalsDir: dir });
     assert.strictEqual(r.ok, false);
     assert.strictEqual(r.action, 'stop');
   }],

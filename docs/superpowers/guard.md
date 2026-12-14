@@ -148,14 +148,14 @@ exit code：0＝成功、1＝驗證不通過、2＝參數錯誤。stdout 印稽�
 1. CRLF、CR 一律換成 LF。
 2. 只處理行首（允許前導空白）的 Markdown checkbox：`- [x]`、`- [X]` 換成 `- [ ]`。``` 圍住的區塊與一般文字裡的 `[x]` 不換。
 3. `<issue …>` 連結標籤只保留 `id` 屬性（`<issue id="…" href="…">E-398</issue>` 換成 `<issue id="…">E-398</issue>`），標籤內文與 `id` 不動，全文一律處理。Linear 用 `patch` 勾選步驟時，會把該行連結的 `href` 改成 percent-encoding；被連結的單改標題時 slug 也會變。
-4. Linear issue 自動連結 `[E-<n>](https://linear.app/elf-express/issue/E-<n>/…)`（含 angle 網址 `[E-<n>](<https://…>)`、中文 percent-encoding、slug 差異或沒有 slug）換成與純文字 `E-<n>` 相同的表示；連結文字與網址的單號必須相同，只認 `linear.app/elf-express/issue/` 的連結，其他 Markdown 連結不動，全文一律處理。Linear 用 `patch` 勾選步驟時，會把被改到的行裡的純文字 `E-<n>` 自動轉成這種連結（E-567，2026-12-14）。
+4. Linear issue 自動連結 `[E-<n>](https://linear.app/elf-express/issue/E-<n>/…)`（含 angle 網址 `[E-<n>](<https://…>)`、中文 percent-encoding、slug 差異或沒有 slug）換成與純文字 `E-<n>` 相同的表示；連結文字與網址的單號必須相同，只認 `https://linear.app/elf-express/issue/` 且網址不含 query／fragment（`?`、`#`）的連結，圖片語法 `![…]` 與跳脫的 `\[…]` 不算，其他 Markdown 連結不動，全文一律處理。Linear 用 `patch` 勾選步驟時，會把被改到的行裡的純文字 `E-<n>` 自動轉成這種連結（E-567，2026-12-14）。
 5. 其餘 Markdown 連結 `[文字](網址)`、`[文字](<網址>)` 的網址，把 percent-encoding 解回原字元（`%E4%B8%AD` 換成 `中`），全文一律處理。保留字元的編碼（`%2F`、`%23` 等）不解；編碼壞掉的網址原樣保留。連結文字不動。Linear 讀回的描述若是一般 Markdown 連結而不是 `<issue>` 標籤，勾選步驟時同樣會把中文網址重新編碼（E-522，2026-12-09）。
 6. 去掉結尾所有換行，再補恰好一個 LF。
 7. 對 UTF-8 位元組算 SHA-256。
 
 核准後 Plan 描述照這七步正規化，雜湊改變就失效，要重新核准。勾選狀態、換行格式、結尾換行數、`<issue>` 連結的 `href` 寫法、Linear issue 自動連結與純文字 `E-<n>` 的寫法差異（含 angle 網址、網址 percent-encoding 與 slug）、一般 Markdown 連結網址的 percent-encoding 寫法不算修改；checkbox 的新增、刪除或文字修改、`<issue>` 連結的 `id` 或內文改變、Linear issue 連結的單號或連結文字改變，以及一般 Markdown 連結換了網址（含 slug）或文字都算。
 
-第 4 步是 2026-12-14（E-567）加的，第 5 步是 2026-12-09（E-522）加的。`verify` 另外接受沒有第 4 步（上一版）與同時沒有第 4、5 步（2026-12-09 前 legacy）算出的舊雜湊，所以之前建立的憑證不必重建：舊雜湊不把純文字 `E-<n>` 與自動連結視為相同，legacy 還多看連結網址編碼；相符就代表描述在當時的規則下沒有改。`create` 一律寫新雜湊。
+第 4 步是 2026-12-14（E-567）加的，第 5 步是 2026-12-09（E-522）加的。`verify` 以目前描述算出新雜湊，另外也接受上一版（沒有第 4 步）與 2026-12-09 前 legacy（同時沒有第 4、5 步）的舊雜湊。舊憑證建立時是純文字 `E-<n>`、後來 Linear 把該行轉成連結，新雜湊會等於當時以純文字算出的舊雜湊，仍會通過；舊憑證建立時描述已含 Linear issue 連結、之後未再改動，目前描述用舊規則也算出原雜湊，同樣通過。舊雜湊不把純文字 `E-<n>` 與自動連結視為相同，legacy 還多看連結網址編碼；若核准後 Linear 對一份原本已含 Linear issue 連結的描述再改動另一個純文字 `E-<n>`，新舊雜湊都無法吸收，`verify` 仍會失敗，須由審計員依原核准留言重建憑證。`create` 一律寫新雜湊。
 
 ### 驗證時點與撤回
 
