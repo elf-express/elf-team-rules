@@ -536,7 +536,16 @@ const cases = [
       ['inline code', '執行 `echo "E-544"` 完成\n'],
       ['雙反引號 inline code', '執行 ``echo "E-544"`` 完成\n'],
       ['跨行 inline code', '執行 `echo\nE-544` 完成\n'],
+      ['跨行 inline code（縮排續行）', '執行 `echo\n    E-544` 完成\n'],
+      ['跨行 inline code（有序 2. 續行）', '執行 `echo\n2. E-544` 完成\n'],
       ['清單列的 inline code', '- [ ] 步驟 1：執行 `echo "E-544"` 完\n'],
+      ['blockquote fenced code', '> ```bash\n> echo "E-544"\n> ```\n'],
+      ['blockquote tilde fence', '> ~~~\n> echo "E-544"\n> ~~~\n'],
+      ['blockquote indented code', '>     echo "E-544"\n'],
+      ['HTML 區塊 div', '<div>\necho "E-544"\n</div>\n'],
+      ['HTML 區塊 table', '<table><td>echo "E-544"</td></table>\n'],
+      ['HTML 區塊 details', '<details>\necho "E-544"\n</details>\n'],
+      ['HTML 完整標籤區塊', '<my-widget>\necho "E-544"\n</my-widget>\n'],
       ['HTML 註解', '前文 <!-- E-544 --> 完\n'],
       ['HTML 註解（--!>）', '前文 <!-- E-544 --!> 完\n'],
     ];
@@ -599,6 +608,27 @@ const cases = [
     const codeLinked = '見 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87) 說明\n\n```bash\necho "[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)"\n```\n';
     assert.strictEqual(approval.hashDescription(proseLinked), approval.hashDescription(base));
     assert.notStrictEqual(approval.hashDescription(codeLinked), approval.hashDescription(base));
+    // blockquote 的散文連結仍等價，但 blockquote 內的 code 原樣保留。
+    const bqBase = '> 見 E-544 說明\n>\n> ```bash\n> echo "E-544"\n> ```\n';
+    const bqProse = '> 見 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87) 說明\n>\n> ```bash\n> echo "E-544"\n> ```\n';
+    const bqCode = '> 見 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87) 說明\n>\n> ```bash\n> echo "[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)"\n> ```\n';
+    assert.strictEqual(approval.hashDescription(bqProse), approval.hashDescription(bqBase));
+    assert.notStrictEqual(approval.hashDescription(bqCode), approval.hashDescription(bqBase));
+  }],
+  ['4.20 關閉 fence 縮排超過 3 欄不算關閉；更深的 fence 行仍留在 code 內', () => {
+    const base = '```markdown\n    ```\necho "E-544"\n```\n';
+    const changed = '```markdown\n    ```\necho "[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)"\n```\n';
+    assert.notStrictEqual(approval.hashDescription(changed), approval.hashDescription(base));
+    assert.ok(approval.normalizeDescription(changed).includes('[E-544]('));
+  }],
+  ['4.21 段落續行（縮排 4 欄、清單續行、非從 1 開始的有序清單）仍算散文，Linear 連結與網址編碼等價成立', () => {
+    const variants = [
+      ['第一行\n    E-544\n', '第一行\n    [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87)\n'],
+      ['- [ ] 步驟\n      E-544\n', '- [ ] 步驟\n      [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87)\n'],
+      ['第一行\n2. E-544\n', '第一行\n2. [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87)\n'],
+      ['第一行\n    [x](https://x/中文)\n', '第一行\n    [x](https://x/%E4%B8%AD%E6%96%87)\n'],
+    ];
+    for (const [a, b] of variants) assert.strictEqual(approval.hashDescription(a), approval.hashDescription(b), b);
   }],
   ['5.1 沒有留言 -> 不通過', () => {
     const r = approval.findApproval([]);

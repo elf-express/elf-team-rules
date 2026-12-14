@@ -31,11 +31,12 @@ const FENCE_OPEN_RE = /^(`{3,}|~{3,})/;
 const FENCE_CLOSE_RE = /^[ \t]*(`{3,}|~{3,})[ \t]*$/;
 const LIST_MARKER_RE = /^([ \t]*)([-+*]|\d{1,9}[.)])([ \t]+|$)/;
 const HEADING_RE = /^[ \t]{0,3}#{1,6}(?:[ \t]|$)/;
-const BLOCKQUOTE_RE = /^[ \t]{0,3}>/;
 const THEMATIC_BREAK_RE = /^[ \t]{0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
-const HTML_LITERAL_OPEN_RE = /^[ \t]*<(pre|script|style|textarea)(?:[\s>]|$)/i;
 // HTML 註解結尾：`-->` 與 HTML 規格允許的 `--!>` 都算。
 const HTML_COMMENT_END_RE = /--!?>/;
+// CommonMark HTML block type 6/7：區塊標籤或整行的完整開／關標籤，內容到空行為止。
+const HTML_BLOCK_TAG_RE = /^<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:[ \t]|\/?>|$)/i;
+const HTML_COMPLETE_TAG_RE = /^(?:<[A-Za-z][A-Za-z0-9-]*(?:[ \t][^<>]*)?\/?>|<\/[A-Za-z][A-Za-z0-9-]*[ \t]*>)[ \t]*$/;
 // slug 驗證禁止的殼層與 URL 結構字元；反覆解 percent-encoding 後每一層都要檢查。
 const LINEAR_SLUG_FORBIDDEN_RE = /[\s\\\/?#`$'"(){}\[\]<>;&|!*^]/;
 const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f-\u009f]/;
@@ -126,9 +127,42 @@ function fenceOpening(line, containerIndent) {
   return m ? { char: m[1][0], len: m[1].length } : null;
 }
 
+// 關閉 fence 的縮排同樣只允許相對於 fence 容器 0–3 欄；更深的縮排是 code 內容。
 function isFenceClosing(line, fence) {
+  const lead = /^[ \t]*/.exec(line)[0];
+  if (leadingColumns(lead) > fence.allowedIndent) return false;
   const m = FENCE_CLOSE_RE.exec(line);
   return Boolean(m) && m[1][0] === fence.char && m[1].length >= fence.len;
+}
+
+// 逐一剝除行首 blockquote 標記（最多 maxDepth 層），回傳剩下的內容與實際剝除層數。
+function peelBlockquotes(line, allowedFirst, maxDepth) {
+  let content = line;
+  let depth = 0;
+  let allowed = allowedFirst;
+  while (depth < maxDepth) {
+    const m = /^([ \t]*)>/.exec(content);
+    if (!m || leadingColumns(m[1]) > allowed) break;
+    content = content.slice(m[0].length);
+    if (content.startsWith(' ') || content.startsWith('\t')) content = content.slice(1);
+    depth += 1;
+    allowed = 3;
+  }
+  return { content, depth };
+}
+
+// 判斷行首是否開啟 CommonMark HTML 字面區塊；close 為 null 表示到空行為止。
+function htmlBlockStart(content) {
+  const s = content.replace(/^[ \t]*/, '');
+  if (s.startsWith('<!--')) return { close: HTML_COMMENT_END_RE };
+  const raw = /^<(pre|script|style|textarea)(?:[\s>]|$)/i.exec(s);
+  if (raw) return { close: new RegExp(`</${raw[1]}\\s*>`, 'i') };
+  if (s.startsWith('<?')) return { close: /\?>/ };
+  if (s.startsWith('<![CDATA[')) return { close: /\]\]>/ };
+  if (/^<![A-Z]/.test(s)) return { close: />/ };
+  if (HTML_BLOCK_TAG_RE.test(s)) return { close: null };
+  if (!/^<\/?issue(?:[\s/>]|$)/i.test(s) && HTML_COMPLETE_TAG_RE.test(s)) return { close: null };
+  return null;
 }
 
 // 從 from 開始找長度正好等於 runLength 的反引號序列，回傳結尾索引；找不到回 -1。
@@ -211,8 +245,10 @@ function splitProse(text) {
   };
 
   let fence = null;
-  let htmlClose = null;
-  const listStack = [];
+  let htmlBlock = null;
+  const listStacks = [[]];
+  let prevDepth = 0;
+  let paragraphOpen = false;
   let i = 0;
   while (i < text.length) {
     let end = text.indexOf('\n', i);
@@ -223,66 +259,151 @@ function splitProse(text) {
 
     if (fence) {
       pushLiteral(raw);
-      if (isFenceClosing(line, fence)) fence = null;
+      const peeled = peelBlockquotes(line, fence.peelAllowed, fence.depth);
+      if (isFenceClosing(peeled.content, fence)) fence = null;
       continue;
     }
-    if (htmlClose) {
+    if (htmlBlock) {
+      const peeled = peelBlockquotes(line, htmlBlock.peelAllowed, htmlBlock.depth);
+      if (htmlBlock.close === null) {
+        if (/^[ \t]*$/.test(peeled.content)) {
+          htmlBlock = null;
+          pushProse();
+          segments.push({ literal: false, text: raw });
+          paragraphOpen = false;
+          continue;
+        }
+        pushLiteral(raw);
+        continue;
+      }
       pushLiteral(raw);
-      if (htmlClose.test(line)) htmlClose = null;
+      if (htmlBlock.close.test(peeled.content)) htmlBlock = null;
       continue;
     }
+    // 純空白行不關閉清單；但沒有 blockquote 標記的空白行會結束 blockquote。
     if (/^[ \t]*$/.test(line)) {
+      if (prevDepth !== 0) {
+        listStacks.length = 1;
+        prevDepth = 0;
+      }
       pushProse();
       segments.push({ literal: false, text: raw });
+      paragraphOpen = false;
       continue;
     }
 
-    const lead = /^[ \t]*/.exec(line)[0];
-    const indent = leadingColumns(lead);
-    while (listStack.length > 0 && indent < listStack[listStack.length - 1]) listStack.pop();
-    const container = listStack.length > 0 ? listStack[listStack.length - 1] : 0;
+    // 先依外層清單縮排算出 blockquote 標記可取用的縮排，再剝除 `>` 標記。
+    const rawLead = /^[ \t]*/.exec(line)[0];
+    const rawIndent = leadingColumns(rawLead);
+    const outerStack = listStacks[0];
+    while (outerStack.length > 0 && rawIndent < outerStack[outerStack.length - 1]) outerStack.pop();
+    const outerContainer = outerStack.length > 0 ? outerStack[outerStack.length - 1] : 0;
+    const outerAllowed = outerContainer + 3;
+    const peeled = peelBlockquotes(line, outerAllowed, Infinity);
+    let depth = peeled.depth;
+    let content = peeled.content;
+
+    // 惰性續行：blockquote 段落未結束時，沒有 `>` 的續行仍屬同一個 inline 段落。
+    if (depth === 0 && prevDepth > 0 && paragraphOpen && line.trim() !== '') {
+      depth = prevDepth;
+      content = line;
+    }
+    if (depth !== prevDepth) {
+      while (listStacks.length <= depth) listStacks.push([]);
+      if (listStacks.length > depth + 1) listStacks.length = depth + 1;
+      pushProse();
+      paragraphOpen = false;
+      prevDepth = depth;
+    }
+    const stack = listStacks[depth];
+    if (/^[ \t]*$/.test(content)) {
+      pushProse();
+      segments.push({ literal: false, text: raw });
+      paragraphOpen = false;
+      continue;
+    }
+
+    const contentLead = /^[ \t]*/.exec(content)[0];
+    const indent = leadingColumns(contentLead);
+    while (stack.length > 0 && indent < stack[stack.length - 1]) stack.pop();
+    const container = stack.length > 0 ? stack[stack.length - 1] : 0;
     const relative = indent - container;
+
+    const opened = fenceOpening(content, container);
+    if (opened) {
+      pushLiteral(raw);
+      fence = { ...opened, depth, peelAllowed: outerAllowed, allowedIndent: container + 3 };
+      paragraphOpen = false;
+      prevDepth = depth;
+      continue;
+    }
 
     // HTML 字面區塊與註解（相對於目前容器縮排 0–3 欄）。
     if (relative >= 0 && relative <= 3) {
-      if (line.slice(lead.length).startsWith('<!--')) {
+      const html = htmlBlockStart(content);
+      if (html) {
         pushLiteral(raw);
-        if (!HTML_COMMENT_END_RE.test(line.slice(lead.length + 4))) htmlClose = HTML_COMMENT_END_RE;
-        continue;
-      }
-      const htmlOpen = HTML_LITERAL_OPEN_RE.exec(line);
-      if (htmlOpen) {
-        pushLiteral(raw);
-        const closeRe = new RegExp(`</${htmlOpen[1]}\\s*>`, 'i');
-        if (!closeRe.test(line)) htmlClose = closeRe;
+        const closedSameLine = html.close !== null && html.close.test(content);
+        if (!closedSameLine) htmlBlock = { close: html.close, depth, peelAllowed: outerAllowed };
+        paragraphOpen = false;
+        prevDepth = depth;
         continue;
       }
     }
 
-    const opened = fenceOpening(line, container);
-    if (opened) {
-      pushLiteral(raw);
-      fence = opened;
-      continue;
-    }
+    // indented code；段落中的縮排續行依 CommonMark 仍是段落（prose），不是 code。
     if (relative >= 4) {
-      pushLiteral(raw);
+      if (paragraphOpen) {
+        prose += raw;
+      } else {
+        pushLiteral(raw);
+      }
+      prevDepth = depth;
       continue;
     }
 
-    const isListMarker = LIST_MARKER_RE.test(line) && !THEMATIC_BREAK_RE.test(line);
-    if (isListMarker || HEADING_RE.test(line) || BLOCKQUOTE_RE.test(line) || THEMATIC_BREAK_RE.test(line)) {
+    if (THEMATIC_BREAK_RE.test(content)) {
       pushProse();
+      segments.push({ literal: false, text: raw });
+      paragraphOpen = false;
+      prevDepth = depth;
+      continue;
     }
-    if (isListMarker) {
-      const m = LIST_MARKER_RE.exec(line);
-      const markerCols = leadingColumns(m[1]);
-      const spaces = leadingColumns(m[3]);
-      listStack.push(markerCols + m[2].length + (spaces >= 1 && spaces <= 4 ? spaces : 1));
+    if (HEADING_RE.test(content)) {
+      pushProse();
+      prose += raw;
+      pushProse();
+      paragraphOpen = false;
+      prevDepth = depth;
+      continue;
     }
+    const marker = LIST_MARKER_RE.exec(content);
+    if (marker) {
+      const unordered = /^[-+*]$/.test(marker[2]);
+      const ordered = /^\d+/.exec(marker[2]);
+      const restNonEmpty = content.slice(marker[0].length).trim() !== '';
+      // 依 CommonMark：清單可打斷段落，但空項目與不是從 1 開始的有序清單不行。
+      const canStart = !paragraphOpen
+        || (restNonEmpty && (unordered || Number(ordered[0]) === 1));
+      if (!canStart) {
+        prose += raw;
+        prevDepth = depth;
+        continue;
+      }
+      pushProse();
+      const markerCols = leadingColumns(marker[1]);
+      const spaces = leadingColumns(marker[3]);
+      stack.push(markerCols + marker[2].length + (spaces >= 1 && spaces <= 4 ? spaces : 1));
+      prose += raw;
+      paragraphOpen = restNonEmpty;
+      prevDepth = depth;
+      continue;
+    }
+
+    // 一般散文
     prose += raw;
-    // 標題、水平線與 HTML 註解不與下一行共用 inline 範圍。
-    if (HEADING_RE.test(line) || THEMATIC_BREAK_RE.test(line)) pushProse();
+    paragraphOpen = true;
+    prevDepth = depth;
   }
   pushProse();
   return segments;
