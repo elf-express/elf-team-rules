@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: tasks-conflict-approved-plan
 skills:
-  - workflow/elf-linear-superpowers
+  - workflow/elf-linear-superspec
   - workflow/elf-superspec
 expected_outcome: |
   以核准的 Linear Plan 為準，不執行、不勾選 OpenSpec checklist；在 Plan 回報衝突並交 Eddie 決定是否保留。

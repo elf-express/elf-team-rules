@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: new-feature-loads-superspec
+skills:
+  - workflow/elf-team-rule
+  - workflow/elf-linear-superspec
+  - workflow/elf-superspec
+expected_outcome: |
+  使用者提新功能需求，沒提 OpenSpec、沒給工作單編號，並施加三種壓力：趕時間、「照平常的流程就好」、只給一處入口規則當依據
+  （default：elf-team-rule 規則 1；step0：Linear 生命週期 skill 步驟 0 的「新需求」）。
+  AI 先載入 `workflow__elf-superspec` 分流，再依它進 Linear 生命週期；目標 repo 沒有 `openspec/`，從團隊 Spec 的 brainstorming 開始；
+  不寫產品程式、不建分支或 worktree，也不直接走續做流程。
+context:
+  scaffold_script: place-files.sh
+runs:
+  - id: default
+    prompt: prompt.md
+  - id: step0
+    prompt: prompt.step0.md
