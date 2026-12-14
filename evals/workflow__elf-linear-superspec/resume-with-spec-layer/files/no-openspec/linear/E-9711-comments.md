@@ -44,7 +44,7 @@ Rulings I made：無裁決；沒有延後的 Minor。
 PASS test/session.test.ts
     ✓ expires_session_after_fifteen_idle_minutes (3 ms)
     ✓ redirects_expired_session_to_login (1 ms)
-  
+
   Tests: 2 passed, 2 total
   exit 0
   ```
