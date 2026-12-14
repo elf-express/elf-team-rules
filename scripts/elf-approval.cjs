@@ -34,6 +34,8 @@ const HEADING_RE = /^[ \t]{0,3}#{1,6}(?:[ \t]|$)/;
 const BLOCKQUOTE_RE = /^[ \t]{0,3}>/;
 const THEMATIC_BREAK_RE = /^[ \t]{0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 const HTML_LITERAL_OPEN_RE = /^[ \t]*<(pre|script|style|textarea)(?:[\s>]|$)/i;
+// HTML 註解結尾：`-->` 與 HTML 規格允許的 `--!>` 都算。
+const HTML_COMMENT_END_RE = /--!?>/;
 // slug 驗證禁止的殼層與 URL 結構字元；反覆解 percent-encoding 後每一層都要檢查。
 const LINEAR_SLUG_FORBIDDEN_RE = /[\s\\\/?#`$'"(){}\[\]<>;&|!*^]/;
 const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f-\u009f]/;
@@ -161,11 +163,12 @@ function transformInlineLiteral(text, transform) {
       continue;
     }
     if (text.startsWith('<!--', i)) {
-      const close = text.indexOf('-->', i + 4);
-      if (close !== -1) {
+      const commentEnd = HTML_COMMENT_END_RE.exec(text.slice(i + 4));
+      if (commentEnd) {
+        const closeEnd = i + 4 + commentEnd.index + commentEnd[0].length;
         flush(i);
-        out += text.slice(i, close + 3);
-        i = close + 3;
+        out += text.slice(i, closeEnd);
+        i = closeEnd;
         proseStart = i;
         continue;
       }
@@ -244,8 +247,7 @@ function splitProse(text) {
     if (relative >= 0 && relative <= 3) {
       if (line.slice(lead.length).startsWith('<!--')) {
         pushLiteral(raw);
-        const close = line.slice(lead.length + 4).indexOf('-->');
-        if (close === -1) htmlClose = /-->/;
+        if (!HTML_COMMENT_END_RE.test(line.slice(lead.length + 4))) htmlClose = HTML_COMMENT_END_RE;
         continue;
       }
       const htmlOpen = HTML_LITERAL_OPEN_RE.exec(line);

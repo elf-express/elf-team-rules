@@ -538,6 +538,7 @@ const cases = [
       ['跨行 inline code', '執行 `echo\nE-544` 完成\n'],
       ['清單列的 inline code', '- [ ] 步驟 1：執行 `echo "E-544"` 完\n'],
       ['HTML 註解', '前文 <!-- E-544 --> 完\n'],
+      ['HTML 註解（--!>）', '前文 <!-- E-544 --!> 完\n'],
     ];
     for (const [name, base] of contexts) {
       for (const replacement of [link, shellSlug]) {
