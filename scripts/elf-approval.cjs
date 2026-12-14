@@ -281,6 +281,8 @@ function splitProse(text) {
   const listStacks = [[]];
   let prevDepth = 0;
   let paragraphOpen = false;
+  let paragraphContainer = 0;
+  let paragraphDepth = 0;
   let i = 0;
   while (i < text.length) {
     let end = text.indexOf('\n', i);
@@ -347,12 +349,14 @@ function splitProse(text) {
     let depth = peeled.depth;
     let content = peeled.content;
     let startColumn = peeled.startColumn;
+    let lazyContinuation = false;
 
     // 惰性續行：blockquote 段落未結束時，沒有 `>` 的續行仍屬同一個 inline 段落。
     if (depth === 0 && prevDepth > 0 && paragraphOpen && line.trim() !== '') {
       depth = prevDepth;
       content = line;
       startColumn = 0;
+      lazyContinuation = true;
     }
     if (depth !== prevDepth) {
       while (listStacks.length <= depth) listStacks.push([]);
@@ -408,8 +412,11 @@ function splitProse(text) {
       continue;
     }
 
-    // Setext 標題底線（=== 或 ---）結束段落，後續縮排行才算 indented code。
-    if (paragraphOpen && SETEXT_HEADING_RE.test(content)) {
+    // Setext 標題底線（=== 或 ---）只在同一容器內的段落才成立；惰性續行（blockquote／清單）
+    // 不是標題底線，否則會把跨行的 inline code span 切開。
+    const lazySetext = lazyContinuation
+      || (paragraphOpen && depth === paragraphDepth && indent < paragraphContainer);
+    if (paragraphOpen && !lazySetext && SETEXT_HEADING_RE.test(content)) {
       prose += raw;
       pushProse();
       paragraphOpen = false;
@@ -448,14 +455,23 @@ function splitProse(text) {
       const markerCols = leadingColumnsFrom(marker[1], startColumn);
       const afterMarker = startColumn + markerCols + marker[2].length;
       const spaces = advanceColumns(marker[3], afterMarker) - afterMarker;
-      stack.push(markerCols + marker[2].length + (spaces >= 1 && spaces <= 4 ? spaces : 1));
+      const contentCol = markerCols + marker[2].length + (spaces >= 1 && spaces <= 4 ? spaces : 1);
+      stack.push(contentCol);
       prose += raw;
       paragraphOpen = restNonEmpty;
+      if (restNonEmpty) {
+        paragraphContainer = contentCol;
+        paragraphDepth = depth;
+      }
       prevDepth = depth;
       continue;
     }
 
     // 一般散文
+    if (!paragraphOpen) {
+      paragraphContainer = container;
+      paragraphDepth = depth;
+    }
     prose += raw;
     paragraphOpen = true;
     prevDepth = depth;

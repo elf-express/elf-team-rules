@@ -547,6 +547,8 @@ const cases = [
       ['跨行 inline code', '執行 `echo\nE-544` 完成\n'],
       ['跨行 inline code（縮排續行）', '執行 `echo\n    E-544` 完成\n'],
       ['跨行 inline code（有序 2. 續行）', '執行 `echo\n2. E-544` 完成\n'],
+      ['blockquote 惰性續行跨行 inline code（===）', '> 執行 `echo E-544\n===\n更多` 完成\n'],
+      ['清單惰性續行跨行 inline code（===）', '- item `echo E-544\n===\n更多` 完成\n'],
       ['清單列的 inline code', '- [ ] 步驟 1：執行 `echo "E-544"` 完\n'],
       ['blockquote fenced code', '> ```bash\n> echo "E-544"\n> ```\n'],
       ['blockquote tilde fence', '> ~~~\n> echo "E-544"\n> ~~~\n'],
@@ -1066,8 +1068,8 @@ const cases = [
   }],
   ['6.5g 驗證：Setext 標題後緊接的縮排 code 改成 Linear 連結 -> 雜湊不符、stop', () => {
     for (const underline of ['===', '---']) {
-      const base = PLAN_DESC + `Heading\n${underline}\n    echo "E-544"\n`;
-      const modified = PLAN_DESC + `Heading\n${underline}\n    echo "[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)"\n`;
+      const base = PLAN_DESC + `\nHeading\n${underline}\n    echo "E-544"\n`;
+      const modified = PLAN_DESC + `\nHeading\n${underline}\n    echo "[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)"\n`;
       const dir = mkApprovalsDir();
       const created = approval.createCredential(planInput({ description: base }), { plan: 'E-399', approvalsDir: dir });
       assert.strictEqual(created.ok, true, created.reason);
@@ -1088,9 +1090,26 @@ const cases = [
       const modified = base.replace('E-544', '[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)');
       assert.notStrictEqual(modified, base, name);
       const dir = mkApprovalsDir();
-      const created = approval.createCredential(planInput({ description: PLAN_DESC + base }), { plan: 'E-399', approvalsDir: dir });
+      const created = approval.createCredential(planInput({ description: PLAN_DESC + '\n' + base }), { plan: 'E-399', approvalsDir: dir });
       assert.strictEqual(created.ok, true, created.reason);
-      const r = approval.verifyCredential(planInput({ description: PLAN_DESC + modified }), { plan: 'E-399', approvalsDir: dir });
+      const r = approval.verifyCredential(planInput({ description: PLAN_DESC + '\n' + modified }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(r.ok, false, name);
+      assert.strictEqual(r.action, 'stop', name);
+      assert.match(r.reason, /雜湊不符/, name);
+    }
+  }],
+  ['6.5i 驗證：blockquote／清單惰性續行的跨行 inline code 在 === 行後仍保留，改成 Linear 連結 -> stop', () => {
+    const cases = [
+      ['blockquote 惰性續行', '> 執行 `echo E-544\n===\n更多` 完成\n'],
+      ['清單惰性續行', '- item `echo E-544\n===\n更多` 完成\n'],
+    ];
+    for (const [name, base] of cases) {
+      const modified = base.replace('E-544', '[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)');
+      assert.notStrictEqual(approval.hashDescription(modified), approval.hashDescription(base), name);
+      const dir = mkApprovalsDir();
+      const created = approval.createCredential(planInput({ description: PLAN_DESC + '\n' + base }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(created.ok, true, created.reason);
+      const r = approval.verifyCredential(planInput({ description: PLAN_DESC + '\n' + modified }), { plan: 'E-399', approvalsDir: dir });
       assert.strictEqual(r.ok, false, name);
       assert.strictEqual(r.action, 'stop', name);
       assert.match(r.reason, /雜湊不符/, name);
