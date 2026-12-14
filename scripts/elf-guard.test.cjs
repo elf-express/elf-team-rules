@@ -522,6 +522,83 @@ const cases = [
       assert.ok(approval.normalizeDescription(text).includes('[E-544]('), text);
     }
   }],
+  ['4.16 程式碼字面值（fenced／tilde fence／indented／inline／多行 inline）保留原樣：插入 Linear 連結或殼層字元會改變雜湊', () => {
+    const link = '[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)';
+    const shellSlug = '[E-544](https://linear.app/elf-express/issue/E-544/`id`)';
+    const contexts = [
+      ['fenced（清單內）', '- [ ] 步驟 1：執行\n  ```bash\n  echo "E-544"\n  ```\n'],
+      ['fenced（文件開頭）', '```bash\necho "E-544"\n```\n'],
+      ['四個反引號 fence', '````\necho "E-544"\n````\n'],
+      ['tilde fence', '- [ ] 步驟 1：\n~~~\necho "E-544"\n~~~\n'],
+      ['indented code', '前文\n\n    echo "E-544"\n'],
+      ['tab indented code', '前文\n\n\techo "E-544"\n'],
+      ['indented code（清單內）', '- [ ] 步驟 1：\n\n      echo "E-544"\n'],
+      ['inline code', '執行 `echo "E-544"` 完成\n'],
+      ['雙反引號 inline code', '執行 ``echo "E-544"`` 完成\n'],
+      ['跨行 inline code', '執行 `echo\nE-544` 完成\n'],
+      ['清單列的 inline code', '- [ ] 步驟 1：執行 `echo "E-544"` 完\n'],
+      ['HTML 註解', '前文 <!-- E-544 --> 完\n'],
+    ];
+    for (const [name, base] of contexts) {
+      for (const replacement of [link, shellSlug]) {
+        const changed = base.replaceAll('E-544', replacement);
+        assert.notStrictEqual(approval.hashDescription(changed), approval.hashDescription(base), `${name}：${replacement}`);
+        assert.ok(approval.normalizeDescription(changed).includes('[E-544]('), `${name} 應逐字保留`);
+      }
+    }
+    // 未成對的反引號不是 code span，散文中的 Linear 連結仍等價於純文字。
+    const stray = '見 ` 與 [E-544](https://linear.app/elf-express/issue/E-544/slug)\n';
+    assert.strictEqual(approval.hashDescription(stray), approval.hashDescription('見 ` 與 E-544\n'));
+  }],
+  ['4.17 程式碼內的 Markdown 連結網址 percent-encoding 不被解碼；散文連結仍視為相同', () => {
+    const pairs = [
+      ['fenced', '```\ncurl https://x/中文\n```\n', '```\ncurl https://x/%E4%B8%AD%E6%96%87\n```\n'],
+      ['tilde fence', '~~~\n[c](https://x/中文)\n~~~\n', '~~~\n[c](https://x/%E4%B8%AD%E6%96%87)\n~~~\n'],
+      ['indented code', '前文\n\n    [c](https://x/中文)\n', '前文\n\n    [c](https://x/%E4%B8%AD%E6%96%87)\n'],
+      ['inline code', '執行 `[c](https://x/中文)` 完\n', '執行 `[c](https://x/%E4%B8%AD%E6%96%87)` 完\n'],
+    ];
+    for (const [name, plain, encoded] of pairs) {
+      assert.notStrictEqual(approval.hashDescription(plain), approval.hashDescription(encoded), name);
+      assert.ok(approval.normalizeDescription(encoded).includes('%E4%B8%AD%E6%96%87'), name);
+    }
+    assert.strictEqual(
+      approval.hashDescription('見 [x](https://x/中文)\n'),
+      approval.hashDescription('見 [x](https://x/%E4%B8%AD%E6%96%87)\n'),
+    );
+  }],
+  ['4.18 Linear issue 連結的 slug 拒絕殼層與控制字元；真實中文／percent-encoding slug 仍接受', () => {
+    const plain = approval.hashDescription('見 E-544\n');
+    const dangerous = [
+      '`id`', '$HOME', '$(id)', '${HOME}', ';id', '&id', '|id', '`',
+      '%60id%60', '%24HOME', '%28id%29', '%3Bid', '%20', '%09', '%2F..%2F', '..',
+      '%2560id%2560', '%2524HOME',
+    ];
+    for (const slug of dangerous) {
+      const text = `見 [E-544](https://linear.app/elf-express/issue/E-544/${slug})\n`;
+      assert.notStrictEqual(approval.hashDescription(text), plain, slug);
+      assert.ok(approval.normalizeDescription(text).includes('[E-544]('), `不應正規化：${slug}`);
+    }
+    const valid = [
+      'plan-中文',
+      'plan-%E4%B8%AD%E6%96%87',
+      'plan-%e4%b8%ad%e6%96%87',
+      'plan-nginxwebui-vue-遷移-18匯出匯入操作日誌日誌列表sso-與共用yuan件',
+      'plan-nginxwebui-vue-%E9%81%B7%E7%A7%BB-18%E5%8C%AF%E5%87%BA%E5%8C%AF%E5%85%A5-%E6%93%8D%E4%BD%9C%E6%97%A5%E8%AA%8C',
+      'plan-v1.2_中文',
+    ];
+    for (const slug of valid) {
+      const text = `見 [E-544](https://linear.app/elf-express/issue/E-544/${slug})\n`;
+      assert.strictEqual(approval.hashDescription(text), plain, slug);
+      assert.strictEqual(approval.normalizeDescription(text), '見 E-544\n', slug);
+    }
+  }],
+  ['4.19 同一份描述：散文中的 Linear 連結等價仍成立，但同一連結放進 code 就改變雜湊', () => {
+    const base = '見 E-544 說明\n\n```bash\necho "E-544"\n```\n';
+    const proseLinked = '見 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87) 說明\n\n```bash\necho "E-544"\n```\n';
+    const codeLinked = '見 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87) 說明\n\n```bash\necho "[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)"\n```\n';
+    assert.strictEqual(approval.hashDescription(proseLinked), approval.hashDescription(base));
+    assert.notStrictEqual(approval.hashDescription(codeLinked), approval.hashDescription(base));
+  }],
   ['5.1 沒有留言 -> 不通過', () => {
     const r = approval.findApproval([]);
     assert.strictEqual(r.ok, false);
@@ -850,6 +927,50 @@ const cases = [
       const r = approval.verifyCredential(planInput({ description: text }), { plan: 'E-399', approvalsDir: dir });
       assert.strictEqual(r.ok, false, text);
       assert.strictEqual(r.action, 'stop');
+    }
+  }],
+  ['6.5e 驗證：核准後在 fenced／inline code 命令插入 Linear 連結或殼層替換 -> 雜湊不符、stop；舊雜湊只認未改的描述', () => {
+    const base = PLAN_DESC
+      + '- [ ] 步驟 2：執行\n  ```bash\n  echo "E-544"\n  ```\n'
+      + '- [ ] 步驟 3：`echo E-546`\n\n'
+      + '見 E-544 與 [E-546](https://linear.app/elf-express/issue/E-546/plan-%E4%B8%AD%E6%96%87) 說明\n';
+    const dir = mkApprovalsDir();
+    const created = approval.createCredential(planInput({ description: base }), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(created.ok, true, created.reason);
+    const variants = [
+      ['fenced 連結', base.replace('echo "E-544"', 'echo "[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)"')],
+      ['fenced 連結（slug 帶反引號）', base.replace('echo "E-544"', 'echo "[E-544](https://linear.app/elf-express/issue/E-544/`id`)"')],
+      ['inline 連結', base.replace('`echo E-546`', '`echo [E-546](https://linear.app/elf-express/issue/E-546/plan-slug)`')],
+      ['inline 連結（slug 帶 $）', base.replace('`echo E-546`', '`echo [E-546](https://linear.app/elf-express/issue/E-546/$HOME)`')],
+      ['inline 殼層替換', base.replace('`echo E-546`', '`echo $(id) # E-546`')],
+    ];
+    for (const [name, description] of variants) {
+      assert.notStrictEqual(description, base, name);
+      const r = approval.verifyCredential(planInput({ description }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(r.ok, false, name);
+      assert.strictEqual(r.action, 'stop', name);
+      assert.match(r.reason, /雜湊不符/, name);
+    }
+    // 勾選 checkbox、散文純文字 E-<n> 被 Linear 轉成自動連結，仍不影響雜湊。
+    const checked = base.replaceAll('- [ ] 步驟', '- [x] 步驟');
+    assert.strictEqual(approval.verifyCredential(planInput({ description: checked }), { plan: 'E-399', approvalsDir: dir }).ok, true);
+    const proseLinked = base.replace(
+      '見 E-544 與',
+      '見 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87) 與',
+    );
+    assert.strictEqual(approval.verifyCredential(planInput({ description: proseLinked }), { plan: 'E-399', approvalsDir: dir }).ok, true);
+    // 舊版（E-522 與 legacy）雜湊仍通過未改的描述，但不能吸收 code 內的連結改動。
+    const file = path.join(dir, 'E-399.yaml');
+    const current = fs.readFileSync(file, 'utf8');
+    for (const oldHash of [approval.previousHashDescription(base), approval.legacyHashDescription(base)]) {
+      assert.notStrictEqual(oldHash, approval.hashDescription(base));
+      fs.writeFileSync(file, current.replace(/sha256:[0-9a-f]{64}/, oldHash));
+      assert.strictEqual(approval.verifyCredential(planInput({ description: base }), { plan: 'E-399', approvalsDir: dir }).ok, true);
+      for (const [name, description] of variants) {
+        const r = approval.verifyCredential(planInput({ description }), { plan: 'E-399', approvalsDir: dir });
+        assert.strictEqual(r.ok, false, `${name}（舊雜湊 ${oldHash}）`);
+        assert.strictEqual(r.action, 'stop', name);
+      }
     }
   }],
   ['6.6 驗證：撤回、留言消失 -> revoke；有 v2 核准 -> recreate', () => {

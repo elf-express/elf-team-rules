@@ -26,6 +26,17 @@ const MD_LINK_URL_RE = /\]\((<?)(https?:\/\/[^)\s<>]+)(>?)\)/g;
 // Linear 自動產生的 issue 連結：`[E-<n>](https://linear.app/elf-express/issue/E-<n>/…)` 或 `](<https://…>)`。
 // 只認 https 的 elf-express issue 連結；圖片語法 `![…]` 與跳脫的 `\[…]` 不是自動連結，目標網址交給 isLinearIssueUrl 驗證。
 const LINEAR_ISSUE_LINK_RE = /(?<![!\\])\[(E-\d+)\]\((<?)(https:\/\/linear\.app\/[^)\s<>]+)(>?)\)/g;
+// 區塊層級的字面上下文（fenced code、indented code、HTML 字面區塊）與 inline code span。
+const FENCE_OPEN_RE = /^(`{3,}|~{3,})/;
+const FENCE_CLOSE_RE = /^[ \t]*(`{3,}|~{3,})[ \t]*$/;
+const LIST_MARKER_RE = /^([ \t]*)([-+*]|\d{1,9}[.)])([ \t]+|$)/;
+const HEADING_RE = /^[ \t]{0,3}#{1,6}(?:[ \t]|$)/;
+const BLOCKQUOTE_RE = /^[ \t]{0,3}>/;
+const THEMATIC_BREAK_RE = /^[ \t]{0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
+const HTML_LITERAL_OPEN_RE = /^[ \t]*<(pre|script|style|textarea)(?:[\s>]|$)/i;
+// slug 驗證禁止的殼層與 URL 結構字元；反覆解 percent-encoding 後每一層都要檢查。
+const LINEAR_SLUG_FORBIDDEN_RE = /[\s\\\/?#`$'"(){}\[\]<>;&|!*^]/;
+const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f-\u009f]/;
 const MODIFIED_RE = /^計畫已修改 v(\d+)/;
 const REVOKED_RE = /^核准撤回/;
 const APPROVED_RE = /^計畫已核准(?: v(\d+))?（(\d{4}-\d{2}-\d{2})，審計員：([^）\n]+)）/;
@@ -48,14 +59,15 @@ function decodeUrl(url) {
   }
 }
 
-// slug 只允許單一路徑段；反覆解 percent-encoding 後不得含路徑分隔、query／fragment、控制字元，
-// 也不得是 dot-segment（避免雙重編碼的 `%252e%252e` 之類在伺服器解碼後變成 `..`）。
+// slug 只允許單一路徑段；反覆解 percent-encoding 後不得含路徑分隔、query／fragment、控制字元、
+// 殼層替換字元（反引號、`$`、`;`、括號等），也不得是 dot-segment（避免雙重編碼的 `%252e%252e`
+// 之類在伺服器解碼後變成 `..`）。中文與 percent-encoding slug 仍照常接受。
 function isValidLinearIssueSlug(slug) {
   if (slug === '') return true;
   let decoded = slug;
   for (let i = 0; i < 3; i += 1) {
     if (decoded === '.' || decoded === '..') return false;
-    if (/[\s\\/?#\u0000-\u001f\u007f]/.test(decoded)) return false;
+    if (LINEAR_SLUG_FORBIDDEN_RE.test(decoded) || CONTROL_CHAR_RE.test(decoded)) return false;
     if (!decoded.includes('%')) return true;
     let next;
     try {
@@ -97,14 +109,203 @@ function normalizeLinearIssueLinks(text) {
   });
 }
 
-// 正規化 Plan 描述（E-397 第 18 點；E-522、E-567）：換行統一為 LF；圍欄外行首的已勾 checkbox 改回未勾；
-// <issue> 連結標籤只保留 id 屬性；Linear issue 自動連結正規化成純文字 E-<n>；Markdown 連結網址的
-// percent-encoding 解回原字元；結尾恰好一個 LF。
+// 把 tab 對齊 4 欄，回傳行首縮排的欄數。
+function leadingColumns(ws) {
+  let cols = 0;
+  for (const ch of ws) cols = ch === '\t' ? cols + 4 - (cols % 4) : cols + 1;
+  return cols;
+}
+
+// 判斷是否為 fenced code 的開啟行；只接受相對於目前清單容器縮排 0–3 欄的 fence。
+function fenceOpening(line, containerIndent) {
+  const lead = /^[ \t]*/.exec(line)[0];
+  if (leadingColumns(lead) > containerIndent + 3) return null;
+  const m = FENCE_OPEN_RE.exec(line.slice(lead.length));
+  return m ? { char: m[1][0], len: m[1].length } : null;
+}
+
+function isFenceClosing(line, fence) {
+  const m = FENCE_CLOSE_RE.exec(line);
+  return Boolean(m) && m[1][0] === fence.char && m[1].length >= fence.len;
+}
+
+// 從 from 開始找長度正好等於 runLength 的反引號序列，回傳結尾索引；找不到回 -1。
+function findCodeSpanEnd(text, from, runLength) {
+  let j = from;
+  while (j < text.length) {
+    if (text[j] !== '`') {
+      j += 1;
+      continue;
+    }
+    let k = j;
+    while (k < text.length && text[k] === '`') k += 1;
+    if (k - j === runLength) return k;
+    j = k;
+  }
+  return -1;
+}
+
+// 在散文片段中切出 inline code span 與 HTML 註解，其他部分交給 transform；
+// 沒有成對結尾的反引號照 CommonMark 只是一般文字，不形成 code span。
+function transformInlineLiteral(text, transform) {
+  let out = '';
+  let proseStart = 0;
+  let i = 0;
+  const flush = (end) => {
+    if (end > proseStart) out += transform(text.slice(proseStart, end));
+  };
+  while (i < text.length) {
+    if (text[i] === '\\' && i + 1 < text.length && /[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/.test(text[i + 1])) {
+      // CommonMark 反斜線跳脫 ASCII 標點；被跳脫的反引號不開啟 code span。
+      i += 2;
+      continue;
+    }
+    if (text.startsWith('<!--', i)) {
+      const close = text.indexOf('-->', i + 4);
+      if (close !== -1) {
+        flush(i);
+        out += text.slice(i, close + 3);
+        i = close + 3;
+        proseStart = i;
+        continue;
+      }
+    }
+    if (text[i] === '`') {
+      let runEnd = i;
+      while (runEnd < text.length && text[runEnd] === '`') runEnd += 1;
+      const closing = findCodeSpanEnd(text, runEnd, runEnd - i);
+      if (closing !== -1) {
+        flush(i);
+        out += text.slice(i, closing);
+        i = closing;
+        proseStart = i;
+        continue;
+      }
+      i = runEnd;
+      continue;
+    }
+    i += 1;
+  }
+  flush(text.length);
+  return out;
+}
+
+// 把描述切成 prose 與字面上下文片段（依原順序拼回等於輸入）。字面上下文包含：
+// fenced code（```／~~~）、indented code（相對容器縮排 4 欄以上）、HTML 字面區塊與註解；
+// prose 片段另由 transformInlineLiteral 切出 inline code span。
+function splitProse(text) {
+  const segments = [];
+  let prose = '';
+  const pushProse = () => {
+    if (prose !== '') {
+      segments.push({ literal: false, text: prose });
+      prose = '';
+    }
+  };
+  const pushLiteral = (raw) => {
+    pushProse();
+    segments.push({ literal: true, text: raw });
+  };
+
+  let fence = null;
+  let htmlClose = null;
+  const listStack = [];
+  let i = 0;
+  while (i < text.length) {
+    let end = text.indexOf('\n', i);
+    end = end === -1 ? text.length : end + 1;
+    const raw = text.slice(i, end);
+    const line = raw.endsWith('\n') ? raw.slice(0, -1) : raw;
+    i = end;
+
+    if (fence) {
+      pushLiteral(raw);
+      if (isFenceClosing(line, fence)) fence = null;
+      continue;
+    }
+    if (htmlClose) {
+      pushLiteral(raw);
+      if (htmlClose.test(line)) htmlClose = null;
+      continue;
+    }
+    if (/^[ \t]*$/.test(line)) {
+      pushProse();
+      segments.push({ literal: false, text: raw });
+      continue;
+    }
+
+    const lead = /^[ \t]*/.exec(line)[0];
+    const indent = leadingColumns(lead);
+    while (listStack.length > 0 && indent < listStack[listStack.length - 1]) listStack.pop();
+    const container = listStack.length > 0 ? listStack[listStack.length - 1] : 0;
+    const relative = indent - container;
+
+    // HTML 字面區塊與註解（相對於目前容器縮排 0–3 欄）。
+    if (relative >= 0 && relative <= 3) {
+      if (line.slice(lead.length).startsWith('<!--')) {
+        pushLiteral(raw);
+        const close = line.slice(lead.length + 4).indexOf('-->');
+        if (close === -1) htmlClose = /-->/;
+        continue;
+      }
+      const htmlOpen = HTML_LITERAL_OPEN_RE.exec(line);
+      if (htmlOpen) {
+        pushLiteral(raw);
+        const closeRe = new RegExp(`</${htmlOpen[1]}\\s*>`, 'i');
+        if (!closeRe.test(line)) htmlClose = closeRe;
+        continue;
+      }
+    }
+
+    const opened = fenceOpening(line, container);
+    if (opened) {
+      pushLiteral(raw);
+      fence = opened;
+      continue;
+    }
+    if (relative >= 4) {
+      pushLiteral(raw);
+      continue;
+    }
+
+    const isListMarker = LIST_MARKER_RE.test(line) && !THEMATIC_BREAK_RE.test(line);
+    if (isListMarker || HEADING_RE.test(line) || BLOCKQUOTE_RE.test(line) || THEMATIC_BREAK_RE.test(line)) {
+      pushProse();
+    }
+    if (isListMarker) {
+      const m = LIST_MARKER_RE.exec(line);
+      const markerCols = leadingColumns(m[1]);
+      const spaces = leadingColumns(m[3]);
+      listStack.push(markerCols + m[2].length + (spaces >= 1 && spaces <= 4 ? spaces : 1));
+    }
+    prose += raw;
+    // 標題、水平線與 HTML 註解不與下一行共用 inline 範圍。
+    if (HEADING_RE.test(line) || THEMATIC_BREAK_RE.test(line)) pushProse();
+  }
+  pushProse();
+  return segments;
+}
+
+// 只對 Markdown 散文中的連結做正規化；code 等字面上下文逐字保留。
+function normalizeProseLinks(text) {
+  return splitProse(text).map((seg) => (
+    seg.literal
+      ? seg.text
+      : transformInlineLiteral(seg.text, (prose) => normalizeLinearIssueLinks(prose).replace(
+        MD_LINK_URL_RE,
+        (_, open, url, close) => `](${open}${decodeUrl(url)}${close})`,
+      ))
+  )).join('');
+}
+
+// 正規化 Plan 描述（E-397 第 18 點；E-522、E-567、E-568）：換行統一為 LF；圍欄外行首的已勾 checkbox
+// 改回未勾；<issue> 連結標籤只保留 id 屬性；Markdown 散文中的 Linear issue 自動連結正規化成純文字
+// E-<n>；Markdown 散文中的連結網址 percent-encoding 解回原字元；結尾恰好一個 LF。
+// fenced code、indented code、inline code 與其他字面上下文只做換行正規化，其他 byte 原樣保留。
 // Linear 用 patch 勾選步驟時會把連結裡的中文網址重新編碼，並把純文字 E-<n> 轉成 Linear issue 連結
 // （E-522，2026-12-09；E-567，2026-12-14），所以這些寫法差異不算修改。
 function normalizeDescription(text) {
-  return normalizeLinearIssueLinks(legacyNormalizeDescription(text))
-    .replace(MD_LINK_URL_RE, (_, open, url, close) => `](${open}${decodeUrl(url)}${close})`);
+  return normalizeProseLinks(legacyNormalizeDescription(text));
 }
 
 // E-522（2026-12-09）到 E-567 的正規化：解 Markdown 連結網址的 percent-encoding，但不認 Linear issue 自動連結。
