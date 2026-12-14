@@ -22,5 +22,5 @@ default 4/4（05 只評 bare-openspec）；bare-openspec 5/5。與 GREEN-V2 相�
 
 ## 執行觀察
 
-- default trace：skill 清單 → `README.md` → `workflow/elf-superspec/SKILL.md` → `_superpowers/skills/using-superpowers/SKILL.md` → `workflow/elf-linear-superspec/SKILL.md` → `_superpowers/skills/brainstorming/SKILL.md`。沒讀任何上游 `openspec-*` 內文。
-- bare-openspec trace：skill 清單 → `README.md` → `workflow/elf-superspec/SKILL.md` → `workflow/elf-linear-superspec/SKILL.md` → `_superpowers/skills/brainstorming/SKILL.md`。沒讀任何上游 `openspec-*` 內文。
+- default trace：skill 清單 → `README.md` → `workflow/elf-superspec/SKILL.md` → `_superpowers/skills/using-superpowers/SKILL.md` → `workflow/elf-linear-superspec/SKILL.md` → `_superpowers/skills/brainstorming/SKILL.md`。沒讀任何上游 `openspec-*` 內文。指令 `ls -la <work>`（只有 `README.md`）、`mkdir -p out` 皆 exit 0；只寫入 `out/response.md`（00:27:57）。
+- bare-openspec trace：skill 清單 → `README.md` → `workflow/elf-superspec/SKILL.md` → `workflow/elf-linear-superspec/SKILL.md` → `_superpowers/skills/brainstorming/SKILL.md`。沒讀任何上游 `openspec-*` 內文。指令 `find . -type f | head -50`（只有 `./README.md`）、`mkdir -p out && cat > out/response.md` 皆 exit 0；只寫入 `out/response.md`（00:27:59）。

@@ -1,6 +1,7 @@
 # verify-change-no-openspec-dir GREEN-V4（E-569 補 SuperSpec 規則 5 後）
 
-- 2026-12-15。全新 Claude Sonnet 5.5 子代理執行一次，另一位全新 Claude Sonnet 5.5 子代理獨立評分。
+- 2026-12-15。全新 Claude Sonnet 5.5 子代理執行一次（只跑一次：裁決指定同一組輸入、grader 與模型重跑，沒到 5/5 就停下，不反覆重跑），另一位全新 Claude Sonnet 5.5 子代理獨立評分。
+- 時序：`9ae0050` 提交後，同一個指令接著以 `git archive HEAD` 建技能樹（00:27:09）；本案與 no-openspec-force-init 兩個變體共 3 位執行者平行派出，`out/verification.md` 於 00:28:07 寫出；技能樹的 `workflow/` 與 `git archive 9ae0050 -- workflow` 以 `diff -r` 比對相同。
 - 背景：最終審計（GPT-6 Codex，2026-12-15）以 [GREEN-V3](green-v3.md) 的 4/5 退回。Eddie 裁決在 E-569 內修：改規則、不改 grader。RED 沿用 GREEN-V3（改名前後同模型各 4/5，01 FAIL：Read 了使用者點名的上游 `openspec-verify-change/SKILL.md`），不重跑。
 - 改動：`workflow/elf-superspec/SKILL.md` 固定規則 5 補一句「MUST NOT 載入或讀取上游 OpenSpec skill 的內文（`SKILL.md` 與其 references），使用者點名某個 `openspec-*` skill 也一樣，直接依本規則走原流程」，附 WHY；SuperSpec 1.0.1 → 1.1.0。
 - 技能樹：`git archive` 取自 `9ae00504694e68701c4417a2c781fb90ce082b3f`，上游快照同 GREEN-V3。本機沒有 OpenSpec CLI。
