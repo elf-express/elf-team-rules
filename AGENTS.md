@@ -17,7 +17,7 @@ and agents (AI helpers that apply those rules) — fanned out by the
 
 Start new requirements and features, including OpenSpec requests, with
 [SuperSpec](workflow/elf-superspec/SKILL.md). Resume existing Linear tickets and handle
-maintenance, releases and cleanup with [elf-linear-superpowers](workflow/elf-linear-superpowers/SKILL.md).
+maintenance, releases and cleanup with [elf-linear-superspec](workflow/elf-linear-superspec/SKILL.md).
 
 ## Layout (short)
 
@@ -74,7 +74,7 @@ update and make `skillshare status` report drift.
 models, and skills and models move together, so we do not pin a tag (E-369, decided 2026-10-21;
 `skillshare install --branch <tag>` exists but is not used). Whenever `_superpowers` is updated,
 read upstream `RELEASE-NOTES.md`; if a behavior changed, open a Linear ticket to bring
-`workflow/elf-linear-superpowers` and the Linear templates in line.
+`workflow/elf-linear-superspec` and the Linear templates in line.
 
 `_openspec` follows the same rule and also tracks `main` (E-94, decided 2026-11-06). Read upstream
 `CHANGELOG.md` before updating it. In the same PR, check the OpenSpec CLI pin in
@@ -132,7 +132,7 @@ sync in `.skillignore` from 2026-11-17 (PR #67, over the `allowed-tools` and `.h
 owner decided on 2026-11-25 that it must sync; do not add that line back without the owner's decision. Its audit reports 2
 HIGH and 2 MEDIUM, none blocking (E-99): a sample password in a security guide and three statistical `tier-*`
 findings. Review through the existing steps; this skill is only a per-language reference, read directly from
-`reference/<language>.md` without loading the skill (`workflow/elf-linear-superpowers`). Two things in the folder
+`reference/<language>.md` without loading the skill (`workflow/elf-linear-superspec`). Two things in the folder
 are not ours to follow. Its `allowed-tools` declares `Bash` and `WebFetch`, which skip permission prompts once the
 skill is loaded. `.hive/` is the agent protocol of upstream's own Hive workbench and tells agents not to use their
 own subagents. `.hive/memory.md` also reports misclassification bugs in `scripts/pr-analyzer.py`, so do not treat
@@ -212,9 +212,9 @@ other three feed `elf-guard.hooks.yaml`). `node scripts/make-hooks-yaml.cjs --ch
 
 ### Evals (run by hand, no runner)
 
-`evals/<flattened-skill-name>/<case>/` holds the pressure scenarios that `workflow/elf-linear-superpowers`
+`evals/<flattened-skill-name>/<case>/` holds the pressure scenarios that `workflow/elf-linear-superspec`
 step S4 requires for a ticket that adds or changes a skill: run the scenario before the change (RED) and
-again after it (GREEN). 30 cases cover 8 skills. A case is:
+again after it (GREEN). 32 cases cover 10 skills. A case is:
 
 - `case.yaml` — `name`, the `skills` under test (source paths) and `expected_outcome`; `context.scaffold_script`
   names `place-files.sh` when the case has a `files/` fixture to copy into the working directory

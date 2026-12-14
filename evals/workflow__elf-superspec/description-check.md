@@ -1,6 +1,6 @@
 # elf-superspec description 對照
 
-2026-12-09 由 GPT-6.2 Sol 獨立對照技能樹 `526ad351471ec235e9531d3b6f1e406fa5ba1f92` 的兩個 frontmatter 及適用步驟，上游 OpenSpec 取自 `7413e4142d8e1639f03dd718f654b771cc2b874d`。兩個團隊 skill 的 frontmatter 經比對，在修正版 `d5d0e613c92d1fa97c77ce8a59972d2d1034b6b6` 逐位元相同。下表是 16 組短句情境的文字判讀，未測工具的自動載入。`直接載入` 表示單句符合 description，`不單獨載入` 允許命中的團隊入口按階段引用。既有入口的變動與實跑紀錄見[既有流程對照](../workflow__elf-linear-superpowers/description-check.md)。
+2026-12-09 由 GPT-6.2 Sol 獨立對照技能樹 `526ad351471ec235e9531d3b6f1e406fa5ba1f92` 的兩個 frontmatter 及適用步驟，上游 OpenSpec 取自 `7413e4142d8e1639f03dd718f654b771cc2b874d`。兩個團隊 skill 的 frontmatter 經比對，在修正版 `d5d0e613c92d1fa97c77ce8a59972d2d1034b6b6` 逐位元相同。下表是 16 組短句情境的文字判讀，未測工具的自動載入。`直接載入` 表示單句符合 description，`不單獨載入` 允許命中的團隊入口按階段引用。既有入口的變動與實跑紀錄見[既有流程對照](../workflow__elf-linear-superspec/description-check.md)。
 
 ```yaml
 description: 團隊開新需求、新功能，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。

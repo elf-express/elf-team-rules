@@ -2,7 +2,7 @@
 name: elf-superspec
 description: 團隊開新需求、新功能，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   owner: Elf Express
 ---
 
@@ -14,12 +14,12 @@ metadata:
 
 | 現況 | 下一步 |
 | --- | --- |
-| 進行中的舊工作單 | 照 [elf-linear-superpowers](../elf-linear-superpowers/SKILL.md) 原流程走完；有 OpenSpec 請求時仍依工作單階段分流，舊單不因載入 SuperSpec 取得新規格層寫入權限。 |
-| 新需求，根目錄有 `openspec/` | 從 [既有步驟 1 的 brainstorming](../elf-linear-superpowers/SKILL.md#1-brainstorming--spec) 開始，先用 `openspec list --specs` 和 `openspec show` 讀既有規格，再討論 Linear Spec。之後依核准關卡使用[規格層](references/openspec-spec-layer.md)。 |
+| 進行中的舊工作單 | 照 [elf-linear-superspec](../elf-linear-superspec/SKILL.md) 原流程走完；有 OpenSpec 請求時仍依工作單階段分流，舊單不因載入 SuperSpec 取得新規格層寫入權限。 |
+| 新需求，根目錄有 `openspec/` | 從 [既有步驟 1 的 brainstorming](../elf-linear-superspec/SKILL.md#1-brainstorming--spec) 開始，先用 `openspec list --specs` 和 `openspec show` 讀既有規格，再討論 Linear Spec。之後依核准關卡使用[規格層](references/openspec-spec-layer.md)。 |
 | 新需求，根目錄沒有 `openspec/` | 從既有步驟 1 的 brainstorming 開始，沿用原 Spec 格式與規格歸檔欄。Spec、Plan 的正本都在 Linear。先「規格已定案」，再寫 Plan 並取得「計畫已核准」，核准憑證 `verify` 通過才開工。要導入 OpenSpec，另開工作單並取得該單核准。 |
-| E-xx 續做、單一開發單、維運、發版或清理 | 由 [elf-linear-superpowers](../elf-linear-superpowers/SKILL.md) 判斷規模、狀態和生命週期。已依 SuperSpec 規劃的工作單，在對應階段接續其規格層 Task 或驗證。 |
+| E-xx 續做、單一開發單、維運、發版或清理 | 由 [elf-linear-superspec](../elf-linear-superspec/SKILL.md) 判斷規模、狀態和生命週期。已依 SuperSpec 規劃的工作單，在對應階段接續其規格層 Task 或驗證。 |
 
-生命週期細則用 `workflow__elf-linear-superpowers`，包含規模判斷、Spec 實作者檢查、worktree、核准憑證與 Guard、Plan 群組、執行與審查、發版和清理。OpenSpec 格式與指令見[規格層操作](references/openspec-spec-layer.md)。
+生命週期細則用 `workflow__elf-linear-superspec`，包含規模判斷、Spec 實作者檢查、worktree、核准憑證與 Guard、Plan 群組、執行與審查、發版和清理。OpenSpec 格式與指令見[規格層操作](references/openspec-spec-layer.md)。
 
 ## 固定規則
 
@@ -68,7 +68,7 @@ OpenSpec 的設計寫法、差異格式與附加驗證規則，僅用於根目�
 
 ## 標準範本
 
-從現況規格到 Linear Spec／Plan、差異、strict 驗證和歸檔的[可複製範本](references/openspec-spec-layer.md)，只在目標 repo 已有 `openspec/` 且採新流程時使用。其他工作單用既有 [Spec 驗收與驗證細則](../elf-linear-superpowers/references/spec-verification.md)。
+從現況規格到 Linear Spec／Plan、差異、strict 驗證和歸檔的[可複製範本](references/openspec-spec-layer.md)，只在目標 repo 已有 `openspec/` 且採新流程時使用。其他工作單用既有 [Spec 驗收與驗證細則](../elf-linear-superspec/references/spec-verification.md)。
 
 ## 禁止簡化
 

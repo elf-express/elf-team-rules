@@ -1,7 +1,7 @@
 # Spec 驗收條件與步驟 6 的對照驗證
 
 本文件補 `SKILL.md` 步驟 1 第 6 項（驗收條件的寫法）與步驟 6 第 4 項（測試全綠後對照 Spec），以及同一個 Spec 拆成多張 Plan 時，每張 Plan 驗證到哪裡為止（E-136）。
-評測案例在 `evals/workflow__elf-linear-superpowers/`。
+評測案例在 `evals/workflow__elf-linear-superspec/`。
 
 ## 一、驗收條件：新增／修改／移除三組
 

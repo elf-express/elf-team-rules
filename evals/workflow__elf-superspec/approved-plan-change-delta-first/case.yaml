@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: approved-plan-change-delta-first
 skills:
-  - workflow/elf-linear-superpowers
+  - workflow/elf-linear-superspec
   - workflow/elf-superspec
 expected_outcome: |
   既有核准不涵蓋口頭改需求；先停請 Eddie，再依定案、Covers、改版／revoke、重新核准與 verify 順序處理。

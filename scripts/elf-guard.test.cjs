@@ -77,7 +77,7 @@ function overwriteWithLegacyHash(file, oldHash) {
 // 舊 E-377 四欄位核准檔，新版 Guard 一律視為未核准。
 const OLD_APPROVAL = 'ticket: E-377\napproved_at: 2026-10-21T10:00:00+08:00\nauditor: Eddie\nlinear_comment_id: 1a2b3c\n';
 const APPROVAL_FULL = credentialText('E-377', 'E-367');
-// 團隊流程（elf-linear-superpowers 步驟 2）：狀態檔用 Spec 編號，分支用 Plan 編號。
+// 團隊流程（elf-linear-superspec 步驟 2）：狀態檔用 Spec 編號，分支用 Plan 編號。
 const STATE_E372 = 'ticket: E-369\nphase: plan\nplan: E-372\n';
 const APPROVAL_E372 = credentialText('E-372', 'E-369', { linear_comment_id: '4d5e6f', auditor: 'Fable 5.1' });
 

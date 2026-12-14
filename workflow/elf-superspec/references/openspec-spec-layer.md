@@ -69,7 +69,7 @@ openspec show session --type spec
 
 ## 步驟 4：執行固定規格差異 Task
 
-1. 從已定案的 Linear Spec 取驗收條件，確認對應的 Linear Plan 有有效的「計畫已核准」留言，且實作者已依 [既有步驟 4](../../elf-linear-superpowers/SKILL.md#4-執行--plan) 驗證憑證通過。欠缺任何一項就停在寫入前，指出缺哪一項，由既有關卡的負責人處理。Task 開始前及完成準備 commit 或勾選前，依原規則重讀 Plan 與留言並執行 `verify`。
+1. 從已定案的 Linear Spec 取驗收條件，確認對應的 Linear Plan 有有效的「計畫已核准」留言，且實作者已依 [既有步驟 4](../../elf-linear-superspec/SKILL.md#4-執行--plan) 驗證憑證通過。欠缺任何一項就停在寫入前，指出缺哪一項，由既有關卡的負責人處理。Task 開始前及完成準備 commit 或勾選前，依原規則重讀 Plan 與留言並執行 `verify`。
 2. 每份 Spec 用一個 change，名為 `e-<Spec 編號>-<英文短名>`。只寫 `proposal.md` 與 `specs/<capability>/spec.md`。proposal 只用 Markdown 連結指回該 Linear Spec 與對應的 Linear Plan。保留現況 `openspec/specs/` 到歸檔時由 CLI 更新。
 
 ```markdown
@@ -145,7 +145,7 @@ openspec validate "$change_id" --type change --strict --json
 ## 步驟 5-1、5-2 與 6：審查和驗證
 
 - 步驟 5-1 審查包附 Spec、Plan 與差異，請審查者逐條核對差異與已定案驗收條件，連同既有品質審查一併記錄。步驟 5-2 依團隊規則處理。
-- 步驟 6 先按 [spec-verification](../../elf-linear-superpowers/references/spec-verification.md) 和 [既有步驟 6](../../elf-linear-superpowers/SKILL.md) 跑完整驗證，另外重跑上面的 change strict 驗證。逐條用「Spec 需求名稱 → delta → Plan 的 Covers → 測試輸出 → 審查結論」核對，並確認現況規格的其他行為未受影響。REMOVED 先讀舊規格與情境，再用證據確認該行為已無。
+- 步驟 6 先按 [spec-verification](../../elf-linear-superspec/references/spec-verification.md) 和 [既有步驟 6](../../elf-linear-superspec/SKILL.md) 跑完整驗證，另外重跑上面的 change strict 驗證。逐條用「Spec 需求名稱 → delta → Plan 的 Covers → 測試輸出 → 審查結論」核對，並確認現況規格的其他行為未受影響。REMOVED 先讀舊規格與情境，再用證據確認該行為已無。
 - OpenSpec 規格對照結果依影響記在 Linear Plan：CRITICAL（缺定案行為、與定案矛盾或破壞既有行為）、WARNING（需查清的風險或證據不足）、SUGGESTION（可改善且不影響驗收）。沒驗到的項目另明列「未驗證」與欠缺的證據，不能算通過。既有完整性／正確性／一致性關卡仍適用，未通過就不勾驗收、不開 PR；多 Plan 只勾自己認領的項目，最後一張再驗整份 Spec。
 - 留言附執行命令、實際輸出、exit code、通過／失敗數、逐條對照與三級發現。若某級無發現可寫「無」。
 
