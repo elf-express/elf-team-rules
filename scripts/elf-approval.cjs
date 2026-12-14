@@ -10,6 +10,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { URL } = require('node:url');
 
 const { APPROVER_IDS, HUMAN_APPROVER_IDS, CREDENTIAL_FIELDS, readCredential } = require('./elf-guard.cjs');
 
@@ -23,8 +24,8 @@ const ISSUE_TAG_RE = /<issue\b[^>]*?\bid="([^"]*)"[^>]*>/g;
 // Markdown 連結的網址部分：`](https://…)` 或 `](<https://…>)`。
 const MD_LINK_URL_RE = /\]\((<?)(https?:\/\/[^)\s<>]+)(>?)\)/g;
 // Linear 自動產生的 issue 連結：`[E-<n>](https://linear.app/elf-express/issue/E-<n>/…)` 或 `](<https://…>)`。
-// 只認 https 且網址不含 query／fragment；圖片語法 `![…]` 與跳脫的 `\[…]` 不是自動連結。
-const LINEAR_ISSUE_LINK_RE = /(?<![!\\])\[(E-\d+)\]\((<?)(https:\/\/linear\.app\/elf-express\/issue\/(E-\d+)(?:\/[^)\s<>?#]*)?)(>?)\)/g;
+// 只認 https 的 elf-express issue 連結；圖片語法 `![…]` 與跳脫的 `\[…]` 不是自動連結，目標網址交給 isLinearIssueUrl 驗證。
+const LINEAR_ISSUE_LINK_RE = /(?<![!\\])\[(E-\d+)\]\((<?)(https:\/\/linear\.app\/[^)\s<>]+)(>?)\)/g;
 const MODIFIED_RE = /^計畫已修改 v(\d+)/;
 const REVOKED_RE = /^核准撤回/;
 const APPROVED_RE = /^計畫已核准(?: v(\d+))?（(\d{4}-\d{2}-\d{2})，審計員：([^）\n]+)）/;
@@ -47,11 +48,43 @@ function decodeUrl(url) {
   }
 }
 
-// Linear issue 自動連結正規化成與純文字 E-<n> 相同：只認連結文字與網址編號相同的 elf-express issue 連結，
-// angle 網址與 slug（含 percent-encoding）不影響；非 issue 或編號不同的連結原樣留給 Markdown 連結規則。
+// slug 只允許單一路徑段；解碼後不得含路徑分隔、query／fragment、控制字元，也不得是 dot-segment。
+function isValidLinearIssueSlug(slug) {
+  if (slug === '') return true;
+  let decoded;
+  try {
+    decoded = decodeURIComponent(slug);
+  } catch {
+    return false;
+  }
+  if (decoded === '.' || decoded === '..') return false;
+  return !/[\s\\/?#\u0000-\u001f\u007f]/.test(decoded);
+}
+
+// 用 URL 解析器驗證 Linear issue 連結：解析後的 team、issue 單號要與連結文字相同，且不允許多餘路徑段、
+// dot-segment（含 percent-encoded）、query 或 fragment；避免換掉實際目標卻仍正規化成同一個 E-<n>。
+function isLinearIssueUrl(url, issueId) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:' || parsed.hostname !== 'linear.app' || parsed.port !== ''
+    || parsed.username !== '' || parsed.password !== '' || parsed.search !== '' || parsed.hash !== '') return false;
+  const segments = parsed.pathname.split('/');
+  if (segments[0] !== '' || segments[1] !== 'elf-express' || segments[2] !== 'issue' || segments[3] !== issueId) return false;
+  if (segments.length === 4) return true;
+  if (segments.length !== 5) return false;
+  return isValidLinearIssueSlug(segments[4]);
+}
+
+// Linear issue 自動連結正規化成與純文字 E-<n> 相同：只認連結文字與解析後網址編號相同的 elf-express issue 連結，
+// angle 網址與 slug（含 percent-encoding）不影響；非 issue、編號不同或目標有問題的連結原樣留給 Markdown 連結規則。
 function normalizeLinearIssueLinks(text) {
-  return text.replace(LINEAR_ISSUE_LINK_RE, (match, linkText, open, _url, issueId, close) => {
-    if (linkText !== issueId || (open === '<') !== (close === '>')) return match;
+  return text.replace(LINEAR_ISSUE_LINK_RE, (match, linkText, open, url, close) => {
+    if ((open === '<') !== (close === '>')) return match;
+    if (!isLinearIssueUrl(url, linkText)) return match;
     return linkText;
   });
 }

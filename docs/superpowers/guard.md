@@ -148,7 +148,7 @@ exit code：0＝成功、1＝驗證不通過、2＝參數錯誤。stdout 印稽�
 1. CRLF、CR 一律換成 LF。
 2. 只處理行首（允許前導空白）的 Markdown checkbox：`- [x]`、`- [X]` 換成 `- [ ]`。``` 圍住的區塊與一般文字裡的 `[x]` 不換。
 3. `<issue …>` 連結標籤只保留 `id` 屬性（`<issue id="…" href="…">E-398</issue>` 換成 `<issue id="…">E-398</issue>`），標籤內文與 `id` 不動，全文一律處理。Linear 用 `patch` 勾選步驟時，會把該行連結的 `href` 改成 percent-encoding；被連結的單改標題時 slug 也會變。
-4. Linear issue 自動連結 `[E-<n>](https://linear.app/elf-express/issue/E-<n>/…)`（含 angle 網址 `[E-<n>](<https://…>)`、中文 percent-encoding、slug 差異或沒有 slug）換成與純文字 `E-<n>` 相同的表示；連結文字與網址的單號必須相同，只認 `https://linear.app/elf-express/issue/` 且網址不含 query／fragment（`?`、`#`）的連結，圖片語法 `![…]` 與跳脫的 `\[…]` 不算，其他 Markdown 連結不動，全文一律處理。Linear 用 `patch` 勾選步驟時，會把被改到的行裡的純文字 `E-<n>` 自動轉成這種連結（E-567，2026-12-14）。
+4. Linear issue 自動連結 `[E-<n>](https://linear.app/elf-express/issue/E-<n>/…)`（含 angle 網址 `[E-<n>](<https://…>)`、中文 percent-encoding、slug 差異或沒有 slug）換成與純文字 `E-<n>` 相同的表示；以 URL 解析後，路徑必須正好是 `/elf-express/issue/E-<n>` 或再加單一 slug 段，team、單號要與連結文字相同，且不得含 dot-segment（含 percent-encoded）、多段路徑、query／fragment（`?`、`#`），圖片語法 `![…]` 與跳脫的 `\[…]` 不算；其他 Markdown 連結不動，全文一律處理。Linear 用 `patch` 勾選步驟時，會把被改到的行裡的純文字 `E-<n>` 自動轉成這種連結（E-567，2026-12-14）。
 5. 其餘 Markdown 連結 `[文字](網址)`、`[文字](<網址>)` 的網址，把 percent-encoding 解回原字元（`%E4%B8%AD` 換成 `中`），全文一律處理。保留字元的編碼（`%2F`、`%23` 等）不解；編碼壞掉的網址原樣保留。連結文字不動。Linear 讀回的描述若是一般 Markdown 連結而不是 `<issue>` 標籤，勾選步驟時同樣會把中文網址重新編碼（E-522，2026-12-09）。
 6. 去掉結尾所有換行，再補恰好一個 LF。
 7. 對 UTF-8 位元組算 SHA-256。

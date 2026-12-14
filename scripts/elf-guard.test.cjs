@@ -447,6 +447,7 @@ const cases = [
     const base = approval.hashDescription('步驟 1.2 依 E-544 完成\n');
     const variants = [
       '步驟 1.2 依 [E-544](https://linear.app/elf-express/issue/E-544/plan-slug) 完成\n',
+      '步驟 1.2 依 [E-544](https://linear.app/elf-express/issue/E-544/plan-中文) 完成\n',
       '步驟 1.2 依 [E-544](https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87) 完成\n',
       '步驟 1.2 依 [E-544](https://linear.app/elf-express/issue/E-544/plan-%e4%b8%ad%e6%96%87) 完成\n',
       '步驟 1.2 依 [E-544](<https://linear.app/elf-express/issue/E-544/plan-%E4%B8%AD%E6%96%87>) 完成\n',
@@ -506,6 +507,18 @@ const cases = [
       approval.hashDescription('見 \\[E-544](https://linear.app/elf-express/issue/E-544/slug)\n'),
       approval.hashDescription('見 \\E-544\n'),
     );
+    // dot-segment、percent-encoded dot-segment、編碼斜線與多段路徑都不能改掉連結目標。
+    const traversal = [
+      '見 [E-544](https://linear.app/elf-express/issue/E-544/../E-545/slug)\n',
+      '見 [E-544](https://linear.app/elf-express/issue/E-544/%2e%2e/E-545/slug)\n',
+      '見 [E-544](https://linear.app/elf-express/issue/E-544/..)\n',
+      '見 [E-544](https://linear.app/elf-express/issue/E-544/slug%2F..%2FE-545)\n',
+      '見 [E-544](https://linear.app/elf-express/issue/E-544/a/b)\n',
+    ];
+    for (const text of traversal) {
+      assert.notStrictEqual(approval.hashDescription(text), plain, text);
+      assert.ok(approval.normalizeDescription(text).includes('[E-544]('), text);
+    }
   }],
   ['5.1 沒有留言 -> 不通過', () => {
     const r = approval.findApproval([]);
@@ -820,6 +833,21 @@ const cases = [
     const r = approval.verifyCredential(planInput({ description: after }), { plan: 'E-399', approvalsDir: dir });
     assert.strictEqual(r.ok, false);
     assert.strictEqual(r.action, 'stop');
+  }],
+  ['6.5d 驗證：保留連結文字 E-544 但用 dot-segment 改連結目標 -> 仍 stop', () => {
+    const dir = mkApprovalsDir();
+    const plain = PLAN_DESC + '見 E-544\n';
+    const created = approval.createCredential(planInput({ description: plain }), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(created.ok, true, created.reason);
+    for (const text of [
+      PLAN_DESC + '見 [E-544](https://linear.app/elf-express/issue/E-544/../E-545/slug)\n',
+      PLAN_DESC + '見 [E-544](https://linear.app/elf-express/issue/E-544/%2e%2e/E-545/slug)\n',
+      PLAN_DESC + '見 [E-544](https://linear.app/elf-express/issue/E-544/slug%2F..%2FE-545)\n',
+    ]) {
+      const r = approval.verifyCredential(planInput({ description: text }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(r.ok, false, text);
+      assert.strictEqual(r.action, 'stop');
+    }
   }],
   ['6.6 驗證：撤回、留言消失 -> revoke；有 v2 核准 -> recreate', () => {
     const dir = mkApprovalsDir();
