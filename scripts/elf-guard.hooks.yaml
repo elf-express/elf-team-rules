@@ -486,12 +486,39 @@ bindings:
           return advanceColumns(ws, startColumn) - startColumn;
         }
 
+        // 去掉行首相對於容器的 columns 欄縮排，回傳容器內的內容；tab 跨過容器邊界時補回剩餘空白。
+        function stripContainerIndent(content, columns, startColumn) {
+          let col = 0;
+          let i = 0;
+          while (i < content.length && col < columns) {
+            const ch = content[i];
+            if (ch !== ' ' && ch !== '\t') break;
+            if (ch === ' ') {
+              col += 1;
+              i += 1;
+            } else {
+              const width = 4 - ((startColumn + col) % 4);
+              if (col + width > columns) {
+                const leftover = col + width - columns;
+                return ' '.repeat(leftover) + content.slice(i + 1);
+              }
+              col += width;
+              i += 1;
+            }
+          }
+          return content.slice(i);
+        }
+
         // 判斷是否為 fenced code 的開啟行；只接受相對於目前清單容器縮排 0–3 欄的 fence。
         function fenceOpening(line, containerIndent, startColumn) {
           const lead = /^[ \t]*/.exec(line)[0];
           if (leadingColumnsFrom(lead, startColumn) > containerIndent + 3) return null;
-          const m = FENCE_OPEN_RE.exec(line.slice(lead.length));
-          return m ? { char: m[1][0], len: m[1].length } : null;
+          const rest = line.slice(lead.length);
+          const m = FENCE_OPEN_RE.exec(rest);
+          if (!m) return null;
+          // CommonMark：反引號 fence 的 info string 不得含反引號，否則不是 fence（可能是跨行 inline code span）。
+          if (m[1][0] === '`' && rest.slice(m[1].length).includes('`')) return null;
+          return { char: m[1][0], len: m[1].length };
         }
 
         // 關閉 fence 的縮排同樣只允許相對於 fence 容器 0–3 欄；更深的縮排是 code 內容。
@@ -729,6 +756,7 @@ bindings:
             while (stack.length > 0 && indent < stack[stack.length - 1]) stack.pop();
             const container = stack.length > 0 ? stack[stack.length - 1] : 0;
             const relative = indent - container;
+            const inner = container > 0 ? stripContainerIndent(content, container, startColumn) : content;
 
             const opened = fenceOpening(content, container, startColumn);
             if (opened) {
@@ -767,21 +795,21 @@ bindings:
             // 不是標題底線，否則會把跨行的 inline code span 切開。
             const lazySetext = lazyContinuation
               || (paragraphOpen && depth === paragraphDepth && indent < paragraphContainer);
-            if (paragraphOpen && !lazySetext && SETEXT_HEADING_RE.test(content)) {
+            if (paragraphOpen && !lazySetext && SETEXT_HEADING_RE.test(inner)) {
               prose += raw;
               pushProse();
               paragraphOpen = false;
               prevDepth = depth;
               continue;
             }
-            if (THEMATIC_BREAK_RE.test(content)) {
+            if (THEMATIC_BREAK_RE.test(inner)) {
               pushProse();
               segments.push({ literal: false, text: raw });
               paragraphOpen = false;
               prevDepth = depth;
               continue;
             }
-            if (HEADING_RE.test(content)) {
+            if (HEADING_RE.test(inner)) {
               pushProse();
               prose += raw;
               pushProse();

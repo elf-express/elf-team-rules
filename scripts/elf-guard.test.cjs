@@ -549,6 +549,7 @@ const cases = [
       ['跨行 inline code（有序 2. 續行）', '執行 `echo\n2. E-544` 完成\n'],
       ['blockquote 惰性續行跨行 inline code（===）', '> 執行 `echo E-544\n===\n更多` 完成\n'],
       ['清單惰性續行跨行 inline code（===）', '- item `echo E-544\n===\n更多` 完成\n'],
+      ['無效反引號 fence＋blockquote 惰性續行 inline code', '> ```foo`\nbar E-544 ```\n'],
       ['清單列的 inline code', '- [ ] 步驟 1：執行 `echo "E-544"` 完\n'],
       ['blockquote fenced code', '> ```bash\n> echo "E-544"\n> ```\n'],
       ['blockquote tilde fence', '> ~~~\n> echo "E-544"\n> ~~~\n'],
@@ -565,6 +566,7 @@ const cases = [
       ['HTML 完整標籤區塊', '<my-widget>\necho "E-544"\n</my-widget>\n'],
       ['HTML type 7 完整標籤區塊', '<span>\necho "E-544"\n'],
       ['HTML type 7 <issue> 完整標籤區塊', '<issue id="a">\n    echo "E-544"\n'],
+      ['巢狀清單後的標題＋HTML type 7 區塊', '- outer\n  - inner\n    # Heading\n<span>\necho "E-544"\n'],
       ['HTML 註解', '前文 <!-- E-544 --> 完\n'],
       ['HTML 註解（--!>）', '前文 <!-- E-544 --!> 完\n'],
     ];
@@ -1102,6 +1104,23 @@ const cases = [
     const cases = [
       ['blockquote 惰性續行', '> 執行 `echo E-544\n===\n更多` 完成\n'],
       ['清單惰性續行', '- item `echo E-544\n===\n更多` 完成\n'],
+    ];
+    for (const [name, base] of cases) {
+      const modified = base.replace('E-544', '[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)');
+      assert.notStrictEqual(approval.hashDescription(modified), approval.hashDescription(base), name);
+      const dir = mkApprovalsDir();
+      const created = approval.createCredential(planInput({ description: PLAN_DESC + '\n' + base }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(created.ok, true, created.reason);
+      const r = approval.verifyCredential(planInput({ description: PLAN_DESC + '\n' + modified }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(r.ok, false, name);
+      assert.strictEqual(r.action, 'stop', name);
+      assert.match(r.reason, /雜湊不符/, name);
+    }
+  }],
+  ['6.5j 驗證：巢狀清單標題後的 HTML type 7 區塊與無效反引號 fence 的懶性 inline code -> stop', () => {
+    const cases = [
+      ['巢狀清單標題＋HTML type 7', '- outer\n  - inner\n    # Heading\n<span>\necho "E-544"\n'],
+      ['無效反引號 fence＋懶性 inline code', '> ```foo`\nbar E-544 ```\n'],
     ];
     for (const [name, base] of cases) {
       const modified = base.replace('E-544', '[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)');
