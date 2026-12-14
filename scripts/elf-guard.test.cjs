@@ -550,6 +550,8 @@ const cases = [
       ['blockquote 惰性續行跨行 inline code（===）', '> 執行 `echo E-544\n===\n更多` 完成\n'],
       ['清單惰性續行跨行 inline code（===）', '- item `echo E-544\n===\n更多` 完成\n'],
       ['無效反引號 fence＋blockquote 惰性續行 inline code', '> ```foo`\nbar E-544 ```\n'],
+      ['quoted list 惰性續行的 4 空格 # 行', '> - item `echo E-544\n    # 更多` 完成\n'],
+      ['blockquote 惰性續行後的外層 fence', '> intro\n```\necho "E-544"\n```\n'],
       ['清單列的 inline code', '- [ ] 步驟 1：執行 `echo "E-544"` 完\n'],
       ['blockquote fenced code', '> ```bash\n> echo "E-544"\n> ```\n'],
       ['blockquote tilde fence', '> ~~~\n> echo "E-544"\n> ~~~\n'],
@@ -1154,6 +1156,18 @@ const cases = [
       assert.strictEqual(r.action, 'stop', name);
       assert.match(r.reason, /雜湊不符/, name);
     }
+  }],
+  ['6.5l 驗證：quoted list 惰性續行的 4 空格 # 行不切開 inline code -> stop', () => {
+    const base = '> - item `echo E-544\n    # 更多` 完成\n';
+    const modified = base.replace('E-544', '[E-544](https://linear.app/elf-express/issue/E-544/plan-slug)');
+    assert.notStrictEqual(approval.hashDescription(modified), approval.hashDescription(base));
+    const dir = mkApprovalsDir();
+    const created = approval.createCredential(planInput({ description: PLAN_DESC + '\n' + base }), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(created.ok, true, created.reason);
+    const r = approval.verifyCredential(planInput({ description: PLAN_DESC + '\n' + modified }), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(r.ok, false);
+    assert.strictEqual(r.action, 'stop');
+    assert.match(r.reason, /雜湊不符/);
   }],
   ['6.6 驗證：撤回、留言消失 -> revoke；有 v2 核准 -> recreate', () => {
     const dir = mkApprovalsDir();

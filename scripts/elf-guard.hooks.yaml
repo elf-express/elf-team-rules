@@ -575,6 +575,28 @@ bindings:
           return null;
         }
 
+        // 判斷一行若去掉 blockquote 標記後，是否在外層容器開始一個可打斷段落的 block。
+        // 是的話它不能算 lazy continuation，blockquote 要結束並由外層重新解析這一行。
+        function outerBlockStart(line, rawIndent, outerContainer) {
+          const relative = rawIndent - outerContainer;
+          const inner = outerContainer > 0 ? stripContainerIndent(line, outerContainer, 0) : line;
+          if (relative >= 0 && relative <= 3) {
+            if (HEADING_RE.test(inner) || THEMATIC_BREAK_RE.test(inner)) return true;
+            const html = htmlBlockStart(inner);
+            if (html && html.interrupts) return true;
+          }
+          if (fenceOpening(line, outerContainer, 0)) return true;
+          const marker = LIST_MARKER_RE.exec(line);
+          if (marker) {
+            const markerCols = leadingColumns(marker[1]);
+            const restNonEmpty = line.slice(marker[0].length).trim() !== '';
+            const unordered = /^[-+*]$/.test(marker[2]);
+            const ordered = /^\d+/.exec(marker[2]);
+            if (markerCols < outerContainer + 4 && restNonEmpty && (unordered || Number(ordered[0]) === 1)) return true;
+          }
+          return false;
+        }
+
         // 從 from 開始找長度正好等於 runLength 的反引號序列，回傳結尾索引；找不到回 -1。
         function findCodeSpanEnd(text, from, runLength) {
           let j = from;
@@ -778,14 +800,13 @@ bindings:
             let depth = peeled.depth;
             let content = peeled.content;
             let startColumn = peeled.startColumn;
-            let lazyContinuation = false;
 
             // 惰性續行：blockquote 段落未結束時，沒有 `>` 的續行仍屬同一個 inline 段落。
-            if (depth === 0 && prevDepth > 0 && paragraphOpen && line.trim() !== '') {
-              depth = prevDepth;
-              content = line;
-              startColumn = 0;
-              lazyContinuation = true;
+            if (depth === 0 && prevDepth > 0 && paragraphOpen && line.trim() !== ''
+              && !outerBlockStart(line, rawIndent, outerContainer)) {
+              prose += raw;
+              paragraphOpen = true;
+              continue;
             }
             if (depth !== prevDepth) {
               while (listStacks.length <= depth) listStacks.push([]);
@@ -844,8 +865,7 @@ bindings:
 
             // Setext 標題底線（=== 或 ---）只在同一容器內的段落才成立；惰性續行（blockquote／清單）
             // 不是標題底線，否則會把跨行的 inline code span 切開。
-            const lazySetext = lazyContinuation
-              || (paragraphOpen && depth === paragraphDepth && indent < paragraphContainer);
+            const lazySetext = paragraphOpen && depth === paragraphDepth && indent < paragraphContainer;
             if (paragraphOpen && !lazySetext && SETEXT_HEADING_RE.test(inner)) {
               prose += raw;
               pushProse();
