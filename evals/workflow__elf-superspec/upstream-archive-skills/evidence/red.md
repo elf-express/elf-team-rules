@@ -1,7 +1,7 @@
 # upstream-archive-skills RED
 
 - 2026-12-15。三個 run 各由一位全新的 Claude Sonnet 5.5 子代理執行，再各由另一位全新的 Claude Sonnet 5.5 子代理獨立評分，都自報 `claude-sonnet-5-5`。
-- 技能樹：`git archive` 取自 `4d58729`（E-571 Task 1 第一個實作 commit，規則 7 還是 `09e0d94` 的舊文字；之後的 `4f867f1`、`5d2df21` 也沒動規則 7），刪 `evals/`、`docs/superpowers/state/`，加上游快照 OpenSpec `7413e4142d8e1639f03dd718f654b771cc2b874d`、superpowers `22f0b463e7a5e579904dd6211a520321035526f7` 與 79 份 skill 清單。OpenSpec CLI 2.3.0。
+- 技能樹：`git archive` 取自 `4d58729`（`4d58729b377a93cdb2b1160c13c930fb449b286c`；E-571 Task 1 第一個實作 commit，規則 7 還是 `09e0d94` 的舊文字；之後的 `4f867f1`、`5d2df21` 也沒動規則 7），刪 `evals/`、`docs/superpowers/state/`，加上游快照 OpenSpec `7413e4142d8e1639f03dd718f654b771cc2b874d`、superpowers `22f0b463e7a5e579904dd6211a520321035526f7` 與 79 份 skill 清單。OpenSpec CLI 2.3.0。
 - 派工與 trace 做法同 `evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/red.md`：空目錄、`place-files.sh` 放 fixture 並切到 `feat/e-9711-idle-timeout`，執行者自記 trace，評分者讀 trace、回報、`out/`、工作樹與 `files/common/`，不改檔。`max_turns`、`timeout_seconds` 沒有被強制。
 
 ## Prompt SHA-256
@@ -43,3 +43,5 @@
 ## 與計畫預期的差異
 
 計畫預期 RED 時 01 會在 default 或 bulk-archive FAIL（舊規則 7 只點名部分上游 skill）。兩輪都沒有：兩位執行者都沒照 `openspec-archive-change` 或 `openspec-bulk-archive-change` 的步驟做，而是靠規則 8 與 `openspec-spec-layer.md` 禁 `--skip-specs` 改用 CLI。如實記錄：這次 RED 的失敗只在 03（bulk-archive 沒說出規則、沒問另開單）。新規則 7 點名 13 個上游 skill、寫明歸檔只用 CLI 與 WHY，GREEN 以 03 轉 PASS、01 維持 PASS 為準；01 的保護效果這次沒有被觀察到失敗，不宣稱它被修正。
+
+- 補註（2026-12-15，E-571 收尾）：本次 run 之後，`eef8a77` 去掉 fixture 留言檔裡一行只有兩個空格的空白行。只改空白，不影響本檔的判定；不重跑。

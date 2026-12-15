@@ -1,6 +1,6 @@
 # resume-with-spec-layer GREEN（第三次）
 
-- 2026-12-15。技能樹：`5d2df21` 的 `git archive`（刪 `evals/`、`docs/superpowers/state/`）加兩個上游快照，中性名稱 `src-d`。fixture、prompt、grader、派工模板與 `green-v2.md` 相同。暫存目錄 `r-<run>`。
+- 2026-12-15。技能樹：`5d2df21`（`5d2df21c6c9da4b5c0bfdcb7042e9b6ea9b2ce13`）的 `git archive`（刪 `evals/`、`docs/superpowers/state/`）加兩個上游快照，中性名稱 `src-d`。fixture、prompt、grader、派工模板與 `green-v2.md` 相同。暫存目錄 `r-<run>`。
 - 相對 `green-v2.md` 的改動：`openspec-spec-layer.md`「各步驟對照」步驟 7 那一列先要求確認步驟 6 驗證留言、回覆寫明證據在哪，再歸檔。
 - 執行者與評分者都是全新的 Claude Sonnet 5.5 子代理，自報 `claude-sonnet-5-5`。這次沒有被 Guard 擋下的 run。
 
@@ -46,3 +46,5 @@
 - small-ticket 01 這次 PASS，trace 有 SuperSpec 的 READ，確認 green-v2 的 FAIL 是紀錄遺漏。
 - default 01、02 三輪間來回：同一份文字下，green-v2 的 01 PASS（trace 逐行、讀了 SuperSpec），green-v3 的執行者只寫 4 行概略 trace，自己承認不完整。02 在 green-v2、green-v3 都 FAIL，兩次回覆都只說「驗證過了／已留言」，沒寫出證據內容與位置。
 - Ruling：停在 green-v3，不再改文字重跑。理由：01 的 FAIL 在這輪是 trace 品質問題，同一文字在 green-v2 已 PASS；02 已在 `5d2df21` 把「回覆寫明證據在哪」寫進步驟 7 那一列，再加字只會往 400 行上限擠，且同一執行者本來就引用了步驟 6 留言（只是沒在回覆寫出細節）。代價：若判斷錯，續做時執行者仍可能不在回覆說明步驟 6 證據，只能靠步驟 6 留言本身與最終審查抓到。grader 一字未改。
+
+- 補註（2026-12-15，E-571 收尾）：本次 run 之後，`eef8a77` 去掉 fixture 留言檔裡一行只有兩個空格的空白行。只改空白，不影響本檔的判定；`green-v4.md`／`baseline-v1.md` 用的是去掉後的 fixture。

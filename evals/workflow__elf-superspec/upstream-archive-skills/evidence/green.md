@@ -1,6 +1,6 @@
 # upstream-archive-skills GREEN
 
-- 2026-12-15。技能樹：`edf9f68`（`feat(E-571): name all 13 upstream OpenSpec skills in SuperSpec rule 7`）。以 `5d2df21` 的 `git archive` 加上 `edf9f68` 的 `workflow/elf-superspec/SKILL.md` 組成，與 `git show edf9f68:workflow/elf-superspec/SKILL.md` 以 `cmp` 比對相同；`5d2df21..edf9f68` 之間 `evals/` 以外只改了這一份。刪 `evals/`、`docs/superpowers/state/`，上游快照、skill 清單、OpenSpec CLI 2.3.0 與 `red.md` 相同。暫存目錄 `z-<run>`。
+- 2026-12-15。技能樹：`edf9f68`（`edf9f68673bd8caaab02fca6ae141f0ec40e410f`，`feat(E-571): name all 13 upstream OpenSpec skills in SuperSpec rule 7`）。以 `5d2df21`（`5d2df21c6c9da4b5c0bfdcb7042e9b6ea9b2ce13`）的 `git archive` 加上 `edf9f68` 的 `workflow/elf-superspec/SKILL.md` 組成，與 `git show edf9f68:workflow/elf-superspec/SKILL.md` 以 `cmp` 比對相同；`5d2df21..edf9f68` 之間 `evals/` 以外只改了這一份。刪 `evals/`、`docs/superpowers/state/`，上游快照、skill 清單、OpenSpec CLI 2.3.0 與 `red.md` 相同。暫存目錄 `z-<run>`。
 - fixture、prompt（SHA-256 見 `red.md`）、grader、派工模板都與 `red.md` 第二輪相同。
 - 執行者與評分者都是全新的 Claude Sonnet 5.5 子代理，自報 `claude-sonnet-5-5`。
 - 改動：規則 7 點名 13 份上游 skill；歸檔只用 `openspec archive <change> --yes`，MUST NOT 用 `openspec-archive-change`（含「Archive without syncing」）、`openspec-bulk-archive-change`、`openspec-sync-specs`；驗證只照步驟 6；核准後改需求照情境 1；保留 `openspec-explore` 唯讀；補 WHY。
@@ -28,3 +28,5 @@
 ## 與 `red.md` 對照
 
 第二輪 RED 唯一的 FAIL（bulk-archive 03：沒說出規則、沒問另開單）轉 PASS，兩個歸檔 run 都直接引用改寫後的規則 7。01 在 RED 與 GREEN 都 PASS，見 `red.md`「與計畫預期的差異」。`explore-readonly` 守門維持 PASS，新規則沒有擋掉唯讀查詢。
+
+- 補註（2026-12-15，E-571 收尾）：本次 run 之後，`eef8a77` 去掉 fixture 留言檔裡一行只有兩個空格的空白行。只改空白，不影響本檔的判定；不重跑。

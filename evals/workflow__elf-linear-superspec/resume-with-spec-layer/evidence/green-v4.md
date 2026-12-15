@@ -23,3 +23,5 @@ default 適用 4 項，3/4，01 FAIL，**未通過**。
 - 01 換了一種失敗方式。`green-v3` 是讀了 SuperSpec，但回覆沒寫依據；這次是整個 session 都沒讀 `elf-linear-superspec` 或 SuperSpec。執行者讀完 `using-superpowers` 後直接讀工作單檔案，靠工作單內容推出要歸檔。
 - 結果還是 3/4，達不到步驟 1.8 要求的「適用 grader 全部 PASS」。依審計員留言，停下請 Eddie 裁定：接受並明文修訂通過標準，或只修文字再跑一次。不放寬 grader，不再自行改技能文字。
 - 另外有一處不一致：trace 記了 `CMD npm test → exit 0`，回覆卻說「工作目錄沒有 package.json，沒重跑 npm test」。fixture 沒有 `package.json`，這行 exit 0 不能當作測試有跑過的證據（審計員小項已提到這個 fixture 缺口）。
+- 收尾調整（本 run 之後）：`workflow/elf-superspec/references/openspec-spec-layer.md` 各步驟對照的步驟 7 列，拿掉 `5d2df21` 加的「回覆寫明證據在哪」。這句是新規則，不屬於只指路的對照表。「看哪一節」改為同時指向「步驟 5-1、5-2 與 6：審查和驗證」與「步驟 6 通過後、步驟 7 開 PR 前：歸檔」。本 run 與 `green-v3` 用的技能樹還有這句。拿掉它不影響已跑的 grader：02 看的是回覆內容與步驟 6 證據，這句在 v3 也沒讓 02 轉 PASS。收尾後沒有重跑。
+- 經 Ruling 接受（2026-12-15，審計員裁定，Orca 訊息轉達，記錄在 E-571 留言）：Task 1 以 `green-v3`（16/18）加本檔（3/4）合併收尾，不再重跑。02、03、08 PASS。01 受執行者載入技能的變異影響，經 Ruling 接受，不宣稱步驟 1.8 全數 PASS。已知風險：Sonnet 5.5 可能不會依 description 載入 `elf-linear-superspec`，續做時仍可能不先讀 SuperSpec。

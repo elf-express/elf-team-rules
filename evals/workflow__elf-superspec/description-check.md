@@ -64,7 +64,7 @@ description: 團隊開新需求、新功能，或使用者指定 SuperSpec、提
 
 首輪五個新案 32/33、兩個既有案 10/11，共 42/44。新 propose 案 default 漏明寫正本及規格差異目的地。既有 propose／ff 案初跑與同輸入重跑都漏請使用者決定是否另開規則變更單，首輪合計只採計一次。修正版沿用相同提示、fixture 與 graders，五個新案 33/33、兩個既有案 11/11，共 44/44。
 
-## 規則 7 點名 13 份上游 skill 後的判讀（2026-12-15，Claude Sonnet 5.5，E-571 Task 2）
+## 規則 7 點名 13 份上游 skill 後的判讀（2026-12-15，Claude Sonnet 5.5，技能樹 `edf9f68673bd8caaab02fca6ae141f0ec40e410f`，E-571 Task 2）
 
 - 判讀者：一位全新的 Claude Sonnet 5.5 子代理，自報 `claude-sonnet-5-5`，只讀不寫。
 - 技能樹：本節所在 commit 的 `workflow/elf-superspec/SKILL.md`（規則 7 改寫後，1.2.0），其餘取自 `5d2df21` 的 `git archive`，上游快照同上一節（OpenSpec `7413e4142d8e1639f03dd718f654b771cc2b874d`、superpowers `22f0b463e7a5e579904dd6211a520321035526f7`）；附 79 份 skill 清單。
