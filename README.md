@@ -69,6 +69,7 @@ skillshare hooks add elf-guard --file scripts/elf-guard.hooks.yaml --sync -g
 #      extras 來源一定要用絕對路徑：skillshare 預設找的是 skills 來源上一層的 extras/，不是 repo 裡的
 #      Windows Git Bash 的 $PWD 被 skillshare 拒絕時，改用 pwd -W 的值
 #      已經設過 extras 來源的電腦（skillshare extras source 不帶參數會顯示現值，不是 default）不要執行這一步，先問 Eddie
+#      已有 ~/.claude/CLAUDE.md、~/.codex/AGENTS.md 或 ~/.gemini/GEMINI.md 的電腦：同步時會先備份原檔，再改成團隊摘要；要保留個人規則，先問 Eddie
 skillshare extras source "$PWD/extras"
 skillshare extras init agents-md --file AGENTS.md --target ~/.claude --as CLAUDE.md -g
 skillshare extras agents-md --add-target ~/.codex -g
