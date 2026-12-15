@@ -82,9 +82,10 @@ skillshare-source/
 │   ├── elf-i18n/                  ★ vue-i18n、zh-TW / en、中文輸入法（IME）
 │   ├── design/
 │   │   ├── elf-ui-design/         ★ UI 設計流程：原型 → 交接包 → token → 實作 → 驗收
-│   │   ├── ui-ux-pro-max/           第三方：配色、字型、風格探索
+│   │   ├── ui-ux-pro-max/           第三方：配色、字型、風格探索（追蹤內容，不要手動改）
 │   │   ├── frontend-design/         第三方
 │   │   └── web-design-guidelines/   第三方
+│   ├── vue/shadcn-vue/              第三方：shadcn-vue（追蹤內容，不要手動改）
 │   ├── vue/  react/  typescript-advanced-types/  i18n-localization/   第三方
 ├── api/
 │   ├── elf-api-design/            ★ REST、狀態碼、ProblemDetails、分頁、/api/health
@@ -131,7 +132,16 @@ skillshare-source/
 ├── _openspec/                       追蹤 repo：Fission-AI/OpenSpec（規格 skill）
 ├── scripts/elf-search-guard.*       擋從根目錄或整顆磁碟遞迴搜尋的 hook（說明見 docs/search-guard.md）
 ├── scripts/validate.sh              提交前檢查
+├── scripts/sync-agents.sh           把 agents 裝進 Claude Code（複製到 ~/.claude/agents）
+├── scripts/release-ff.*             發版快轉 dev → release → main（發版審計員用）
+├── scripts/release-cleanup.*        發版後依單號清理分支與 worktree（清理實作者用）
 ├── scripts/elf-guard.*、elf-approval.cjs、make-hooks-yaml.cjs   superpowers 階段 Guard hooks 與核准憑證建立器（說明見 docs/superpowers/guard.md）
+├── scripts/elf-sessionstart.cjs     Guard 的 SessionStart hook（說明見 docs/superpowers/guard.md）
+├── scripts/git-guard/               擋推錯 release／main／dev 的 git hook（說明見該目錄的 README.md）
+├── orca.yaml                        Orca 專案預設：worktree 設定腳本與各工作區的環境設定（Vercel Sandbox、SSH 主機）
+├── scripts/orca-setup.sh            Orca worktree 設定：檢查工具，並在 git 目錄寫入該 worktree 專用的 skillshare 設定
+├── scripts/orca-vm/                 上述環境設定的生命週期腳本，由 Orca 在使用者電腦執行（說明見該目錄的 README.md）
+├── evals/                           各 skill 的壓力情境與 RED／GREEN 紀錄，不是 skill
 └── docs/                            截圖與 docs/superpowers/（Guard 說明、狀態檔）
 ```
 
@@ -162,7 +172,7 @@ skillshare-source/
 | `elf-frontend-dev` | 寫 Vue 前端 | elf-stack、elf-vue、elf-ui-pattern、elf-api-contract、elf-unit |
 | `elf-backend-dev` | 寫 .NET 後端 | elf-stack、elf-dotnet、elf-sqlsugar、elf-postgresql、elf-api-design、elf-unit |
 | `elf-ui-designer` | UI 設計、交接包、設計驗收 | elf-ui-design、elf-ui-pattern |
-| `elf-devops` | CI/CD、Docker、發版 | elf-stack、elf-cicd-frontend / backend / review / versioning |
+| `elf-devops` | CI/CD、Docker、發版 | elf-stack、elf-cicd-frontend / backend / review / versioning、elf-team-rule |
 | `elf-mcp-knowledge` | 新增知識庫到 MCPJungle | elf-mcp-knowledge、elf-mcp-book、elf-mcp-gateway |
 | `elf-reviewer` | 唯讀審查：抓違規與「被簡化」 | 依變更內容自行載入 |
 | `168-*`（4 個） | 168小隊：OPNsense 文件翻譯審查 | — |
@@ -200,7 +210,7 @@ skillshare-source/
 
 | 檔案 | 用途 | 進 git？ |
 |---|---|---|
-| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前只排除 `_openspec/test` 下的 OpenSpec 測試資料；`docs/`、`scripts/`、`agents/` 沒有 `SKILL.md`，不用列） | 是 |
+| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前只排除 `_openspec/test` 下的 OpenSpec 測試資料；`docs/`、`scripts/`、`agents/`、`evals/` 沒有 `SKILL.md`，不用列） | 是 |
 | `.skillignore.local` | 本機覆寫（例：`!/skillshare`、`.kilo/`，或排除吃常駐預算的大型第三方包） | 否 |
 
 > VS Code 的 Kilo Code 擴充會在 repo 裡建 `.kilo/worktrees/`，已被忽略；不用 Kilo 可直接解除安裝。

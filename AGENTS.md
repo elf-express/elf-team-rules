@@ -37,6 +37,7 @@ scripts/sync-agents.sh             install agents into Claude Code
 scripts/release-ff.{sh,ps1}        release: fast-forward dev → release → main (release auditor)
 scripts/release-cleanup.{sh,ps1}   post-release cleanup by issue number, run by the cleanup implementer
 scripts/elf-guard.*, elf-approval.cjs, make-hooks-yaml.cjs   superpowers phase Guard hooks and approval-credential builder (see docs/superpowers/guard.md)
+scripts/elf-sessionstart.cjs       Guard SessionStart hook (see docs/superpowers/guard.md)
 scripts/git-guard/                 git hook that blocks pushes to release / main / dev (see its README.md)
 orca.yaml                          Orca project defaults: worktree setup script and the per-workspace environment recipes (Vercel Sandbox, SSH host)
 scripts/orca-setup.sh              Orca worktree setup: checks tools and writes a per-worktree skillshare config in the git dir
