@@ -110,7 +110,7 @@ load_config() {
   timeout="$(cfg ORCA_VERCEL_TIMEOUT timeout 30m)"
   snapshot_expiration="$(cfg ORCA_VERCEL_SNAPSHOT_EXPIRATION snapshotExpiration 30d)"
   port="$(cfg ORCA_VERCEL_PORT port 7331)"
-  repo_url="$(cfg ORCA_VERCEL_REPO_URL repoUrl https://github.com/elf-express/skillshare-source.git)"
+  repo_url="$(cfg ORCA_VERCEL_REPO_URL repoUrl https://github.com/elf-express/elf-team-rules.git)"
   repo_ref="$(cfg ORCA_VERCEL_REPO_REF repoRef dev)"
   project_root="$(cfg ORCA_VERCEL_PROJECT_ROOT projectRoot /vercel/sandbox/skillshare-source)"
 

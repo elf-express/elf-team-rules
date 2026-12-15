@@ -61,7 +61,7 @@ label="$(cfg ORCA_SSH_LABEL label)"
 identity_file="$(cfg ORCA_SSH_IDENTITY_FILE identityFile)"
 jump_host="$(cfg ORCA_SSH_JUMP_HOST jumpHost)"
 proxy_command="$(cfg ORCA_SSH_PROXY_COMMAND proxyCommand)"
-repo_url="$(cfg ORCA_SSH_REPO_URL repoUrl https://github.com/elf-express/skillshare-source.git)"
+repo_url="$(cfg ORCA_SSH_REPO_URL repoUrl https://github.com/elf-express/elf-team-rules.git)"
 repo_ref="$(cfg ORCA_SSH_REPO_REF repoRef dev)"
 
 missing=""

@@ -12,7 +12,7 @@ const REASON =
   '改用：① Windows 有 Everything 時用 es -n 20 <關鍵字>（限定範圍加 -path <資料夾>）；' +
   '② 沒有 es 時把範圍限在專案目錄，用 Glob／Grep 工具或 rg；' +
   '③ macOS 用 mdfind -name <關鍵字>（限定範圍加 -onlyin <資料夾>）。' +
-  '說明見 skillshare-source 的 docs/search-guard.md。';
+  '說明見 elf-team-rules 的 docs/search-guard.md。';
 
 const BASH = 'Bash';
 const PS = 'PowerShell';

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sanity checks for skillshare-source.
+# Sanity checks for elf-team-rules.
 # Exits non-zero on failure (suitable for CI / pre-commit / pre-push).
 #
 # Usage:  bash scripts/validate.sh
