@@ -60,7 +60,7 @@ function publish(c, files, message = 'change') {
 function runUpdate(c) {
   const r = spawnSync(process.execPath, [SCRIPT], {
     encoding: 'utf8',
-    env: { ...process.env, ELF_AUTO_UPDATE_SOURCE: c.clone, ELF_AUTO_UPDATE_STATE: c.state, ELF_AUTO_UPDATE_SKILLSHARE: c.fake, CLAUDE_AGENTS_DIR: c.agents, ELF_AUTO_UPDATE_NO_NOTIFY: '1' },
+    env: { ...process.env, ELF_AUTO_UPDATE_TOKEN_FILE: path.join(c.dir, 'no-token'), ELF_AUTO_UPDATE_SOURCE: c.clone, ELF_AUTO_UPDATE_STATE: c.state, ELF_AUTO_UPDATE_SKILLSHARE: c.fake, CLAUDE_AGENTS_DIR: c.agents, ELF_AUTO_UPDATE_NO_NOTIFY: '1' },
   });
   assert.strictEqual(r.status, 0, r.stderr);
   return JSON.parse(fs.readFileSync(path.join(c.state, 'last-result.json'), 'utf8'));
@@ -147,6 +147,53 @@ const tests = {
     const r = runUpdate(c);
     assert.strictEqual(r.status, 'failed');
     assert.strictEqual(sh(c.clone, 'rev-parse', 'HEAD'), head);
+  },
+  'T12 有 v* tag：只更新到版號最大的 tag，不拿之後還沒發版的提交'() {
+    const c = setup();
+    publish(c, { 'stack/elf-a/SKILL.md': 'a2\n' });
+    sh(c.work, 'tag', 'v1.9.0');
+    publish(c, { 'stack/elf-a/SKILL.md': 'a3\n' });
+    sh(c.work, 'tag', 'v1.10.0');
+    publish(c, { 'stack/elf-a/SKILL.md': 'unreleased\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'updated');
+    assert.strictEqual(r.version, 'v1.10.0');
+    assert.strictEqual(read(c, 'stack/elf-a/SKILL.md'), 'a3\n');
+  },
+  'T13 打了新 tag：下一次檢查更新到新版本；沒有新 tag 就不動'() {
+    const c = setup();
+    publish(c, { 'stack/elf-a/SKILL.md': 'a2\n' });
+    sh(c.work, 'tag', 'v1.0.0');
+    runUpdate(c);
+    publish(c, { 'stack/elf-a/SKILL.md': 'a3\n' });
+    assert.strictEqual(runUpdate(c).status, 'current');
+    assert.strictEqual(read(c, 'stack/elf-a/SKILL.md'), 'a2\n');
+    sh(c.work, 'tag', 'v1.0.1');
+    const r = runUpdate(c);
+    assert.strictEqual(r.version, 'v1.0.1');
+    assert.strictEqual(read(c, 'stack/elf-a/SKILL.md'), 'a3\n');
+  },
+  'T14 本機已經比第一個 tag 新：視為最新，不倒退'() {
+    const c = setup();
+    publish(c, { 'stack/elf-a/SKILL.md': 'a2\n' });
+    sh(c.work, 'tag', 'v1.0.0');
+    publish(c, { 'stack/elf-a/SKILL.md': 'a3\n' });
+    sh(c.clone, 'pull', '-q', '--ff-only');
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'current');
+    assert.strictEqual(read(c, 'stack/elf-a/SKILL.md'), 'a3\n');
+  },
+  'T15 --set-token 從管線讀入：檔案權限 600，--status 不印出 token'() {
+    const c = setup();
+    const tokenFile = path.join(c.dir, 'cfg', 'token');
+    const env = { ...process.env, ELF_AUTO_UPDATE_TOKEN_FILE: tokenFile, ELF_AUTO_UPDATE_SOURCE: c.clone, ELF_AUTO_UPDATE_STATE: c.state };
+    const set = spawnSync(process.execPath, [SCRIPT, '--set-token'], { encoding: 'utf8', env, input: 'fake-token-value\n' });
+    assert.strictEqual(set.status, 0, set.stderr);
+    assert.strictEqual(fs.readFileSync(tokenFile, 'utf8'), 'fake-token-value\n');
+    if (process.platform !== 'win32') assert.strictEqual(fs.statSync(tokenFile).mode & 0o777, 0o600);
+    const st = spawnSync(process.execPath, [SCRIPT, '--status'], { encoding: 'utf8', env });
+    assert.ok(st.stdout.includes('token：已設定'));
+    assert.ok(!(set.stdout + st.stdout).includes('fake-token-value'));
   },
   'T11 git-guard 與 hooks 變動：列為需手動'() {
     const c = setup();

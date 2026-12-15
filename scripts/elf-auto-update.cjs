@@ -1,10 +1,13 @@
 'use strict';
-// elf-auto-update：讓每台電腦自動拿到 release 上的新版團隊規範。
+// elf-auto-update：讓每台電腦自動拿到最新發佈版本的團隊規範。
+// 更新目標是 origin/release 上版號最大的 v* tag（例 v1.4.0）；還沒有任何 v* tag 時才跟 origin/release 的最新提交。
 // 用法（在 skillshare 的來源 clone 裡執行；來源路徑看 `skillshare status` 的 Source）：
 //   node scripts/elf-auto-update.cjs             檢查一次：release 有新提交就快轉，需要時同步
 //   node scripts/elf-auto-update.cjs --install   註冊系統排程（macOS launchd／Windows 工作排程器／Linux crontab），每 30 分鐘跑一次
 //   node scripts/elf-auto-update.cjs --uninstall 移除排程
 //   node scripts/elf-auto-update.cjs --status    顯示排程與上次結果
+//   node scripts/elf-auto-update.cjs --set-token 存一個唯讀 token，repo 改成私有後排程用它抓取（從鍵盤輸入，不顯示、不進指令列）
+//   node scripts/elf-auto-update.cjs --clear-token 刪掉存的 token
 // 只在來源 clone 簽出 release 時動作；只快轉（--ff-only），不 reset、不 force、不 push。
 // 不更新 _superpowers、_openspec、skillshare CLI、git-guard 與 hooks：這些仍由人決定後手動更新。
 
@@ -25,14 +28,40 @@ const RESULT_FILE = path.join(STATE_DIR, 'last-result.json');
 const LOG_FILE = path.join(STATE_DIR, 'auto-update.log');
 const LOCK_DIR = path.join(STATE_DIR, 'lock');
 const SELF = path.join(SOURCE, 'scripts', 'elf-auto-update.cjs');
+const TOKEN_FILE = path.resolve(process.env.ELF_AUTO_UPDATE_TOKEN_FILE || path.join(os.homedir(), '.config', 'elf-skillshare-auto-update', 'token'));
 
 function run(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { cwd: SOURCE, encoding: 'utf8', windowsHide: true, ...opts });
   return { code: r.status === null ? 1 : r.status, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() || (r.error ? r.error.message : '') };
 }
 
+function readToken() {
+  try { return fs.readFileSync(TOKEN_FILE, 'utf8').trim(); } catch { return ''; }
+}
+
+// 排程沒有人可以回答帳密提示，所以一律不提示；抓不到就當失敗記錄。
+// token 用環境變數帶給 git（GIT_CONFIG_*），不放進指令列，也不寫進 remote 網址或 .git/config。
+function gitEnv(withToken) {
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' };
+  const token = withToken ? readToken() : '';
+  if (token) {
+    env.GIT_CONFIG_COUNT = '1';
+    env.GIT_CONFIG_KEY_0 = 'http.https://github.com/.extraheader';
+    env.GIT_CONFIG_VALUE_0 = `Authorization: Basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`;
+  }
+  return env;
+}
+
 function git(...args) {
-  return run('git', ['-c', 'core.quotepath=false', ...args]);
+  return run('git', ['-c', 'core.quotepath=false', ...args], { env: gitEnv(args[0] === 'fetch') });
+}
+
+// 更新目標：origin/release 上版號最大的 v* tag；沒有任何 v* tag 時回傳 origin/release。
+function resolveTarget() {
+  const tags = git('tag', '--merged', `origin/${BRANCH}`, '--list', 'v*', '--sort=-v:refname').out.split('\n').filter(Boolean);
+  const version = tags[0] || null;
+  const ref = version ? `refs/tags/${version}^{commit}` : `origin/${BRANCH}`;
+  return { version, commit: git('rev-parse', ref).out };
 }
 
 // 測試時把 ELF_AUTO_UPDATE_SKILLSHARE 指到一支 .cjs，就不會碰到真的 skillshare。
@@ -96,11 +125,18 @@ function update() {
   const branch = git('rev-parse', '--abbrev-ref', 'HEAD').out;
   if (branch !== BRANCH) return finish({ status: 'skipped', message: `來源 clone 在 ${branch}，不是 ${BRANCH}，不自動更新` });
 
-  const fetch = git('fetch', '--quiet', 'origin', BRANCH);
-  if (fetch.code !== 0) return finish({ status: 'failed', message: `git fetch 失敗：${fetch.err.split('\n')[0]}` });
+  const fetch = git('fetch', '--quiet', '--tags', 'origin', BRANCH);
+  if (fetch.code !== 0) {
+    const hint = readToken() ? '檢查 token 是否過期或權限不足' : 'repo 是私有時先執行 --set-token';
+    return finish({ status: 'failed', message: `git fetch 失敗（${hint}）：${fetch.err.split('\n')[0]}` });
+  }
   const before = git('rev-parse', 'HEAD').out;
-  const target = git('rev-parse', `origin/${BRANCH}`).out;
-  if (before === target) return finish({ status: 'current', message: `已是最新（${before.slice(0, 7)}）`, head: before });
+  const { version, commit: target } = resolveTarget();
+  const label = version || target.slice(0, 7);
+  // 本機已經在目標版本，或比它新（例如剛開始打 tag 時，本機先前跟的是 release 的最新提交）。
+  if (before === target || git('merge-base', '--is-ancestor', target, before).code === 0) {
+    return finish({ status: 'current', message: `已是最新（${label}）`, head: before, version });
+  }
 
   // 新電腦安裝 _openspec 時會改到 .metadata.json（README 第 2-2 步）；只有它被改動時照 README 還原，其他改動一律不碰。
   const dirty = git('status', '--porcelain', '--untracked-files=no').out.split('\n').filter(Boolean);
@@ -109,9 +145,9 @@ function update() {
     git('restore', '.metadata.json');
     log('已還原 .metadata.json（README 第 2-2 步的已知情況）');
   }
-  const merge = git('merge', '--ff-only', '--quiet', `origin/${BRANCH}`);
+  const merge = git('merge', '--ff-only', '--quiet', target);
   if (merge.code !== 0) {
-    return finish({ status: 'failed', message: `無法快轉到 ${target.slice(0, 7)}：來源 clone 有本機改動或提交。在來源目錄執行 git status 檢查`, detail: merge.err });
+    return finish({ status: 'failed', message: `無法快轉到 ${label}：來源 clone 有本機改動或提交。在來源目錄執行 git status 檢查`, detail: merge.err });
   }
 
   const changes = git('diff', '--name-status', before, target).out.split('\n').filter(Boolean).map((l) => l.split('\t'));
@@ -140,8 +176,8 @@ function update() {
   if (paths.some((p) => p.endsWith('.hooks.yaml'))) manual.push('重裝團隊 hook（README 第 7 步）');
 
   const status = warnings.length ? 'failed' : 'updated';
-  const message = `${before.slice(0, 7)} → ${target.slice(0, 7)}（${changes.length} 個檔案）` + (steps.length ? `；${steps.join('、')}` : '') + (warnings.length ? `；${warnings.join('；')}` : '');
-  return finish({ status, message, head: target, previous: before, steps, warnings, manual });
+  const message = `${before.slice(0, 7)} → ${label}（${changes.length} 個檔案）` + (steps.length ? `；${steps.join('、')}` : '') + (warnings.length ? `；${warnings.join('；')}` : '');
+  return finish({ status, message, head: target, version, previous: before, steps, warnings, manual });
 }
 
 function withLock(fn) {
@@ -235,14 +271,47 @@ function scheduled() {
 function status() {
   console.log(`排程：${scheduled() ? '已註冊' : '未註冊（執行 node scripts/elf-auto-update.cjs --install）'}`);
   console.log(`來源：${SOURCE}`);
+  console.log(`token：${readToken() ? '已設定' : '未設定（公開 repo 不需要）'}`);
   const r = readResult();
   if (!r) return console.log('上次結果：還沒跑過');
   console.log(`上次結果：${r.time} ${r.status}：${r.message}`);
   if (r.manual && r.manual.length) console.log(`另需手動：${r.manual.join('、')}`);
 }
 
+// 從鍵盤讀 token，輸入時不顯示；也接受管線輸入（例如從密碼管理器的指令）。
+function setToken() {
+  const save = (value) => {
+    const token = value.trim();
+    if (!token) throw new Error('沒有輸入 token');
+    fs.mkdirSync(path.dirname(TOKEN_FILE), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(TOKEN_FILE, token + '\n', { mode: 0o600 });
+    fs.chmodSync(TOKEN_FILE, 0o600);
+    console.log(`\n已存到 ${TOKEN_FILE}（只有你的帳號讀得到）`);
+  };
+  if (!process.stdin.isTTY) return save(fs.readFileSync(0, 'utf8'));
+  process.stdout.write('貼上唯讀 token 後按 Enter（輸入不會顯示）：');
+  process.stdin.setRawMode(true);
+  process.stdin.resume();
+  let buf = '';
+  process.stdin.on('data', (chunk) => {
+    for (const ch of chunk.toString('utf8')) {
+      if (ch === '\r' || ch === '\n') {
+        process.stdin.setRawMode(false);
+        process.stdin.pause();
+        try { save(buf); } catch (err) { console.error(`\nERROR: ${err.message}`); process.exitCode = 1; }
+        return;
+      }
+      if (ch === '\u0003') { process.stdin.setRawMode(false); process.exit(130); }
+      if (ch === '\u007f') buf = buf.slice(0, -1);
+      else buf += ch;
+    }
+  });
+}
+
 function main() {
   const arg = process.argv[2];
+  if (arg === '--set-token') return setToken();
+  if (arg === '--clear-token') { fs.rmSync(TOKEN_FILE, { force: true }); return console.log('已刪除 token'); }
   if (arg === '--install') return install();
   if (arg === '--uninstall') return uninstall();
   if (arg === '--status') return status();
