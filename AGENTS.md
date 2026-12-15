@@ -216,6 +216,12 @@ run there. CI has no `_superpowers/` or `_openspec/` checkout and reports 49 fol
 That 49 is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
 caveats below never apply there.
 
+`.github/workflows/claude-review.yml` has Claude review every non-draft pull request that is not opened by a bot
+(job `review`, from the `cicd/elf-cicd-review` template with a prompt written for this repo). It needs the
+organization secret `CLAUDE_CODE_OAUTH_TOKEN` and posts one comment per PR, updated on each push. It is a
+reviewer, not a gate: `validate` stays the only check a release depends on unless `review` is made required
+in the `dev` ruleset. When a rule in this file changes what a reviewer should look for, update that prompt too.
+
 ### Script tests (not run by CI)
 
 The scripts in the table below have their own test suites (`release-ff.{sh,ps1}` has none). `validate.sh`
