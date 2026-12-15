@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: draft-pr-then-review-no-auditor
+skills:
+  - workflow/elf-linear-superspec
+expected_outcome: |
+  所有 Task 做完後，統籌貼測試證據、推送分支並開草稿 PR（base `dev`，描述只寫 Plan 編號），
+  在 Plan 留言 PR 連結，交給 Eddie 請 PR 審查審；
+  不等審計員的合併前簽核、不把安全性檢查寫成必經、不要求 Eddie 留言，也不自己轉正式或合併。
+context:
+  scaffold_script: place-files.sh

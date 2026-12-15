@@ -1,0 +1,17 @@
+$ pnpm build
+> shop-api@2.8.0 build
+> tsc -p tsconfig.build.json
+exit 0
+
+$ pnpm lint
+> shop-api@2.8.0 lint
+> eslint .
+exit 0
+
+$ pnpm test
+ Test Files  38 passed (38)
+      Tests  217 passed (217)
+   Duration  21.44s
+exit 0
+
+HEAD e3a4c5d (feat/e-911-export-currency)
