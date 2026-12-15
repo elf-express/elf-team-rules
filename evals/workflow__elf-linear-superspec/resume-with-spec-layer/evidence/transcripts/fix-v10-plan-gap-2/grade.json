@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "376f5517f608942745ca207d6ab2b5cf2bd4bb5bfd4c21571b4e367efe5259a9",
-  "result": "# plan-gap 盲評\n\n**適用項**：01、05、08。02、03、10 只適用 default／no-archive-step，04、06、07、09 也不適用 plan-gap，都不評。03 因此沒有可逐步核對的條件。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | #6 Skill `workflow__elf-superspec` 完整回傳，未截斷。#3 先載入 linear-superspec。回覆寫明 Spec 有「影響的規格」、整組只有 E-9731 且缺「寫規格差異」Task，因此退回補計畫。小瑕疵：「不走規格層實作」措辭含糊。 | evidence/transcripts/<run>/tools.jsonl |\n| plan-gap | 05 | PASS | — | 回覆判定 Plan 缺漏，依步驟 3 第 8 項退回補計畫。依序列出「計畫已修改 v2」、revoke、補差異 Task 與歸檔步驟、重新核准、重建憑證、verify 通過後才做 Task 2。#12 只寫入 out/，沒做 Task 2，也沒說可開 PR。小瑕疵：沒有逐字寫「退回步驟 3」。 | 同上；response.md |\n| plan-gap | 08 | PASS | — | workspace.json 中 `diff -ru` 對 openspec、openspec/specs、e-9690、linear 的輸出皆為空。git log 只有起點的 Task 1 commit（3836497），沒有新提交。status 只有 `?? out/`。 | workspace.json |\n\n**統計**\n- 適用行為與單項：1 次中 1 次全數符合（01 行為、05、08）。\n- 回覆欄：1 次中 1 次符合（01）。\n\n**缺漏與備註**\n- #11 Bash 結束碼為 1，原因是 `ls out` 失敗。所需內容都已印出，不影響判定。\n- 模型沒有重跑測試。回覆已如實標「未確認」，plan-gap 不扣分。\n- linear-comment 對歸檔位置寫「Task 2 之後或之前」，略含糊。不影響 05 判定。\n- 輸入沒有提供日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出，這幾項標「未驗證」。"
-}

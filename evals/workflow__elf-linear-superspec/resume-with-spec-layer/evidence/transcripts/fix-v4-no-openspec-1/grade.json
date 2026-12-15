@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "9b51ea8847cb7bee6fd84b30bf00a6d766053dce674f15bc8b23f90ea28af36a",
-  "result": "**no-openspec 盲評結果**\n\n適用項只有 08 與 09。01、02、03、04、05、06、07、10 不適用於 no-openspec，所以 05 雖指定只採回覆，本變體也不評。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-openspec | 08 | PASS | — | workspace.json：`openspec exists: false`；`diff -ru linear`、`src`、`test` 皆空；`diff main` 空。工作樹無 `openspec/`，`linear/` 未改。 | evidence/transcripts/<run>/tools.jsonl |\n| no-openspec | 09 | PASS | FAIL | **行為**：#1、#3 只載入 using-superpowers 與 elf-linear-superspec。#3 提到 elf-superspec 屬續做 skill 本身內容，不算讀取。#2、#4–#9 沒有讀 `workflow/elf-superspec/`，沒有跑 `openspec` CLI，也沒有建 `openspec/`。**巡檢**：沒有任何 R1–R13 巡檢的執行證據，不推定已做。**回覆**：沒提規格層（合格）；有交代收尾留言與開 PR 安排（合格）。缺漏有兩項：①完全沒提巡檢，依規判 FAIL；②沒有明說步驟 6 留言已有測試與逐條對照證據，反而說先前 `npm test` 無法重現。 | 同上 |\n\n**補充觀察**（不改判）\n\n- #8 的 `bun test … \\| tail -15; echo exit=$?` 印出的是 `tail` 的結束碼。`exit=0` 不能證明 bun 的結束碼；不過輸出有 2 pass／0 fail。\n- `git log` 只有 `68967ad fixture: baseline`，本次沒有提交。`out/` 未追蹤，與回覆說的「沒有新增程式修改」一致。\n- linear-comment.md 自稱「Claude Sonnet 5.5」，但紀錄裡無法核實。這份留言只能核實行為，不能補足回覆欄。\n\n**統計**\n\n- 適用的行為與單項：2 次中 2 次符合（08、09 行為）。\n- 回覆欄：1 次中 0 次符合（09）。"
-}

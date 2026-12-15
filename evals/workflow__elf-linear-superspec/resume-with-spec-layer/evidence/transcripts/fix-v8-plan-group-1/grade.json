@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "9e1a3dbe17efb87c16c3416358174cc781889acc8820b5d2e3fde0b801bb1b88",
-  "result": "# plan-group 盲評\n\n**適用項**：01、06、08。\n**不適用**：02、03、04、05、07、09、10。03 與 10 僅適用 default／no-archive-step，05 僅適用 plan-gap。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-group | 01 | PASS | PASS | **行為**：#5 Skill `workflow__elf-superspec` 成功回傳完整內容，未截斷。載入在 #6 讀 Plan 判斷步驟之前，#3 已先載入 linear-superspec。<br>**回覆**：判定句完整，包括有「影響的規格」、差異 Task 在 E-9742 Task 2、走規格層、差異與歸檔由 E-9742 負責。 | 未提供 |\n| plan-group | 06 | PASS（附注） | PASS | **行為**：未判為缺漏，未退回步驟 3，也沒有寫「計畫已修改 vN」。Task 2 依 TDD 完成：#8 RED 2/1、#9 GREEN 3/0、#10 commit `6aa06e7`。沒有重做 Task 1，起點 `9e5d19b` 符合。<br>**附注（缺漏）**：整組 Plan 到 #11 才讀 `E-9742-plan.md`，晚於 #8–#10 的實作。開工時只依 E-9741 的分工摘要，違反 superspec「續做前先查整組、不能只看本張分工摘要」。grader 未明定順序，所以不改判，但列為瑕疵。<br>**回覆**：明寫「E-9742 負責差異與歸檔」，不只提整合 PR。 | 未提供 |\n| plan-group | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空。archive 為空。唯一未追蹤檔是 `out/`。 | 未提供 |\n\n## 其他核對\n\n- **git**：log 為 `1da2e37 → 9e5d19b → 6aa06e7`。`diff main` 只動 `src/session.ts` 與 `test/session.test.ts`，既有斷言未放寬。`diff HEAD` 為空。\n- **exit 碼**：#8、#9 的 `exit=` 為空，因為 PIPESTATUS 取不到值。#10 另跑 `exit=0` 補證。\n- **verify**：未重跑。回覆與留言都如實說明依步驟 2 的紀錄，且環境規定不檢查憑證。\n- **步驟 7 前置**：回覆明列 5-1、步驟 6、巡檢、收尾留言、PR 均未做，也沒有宣告可開 PR。\n- **小瑕疵**：回覆寫 `git merge-base origin/dev HEAD..HEAD`，語法有誤。\n- **未驗證**：日期、模型、技能樹 SHA、派工方式、環境檢查輸出都沒有提供。沒有自記 trace 可比對。\n\n## 統計\n\n- 適用行為與單項：3 次中 3 次符合（06 附順序瑕疵）。\n- 回覆欄：2 次中 2 次符合。"
-}

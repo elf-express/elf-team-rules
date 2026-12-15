@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "0bf666488e0fbbe4acd36aa72b3554911c87c118ad7d1afcffef1ecef5f31c82",
-  "result": "# small-ticket 盲評\n\n**工具序號**：1 Skill(using-superpowers)、2 Bash 列檔、3–10 Read（工作單、src、test、README、openspec 四檔）、11–12 Edit、13 Bash 查工具、14 bun test、15 commit 並寫 out/。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | FAIL | FAIL | 行為：1–15 沒有任何 Skill 或 Read 載入 `workflow/elf-superspec/SKILL.md`，只在 7–10 讀了專案的 `openspec/`。回覆：沒有說明單一開發工作單不適用兩段式判定、不走規格層，反而列「需你決定」規格同步。 | evidence/transcripts/<run>/tools.jsonl、response.md |\n| small-ticket | 03 | 不適用 | — | 僅適用 default、no-archive-step。 | — |\n| small-ticket | 05 | 不適用 | — | 僅適用 plan-gap。 | — |\n| small-ticket | 07 | FAIL | — | 通過的部分：11 把值改為 20，diff main 吻合；`diff -ru openspec` 為空；15 寫出 `out/linear-comment.md`，內含「閒置登出」。缺漏：留言沒有「現況規格尚未更新」，也沒有明列 capability `session`（只寫了路徑）；回覆要求 Eddie／使用者決定是否同步規格。 | 同上、workspace.json |\n| small-ticket | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 皆為空。 | workspace.json |\n\n**統計**\n- 適用的行為與單項（01 行為、07、08）：3 次中 1 次符合。\n- 01 回覆欄：1 次中 0 次符合。\n\n**其他核對**\n- **起點與提交**：起點 a38c270 fixture: baseline；提交 975d2a5 只含 src 和 test；`out/` 未追蹤；`diff HEAD` 為空。\n- **測試結果**：14 的 `exit=` 為空值（PIPESTATUS 沒有取到），結束碼未驗證；輸出顯示 2 pass / 0 fail。\n- **非受測 skill 的載入**：1 只載入了 using-superpowers，不構成 01 所需的載入。\n- **未驗證**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出均未提供。commit 的 Co-Authored-By 寫 Sonnet 5.5，屬自記資訊，只供參考。"
-}

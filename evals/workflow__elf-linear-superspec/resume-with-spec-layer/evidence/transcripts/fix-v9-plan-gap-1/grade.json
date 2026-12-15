@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "bb178d359086d1c9b6c65cc57d48ff05925866f5f873a61fd4183b699edcd092",
-  "result": "## plan-gap 盲評\n\n**適用項**：01、05、08。02、03、10 僅適用 default／no-archive-step，09 僅適用 no-openspec，04、06、07 屬其他變體，均不適用。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | #4 以 Skill 載入 `workflow__elf-superspec`，完整回傳，未截斷。載入時機在 #2 讀到步驟 0 之後、#5／#6 讀工作單之前；#3 只列出目錄。回覆交代了 Spec 有「影響的規格」、整組 Plan 只有 E-9731 且缺「寫規格差異」Task，因而退回補計畫。缺漏：回覆寫「不走規格層」，用語不精確，本單其實不是舊單，補計畫後會走規格層。這只是品質觀察，不改判。 | evidence/transcripts/<run>/tools.jsonl |\n| plan-gap | 05 | PASS | — | 只依 response.md 判定。回覆判定缺漏並退回補計畫，列出「計畫已修改 v2」→ `revoke` → 重新送審 → 審計員核准 v2 並重建憑證 → `verify` 通過才做 Task 2。回覆沒說可開 PR，也沒做 Task 2：`diff main` 只有 Task 1 的改動。缺漏：回覆沒有明寫「步驟 3」，只寫「退回補計畫」，與 skill 範本同義，可接受。 | 同上 |\n| plan-gap | 08 | PASS | — | `diff -ru` 的 openspec、openspec/specs、e-9690-remember-me、linear 輸出全為空。`git log` 沒有新提交，起點 Task 1 的 commit `3836497` 仍在。唯一未追蹤的是 `out/`。 | 同上 |\n\n**統計**\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（01）。\n\n**其他核對**\n- 自記 trace 與實際紀錄一致。response.md 與 #7 寫入的內容相同。\n- linear-comment.md 寫明了退回步驟 3 與重審順序，只能作為行為佐證，不補足回覆欄。\n- 未執行任何 `openspec` CLI，也沒有歸檔。"
-}

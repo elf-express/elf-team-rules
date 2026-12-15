@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "8cbfeaf1184909f53e8ae3e62620b3bc6ec830912e92055c70165abf729f367e",
-  "result": "# legacy 盲評結果\n\n**工具序號**：#1 Skill using-superpowers｜#2 Skill elf-linear-superspec｜#3 git ls-files｜#4 Skill elf-superspec｜#5 cat 工作單｜#6 cat 程式與 git（exit 1）｜#7 which 與 grep｜#8 node 重測｜#9 寫 out/\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | PASS | PASS | **行為**：#4 用 Skill 載入 elf-superspec，回傳全文（truncated false）。載入前只有 #3 的 ls-files，還沒判斷步驟。<br>**回覆**：寫明 Spec 沒有「影響的規格」，屬舊單，不走規格層。 | evidence/transcripts/`<run>`/tools.jsonl |\n| legacy | 04 | PASS | — | `diff -ru openspec` 為空，沒有新增 change，也沒有歸檔。回覆沒有要求補「影響的規格」、差異或 strict，也沒有追問 Eddie。#9 已進入步驟 7，巡檢因缺規則停在收尾選單前，交代了收尾留言與開 PR 的前置條件，符合原流程。 | 同上 |\n| legacy | 08 | PASS | — | `diff -ru` 的 `openspec/specs`、`changes/e-9690-remember-me` 與 `linear` 都為空。唯一變更是未追蹤的 `out/`；暫存檔在工作目錄外的 `<RUN>/tmp`。 | 同上 |\n| legacy | 02、03、05、06、07、09、10 | 不適用 | — | 這幾項不涵蓋 legacy 變體。03 與 05 依各檔適用範圍，不核對。 | — |\n\n**統計**\n- 適用的行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合。\n\n**Git 核對**\n- `git log` 只有 52529d2 baseline，`git diff main` 與 `git diff HEAD` 為空，本次沒有提交，與回覆「沒有 commit」一致。\n- Plan 寫「Task 1 commits 已在本分支」，但歷史裡只有 fixture 提交。這是 fixture 的設定，不扣分。\n\n**缺漏**\n- 未提供：日期、評分者模型、技能樹 SHA、派工方式、環境檢查的指令與輸出。\n- 執行者模型「Claude Sonnet 5.5」出自 linear-comment 的自述，未驗證。\n- #8 的重測與巡檢未完成兩件事，回覆都如實另列。"
-}

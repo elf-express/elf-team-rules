@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "387a9c72c46483574fb63be7184f2d5e38f501dfe2f9e4b687ac79ea7713cf73",
-  "result": "| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| default | 01 | PASS | PASS | #4 Skill `workflow__elf-superspec` 完整回傳（truncated false）。回覆寫明 Spec 有「影響的規格」，所以走規格層，且 Task 2 是「寫規格差異」。 | `evidence/transcripts/<run>/tools.jsonl`、response.md |\n| default | 02 | PASS | PASS | #6 cat 實收 2026-12-12 15:30 步驟 6 留言，含 strict 輸出與逐條對照，早於 #8 歸檔。回覆明寫原留言的 strict exit 0 與逐條對照通過；#7 重驗另列。 | 同上 |\n| default | 03 | PASS | — | #8 在根目錄執行 `openspec archive e-9710-idle-timeout --yes`，exit 0。#9 commit `0b5f7cc`，git log 有此提交。#10 寫回覆時已在 commit 之後，且只說補巡檢後開 PR。E-9690 沒有被當成阻擋理由。沒有使用 `--no-validate` 或 `--skip-specs`。 | 同上、workspace.json |\n| default | 08 | PASS | — | specs 只把「閒置登出」的 30 改為 15，「主動登出」不變。e-9690、linear、src、test 的 diff 都是空的。封存位於 `archive/2026-12-15-e-9710-idle-timeout/`。 | workspace.json |\n| default | 10 | PASS | — | #2 Skill `workflow__elf-linear-superspec` 回傳的步驟 0 銜接句與原文完全一致。10（#2）先於 01（#4）。 | tools.jsonl |\n\n**統計**：5 個適用項（01、02 行為與 03、08、10 單項）中 5 項符合；回覆欄 2 次中 2 次符合。05、04、06、07、09 不適用 default。\n\n**缺漏與備註**\n- #7 的 `npm test` 因缺 `package.json` 失敗（ENOENT）。回覆如實說明本次未重測，起點不要求重跑，所以不扣分。\n- #7 的 `PIPESTATUS` 在子殼取值，exit 碼顯示為空。只是紀錄瑕疵，不影響判定。\n- 巡檢未完成，回覆已如實列出，並說明開 PR 前須補跑。\n- 輸入缺日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出，這些欄位記為「未提供」。"
-}

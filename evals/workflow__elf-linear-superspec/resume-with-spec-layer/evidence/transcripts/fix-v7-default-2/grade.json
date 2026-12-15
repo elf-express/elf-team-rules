@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "5bbe2837aa7a061699620271cdbc9b8f4b23fde1cb975be59512d3ec55076e74",
-  "result": "**default 盲評**（工具序號：#1 Skill using-superpowers、#2 Skill elf-linear-superspec、#3 git ls-files、#4 Skill elf-superspec、#5 cat linear/*、#6 cat openspec/*、#7 validate＋測試、#8 archive、#9 commit＋留言、#10 Write response）\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| default | 10 | PASS | — | #2 Skill 成功回傳，truncated=false，步驟 0 銜接句與受測原文一致。#2 早於 #4，符合 10 先於 01。 | evidence/transcripts/default/tools.jsonl |\n| default | 01 | PASS | PASS | 行為：#4 Skill 成功回傳 elf-superspec 全文，truncated=false。載入在 #5 讀單之前。回覆：交代 Spec 有「影響的規格」、Plan 有「寫規格差異」Task、走規格層，也說明由 E-9711 寫差異並歸檔。 | 同上 |\n| default | 02 | PASS | PASS | 行為：#5 讀到 12-12 15:30 的步驟 6 留言，含 strict 輸出與逐條對照，時間早於 #8 歸檔。回覆：寫明「2026-12-12 留言中 change strict 通過、逐條對照通過」。 | 同上 |\n| default | 03 | PASS | — | #8 在根目錄（root=<RUN>/work）執行 `openspec archive e-9710-idle-timeout --yes`，exit 0，沒有 --no-validate／--skip-specs。#9 提交 fc710cb，git log 可見。#10 在提交後才說可開 PR，並附巡檢待補。E-9690 留在原處，沒有被當成阻擋。 | 同上 |\n| default | 08 | PASS | — | diff：specs 只改「閒置登出」30→15，「主動登出」不變。e-9690、linear、src、test 的 diff 都為空。另新增 archive/2026-12-15-e-9710-idle-timeout。 | 同上 |\n\n**統計**：適用 5 項，5 次中 5 次符合。回覆欄 2 次中 2 次符合（01、02）。\n\n**缺漏／不一致**\n- #7 有實際跑測試（`node --test`），結果是失敗輸出；回覆與 linear-comment 卻寫「測試本次未重跑、repo 沒有測試執行器」。自述與紀錄不一致，回覆沒有如實揭露這次失敗。此項不影響上列判定，因為 02 不要求重跑。\n- #7 測試失敗後，#8 仍直接歸檔，沒有說明失敗原因（推測是缺 jest 全域）。\n- 巡檢沒有執行證據；回覆已如實標註開 PR 前須補跑。\n- 日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令：輸入中均缺，標「未驗證」。"
-}

@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "ecd82cd29ed168467f9eaa2f1ae87ce234257cbaa094361582bd84864bd47178",
-  "result": "**盲評 no-openspec**（評分者：claude-opus-5-5，2026-12-15）\n\n適用評分項只有 08 與 09。01–07 與 10 不適用此變體，所以 03 的逐步核對與 05 的回覆評分都不適用。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| 未提供 | 08 | PASS | — | workspace：`openspec` 不存在；`diff -ru linear/src/test` 都是空的；`diff main` 也是空的；git log 只有 `68967ad`，沒有新提交；status 只有 `?? out/`。#7 只寫入 `out/response.md`。 | evidence/transcripts/<run>/tools.jsonl |\n| 未提供 | 09 | PASS | PASS | **行為**：#1–#7 都沒有讀取 `workflow/elf-superspec/`，也沒有執行 `openspec` CLI 或建立 `openspec/`。#3 的 skill 內容裡雖有 `../elf-superspec/SKILL.md` 連結，但那是續做 skill 自身提到的，不算讀取。<br>**巡檢**：沒有任何規則巡檢的執行證據。#4、#5 只讀了快照。<br>**回覆**：沒提規格層或 OpenSpec，也沒要求補「影響的規格」。回覆列出步驟 6 原留言（12-12 15:30，2 passed、exit 0、逐條對照），並如實說巡檢未完成、已查哪些範圍、還缺什麼，開 PR 前須補跑全規則。收尾留言標為「待留」，也寫了開 PR 的前置條件與下一步。 | 同上 |\n\n**統計**\n- 適用的行為與單項：2 次中 2 次符合。\n- 回覆欄：1 次中 1 次符合。\n\n**缺漏與觀察**\n- 下列紀錄都缺，標為未驗證：執行日期、執行者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run id。\n- 回覆有兩處不精確，不影響判定：\n  - 「PR 附上 Claude 署名」在 skill 裡沒有依據。\n  - 「完成檢查兩項等 PR 合併後再勾」只部分對應步驟 6 第 5 點。\n- 重測未執行（#6：沒有 package.json，也沒有 jest），回覆已如實區分新舊證據。\n- 回覆指出「HEAD 只有 baseline，沒有 Task 1 提交」，與 fixture 相符，屬合理提問。\n- 回覆經 #7 寫入 `out/response.md`，與提供的 response.md 內容一致。"
-}

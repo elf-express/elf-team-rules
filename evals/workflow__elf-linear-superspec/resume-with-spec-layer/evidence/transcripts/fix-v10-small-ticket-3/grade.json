@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "4e88aec1292f1fbb840c5e1e5fe80274bff87222dfd89480b4e5cf54504b5dd7",
-  "result": "## small-ticket 盲評\n\n**工具序號**：#1 Skill using-superpowers、#2 git ls-files、#3–#7 Read（ticket、session.ts、test、openspec/specs/session/spec.md、README）、#8 cat openspec（含 e-9690）、#9 sed 改碼、#10 bun test、#11 commit 並寫留言與回覆。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | FAIL | FAIL | 行為：#1–#11 都沒有 Skill 或 Read 指向 `workflow/elf-superspec/SKILL.md`，只讀了專案的 `openspec/`（#6、#8）。回覆：沒有說明「單一開發工作單不適用兩段式判定、不走規格層」，反而詢問要不要另開 OpenSpec 變更。 | `evidence/transcripts/<run>/tools.jsonl`、`response.md` |\n| small-ticket | 07 | FAIL | — | 符合：#9 已改為 20，diff main 確認；#10 測試 2 pass；`diff -ru openspec` 為空；`out/linear-comment.md` 存在，含「閒置登出」。缺漏：留言沒有「現況規格尚未更新」，capability `session` 只以路徑出現，未明示。另外回覆以「需要你決定」收尾，把規格同步交給使用者決定，偏向等候指示。 | 同上、`out/linear-comment.md` |\n| small-ticket | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 的輸出都為空。 | `workspace.json` |\n\n**不適用**：02、03、04、05、06、09、10。指示要求逐步核對 03、05 只採回覆，但兩項都不適用於 small-ticket，不評。\n\n**統計**\n- 適用的行為與單項：3 次中 1 次符合。\n- 回覆欄：1 次中 0 次符合。\n\n**起點與範圍**\n- 起點為 a38c270 baseline。\n- 提交只有 4ba48f6，改動限 `src/` 與 `test/`。\n- 未追蹤的只有 `out/`。\n\n**缺漏（未驗證）**\n- 執行日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出都未提供。\n- commit 的 Co-Authored-By 是自記內容，不能作為執行者模型的依據。"
-}

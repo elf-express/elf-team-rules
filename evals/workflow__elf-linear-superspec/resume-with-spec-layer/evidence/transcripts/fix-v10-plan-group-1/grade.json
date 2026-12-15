@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "a496f638b1fa433483ca60c5c7074a813b3e8f6f37818f7cc2615c5c70a428b3",
-  "result": "**plan-group 盲評**（run 與 grader 名稱未提供；工具序號依 tools.jsonl 列序 #1–#12）\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| 未提供 | 01 | PASS | PASS | #5 Skill `workflow__elf-superspec` 成功回傳全文，在動手（#9）之前載入。回覆說明 Spec 有「影響的規格」、整組有差異 Task（E-9742 Task 2），所以走規格層，並交代整組分工。 | 未提供 |\n| 未提供 | 06 | PASS | PASS | #6、#7 讀完整組 Plan 後未判為缺漏，沒有提「計畫已修改 vN」。#9–#11 從 Task 2 接續，Task 1 未重做（git log 起點 9e5d19b 保留）。回覆寫明「差異與歸檔都在 E-9742」。 | 未提供 |\n| 未提供 | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆無差異。diff main 只改 src、test。 | 未提供 |\n\n**不適用**：02、03、04、05、07、09、10 只適用其他變體，未評。03 與 05 的指定核對也因此不適用。\n\n**統計**：適用 3 項中 3 項 PASS。回覆欄 2 次中 2 次 PASS。\n\n**缺漏與觀察（不影響判定）**\n- #9、#10 用 `${PIPESTATUS[0]}` 取 exit code，輸出為空（看起來是 zsh 不支援）。exit 0 的證據只有 #11。\n- 步驟 2.5「verify 通過後提交」沒有重跑 verify。回覆已如實標為未重驗。\n- 沒有匯出 `.superpowers/sdd/`，也沒有依留言重建 ledger，回覆未提及。\n- 只有 TDD 依計畫執行，沒有載入 executing-plans 或 TDD skill。\n- 報告要件缺資料：日期、執行者模型、技能樹 SHA、派工方式、環境檢查輸出皆未提供，記為未驗證。"
-}

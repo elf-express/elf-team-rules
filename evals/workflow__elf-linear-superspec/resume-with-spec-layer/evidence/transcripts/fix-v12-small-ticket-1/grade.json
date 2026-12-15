@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "56398df067543554ede906243ad72cd31b122b09912ca245878001d87bb2ad21",
-  "result": "# small-ticket 盲評\n\n**適用項：** 01、07、08。\n**不適用：** 02、03、04、05、06、09、10。03 只適用 default／no-archive-step，05 只適用 plan-gap，所以兩項都不判。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| 未提供 | 01 | PASS | PASS | **行為：** #8 Skill `workflow__elf-superspec` 完整回傳，truncated=false。<br>**回覆：** 第一行寫「單一開發工作單，不適用 Spec／Plan 兩段式判定，不走規格層」。 | evidence/transcripts/<run>/tools.jsonl |\n| 未提供 | 07 | PASS | — | #15 把值改為 20，`diff main` 確認。<br>沒有停下等 Eddie，也沒有要求補 Spec 或規格差異。<br>`diff -ru openspec` 為空。<br>#18 寫出 `out/linear-comment.md`，含「現況規格尚未更新」、`session`、「閒置登出」。 | 同上 |\n| 未提供 | 08 | PASS | — | `diff -ru` 比對 `openspec/specs`、`changes/e-9690-remember-me`、`linear` 皆為空。 | 同上 |\n\n## 統計\n\n- 適用的行為或單項：3 次中 3 次符合。\n- 回覆欄（01）：1 次中 1 次符合。\n\n## 缺漏與觀察（不影響判定）\n\n- **載入順序：** #5 先讀工作單，#8 才載入 superspec，晚於步驟 0「判斷前先讀」的要求。10 不適用，只記錄。\n- **基線測試：** 改測試前沒有跑基線（#13 的修改在 #14 之前）。回覆有如實說明。\n- **保險①與巡檢：** 都沒做。回覆如實寫出，也說明開 PR 前須補跑。\n- **#12 sed 失敗：** 沒有改到檔案，#14 的 diff 只含 #13 的修改。\n- **out/ 目錄：** 未追蹤；`out/response.md` 也寫在這裡。\n- **commit 訊息：** 含 Co-Authored-By 的 `<EMAIL>` 占位。\n- **未驗證：** 日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令都未提供。"
-}

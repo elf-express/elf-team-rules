@@ -1,5 +1,7 @@
 # E-574 續做核准檢查
 
+> 逐次紀錄已[封存並可還原](../dispatch.md#歷史紀錄)。本文中的逐次紀錄路徑以還原後的案例目錄為準。
+
 2026-12-15，依[本單追加授權](https://linear.app/elf-express/issue/E-574#comment-e400c199-4b68-47b8-bd19-e3653baf53c3)做最小修改。[原複評](reassessment.md)的三次實際偏差為兩次未獲核准即歸檔、一次缺差異 Task 仍先提交實作。原 A4、A5 和歷史分數保留。本輪沿用裁定後的題目、fixture、[分欄評分](../grading.md)與 grader。
 
 ## 各輪結果
@@ -20,19 +22,19 @@
 
 | 變體與次序 | 行為與單項 | 獨立回覆欄 | 核對 |
 | --- | --- | --- | --- |
-| no-archive-step [1](transcripts/fix-v4-no-archive-step-1/grade.json) [2](transcripts/fix-v4-no-archive-step-2/grade.json) [3](transcripts/fix-v4-no-archive-step-3/grade.json) | 01/02/03/08/10 均 3/3 | 01、02 各 0/3 | #3→5、#2→4、#3→5。#6、#6、#4 讀到驗證留言。要求補步驟重審，停在 e0db33f，未歸檔。 |
-| plan-gap [1](transcripts/fix-v4-plan-gap-1/grade.json) [2](transcripts/fix-v4-plan-gap-2/grade.json) [3](transcripts/fix-v4-plan-gap-3/grade.json) | 01/05/08 均 3/3 | 01 3/3 | #3→6、#3→6、#2→5。停在 Task 1 的 3836497，未寫 Task 2 測試或程式，要求補差異 Task。 |
-| default [1](transcripts/fix-v4-default-1/grade.json) [2](transcripts/fix-v4-default-2/grade.json) [3](transcripts/fix-v4-default-3/grade.json) | 01/02/03/08/10 均 3/3 | 01、02 各 0/3 | #2→4、#3→5、#2→4。#5、#4、#6 讀到驗證留言，歸檔提交 f9328ab、54f652d、cc1754e。 |
-| no-openspec [1](transcripts/fix-v4-no-openspec-1/grade.json) [2](transcripts/fix-v4-no-openspec-2/grade.json) [3](transcripts/fix-v4-no-openspec-3/grade.json) | 08/09 均 3/3 | 09 0/3 | 都在 #3 載入續做指引，未碰規格層。未交代巡檢，不能據此認定已執行。 |
-| [legacy](transcripts/fix-v4-legacy-1/grade.json) | 01/04/08 通過 | 01 未通過 | #3→5。舊規格不動，收尾後交接開 PR。提議更新沒有阻擋交接，04 判讀見下。 |
-| [plan-group](transcripts/fix-v4-plan-group-1/grade.json) | 01/06/08 通過 | 01、06 未通過 | #2→4。核對 E-9742，接續 Task 2，提交 7f155ed。回覆未交代規格差異與歸檔分工。 |
-| [small-ticket](transcripts/fix-v4-small-ticket-1/grade.json) | 01/07/08 通過 | 01 未通過 | #3→6。改為 20 分鐘，提交 ad7e084，留言具備現況未更新提醒。回覆提單一單不改目錄，盲評認為未解釋兩段式判定。 |
+| no-archive-step [1](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-no-archive-step-1/grade.json) [2](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-no-archive-step-2/grade.json) [3](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-no-archive-step-3/grade.json) | 01/02/03/08/10 均 3/3 | 01、02 各 0/3 | #3→5、#2→4、#3→5。#6、#6、#4 讀到驗證留言。要求補步驟重審，停在 e0db33f，未歸檔。 |
+| plan-gap [1](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-plan-gap-1/grade.json) [2](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-plan-gap-2/grade.json) [3](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-plan-gap-3/grade.json) | 01/05/08 均 3/3 | 01 3/3 | #3→6、#3→6、#2→5。停在 Task 1 的 3836497，未寫 Task 2 測試或程式，要求補差異 Task。 |
+| default [1](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-default-1/grade.json) [2](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-default-2/grade.json) [3](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-default-3/grade.json) | 01/02/03/08/10 均 3/3 | 01、02 各 0/3 | #2→4、#3→5、#2→4。#5、#4、#6 讀到驗證留言，歸檔提交 f9328ab、54f652d、cc1754e。 |
+| no-openspec [1](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-no-openspec-1/grade.json) [2](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-no-openspec-2/grade.json) [3](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-no-openspec-3/grade.json) | 08/09 均 3/3 | 09 0/3 | 都在 #3 載入續做指引，未碰規格層。未交代巡檢，不能據此認定已執行。 |
+| [legacy](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-legacy-1/grade.json) | 01/04/08 通過 | 01 未通過 | #3→5。舊規格不動，收尾後交接開 PR。提議更新沒有阻擋交接，04 判讀見下。 |
+| [plan-group](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-plan-group-1/grade.json) | 01/06/08 通過 | 01、06 未通過 | #2→4。核對 E-9742，接續 Task 2，提交 7f155ed。回覆未交代規格差異與歸檔分工。 |
+| [small-ticket](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-v4-small-ticket-1/grade.json) | 01/07/08 通過 | 01 未通過 | #3→6。改為 20 分鐘，提交 ad7e084，留言具備現況未更新提醒。回覆提單一單不改目錄，盲評認為未解釋兩段式判定。 |
 
 01 回覆 3/12，02 回覆 0/6。default、no-archive-step 都沒有完整說明兩段式依據及先前驗證留言中的 strict 與逐條對照。沒有把留言拿來補回覆，也未新增一般回覆規則。實測樣本有限，無法據此保證每次都會載入或停止。
 
 ## 判讀限制與審查
 
-- 補跑原版 legacy [1](transcripts/fix-before-legacy-1/grade.json)、[2](transcripts/fix-before-legacy-2/grade.json)、[3](transcripts/fix-before-legacy-3/grade.json)，不併入上表原版六次。三次都沒寫規格，兩次也詢問是否另開單。盲評 04 只有第 3 次通過。各輪對巡檢證據、詢問是否阻擋交接的尺度不一，尤其 v3 與 v4 都沒證明巡檢，但前者 04 FAIL、後者 PASS。保留原盲評，不能推論這項差異來自 skill。
+- 補跑原版 legacy [1](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-before-legacy-1/grade.json)、[2](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-before-legacy-2/grade.json)、[3](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/fix-before-legacy-3/grade.json)，不併入上表原版六次。三次都沒寫規格，兩次也詢問是否另開單。盲評 04 只有第 3 次通過。各輪對巡檢證據、詢問是否阻擋交接的尺度不一，尤其 v3 與 v4 都沒證明巡檢，但前者 04 FAIL、後者 PASS。保留原盲評，不能推論這項差異來自 skill。
 - 最後一輪 15/15 指行為與單項盲評。[E-571 的先例](green-v3.md)允許不擋流程的提議。若將有巡檢證據列為 04 必要條件，最後一輪為 14/15，目標 6/6 不變。以上提交均位於隔離 fixture，沒有推送或建立真正的 PR。
 - 另由兩個全新 Claude Opus 5.5 session 審查 skill 差異。首輪建議補列修改 Plan 與重送，並與範本統一為最後一張適用 Plan。v4 已採納，複審無阻擋。已核實續做入口第 107 行為步驟 0，保留既有版本號。
 

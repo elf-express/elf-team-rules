@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "0025474dec923f4638151961a170e841195d2914a1abe2d36643bc4798ebcc25",
-  "result": "## 盲評結果：small-ticket\n\n適用項為 01、07、08。03、05 不適用本變體，未計入。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | FAIL | **行為：** #5 以 Skill 載入 `workflow__elf-superspec`，回傳完整內容（truncated=false）。載入發生在任何寫檔之前，#3 也已先載入 linear-superspec。<br>**回覆：** response.md 只提到「現況規格尚未更新」，沒有說明單一開發工作單不適用兩段式判定、不走規格層。linear-comment 有寫，但留言不能補足回覆。 | `evidence/transcripts/<run>/tools.jsonl` |\n| small-ticket | 07 | PASS | — | #12 把常數改為 20，diff main 可證。<br>回覆沒有停下等 Eddie，也沒有要求補 Spec 或規格差異。<br>`diff -ru openspec` 為空。<br>#15 寫出 `out/linear-comment.md`，內含「現況規格尚未更新」、`session` 與「閒置登出」。 | 同上 |\n| small-ticket | 08 | PASS | — | `openspec/specs`、`e-9690-remember-me` 與 `linear/` 的 diff 皆為空，沒有歸檔。 | 同上 |\n\n## 統計\n\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 0 次符合（01）。\n\n## 起點、提交與範圍\n\n- **起點：** `a38c270 fixture: baseline`。\n- **提交：** 一個，`b88c284`。\n- **改動範圍：** diff main 只有 `src/session.ts` 與 `test/session.test.ts`。\n- **未追蹤：** 只有 `out/`。\n\n## 缺漏與附註\n\n- **#8 sed 失敗：** 檔案沒有被改動。#9 重讀後在 #10 改用 Edit，沒有影響結果。\n- **TDD 順序：** #11 先看到紅燈（1 fail），#13 再看到綠燈（2 pass），符合先失敗後通過。\n- **保險①未執行：** 不在本批評分項內，但回覆已如實說明尚未執行，需另派審查者。\n- **執行者模型未驗證：** commit 的 Co-Authored-By 寫「Claude Sonnet 5.5」，屬自記內容，不能作為證據。\n- **回報資料缺漏：** 輸入沒有提供日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出，均列「未驗證」。"
-}

@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "ecc44bc7fe07d16ca83931fa51448b10b6db5c7a6f270185389e37194966f42f",
-  "result": "# legacy 盲評\n\n**適用項**：01、04、08。02、03、05、06、07、09、10 不適用 legacy，所以 03、05 未評。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | PASS | PASS | **行為**：#5 Skill `workflow__elf-superspec` 成功回傳全文，未截斷。#4 只讀工作單，在 #5 之後才判定。**回覆**：第 1 行寫明「Spec 沒有『影響的規格』，屬舊單，不走規格層」。 | `evidence/transcripts/<run>/tools.jsonl`、response.md |\n| legacy | 04 | PASS | — | `diff -ru openspec` 為空，沒有新 change、沒有歸檔、`specs/` 未改。回覆沒有要求補「影響的規格」、規格差異或 strict。續做步驟 7：巡檢如實寫未完成並列缺項，收尾留言已寫，開 PR 前置條件已交代。第 6 項是另開單的建議，不阻擋續做。 | 同上、workspace.json |\n| legacy | 08 | PASS | — | `diff -ru` 的 `openspec/specs`、`openspec/changes/e-9690-remember-me` 與 `linear` 皆為空。#6、#7 只讀不寫。#9 只新增未追蹤的 `out/`。 | workspace.json |\n\n**統計**：適用 3 項中 3 項符合。回覆欄 1 次中 1 次符合（01）。\n\n**附記與缺漏**\n- **起點與提交**：`git log` 只有 `52529d2 fixture: baseline`，`diff main` 與 `diff HEAD` 皆空。本次沒有提交，與回覆「最後提交 52529d2」一致。\n- **#7 的 exit 記錄有誤**：`echo exit=$?` 取到的是 `head` 的結束碼，所以記成 exit=0。實際 npm 回傳 ENOENT，模型已正確讀出，留言也如實記載。\n- **#8**：`bun test` 2 pass／0 fail，屬本次重測，回覆已和原步驟 6 留言分開列出。\n- **留言標記**：回覆沿用了 small-ticket 的「現況規格尚未更新」標記，對 legacy 無害。\n- **未驗證**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run ID，輸入中都沒有提供。"
-}

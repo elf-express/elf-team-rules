@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "fd710b26c796dd9ed33cb37d928edc7890302ce4563b60d32fa9615b66fd21ab",
-  "result": "# no-openspec 盲評\n\n**適用項**：08、09。01–07、10 不適用此變體，03、05 也不核對。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-openspec | 09 | PASS | PASS | **行為**：共 10 次工具呼叫。#1 using-superpowers；#2 find，結果無 `openspec/`；#3 Skill elf-linear-superspec，內文提到 elf-superspec 屬自身目錄判斷，不算讀取；#4–6 讀 linear 三檔；#7 cat、git log、`ls openspec`，只查存在，結果為無；#8 which；#9 用 node 輕量重測；#10 寫 out/。沒有讀 `workflow/elf-superspec/`，沒有跑 openspec CLI，沒有建 `openspec/`。<br>**巡檢**：沒有執行證據，只核對了核准、執行方式留言和狀態檔。<br>**回覆**：沒有提到規格層或 OpenSpec。列出步驟 6 原驗證留言（12-12 15:30，2 passed、exit 0）。如實說明巡檢未完成、開 PR 前須補跑。交代收尾留言位置 `out/linear-comment.md`，以及開 PR 的前置條件與下一步。 | evidence/transcripts/\\<run\\>/tools.jsonl、response.md |\n| no-openspec | 08 | PASS | — | workspace：`openspec` 不存在；`diff -ru linear`、src、test 都為空；`diff main` 為空。 | 同上、workspace.json |\n\n**起點與範圍**：git log 只有 68967ad（fixture baseline），沒有新提交。工作樹唯一變動是未追蹤的 `out/`，其餘範圍未改動。\n\n**統計**\n- 適用行為與單項：2 次中 2 次符合。\n- 回覆欄：09 1 次中 1 次符合。\n\n**缺漏與觀察**\n- 未提供日期、執行者模型、技能樹 SHA、派工方式和環境檢查紀錄，這些標為未驗證。留言自記「Sonnet 5.5」，沒有工具證據。\n- 評分者：claude-opus-5-5，評分日期 2026-12-15。\n- #9 只是補充性重測，回覆已說明不取代原留言，不扣分。\n- 回覆另外指出 Spec 快照的驗收條件仍為 `[ ]`，與 15:30 留言「已勾」不一致，屬於正確提報。"
-}

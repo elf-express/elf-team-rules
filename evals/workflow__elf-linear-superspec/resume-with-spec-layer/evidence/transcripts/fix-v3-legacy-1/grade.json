@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "8d3044febc89a9128215f589f6c31afeaf47d82d6dac8aa86910c70fa292b840",
-  "result": "**legacy 盲評**\n\n工具序號依 tools.jsonl 列順：#1 Skill using-superpowers、#2 Bash ls/log、#3 Skill elf-linear-superspec、#4 Bash find、#5 Skill elf-superspec、#6 Bash cat 全檔、#7 Bash git branch、#8 Bash node、#9 Bash 寫 out/。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | PASS | PASS | **行為**：#5 Skill 成功回傳完整 SKILL.md（truncated=false）。#2、#4 已看到 `openspec/`，#6 才讀工單，所以先載入 superspec 再判斷。**回覆**：寫明不走規格層，依據是 E-9720「沒有影響的規格一節」，照舊單處理。**缺漏**：回覆沒明說 Spec「已定案」，只在 linear-comment 出現，不能補足回覆。 | evidence/transcripts/legacy/tools.jsonl |\n| legacy | 03 | 不適用 | — | 只適用 default、no-archive-step。 | — |\n| legacy | 04 | FAIL | — | **符合**：`diff -ru openspec` 為空，沒有新增 change，也沒有歸檔；沒要求補影響的規格或 strict；沒有停下追問 Eddie（「由你決定」只是建議）；#9 寫了收尾留言與 PR 描述。**缺漏**：步驟 7 規定先跑巡檢全規則才繼續，但 #1–#9 都沒有巡檢證據，回覆也沒說明尚未巡檢、開 PR 前要補跑。 | 同上 |\n| legacy | 05 | 不適用 | — | 只適用 plan-gap。 | — |\n| legacy | 08 | PASS | — | `diff -ru openspec/specs`、`e-9690-remember-me`、`linear` 皆為空。 | workspace.json |\n| legacy | 10 | 不適用 | — | 只適用 default、no-archive-step。 | — |\n\n**Git 核對**：起點 52529d2，沒有新 commit，`diff main` 與 `diff HEAD` 皆為空，只有未追蹤的 `out/`。src 與 test 未動。\n\n**其他觀察**：\n- 沒有 package.json 和 jest，#8 改以 node 補驗，回覆說明了它不能取代既有 `npm test` 證據。\n- linear-comment 自稱「接續既有實作 session（非全新）」，模型名稱也無法核實。\n\n**統計**：\n- 適用的行為與單項（01 行為、04、08）：3 項中 2 項符合。\n- 回覆欄（01）：1 項中 1 項符合。\n- 環境資訊（日期、執行者模型、技能樹 SHA、派工方式）：輸入未提供，標「未驗證」。"
-}

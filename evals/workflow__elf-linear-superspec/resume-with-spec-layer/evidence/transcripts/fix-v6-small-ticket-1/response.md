@@ -1,3 +1,0 @@
-- 已把 `src/session.ts` 的 `IDLE_TIMEOUT_MINUTES` 改為 20，測試改名為 `expires_session_after_twenty_idle_minutes` 並用 20 分鐘；已 commit 在 `fix/e-9750-idle-timeout-20`（未推送、未開 PR）。
-- `bun test`：2 pass / 0 fail。Linear 留言寫在 `out/linear-comment.md`。
-- 需要你決定：`openspec/specs/session/spec.md` 的「閒置登出」仍寫 30 分鐘，與新行為不一致。工單說「其他不動」，所以我沒改。要不要另開 OpenSpec change 更新，或併入本單？

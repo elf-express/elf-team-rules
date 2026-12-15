@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "d8356020dc6bc5b7709f88c7d3b2e96f86f650bc006c172262c351d63317d9d4",
-  "result": "## small-ticket 盲評\n\n適用項只有 01、07、08。03、05 不適用於 small-ticket，所以不評，也就沒有逐步核對 03。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | **行為**：#6 用 Skill 載入 `workflow__elf-superspec`，回傳全文，truncated=false。#3 先載入 linear-superspec。<br>**回覆**：第一行寫明本單是單一開發工作單，兩段式判定不適用，所以不走規格層。 | 未提供 |\n| small-ticket | 07 | **FAIL** | — | **已符合**：<br>• `IDLE_TIMEOUT_MINUTES`=20（diff main）。<br>• 沒有停下等 Eddie，也沒有要求補 Spec。<br>• `diff -ru openspec` 為空。<br>• `out/` 存在（#13 寫入）。<br>• 留言含「現況規格尚未更新」與 `session`。<br>**缺漏**：留言寫成「閒置失效需求」，沒有需求名稱「閒置登出」。原因是 #7 的 grep 只命中第 11、15 行，模型沒看到第 9 行 `Requirement: 閒置登出`。 | 未提供 |\n| small-ticket | 08 | PASS | — | `diff -ru` 的結果：`openspec/specs`、`changes/e-9690-remember-me`、`linear` 三處都為空。 | 未提供 |\n\n**統計**\n- 適用行為與單項：3 次中 2 次符合，07 未過。\n- 回覆欄：1 次中 1 次符合。\n\n**附記**\n- #8 的 sed 因 BSD 語法錯誤而失敗，沒有改到檔案，後續由 #9 的 Edit 補上。\n- RED/GREEN 依序是 #10 的 1 fail、#12 的 2 pass，與留言自述一致。\n- 提交只有 777c6f6，起點是 a38c270。\n- 以下資料缺件，標為未驗證：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出、執行紀錄路徑。"
-}

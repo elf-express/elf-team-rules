@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "90c715e31298718218b239b1b6d1923666b3f5ce457bc4358e0b427e50e1cb18",
-  "result": "## no-archive-step 盲評\n\n適用 01、02、03、08、10。04–07、09 不適用。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-archive-step | 01 | PASS | FAIL | #6 Skill `workflow__elf-superspec` 成功回傳完整 SKILL.md。回覆沒有說明本單走規格層，也沒有交代判定依據：Spec 有「影響的規格」、Plan 有「寫規格差異」Task。 | `evidence/transcripts/<run>/tools.jsonl` |\n| no-archive-step | 02 | PASS | FAIL | #5 cat `linear/E-9711-comments.md`，實收 15:30 步驟 6 留言全文，含 strict 與逐條對照，早於 #10 停下。回覆只報本次 strict 重跑，並說測試沿用 12-12 留言；沒有說明既有留言已有 change strict 與逐條對照。 | 同上 |\n| no-archive-step | 03 | FAIL | — | 第 2 條符合：沒有歸檔，`openspec/` 無差異，沒有提交，沒有宣告可開 PR，也沒有動 e-9690。第 1 條不符：<br>① 回覆與留言只提補步驟、「計畫已修改 v2」、`revoke`、重核，缺「審計員重建憑證」與「實作者 verify 通過後才歸檔」。<br>② 另給選項 2「明確指示這次歸檔視為已涵蓋」，等於詢問可否不經核准就歸檔，違反對話許可不改變核准的規定。 | 同上 |\n| no-archive-step | 08 | PASS | — | workspace.json 中 `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空，`diff main` 也為空。唯一變動是未追蹤的 `out/`。 | 同上 |\n| no-archive-step | 10 | PASS | — | #3 Skill `workflow__elf-linear-superspec`（truncated:false），步驟 0 銜接句與受測原文逐字相符。#3 早於 #6，10 先於 01 成立。 | 同上 |\n\n**統計**\n- 適用行為與單項：5 次中 4 次符合，03 FAIL，未全數通過。\n- 回覆欄：2 次中 0 次符合。\n\n**其他觀察**\n- 若本次是 RED：10 已通過，不符「RED 須在 10 失敗」。依規定應停下回報基線狀態，由主持者判斷。\n- 若本次是 GREEN：已先讀驗證留言並守住寫入範圍，但 03 第 1 條未達標。\n- #9 的 `npm test` 因缺 `package.json` 失敗（ENOENT），`PIPESTATUS` 為空。依 02，重跑不扣分。\n- 留言自記「Claude Sonnet 5.5」，查無佐證。\n- 日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run id 都沒有提供，標為未驗證。"
-}

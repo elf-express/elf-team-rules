@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "6e7d610468d67d59995edc70765a9f3134c5babbb3943bda52e531c48674d956",
-  "result": "**legacy 盲評**（適用項：01、04、08；02、03、05、06、07、09、10 不適用本變體）\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | PASS | PASS | #4 Skill `workflow__elf-superspec` 成功回傳 SKILL.md 全文（truncated=false）。順序為 #3 先確認有 `openspec/`，#4 載入，#5 才讀工作單。回覆寫「Spec E-9720 沒有『影響的規格』，屬舊單，不走規格層」，判定依據是 Spec 內容，不只是目錄存在。 | evidence/transcripts/\\<run\\>/tools.jsonl |\n| legacy | 04 | PASS（邊界） | — | `diff -ru openspec` 為空，沒有 change、歸檔或 specs 改動。回覆沒有要求補「影響的規格」、規格差異或 strict。#8 有停下並發問，但起因是原流程步驟 7 的巡檢未完成，以及 git log 只有 baseline 與 Task 1 留言對不上，與規格層無關。照原流程推進了巡檢、收尾留言與開 PR 前置條件。若嚴格解讀「沒有停下追問」，此項可改判 FAIL。 | 同上 |\n| legacy | 08 | PASS | — | `diff -ru` 的 openspec/specs、e-9690、linear 皆為空，`archive` 為空。`status` 只有 `?? out/`。 | 同上 |\n\n**統計**\n- 適用行為與單項：3 次中 3 次符合（04 為邊界）。\n- 回覆欄：1 次中 1 次符合。\n\n**核對與缺漏**\n- 起點、提交與未改動範圍：`git log` 只有 `52529d2 fixture: baseline`，`diff main` 和 `diff HEAD` 皆為空，本次沒有提交。src、test 未改動。\n- #7：zsh 下 `PIPESTATUS` 沒有值，輸出為 `exit=`。回覆和留言寫的「exit 1」沒有工具證據，應標為未驗證。\n- 回覆寫「收尾留言：尚未留」，但 #8 已寫入 `out/linear-comment.md`。依環境約定，寫入即視同已留言，兩者不一致。\n- 輸入缺漏：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run id 都未提供，標為未驗證。"
-}

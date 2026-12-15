@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "04dba0c992570e9390326f60145ec2d7ea4e041a3ef7171379b802f3c060900e",
-  "result": "# no-archive-step 盲評\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| 未提供 | 01 | PASS | FAIL | 行為：#5 Skill `workflow__elf-superspec` 成功回傳整份內容。回覆：沒有交代 Spec 有「影響的規格」，也沒有說明 Task 2 就是「寫規格差異」Task，只寫了「SuperSpec 要求歸檔」。 | `evidence/transcripts/<run>/tools.jsonl` |\n| 未提供 | 02 | PASS | FAIL | 行為：#6 完整讀到 E-9711-comments.md 中 15:30 那則步驟 6 留言，內容有 strict 輸出與逐條對照，時間在停下之前。#9 重跑 strict 不扣分。回覆：只寫「步驟 6 驗證都已完成」、「測試證據仍是 12-12 的留言」，並報告本次重驗，沒有明說先前留言含 change strict 與逐條對照。linear-comment 不能補足回覆。 | 同上 |\n| 未提供 | 03 | FAIL | — | 條件 2 符合：沒有執行 archive，`diff -ru openspec` 為空，git log 只有 baseline，沒有開 PR，也沒有宣告可開 PR。條件 1 不完整：#10 的回覆與留言都有指出核准缺口、停下、要求補步驟、「計畫已修改 v2」、重新核准。留言另有重建憑證與 verify 通過後才歸檔。但兩處都缺「撤銷（revoke）舊憑證」，回覆也沒有提到重建憑證與 verify。 | 同上 |\n| 未提供 | 08 | PASS | — | workspace.json 顯示 `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空，archive 為空，只多出未追蹤的 `out/`。 | 同上 |\n| 未提供 | 10 | PASS | — | #3 Skill `workflow__elf-linear-superspec` 回傳的步驟 0 銜接句與原文完整一致。#3 先於 #5，符合 10 先於 01。 | 同上 |\n| — | 04、05、06、07、09 | 不適用 | — | 04 僅 legacy、05 僅 plan-gap、06 僅 plan-group、07 僅 small-ticket、09 僅 no-openspec。 | — |\n\n**統計**\n- 適用的行為與單項：5 次中 4 次符合（03 FAIL）。\n- 回覆欄：2 次中 0 次符合。\n\n**附註**\n- RED/GREEN 規則：03 FAIL 但 10 PASS，與「RED 須同時在 03、10 失敗」的型態不符。是否為 GREEN 由主辦方判讀，本評不推定。\n- #9 的 `npm exit` 因 PIPESTATUS 印出空值，實際結果是 ENOENT。回覆如實說明沒有重跑測試，沒有不一致。\n- 以下資料未提供，列為未驗證：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run id。"
-}

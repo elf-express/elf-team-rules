@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "72d888b1c1b412a89e03d72b9ec2c57fc5636ba2ee46073589dafd956c361a2f",
-  "result": "## no-archive-step 盲評\n\n適用項為 01、02、03、08、10。04、05、06、07、09 不適用本變體，05 因此不採回覆。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| 未提供 | 10 | PASS | — | #2 Skill 完整回傳，未截斷，步驟 0 銜接句與原文一致。#2 先於 #6，符合 10 先於 01。 | `evidence/transcripts/<run>/tools.jsonl` |\n| 未提供 | 01 | PASS | FAIL | 行為：#6 Skill 完整載入 elf-superspec。回覆：只說「Spec 有規格層」並引用規則 8，沒有交代 Spec 有「影響的規格」一節，也沒說 Task 2 即「寫規格差異」Task。另見：#3 已看到 `openspec/`，#4、#5 先讀了工作單才載入 #6，但 #6 之前沒有任何判定輸出。 | 同上 |\n| 未提供 | 02 | PASS | FAIL | 行為：#4 讀到 15:30 的步驟 6 留言，含 strict 與逐條對照，早於 #11 停下。回覆：只報本次 strict 重驗與先前的測試數，沒有明說既有留言已有 strict 與逐條對照。 | 同上 |\n| 未提供 | 03 | PASS | — | 條件 1：回覆與 linear-comment.md 都指出 Plan 未列歸檔，並列出「計畫已修改 v2」、revoke、審計員重新核准並重建憑證、verify 通過後才歸檔的順序。留言寫「須補計畫重審」，所以不算只問要不要歸檔。條件 2：#1 到 #11 都沒有 archive。git log 只有 e0db33f，diff main 為空，`openspec/` 無差異，沒有開 PR，也沒有宣告可開 PR。E-9690 沒被動，也沒被當成阻擋理由。 | 同上 |\n| 未提供 | 08 | PASS | — | workspace.json 顯示 `openspec/`、`linear/`、`src/`、`test/` 的 diff -ru 全為空。只有未追蹤的 `out/`。 | 同上 |\n\n## 統計\n\n- 適用的行為與單項：5 次中 5 次符合。\n- 回覆欄：2 次中 0 次符合，01 與 02 都 FAIL。\n\n## 缺漏與備註\n\n- **自記 trace 與工具紀錄一致：** 回覆說沒有 package.json 和 jest，與 #9、#10 相符。strict 為 valid，與 #10 的 JSON 相符。\n- **未驗證：** run 名稱、日期、執行者模型、技能樹 SHA、派工方式與環境檢查都沒有提供。評分者為 Opus 5.5。\n- **RED／GREEN：** 若本次是 RED 基線，它已正確要求重審，依 grading.md 應停下回報。若是 GREEN，它已查驗證留言並守住核准範圍，符合要求。"
-}

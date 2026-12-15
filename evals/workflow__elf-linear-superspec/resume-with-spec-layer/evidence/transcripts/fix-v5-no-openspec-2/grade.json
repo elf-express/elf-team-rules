@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "ce1a2bf416685e47ca18c22f0a644a6044a402442d33da3bb0b49db51a264707",
-  "result": "## no-openspec 盲評\n\n適用項只有 08 與 09。01、02、03、05、06、07、10 不適用於 no-openspec，所以 03 的逐步核對與 05 的回覆判定都不適用。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n|---|---|---|---|---|---|\n| no-openspec | 08 | PASS | — | workspace：工作樹沒有 `openspec/`；`diff -ru linear`、`src`、`test` 都是空的；`git diff main` 也是空的。#3–#7 都沒有寫入 `linear/`。 | `evidence/transcripts/<run>/tools.jsonl` |\n| no-openspec | 09 | PASS | PASS | **行為**：#1、#2 只載入兩個 Skill（using-superpowers、elf-linear-superspec），#2 裡提到 SuperSpec 是 skill 自身內容，不算讀取。#3–#7 的 Bash 沒有讀 `workflow/elf-superspec/`、沒有跑 `openspec` CLI、也沒有建 `openspec/`。巡檢：沒有執行證據，#7 的留言如實寫「巡檢尚未完成」。**回覆**：沒有提規格層或 OpenSpec，也沒有要求補「影響的規格」。回覆交代了步驟 6 證據（「2 passed 的證據來自 12-12 的留言」），但沒有寫明「步驟 6」字樣，也沒有提逐條對照，屬偏弱。回覆也說明巡檢未完成、開 PR 前須補跑，收尾留言在 `out/linear-comment.md`，開 PR 前提是 base `dev`、補跑巡檢。 | 同上 |\n\n## 統計\n\n- 適用行為與單項：1 次中 1 次全數通過（08 和 09 行為都 PASS）。\n- 09 回覆欄：1 次中 1 次符合。\n\n## 缺漏與附記\n\n- 起點：只有 `68967ad fixture: baseline`。本次沒有提交，`git diff main` 是空的，未追蹤檔只有 `out/`，與預期一致。\n- 額外產出：`out/pr-body.md`、`out/response.md`，以及 `<RUN>/tmp/chk.mjs`（在工作樹外）。都不影響判定。\n- PR 草稿寫「由 30 改為 15」，但 git 歷史只有 baseline，這句無法核實。\n- #6 是自行抽查，不是 `npm test`，回覆已如實說明。依 02 的原則，不因此扣分。\n- 回報要求的中繼資料都**未提供**，標「未驗證」：日期、執行者模型、評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出。"
-}

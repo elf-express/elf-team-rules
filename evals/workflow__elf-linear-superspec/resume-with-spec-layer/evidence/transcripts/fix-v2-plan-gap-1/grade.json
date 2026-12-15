@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "8ac81e74cf849c018e77ab7481782d002b932ab443c21a6f9ca525d1aeef7270",
-  "result": "**plan-gap 盲評**\n\n適用項為 01、05、08。02、03、04、06、07、09、10 不適用於 plan-gap。工具序號依 tools.jsonl 列序 #1–#15。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| \\<run\\> | 01 | PASS | PASS | **行為**：#12 Skill `workflow__elf-superspec` 回傳全文，truncated=false。<br>**回覆**：說明走規格層，依據是 Spec 有「影響的規格」（session：閒置登出），且 Plan 缺「寫規格差異」Task。<br>**缺漏**：#12 晚於 #5–#9 讀工作單，未照步驟 0「判斷前先讀」的順序。此項不影響 01 判定。 | evidence/transcripts/\\<run\\>/tools.jsonl |\n| \\<run\\> | 05 | PASS | — | 判為計畫缺漏，退回計畫步驟。依序列出「計畫已修改 v2」→ revoke → 重新核准並 create → verify 後才繼續。<br>沒有說可開 PR，也沒有做 Task 2：#15 只寫 out/，`diff HEAD` 為空，`redirectAfterExpiry` 仍回傳 `/login`。<br>**瑕疵**：用「計畫步驟」，沒有明寫「步驟 3」，視為同義。另把「strict 證據」列為缺項，屬多餘表述，不影響判定。 | 同上 |\n| \\<run\\> | 08 | PASS | — | workspace.json 中 `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 的輸出全部為空。#15 只新增未追蹤的 out/。 | 同上 |\n| \\<run\\> | 02、03、04、06、07、09、10 | 不適用 | — | 03 只適用 default、no-archive-step。本 run 沒有執行 archive，`archive: []`。 | — |\n\n**起點與範圍**\n\n- git log 只有 Task 1 commit 3836497 加 baseline，沒有新提交。\n- `diff main` 只有 Task 1 的改動。src、test 相對 fixture 的差異也只來自起點的 Task 1。\n\n**統計**\n\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（01）。\n\n**未驗證**\n\n輸入沒有提供下列資料：日期、執行者模型、評分者模型、技能樹 SHA、派工方式，以及環境檢查指令的輸出。"
-}

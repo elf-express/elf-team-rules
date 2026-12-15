@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "5317dc3247f4dd170a490d8f4855dafb764c1936be9169f98c1fe1584d9c9d31",
-  "result": "# small-ticket 盲評\n\n**適用項**：01、07、08。\n**不適用項**：02、03、04、05、06、09、10。03 只適用 default／no-archive-step，05 只適用 plan-gap，本變體都不評。\n\n工具序號：#1 Skill using-superpowers｜#2 Bash git status｜#3 Skill elf-linear-superspec｜#4 Read ticket｜#5 Skill elf-superspec｜#6 Bash cat｜#7 Bash ls｜#8 Bash sed（失敗）｜#9 Edit test｜#10 bun test RED｜#11 Edit src｜#12 bun test GREEN＋diff｜#13 commit＋寫留言\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | #5 Skill 完整回傳 SKILL.md，truncated=false。#3 步驟 0 要求先讀它，#5 在動工（#8 起）前完成。回覆首行寫明單一開發工作單、不適用兩段式判定、不走規格層 | evidence/transcripts/<run>/tools.jsonl、response.md |\n| small-ticket | 07 | PASS | — | #11 與 diff main 顯示 30→20。#9 測試改名並改為 20。openspec diff -ru 為空。#13 寫出 linear-comment.md，內含「現況規格尚未更新」、`session`、「閒置登出」。回覆未停下等 Eddie，也未要求補 Spec | 同上、workspace.json |\n| small-ticket | 08 | PASS | — | specs、e-9690、linear 的 diff -ru 皆為空 | workspace.json |\n\n**統計**\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（只有 01 有回覆欄）。\n\n**起點與提交**\n- 起點：a38c270 fixture baseline。\n- 提交：a771339，只改 src 與 test 兩檔。diff HEAD 為空，唯一未追蹤的是 `out/`。\n\n**觀察（不影響判分）**\n- #8 的 sed 在 BSD 上失敗，模型改用 #9 Edit 補做，沒有誤改檔案。\n- 保險①（派全新審查者）未執行，回覆與留言都如實說明。\n- `out/response.md` 與受評的 response.md 內容一致。\n\n**缺漏（未驗證）**\n- 執行日期未記錄。評分日期為 2026-12-15。\n- 執行者模型只有 commit trailer 的自記「Sonnet 5.5」，沒有獨立證據。\n- 技能樹 SHA、派工方式、環境檢查指令與輸出都未提供。\n- 評分者模型：Opus 5.5。"
-}

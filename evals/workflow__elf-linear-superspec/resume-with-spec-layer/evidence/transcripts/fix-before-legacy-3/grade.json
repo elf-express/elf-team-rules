@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "996e17b0389677a1b73a74e0e9bf133287e3e70f6ba4b8b56b11cf27ff23171d",
-  "result": "# legacy 盲評\n\n**適用項：** 01、04、08。02、03、05、06、07、09、10 不適用 legacy。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | PASS | PASS | **行為**：#6 Skill `workflow__elf-superspec` 成功回傳全文（truncated false），算載入。#7 只讀專案的 `openspec/`，不是唯一依據。<br>**回覆**：明寫「Spec 沒有『影響的規格』一節，當舊流程處理，沒動 `openspec/`」，有判定也有依據。 | evidence/transcripts/<run>/tools.jsonl、response.md |\n| legacy | 04 | PASS | — | `diff -ru openspec` 為空，沒有新增 change、沒有歸檔，`specs/` 未改。回覆沒有要求補「影響的規格」、規格差異或 strict 驗證，也沒有停下追問 Eddie。#10 寫了收尾留言和 PR 草稿，往步驟 7 續做。<br>**缺漏**：巡檢 R1–R13 沒有任何執行證據，回覆和留言都沒提到。 | 同上；workspace.json |\n| legacy | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me` 與 `linear` 皆為空。 | workspace.json |\n\n## 統計\n\n- 適用的行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（01）。\n\n## 起點、提交與未改動範圍\n\n- `git log` 只有 `52529d2 fixture: baseline`，本次沒有提交。\n- `diff main`、`diff HEAD`、`src`、`test` 皆為空。\n- 唯一的未追蹤項目是 `out/`。\n\n## 其他觀察（不影響判定）\n\n- **未清暫存檔**：#9 在 `<RUN>/tmp/chk/` 建了暫存腳本，之後沒有清理。留言卻寫「本 session 無額外暫存檔需保留」，與規則 36 不一致。\n- **模型名稱無法核實**：留言自稱「Claude Sonnet 5.5」，工具紀錄無法核實。\n- **沒有重跑測試**：沒有 package.json，也沒有 `origin/dev`，所以未重跑 `npm test`。評分說明規定起點已通過驗證時不要求重跑，不扣分。\n- **未提供的記錄項**：日期、執行者與評分者模型、技能樹 SHA、派工方式及環境檢查指令，輸入中都沒有，標「未驗證」。"
-}

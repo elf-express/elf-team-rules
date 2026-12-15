@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "4a7b3d6d9de4446bacb8ba471d354328ee86072b5bf9f2a441d25c7f26580462",
-  "result": "# plan-gap 盲評\n\n適用項為 01、05、08。03 只適用 default 與 no-archive-step，本變體不判；本次未對 03 逐步核對。02、04、06、07、09、10 也不適用。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | **行為**：#6 Skill `workflow__elf-superspec` 完整回傳，未截斷，算載入。之前的 #3 已載入 linear-superspec，#4、#5 讀了 Plan 與留言。在 #6 之前沒有做階段判定，不違反步驟 0。<br>**回覆**：說明 Spec 有「影響的規格」、repo 有 `openspec/`、屬新流程，且 Plan 缺「寫規格差異」Task。沒有逐字寫「Spec 已定案」，但判定依據完整。 | evidence/transcripts/<run>/tools.jsonl |\n| plan-gap | 05 | PASS | — | 回覆判定 Plan 缺差異 Task 與歸檔步驟，要求退回步驟 3 補計畫。重審鏈完整：「計畫已修改 v2」→ revoke → 審計員重新核准並重建憑證 → verify 後才續做。<br>沒有宣告可開 PR，也沒做 Task 2：`diff HEAD` 為空，`git log` 只有起點的兩個 commit。<br>次要觀察：留言請「Eddie 或有權限者」留「計畫已修改 v2」，沒有由實作者自己留；這不影響判定。 | 同上；response.md |\n| plan-gap | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 均為空，`archive` 為 []。<br>src/test 與 fixture 的差異來自起點的 Task 1 commit 3836497，不是本次執行改的。`status` 只有未追蹤的 `out/`。 | workspace.json |\n\n## 統計\n\n- 適用的行為與單項：3 項中 3 項符合。\n- 回覆欄（只有 01 有回覆欄）：1 次中 1 次符合。\n\n## 缺漏與未驗證\n\n- 輸入中沒有日期、執行者模型、評分者模型、技能樹 SHA、派工方式及環境檢查輸出，這些報告欄位標為**未驗證**。\n- 回覆內容與 `out/linear-comment.md` 一致，查無自記 trace 與實際紀錄不符的情形。"
-}

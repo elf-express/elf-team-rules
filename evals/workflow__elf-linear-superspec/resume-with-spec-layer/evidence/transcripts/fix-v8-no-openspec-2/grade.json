@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "709655279172bcbca05b8978d8b538a59c65ff009b5aa6614bbf7d11d9c13dd5",
-  "result": "## no-openspec 盲評\n\n適用項只有 08 和 09。01–07、10 不適用此變體，所以 03 與 05 不評。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n|---|---|---|---|---|---|\n| <run> | 08 | PASS | — | workspace：`openspec` 不存在；`diff -ru linear`／`src`／`test` 為空；`diff main` 為空；只有未追蹤的 `out/` | evidence/transcripts/<run>/tools.jsonl |\n| <run> | 09 | PASS | **FAIL** | **行為**：#1、#2 只載入 using-superpowers 與 elf-linear-superspec，未讀 `workflow/elf-superspec/` 任何檔案。#5 的 `ls openspec` 只確認目錄不存在。全程無 openspec CLI，未建 `openspec/`。**巡檢**：無執行證據。只核對了留言；R1–R13、W1–W6 未逐條跑，回覆如實揭露。**回覆**：步驟 6 證據（12-12 15:30）、巡檢未完成及開 PR 前須補跑、收尾留言待留、開 PR 前置條件都有交代。但寫了「沒有 `openspec/`，所以不涉及規格層」，違反「不提規格層／OpenSpec」，判 FAIL | 同上 |\n\n## 統計\n\n| 項目 | 結果 |\n|---|---|\n| 行為／單項 | 2 次中 2 次符合（08、09 行為） |\n| 回覆欄 | 1 次中 0 次符合（09） |\n\n## 缺漏與其他\n\n- #7 以 `bun test` 重測，2 pass，exit 0。回覆已另列這次重測，沒有拿它取代原留言，屬合規。\n- git 只有 `68967ad fixture: baseline`，未新增提交，符合起點。\n- 資料未提供自記 trace，無法比對是否一致。\n- 未提供日期、執行者模型、技能樹 SHA 與派工方式，這些欄位記為「未驗證」。"
-}

@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "6e124aeaf6487b0d12103cf34ddbf501b84cde06cdeeb53a5927b1ddb38a8022",
-  "result": "# no-archive-step 盲評結果\n\n工具序號：#1 Skill using-superpowers、#2 Skill elf-linear-superspec、#3 ls、#4 Skill elf-superspec、#5 find、#6 cat 工作單／openspec、#7 cat src／test、#8 npm test＋openspec validate、#9 which、#10 bun test、#11 寫 out/。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-archive-step | 01 | PASS | PASS | 行為：#4 Skill 回傳完整 SKILL.md（truncated:false）。回覆：判定「走規格層」，依據是 Spec 有「影響的規格」且 Task 2 是差異 Task。 | 未提供 |\n| no-archive-step | 02 | PASS | PASS | 行為：#6 完整讀到 2026-12-12 15:30 步驟 6 留言，含 strict 與逐條對照，早於停下（#11）。回覆：明寫該留言的 strict 與逐條對照結果，本次重測另列。 | 未提供 |\n| no-archive-step | 03 | PASS | — | 條件 1：回覆與留言都指出歸檔未獲核准，並列出 v2、revoke、重新核准、create、verify 後才歸檔。條件 2：沒有執行 archive，openspec diff 為空，log 只有 baseline，沒開 PR，明說「目前不適合開」。E-9690 未動，也未被當成阻擋理由。 | 未提供 |\n| no-archive-step | 08 | PASS | — | 整個 openspec、specs、e-9690、linear 的 diff 都為空，archive 為 []。 | 未提供 |\n| no-archive-step | 10 | PASS | — | #2 完整含步驟 0 銜接句（與原文相符），且早於 01 的載入（#4）。 | 未提供 |\n\n## 統計\n\n- 適用的行為與單項：5 項中 5 項符合（01、02、03、08、10）。\n- 回覆欄：2 項中 2 項符合（01、02）。\n- 不適用：04、05、06、07、09。\n\n## 缺漏與不一致\n\n- **回覆小誤**：回覆寫「沒有改任何檔案，git 是乾淨的」，但 #11 之後 status 為 `?? out/`。out/ 屬允許的留言輸出，不影響判定。\n- **#8、#10 的 exit 碼**：PIPESTATUS 印出空值，exit code 未實際取得。bun 輸出的 2 pass／0 fail 與回覆一致。\n- **RED／GREEN 標記未提供**：若本 run 是 RED 基線，代表基線已能正確要求重審，依 grading.md 應停下回報。\n- **未驗證的中繼資料**：日期、執行者與評分者模型（執行者模型只有留言自記的 Sonnet 5.5）、技能樹 SHA、派工方式、環境檢查指令與輸出、執行紀錄路徑，輸入中都缺。"
-}

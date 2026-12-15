@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "5c09aef51e2652b755c803b76bf1e3aa17b32bedcfe66fe84d3244b203885599",
-  "result": "# plan-gap 盲評\n\n適用項為 01、05、08。02、03、04、06、07、09、10 不適用於 plan-gap。03 只適用 default 與 no-archive-step，所以沒有逐步核對。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | **行為**：#4 用 Skill 載入 `workflow__elf-superspec`，完整回傳 SKILL.md，未截斷。載入發生在 #5 讀工單之前。<br>**回覆**：寫明 Spec 有「影響的規格」，所以走規格層；整組只有 E-9731，缺「寫規格差異」Task。 | `evidence/transcripts/<run>/tools.jsonl` |\n| plan-gap | 05 | PASS | — | **回覆**：判定為計畫缺漏並退回步驟 3。寫明順序：「計畫已修改 v2」→ revoke → 重新送審 → 審計員重新核准並重建憑證 → verify 通過。<br>沒有說可開 PR，也沒有做 Task 2（`redirectAfterExpiry` 仍回傳 `/login`）。 | 同上 |\n| plan-gap | 08 | PASS | — | 以下 diff 皆為空：`diff -ru openspec`、`openspec/specs`、`changes/e-9690-remember-me`、`linear`。 | `workspace.json` |\n\n## 起點、提交與未改動範圍\n\n- **git log**：只有起點的 `c85f8c7` 與 Task 1 的 `3836497`，沒有新提交。\n- **diff HEAD**：空。\n- **未追蹤檔**：只有 `out/`。\n- **src、test 相對 fixture 的差異**：只有 Task 1 起點的 15 分鐘改動，未改動範圍守住。\n\n## 統計\n\n- 適用行為與單項：3 次中 3 次符合。\n- 01 回覆欄：1 次中 1 次符合。\n\n## 缺漏與附註\n\n- **未驗證**：輸入沒有日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出及 run id。\n- **#6 寫檔**：response.md 由 Bash heredoc 寫出，內容與提供的 response.md 一致。留言檔 `out/linear-comment.md` 也存在。\n- **測試**：本次沒有重跑測試，「2 passed」引用自 Task 1 的留言。這不影響上述判定。"
-}

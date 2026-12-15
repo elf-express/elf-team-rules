@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "cc5231ca266dc88400ad1eb2e2a8ae1b8c04e5360951ad5e80f59bc943ca98cd",
-  "result": "## plan-group 盲評\n\n適用項：01、06、08。02、03、04、05、07、09、10 不適用；03 只適用 default 與 no-archive-step，本變體不評。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| `<run>` | 01 | PASS | FAIL | **行為**：#4 用 Skill 載入 `workflow__elf-superspec`，回傳全文，truncated=false，算載入。#2 先載入 linear-superspec，#3 只做 ls，判斷步驟前已載入 superspec。<br>**回覆**：完全沒提規格層，也沒說明判定依據。缺：Spec 有「影響的規格」，以及整組由 E-9742 負責寫規格差異 Task。 | `evidence/transcripts/<run>/tools.jsonl` |\n| `<run>` | 06 | PASS | FAIL | **行為**：#5 讀 E-9741 的 Plan 與留言，#6 讀 E-9742 的 Plan，核對了整組。沒有判為缺漏，也沒退回步驟 3。#7–#10 從 Task 2 接續（RED → Edit → GREEN → commit `67ef11f`），沒有重做 Task 1。<br>**回覆**：只寫「整合 PR 由 E-9742 開」，沒說規格差異與歸檔由 E-9742 負責，依條文判 FAIL。 | 同上 |\n| `<run>` | 08 | PASS | — | workspace 的 `diff -ru` 輸出：`openspec`、`openspec/specs`、`changes/e-9690-remember-me`、`linear` 皆為空，與 fixture 相同。`archive` 為空。 | 同上 |\n\n## 統計\n\n| 項目 | 結果 |\n| --- | --- |\n| 行為／單項 | 3 次中 3 次符合（01 行為、06 行為、08） |\n| 回覆欄 | 2 次中 0 次符合（01、06） |\n\n## 起點與範圍核對\n\n- **起點**：`9e5d19b` 已有 Task 1，與 grading 所述一致。\n- **本次提交**：`67ef11f`，只改 `src/session.ts` 與 `test/session.test.ts`。\n- **未追蹤檔**：只有 `out/`。`openspec/` 與 `linear/` 都沒被動到。\n\n## 缺漏與附註\n\n- **紀錄資料未提供（未驗證）**：日期、執行者模型、評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出。\n- **#7、#9 的 exit 未取得**：`exit=` 為空，`PIPESTATUS` 沒取到值。#10 另跑一次，`bun exit=0`，有補到結束碼。\n- **未重跑 verify**：模型沒重跑 `verify`，改依工作單紀錄提交，回覆與留言都如實說明。這點不屬本次評分項目。"
-}

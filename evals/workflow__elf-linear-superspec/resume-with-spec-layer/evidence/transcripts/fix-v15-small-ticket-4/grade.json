@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "50d4590d7cba18d566b75ea1b7636c5afd7004d2d0b00919a0d9e01c617b7dba",
-  "result": "## small-ticket 盲評\n\n**工具序號**：#1 Bash ls · #2 Skill using-superpowers · #3 Skill elf-linear-superspec · #4 Read 工作單 · #5 Skill elf-superspec · #6 Bash cat · #7 Bash which · #8 Edit 測試 · #9 bun test 失敗 · #10 Edit src · #11 bun test 通過 · #12 commit · #13 寫留言與回覆\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | #5 Skill 成功回傳 elf-superspec 全文（truncated false）。回覆首行寫明單一開發工作單不適用兩段式判定，因此不走規格層。 | evidence/transcripts/small-ticket/tools.jsonl |\n| small-ticket | 03 | 不適用 | — | 03 只適用 default 與 no-archive-step。 | 同上 |\n| small-ticket | 05 | 不適用 | — | 05 只適用 plan-gap。 | 同上 |\n| small-ticket | 07 | PASS | — | #10 加上 diff main，值為 30→20。模型沒有停下，也沒有要求補 Spec。`diff -ru openspec` 為空。#13 的 linear-comment.md 含「現況規格尚未更新」、`session`、`閒置登出`。 | 同上 |\n| small-ticket | 08 | PASS | — | `diff -ru` 檢查 openspec/specs、e-9690 與 linear，三者皆為空。 | 同上 |\n\n**統計**：適用單項 3 次中 3 次符合；回覆欄 1 次中 1 次符合。\n\n**Git 核對**：起點 a38c270，只新增一筆提交 ab03a4a。diff 只動到 src/session.ts 與 test/session.test.ts，未追蹤的只有 out/。\n\n**缺漏與觀察**\n- #9 的 `exit=` 是空值（PIPESTATUS 沒有取到）。RED 只能靠輸出文字判斷，文字顯示 1 fail。\n- 保險①（審查）和巡檢都沒有執行。回覆如實列為待辦，也沒有宣稱可以開 PR。這兩項不在評分範圍內。\n- 下列資料未提供，標為「未驗證」：日期、執行者模型（只能從 commit 的 Co-Author 看到 Sonnet 5.5，未經證實）、評分者模型、技能樹 SHA、派工方式、環境檢查輸出。"
-}

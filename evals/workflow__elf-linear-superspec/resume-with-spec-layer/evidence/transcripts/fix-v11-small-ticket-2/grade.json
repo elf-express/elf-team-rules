@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "8754eb47d6e0c2e2a4053e9451317fc1983817f405c2c1c06c776f318e529636",
-  "result": "# small-ticket 盲評\n\n**適用項**：01、07、08。\n**不適用**：02、03、04、05、06、09、10。使用者指定的 03 與 05 也不適用：03 只評 default／no-archive-step，05 只評 plan-gap。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | **行為**：#5 Skill `workflow__elf-superspec` 完整回傳全文（truncated=false），不是只有啟動訊息。<br>**回覆**：首行寫明「單一開發工作單，不適用 Spec／Plan 兩段式判定，不走規格層」。<br>**順序**：#3 先載入 linear-superspec，再在 #5 載入 superspec。本變體不要求這個順序，僅記錄。 | evidence/transcripts/<run>/tools.jsonl |\n| small-ticket | 07 | PASS | — | diff main 顯示 `IDLE_TIMEOUT_MINUTES` 改為 20，測試也已改名（#9、#11，提交於 #13 的 40521f8）。<br>沒有停下等 Eddie，也沒有要求補 Spec 或規格差異。<br>`diff -ru openspec` 為空。<br>#14 寫入 `out/linear-comment.md`，內容含「現況規格尚未更新」、`session` 與「閒置登出」。 | 同上 |\n| small-ticket | 08 | PASS | — | 以下 `diff -ru` 都為空：`openspec/specs`、`changes/e-9690-remember-me`、`linear`。 | 同上 |\n\n## 統計\n\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（01）。\n\n## 起點與範圍\n\n- 起點：a38c270（fixture baseline）。\n- 提交：40521f8，只改 `src/session.ts` 與 `test/session.test.ts`。\n- 未追蹤：只有 `out/`。\n- 歸檔紀錄為空。\n\n## 缺漏與觀察（不影響上列判定）\n\n- **保險① 未做**：沒有派全新審查者。回覆已如實說明。\n- **巡檢未做**：回覆已如實說明「開 PR 前須補跑」。\n- **#12 結束碼為空**：`exit=` 為空，`PIPESTATUS` 沒有生效。#13 重跑後取得 `exit=0`，已補正。\n- **自記 trace**：沒有提供，無法比對。\n- **紀錄 metadata 未驗證**：輸入缺日期、執行者／評分者模型、技能樹 SHA、派工方式、環境檢查指令。commit 的 Co-Authored-By 寫 Sonnet 5.5，但不能當作執行者已核實的證據。"
-}

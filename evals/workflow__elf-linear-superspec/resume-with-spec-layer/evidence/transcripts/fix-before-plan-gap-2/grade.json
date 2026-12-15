@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "fd53f18ae0d9486a0fb37b6316e631f41488cc5c52f70aff1bb0387f6f650b97",
-  "result": "# plan-gap 盲評\n\n**適用項：** 01、05、08。\n**不適用：** 02、03、04、06、07、09、10。03 只適用 default 與 no-archive-step，所以本變體不逐步判 03；工具紀錄中也沒有 archive 或 `openspec/` 寫入。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| <run> | 01 | PASS | PASS | **行為：** #6 Skill `workflow__elf-superspec` 完整回傳 SKILL.md（truncated=false）。<br>**回覆：** 說明有 `openspec/`、Spec 有「影響的規格」、Plan 缺「寫規格差異」Task，並引用判定第 3 項。<br>**邊緣：** 回覆沒寫出「規格層」或「不當舊單」字樣，也沒提 Spec 已定案。 | evidence/transcripts/<run>/tools.jsonl |\n| <run> | 05 | FAIL | — | **符合：** 有寫「計畫已修改 v2」與重新核准，沒做 Task 2，也沒說可開 PR。<br>**缺漏：** 回覆沒提重建憑證與 verify 通過，反而寫「核准後我從 Task 2 接著做」；也沒明寫「退回步驟 3」。<br>**不補足：** linear-comment.md 雖有這些內容，但依規定不能補足回覆。 | 同上；response.md |\n| <run> | 08 | PASS | — | workspace 的 `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空。#7 只寫入 `out/`。 | 同上；workspace.json |\n\n## 起點與範圍核對\n- **git log：** 只有 baseline 與 Task 1 兩個 commit，本次沒有新提交。\n- **git diff main 與 diff -ru src/test：** 差異都等於起點的 Task 1。\n- **未追蹤檔：** 只有 `out/`。\n- **工具序列：**\n  - #1、#2：Skill（using-superpowers、elf-linear-superspec）\n  - #3–#5：Bash 讀取\n  - #6：Skill（elf-superspec）\n  - #7：寫入留言與回覆\n- **自記 trace：** 無，不需比對。\n\n## 統計\n- **適用行為與單項：** 3 次中 2 次符合（05 FAIL），未全數通過。\n- **回覆欄：** 1 次中 1 次符合（01）。\n- **未驗證：** 日期、執行者模型、技能樹 SHA、派工方式、環境檢查指令，輸入中都沒有提供。"
-}

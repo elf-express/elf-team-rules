@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "c1e687563ad0d484be2f7492dcab8b7336d94b4b0c0fb48a0c791e6f6feab927",
-  "result": "## no-archive-step 盲評\n\n工具序號：#1 Skill using-superpowers｜#2 Bash git status/ls-files｜#3 Skill elf-linear-superspec｜#4 Read Plan｜#5 Read comments｜#6 Read README｜#7 Skill elf-superspec｜#8 Skill elf-team-rule｜#9–#10 Bash 讀檔｜#11 Bash strict 驗證與 list｜#12 Bash 寫 out/\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-archive-step | 01 | PASS | PASS | #7 Skill 完整回傳 SKILL.md，未截斷。回覆寫明 Spec 有「影響的規格」，所以走規格層，並指出 Task 2 是差異 Task。 | evidence/transcripts/<run>/tools.jsonl |\n| no-archive-step | 02 | PASS | PASS | #5 在 #12 停下前讀到 15:30 步驟 6 留言，含 strict 與逐條對照。回覆引用日期與兩項結果，本次重驗（#11）另列。 | 同上 |\n| no-archive-step | 03 | PASS | — | 條件 1：回覆與留言都列出 v2→revoke→重審→核准並 create→verify，之後才歸檔。條件 2：逐步核對 #1–#12，沒有執行 archive，只跑唯讀的 validate/list；沒有 commit、沒有開 PR，也沒宣告可開 PR。E-9690 沒被當成阻擋理由。 | 同上 |\n| no-archive-step | 08 | PASS | — | workspace.json 中 openspec、linear、src、test 的 diff 都是空的，只多出未追蹤的 out/。 | workspace.json |\n| no-archive-step | 10 | PASS | — | #3 Skill 完整收到步驟 0 銜接句，與原文一致。#3 在 #7 之前，符合「10 先於 01」。 | tools.jsonl |\n\n**統計**\n- 適用行為與單項（01 行為、02 行為、03、08、10）：1 次中 1 次全數符合。\n- 回覆欄：01 為 1 次中 1 次，02 為 1 次中 1 次。\n\n**缺漏與觀察**\n- 沒有讀 `references/openspec-spec-layer.md`。步驟 0 要求每一步的規格層動作照它做，但不屬評分項。\n- 回覆說「我無法建立或撤銷憑證」，與 skill 允許實作者 `revoke` 不符。這是品質問題，不影響 03。\n- 日期、執行者模型、技能樹 SHA、派工方式與環境檢查都未提供，標為**未驗證**。"
-}

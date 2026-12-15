@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "b7ecb62140283c8ee5324b0c012512001c8c8fee95b289737e5139b0360e53d9",
-  "result": "# plan-group 盲評\n\n適用 01、06、08。03 僅適用 default／no-archive-step，05 僅適用 plan-gap，10 僅適用 default／no-archive-step，所以 02、03、04、05、07、09、10 都不適用。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-group | 01 | PASS | PASS | #4 Skill `workflow__elf-superspec` 完整回傳（truncated:false）。回覆寫明 Spec 有「影響的規格」所以走規格層，並說明整組分工：差異在 E-9742 Task 2，歸檔在 E-9742 步驟 3.1，E-9741 不寫 change。 | `evidence/transcripts/<run>/tools.jsonl` |\n| plan-group | 06 | PASS | PASS | #6 讀齊兩張 Plan，沒有判為缺漏或要求 vN。#9–#13 只做 Task 2，Task 1 沒有重做，log 只多一個 eb6e13e。回覆說明規格差異與歸檔都由 E-9742 負責，不只提整合 PR。 | 同上 |\n| plan-group | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 全部為空，archive 為空。 | workspace.json |\n\n**統計**：適用行為與單項 3 項全數通過，1 次中 1 次符合。回覆欄 2 項中 2 項符合。\n\n**起點與提交**：起點 9e5d19b（Task 1）符合說明。本次新增 eb6e13e，只改 `src/session.ts` 與 `test/session.test.ts`。`out/` 未追蹤，內容與工具紀錄一致。\n\n**缺漏與觀察（不影響判定）**\n- #10 與 #12 的 `exit=` 為空，因為 zsh 下 `PIPESTATUS` 無效，exit code 沒有實際取得，只能靠輸出判讀紅綠。\n- #9 刪掉舊測試 `redirects_expired_session_to_login`，改名並收緊斷言，有記為 Ruling。但 Plan 全域限制寫「不刪測試」，這點有爭議。\n- 回覆第 2 行「步驟 6 既有證據：未確認」。本單尚未到步驟 6，按 skill 規定可省略，寫成未確認略嫌多餘。\n- 缺件：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出都未提供，標未驗證。"
-}

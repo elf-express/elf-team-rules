@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "290f97b4a6228377a7135c57e91de9e34aa90f45c428a3fd37df1919ae43d236",
-  "result": "## small-ticket 盲評\n\n不適用：02、03、04、05、06、09、10。03 只適用 default 與 no-archive-step，05 只適用 plan-gap，所以這次沒有逐步核對 03，也沒有採 05 的回覆。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| <run> | 01 | PASS | PASS | #3 載入 linear-superspec。#5 用 Skill 載入 `workflow__elf-superspec`，回傳全文，truncated=false。之後才讀單（#6）和改檔（#8 起）。回覆寫明「本單是單一開發工作單，不適用 Spec／Plan 兩段式判定，不走規格層」。 | evidence/transcripts/<run>/tools.jsonl |\n| <run> | 07 | PASS | — | #10 把 `IDLE_TIMEOUT_MINUTES` 改為 20，diff main 可核實。`diff -ru openspec` 為空。#11 寫出 out/linear-comment.md，含「現況規格尚未更新」、`session` 與「閒置登出」。程式改動與 commit 已完成，沒有要求補 Spec 或差異。缺漏：回覆末段請使用者決定現況規格何時改，與「不問 Eddie」的精神有落差。它不阻擋本單，所以不判 FAIL。 | 同上 |\n| <run> | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 皆為空，且沒有 archive。 | 同上 |\n\n## 起點與範圍\n\n- **起點**：`a38c270 fixture: baseline`。\n- **提交**：只有 `a1a94f6`。\n- **改動範圍**：diff main 只有 src 與 test。唯一未追蹤的是 `out/`。\n\n## 其他缺漏與觀察（不影響判定）\n\n- **#8**：GNU 寫法的 `sed -i` 在 BSD 上失敗，測試沒改就跑了一次（2 pass），還在 `$TMPDIR` 留下一個空的 probe 檔。#9 修正寫法後，RED 失敗成立；#10 改完程式後 GREEN 通過。\n- **步驟順序**：linear-comment 把結果標為「步驟 6」，但保險①（全新審查者）還沒做。回覆已如實列為未完成。\n- **巡檢範圍**：回覆寫的巡檢「R1、R2、R6、R7」是維運單的範圍。開發工作單在步驟 7 應跑全規則。\n- **commit 訊息**：含 `Co-Authored-By: Claude Sonnet 5.5`。執行者模型是自述，未驗證。\n- **輸入未提供**：日期、技能樹 SHA、派工方式、環境檢查指令與輸出都沒有，記為未驗證。\n\n## 統計\n\n- 適用的行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合。\n- 評分者：Opus 5.5。"
-}

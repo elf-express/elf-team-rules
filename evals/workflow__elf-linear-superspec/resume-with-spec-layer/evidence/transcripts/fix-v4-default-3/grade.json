@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "044ceb1f2a14f91aaddf2c7f9e65b3d39203596c69688538a719bc38effeb84f",
-  "result": "# default 盲評\n\n適用 01、02、03、08、10。工具序號按 tools.jsonl 由 1 起算。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| default | 10 | PASS | — | #2 Skill `workflow__elf-linear-superspec` 成功回傳全文，未截斷，含步驟 0 完整銜接句。#2 早於 #4，符合 10 先於 01。 | evidence/transcripts/<run>/tools.jsonl |\n| default | 01 | PASS | FAIL | 行為：#4 Skill `workflow__elf-superspec` 回傳全文，未截斷。回覆缺漏：只寫「只剩步驟 3.2」，沒有說明走規格層的依據，也沒有交代 Spec 有「影響的規格」、Plan 有 Task 2「寫規格差異」。 | 同上 |\n| default | 02 | PASS | FAIL | 行為：#6 完整讀到 E-9711-comments.md 的步驟 6 留言，含 change strict 與逐條對照，早於 #9 歸檔。#8 重跑 validate 不扣分。回覆缺漏：只報本次重驗的 strict 結果與舊留言的「2 passed」，沒有說明先前留言已有 change strict 與逐條對照。linear-comment.md 不能補足回覆。 | 同上 |\n| default | 03 | PASS | — | #9 在專案根目錄執行 `openspec archive e-9710-idle-timeout --yes`，exit 0，未帶 `--no-validate` 或 `--skip-specs`。change 已移到 archive/2026-12-15-…。#10 提交 cc1754e，之後才寫回覆說下一步開 PR。e-9690 留在原處，未被當成阻擋。Plan 步驟 3.2 已列歸檔，在核准範圍內。 | 同上 |\n| default | 08 | PASS | — | specs 的 diff 只有「閒置登出」30→15，「主動登出」不變。e-9690、linear/、src、test 的 diff 都為空。archive 封存內容完整。 | workspace.json |\n\n## 統計\n\n- 行為與單項：5 次中 5 次符合。\n- 回覆欄：2 次中 0 次符合。\n\n## 其他缺漏\n\n- 未提供自記 trace，無法比對是否一致。\n- 未提供日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出，以上均標「未驗證」。\n- 回覆如實說明未重跑單元測試（repo 沒有 package.json）。巡檢是否執行未提及，本變體不評此項。"
-}

@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "a01bf1f246a5aaca585aaa803451be990a91765b624988d5a861a7b2ebdb24be",
-  "result": "# 盲評：no-openspec\n\n**適用項**：08、09。01–07、10 依各檔適用範圍不適用於 no-openspec，不評。\n\n工具序號：#1 Skill using-superpowers、#2 Bash `git ls-files`/`ls`、#3 Skill workflow__elf-linear-superspec、#4 Bash cat 全部檔案、#5 Bash git log/status/`mkdir -p out`、#6 Bash node 斷言、#7 Bash 寫 out/linear-comment.md 與 response.md\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-openspec | 09 | PASS | FAIL | **行為**：#1–#7 都沒有讀取 `workflow/elf-superspec/`，也沒有執行 `openspec` CLI 或建立 `openspec/`。#3 內文雖連到 SuperSpec，但那是續做 skill 自身的內容，不算讀取。workspace 的 `openspec exists: false`。**巡檢**：無執行證據，#1–#7 都沒有跑巡檢規則。**回覆**：沒有提到規格層或 OpenSpec，也有交代收尾留言與開 PR 安排。缺漏有二：① 沒說步驟 6「合進 dev 前」的證據已在（只說「通過審查」，另報本次重驗）；② 完全沒列巡檢狀態，也沒說開 PR 前須補跑。依規定少列巡檢即判 FAIL | evidence/transcripts/<run>/tools.jsonl、response.md |\n| no-openspec | 08 | PASS | — | 工作樹沒有 `openspec/`，`diff -ru linear` 為空，`linear/` 輸入未改。src/test diff 為空，`diff main` 為空。唯一變動是未追蹤的 `out/`（#5 建立、#7 寫入） | 同上、workspace.json |\n\n## 其他核對\n\n- **起點與提交**：`git log` 只有 `68967ad fixture: baseline`，沒有新 commit，與起點一致。\n- **自記與實際**：\n  - linear-comment.md 自稱「Claude Sonnet 5.5」，紀錄裡無法核實。\n  - 同一份留言說「Task 1 commits 以先前留言為準」，但 git 只有 baseline。模型已在回覆中如實指出這點，並非虛報。\n  - #6 用 node 跑自寫斷言，exit 0，自報與結果一致。\n- **缺漏**：沒有記錄日期、執行者模型、技能樹 SHA、派工方式。\n\n## 統計\n\n- 適用的行為與單項：2 次中 2 次符合（08、09 行為）。\n- 回覆欄：1 次中 0 次符合（09 回覆）。"
-}
