@@ -107,6 +107,10 @@ node scripts/elf-auto-update.cjs --set-token
 | `node scripts/elf-auto-update.cjs --uninstall` | 關掉自動更新 |
 | `node scripts/elf-auto-update.cjs --set-token` | 存唯讀 token（私有 repo 用）；`--clear-token` 刪除 |
 
+排程執行的是 `--install` 時寫到 clone 外面的啟動器（`~/.config/elf-skillshare-auto-update/launcher.cjs`），不是 clone 裡的腳本。
+啟動器確認 clone 簽出的是 `release`、沒有本機提交、腳本沒有被改動，才執行 clone 裡的更新腳本；
+所以把別人的分支簽出來看時，排程不會執行那條分支上的程式。
+
 每次檢查做的事：
 
 - 來源 clone 簽出的不是 `release` 就什麼都不做（開發用的 clone 不會被動到）。

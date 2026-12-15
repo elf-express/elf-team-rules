@@ -28,6 +28,7 @@ const RESULT_FILE = path.join(STATE_DIR, 'last-result.json');
 const LOG_FILE = path.join(STATE_DIR, 'auto-update.log');
 const LOCK_DIR = path.join(STATE_DIR, 'lock');
 const SELF = path.join(SOURCE, 'scripts', 'elf-auto-update.cjs');
+const LAUNCHER_FILE = path.resolve(process.env.ELF_AUTO_UPDATE_LAUNCHER || path.join(os.homedir(), '.config', 'elf-skillshare-auto-update', 'launcher.cjs'));
 const TOKEN_FILE = path.resolve(process.env.ELF_AUTO_UPDATE_TOKEN_FILE || path.join(os.homedir(), '.config', 'elf-skillshare-auto-update', 'token'));
 
 function run(cmd, args, opts = {}) {
@@ -197,6 +198,33 @@ function withLock(fn) {
 
 // ---- 排程 ----
 
+// 排程執行的是這支啟動器，不是 clone 裡的腳本。啟動器在 --install 時寫到 clone 外面，之後不隨簽出內容改變。
+// 它先確認三件事才執行 clone 裡的 elf-auto-update.cjs；任何一項不成立就什麼都不執行：
+//   ① clone 簽出的是 release；② HEAD 已經在 origin/release 裡（沒有本機提交）；③ 腳本與 HEAD 的版本相同（沒有未提交的改動）。
+// 為什麼：分支檢查若只寫在 clone 裡的腳本內，簽出別人的分支來看時，排程就會執行那條分支上的程式。
+function launcherSource(source) {
+  return `'use strict';
+// 由 elf-auto-update.cjs --install 產生，請勿手改；要更新就重跑 --install。
+const { spawnSync } = require('node:child_process');
+const path = require('node:path');
+const SOURCE = ${JSON.stringify(source)};
+const REL = 'scripts/elf-auto-update.cjs';
+const git = (...args) => spawnSync('git', ['-C', SOURCE, ...args], { encoding: 'utf8', windowsHide: true });
+const branch = git('symbolic-ref', '--quiet', '--short', 'HEAD');
+if (branch.status !== 0 || branch.stdout.trim() !== ${JSON.stringify(BRANCH)}) process.exit(0);
+if (git('merge-base', '--is-ancestor', 'HEAD', 'origin/${BRANCH}').status !== 0) process.exit(0);
+if (git('diff', '--quiet', 'HEAD', '--', REL).status !== 0) process.exit(0);
+const r = spawnSync(process.execPath, [path.join(SOURCE, REL)], { stdio: 'inherit', windowsHide: true });
+process.exit(r.status === null ? 1 : r.status);
+`;
+}
+
+function writeLauncher() {
+  fs.mkdirSync(path.dirname(LAUNCHER_FILE), { recursive: true, mode: 0o700 });
+  fs.writeFileSync(LAUNCHER_FILE, launcherSource(SOURCE), { mode: 0o600 });
+  return LAUNCHER_FILE;
+}
+
 function plistPath() {
   return path.join(os.homedir(), 'Library', 'LaunchAgents', `${LABEL}.plist`);
 }
@@ -209,13 +237,14 @@ function install() {
   const branch = git('rev-parse', '--abbrev-ref', 'HEAD').out;
   if (branch !== BRANCH) console.log(`注意：這個 clone 目前在 ${branch}。排程會照裝，但只有簽出 ${BRANCH} 時才會自動更新。`);
   fs.mkdirSync(STATE_DIR, { recursive: true });
+  const launcher = writeLauncher();
   if (process.platform === 'darwin') {
     // launchd 的 PATH 很短，找不到 git、skillshare；把安裝當下的 PATH 寫進去。
     const plist = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>${LABEL}</string>
-  <key>ProgramArguments</key><array><string>${xml(process.execPath)}</string><string>${xml(SELF)}</string></array>
+  <key>ProgramArguments</key><array><string>${xml(process.execPath)}</string><string>${xml(launcher)}</string></array>
   <key>EnvironmentVariables</key><dict><key>PATH</key><string>${xml(process.env.PATH || '')}</string></dict>
   <key>StartInterval</key><integer>${INTERVAL_SEC}</integer>
   <key>RunAtLoad</key><true/>
@@ -233,19 +262,19 @@ function install() {
   } else if (process.platform === 'win32') {
     // 用 wscript 隱藏視窗執行，不然每 30 分鐘會閃一個主控台視窗。
     const vbs = path.join(STATE_DIR, 'run-hidden.vbs');
-    fs.writeFileSync(vbs, `CreateObject("WScript.Shell").Run """${process.execPath}"" ""${SELF}""", 0, False\r\n`);
+    fs.writeFileSync(vbs, `CreateObject("WScript.Shell").Run """${process.execPath}"" ""${launcher}""", 0, False\r\n`);
     const r = run('schtasks', ['/Create', '/F', '/SC', 'MINUTE', '/MO', String(INTERVAL_SEC / 60), '/TN', TASK_NAME, '/TR', `wscript.exe "${vbs}"`]);
     if (r.code !== 0) throw new Error(`schtasks 失敗：${r.err || r.out}`);
     console.log(`已註冊工作排程器 ${TASK_NAME}（每 ${INTERVAL_SEC / 60} 分鐘）`);
   } else {
     const current = run('crontab', ['-l']);
     const kept = (current.code === 0 ? current.out.split('\n') : []).filter((l) => l && !l.includes(CRON_MARK));
-    kept.push(`*/${INTERVAL_SEC / 60} * * * * PATH="${process.env.PATH || ''}" "${process.execPath}" "${SELF}" >/dev/null 2>&1 ${CRON_MARK}`);
+    kept.push(`*/${INTERVAL_SEC / 60} * * * * PATH="${process.env.PATH || ''}" "${process.execPath}" "${launcher}" >/dev/null 2>&1 ${CRON_MARK}`);
     const r = run('crontab', ['-'], { input: kept.join('\n') + '\n' });
     if (r.code !== 0) throw new Error(`crontab 失敗：${r.err}`);
     console.log(`已加入 crontab（每 ${INTERVAL_SEC / 60} 分鐘）`);
   }
-  console.log(`來源：${SOURCE}\n狀態與 log：${STATE_DIR}`);
+  console.log(`來源：${SOURCE}\n啟動器：${launcher}\n狀態與 log：${STATE_DIR}`);
 }
 
 function uninstall() {
@@ -258,6 +287,7 @@ function uninstall() {
     const current = run('crontab', ['-l']);
     if (current.code === 0) run('crontab', ['-'], { input: current.out.split('\n').filter((l) => l && !l.includes(CRON_MARK)).join('\n') + '\n' });
   }
+  fs.rmSync(LAUNCHER_FILE, { force: true });
   console.log('已移除自動更新排程');
 }
 
@@ -310,6 +340,7 @@ function setToken() {
 
 function main() {
   const arg = process.argv[2];
+  if (arg === '--write-launcher') return console.log(writeLauncher());
   if (arg === '--set-token') return setToken();
   if (arg === '--clear-token') { fs.rmSync(TOKEN_FILE, { force: true }); return console.log('已刪除 token'); }
   if (arg === '--install') return install();

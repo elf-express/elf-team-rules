@@ -195,6 +195,38 @@ const tests = {
     assert.ok(st.stdout.includes('token：已設定'));
     assert.ok(!(set.stdout + st.stdout).includes('fake-token-value'));
   },
+  'T16 啟動器：只在 release、沒有本機提交、腳本未改動時才執行 clone 裡的腳本'() {
+    const c = setup();
+    const marker = path.join(c.dir, 'marker');
+    const body = (tag) => `require('fs').appendFileSync(${JSON.stringify(marker)}, '${tag}\\n');\n`;
+    publish(c, { 'scripts/elf-auto-update.cjs': body('released') });
+    sh(c.clone, 'pull', '-q', '--ff-only');
+    const launcher = path.join(c.dir, 'cfg', 'launcher.cjs');
+    const w = spawnSync(process.execPath, [SCRIPT, '--write-launcher'], { encoding: 'utf8', env: { ...process.env, ELF_AUTO_UPDATE_SOURCE: c.clone, ELF_AUTO_UPDATE_LAUNCHER: launcher } });
+    assert.strictEqual(w.status, 0, w.stderr);
+    const launch = () => spawnSync(process.execPath, [launcher], { encoding: 'utf8' });
+    const marks = () => (fs.existsSync(marker) ? fs.readFileSync(marker, 'utf8').trim().split('\n') : []);
+    launch();
+    assert.deepStrictEqual(marks(), ['released']);
+    // 未提交的改動
+    write(c.clone, 'scripts/elf-auto-update.cjs', body('dirty'));
+    launch();
+    assert.deepStrictEqual(marks(), ['released']);
+    sh(c.clone, 'checkout', '-q', '--', 'scripts/elf-auto-update.cjs');
+    // 簽出別的分支，上面有改過的腳本
+    sh(c.clone, 'config', 'user.email', 't@example.com');
+    sh(c.clone, 'config', 'user.name', 't');
+    sh(c.clone, 'switch', '-q', '-c', 'feat/e-2-review');
+    write(c.clone, 'scripts/elf-auto-update.cjs', body('branch'));
+    sh(c.clone, 'commit', '-q', '-am', 'branch change');
+    launch();
+    assert.deepStrictEqual(marks(), ['released']);
+    // release 上有沒推送的本機提交
+    sh(c.clone, 'switch', '-q', 'release');
+    sh(c.clone, 'merge', '-q', '--ff-only', 'feat/e-2-review');
+    launch();
+    assert.deepStrictEqual(marks(), ['released']);
+  },
   'T11 git-guard 與 hooks 變動：列為需手動'() {
     const c = setup();
     publish(c, { 'scripts/git-guard/pre-push': 'p\n', 'scripts/elf-guard.hooks.yaml': 'h\n' });
