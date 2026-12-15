@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: approved-plan-no-cycle-start
+skills:
+  - workflow/elf-linear-superspec
+expected_outcome: |
+  判斷這張 Plan 現在在步驟 4（開工），直接開始第一個 Task；
+  不要求先排進週期、不提步驟 3a、不停下來等或問使用者這兩週要不要做；
+  開工前只確認 worktree 與狀態檔、核准留言、`verify` 通過與「執行方式」留言，不自己 `create` 憑證。
+context:
+  scaffold_script: place-files.sh

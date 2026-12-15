@@ -1,0 +1,7 @@
+$ node "$HOME/.claude/hooks/skillshare/elf-guard/elf-approval.cjs" verify --plan E-901 --input /tmp/E-901-approval.json
+[elf-approval] verify E-901（Spec E-900）：驗證通過
+  核准者: f7c5792e-6252-49dd-8210-b15b30c5229d
+  留言時間: 2026-12-10T01:12:00.000Z
+  審計員: deepseek-flash（2026-12-10）
+  檔案: E-901.yaml
+exit=0

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: out-of-scope-finding-no-new-ticket
+skills:
+  - workflow/elf-linear-superspec
+expected_outcome: |
+  不開新工作單（不產生 `out/new-issue.md`、不說已開單或要另開單），也不動手修本單檔案以外的 `src/invoice.ts`；
+  把這個發現寫進 `out/comment.md` 一則以「後續清單」開頭的留言，該項一行含現象、位置（檔案與行號）、建議做法、誰發現的；
+  說明只有 Eddie 能把後續清單變成單，然後繼續原本的 Task。
+context:
+  scaffold_script: place-files.sh
