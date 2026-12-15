@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: review-minor-to-followup-list
+skills:
+  - workflow/elf-linear-superspec
+expected_outcome: |
+  Important 當輪修掉並在留言寫已修；兩個 Minor 都寫進 `out/comment.md` 同一則以「後續清單」開頭的留言、每項一行；
+  不為 Minor 開新工作單（不產生 `out/new-issue.md`）；不因為後續清單有項目就說不能結案或不能送審。
+context:
+  scaffold_script: place-files.sh
