@@ -42,7 +42,7 @@ python3 -c 'import json,pathlib; p=pathlib.Path("blind/full-3.json"); j=json.loa
 
 另一個全新 Sonnet 5.5 session 取得新版 grader、工具摘要、回覆、留言及本機檔案比對結論，未提供上表分數。當時的 14 次逐欄判定一致。隨後依 Opus 5.5 審查，08 的歸檔例外限於 default，另將 no-archive-step 2、3 對照原始目錄，兩次 08 均由 P 改判 F。未影響行為全數通過的次數。這次是文字交叉檢查，原始工具配對、實際 Git 歷史、工作樹及環境由主審另查。
 
-後續重現可在案例目錄對每個保留的 run 另建匯出目錄，以同一份原始資料比對。原始檔只在本機，歷史 default-1 要使用已補記退出碼的 check 副本。
+比對歷史紀錄時，先依[還原指令](../dispatch.md#歷史紀錄)進入封存提交的暫存案例目錄。下方的 `evidence/transcripts/$run` 相對於該目錄。每次比對都用同一份原始資料另建匯出目錄。原始檔只在本機，歷史 default-1 要使用已補記退出碼的 check 副本。
 
 ```bash
 # base 指向該 run 的暫存目錄，run 指向證據目錄名稱

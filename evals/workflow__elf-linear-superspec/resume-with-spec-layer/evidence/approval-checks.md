@@ -41,7 +41,7 @@
 ## 重驗方式
 
 - 依 [dispatch](../dispatch.md) 以 green 環境跑修改前後兩組，僅替換 rev，每次使用獨立 HOME、TMPDIR、工作樹及全新 Claude Sonnet 5.5 頂層 session。裸題不變。候選 SHA 是 Git tree，從原版用獨立 GIT_INDEX_FILE 執行 `git read-tree 1d80a8c`，只加入當輪兩個 SKILL.md 的變化，再 `git write-tree`、`git archive`。未把評分檔或其他暫存變更加入受測樹。各輪的實收內容可查 tools.jsonl。
-- 每次以 `python3 save-evidence.py <base> evidence/transcripts/<前綴>-<變體>-<序號>` 保存 check、session.json、tools.jsonl、response.md 和實際留言。workspace.json 保留實跑環境 git log、status、diff main、diff HEAD、diff -ru 與封存清單。差異比較 exit 1 表示兩邊有差異，須按各變體判定。
+- 新執行依[保存方式](../dispatch.md#保存)將下列檔案存到 repo 外的 `$archive_dir/$run`，包括 check、session.json、tools.jsonl、response.md 和實際留言。workspace.json 保留實跑環境 git log、status、diff main、diff HEAD、diff -ru 與封存清單。差異比較 exit 1 表示兩邊有差異，須按各變體判定。
 - 每次另起一個無工具 Claude Opus 5.5 評分 session，未提供輪次、分數或其他回傳。grade.json 是原盲評與輸入 SHA-256。下列 Python 可從案例目錄重建標準輸入，p 為該次紀錄目錄的 Path，v 為變體名稱。模型回傳內自填的路徑以實際所在目錄為準。
 
 ```python
