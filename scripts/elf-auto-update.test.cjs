@@ -1,0 +1,172 @@
+'use strict';
+// elf-auto-update.cjs 的測試：用暫存的 origin 與 clone 實際跑 git，skillshare 用假腳本記錄呼叫。
+// 用法：node scripts/elf-auto-update.test.cjs
+
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const SCRIPT = path.join(__dirname, 'elf-auto-update.cjs');
+const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'elf-auto-update-'));
+let seq = 0;
+
+function sh(cwd, ...args) {
+  const r = spawnSync('git', args, { cwd, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);
+  return r.stdout.trim();
+}
+
+function write(dir, rel, text) {
+  fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+  fs.writeFileSync(path.join(dir, rel), text);
+}
+
+// 建一組 origin（work 目錄本身，發佈就是在裡面提交）與使用者的來源 clone。
+// 不用 bare repo 加 push：git-guard 會擋下對 release 的推送，測試不繞過它。
+function setup() {
+  const dir = path.join(ROOT, `case${++seq}`);
+  const work = path.join(dir, 'work');
+  const clone = path.join(dir, 'clone');
+  fs.mkdirSync(dir, { recursive: true });
+  sh(dir, 'init', '-q', '-b', 'release', work);
+  sh(work, 'config', 'user.email', 't@example.com');
+  sh(work, 'config', 'user.name', 't');
+  write(work, 'stack/elf-a/SKILL.md', 'a1\n');
+  write(work, 'agents/elf-x.md', 'x1\n');
+  write(work, 'agents/README.md', 'readme\n');
+  write(work, '.metadata.json', '{}\n');
+  sh(work, 'add', '-A');
+  sh(work, 'commit', '-q', '-m', 'init');
+  sh(dir, 'clone', '-q', '-b', 'release', work, clone);
+  const fake = path.join(dir, 'fake-skillshare.cjs');
+  const calls = path.join(dir, 'calls.log');
+  fs.writeFileSync(fake, `require('fs').appendFileSync(${JSON.stringify(calls)}, process.argv.slice(2).join(' ') + '\\n');\n`);
+  const claude = path.join(dir, 'claude');
+  fs.mkdirSync(claude);
+  return { dir, work, clone, calls, fake, state: path.join(dir, 'state'), agents: path.join(claude, 'agents') };
+}
+
+function publish(c, files, message = 'change') {
+  for (const [rel, text] of Object.entries(files)) {
+    if (text === null) fs.rmSync(path.join(c.work, rel));
+    else write(c.work, rel, text);
+  }
+  sh(c.work, 'add', '-A');
+  sh(c.work, 'commit', '-q', '-m', message);
+}
+
+function runUpdate(c) {
+  const r = spawnSync(process.execPath, [SCRIPT], {
+    encoding: 'utf8',
+    env: { ...process.env, ELF_AUTO_UPDATE_SOURCE: c.clone, ELF_AUTO_UPDATE_STATE: c.state, ELF_AUTO_UPDATE_SKILLSHARE: c.fake, CLAUDE_AGENTS_DIR: c.agents, ELF_AUTO_UPDATE_NO_NOTIFY: '1' },
+  });
+  assert.strictEqual(r.status, 0, r.stderr);
+  return JSON.parse(fs.readFileSync(path.join(c.state, 'last-result.json'), 'utf8'));
+}
+
+const calls = (c) => (fs.existsSync(c.calls) ? fs.readFileSync(c.calls, 'utf8').trim().split('\n') : []);
+const read = (c, rel) => fs.readFileSync(path.join(c.clone, rel), 'utf8');
+
+const tests = {
+  'T01 沒有新提交：不動任何東西'() {
+    const c = setup();
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'current');
+    assert.deepStrictEqual(calls(c), []);
+  },
+  'T02 既有 skill 被修改：快轉，不跑 sync'() {
+    const c = setup();
+    publish(c, { 'stack/elf-a/SKILL.md': 'a2\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'updated');
+    assert.strictEqual(read(c, 'stack/elf-a/SKILL.md'), 'a2\n');
+    assert.deepStrictEqual(calls(c), []);
+  },
+  'T03 新增 skill 資料夾：快轉並跑 skillshare sync'() {
+    const c = setup();
+    publish(c, { 'stack/elf-b/SKILL.md': 'b1\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'updated');
+    assert.deepStrictEqual(calls(c), ['sync']);
+  },
+  'T04 移除 skill 資料夾與 .skillignore 變動：跑一次 sync'() {
+    const c = setup();
+    publish(c, { 'stack/elf-a/SKILL.md': null, '.skillignore': 'x\n' });
+    runUpdate(c);
+    assert.deepStrictEqual(calls(c), ['sync']);
+  },
+  'T05 agents 變動：複製到 Claude Code，不複製 README.md'() {
+    const c = setup();
+    publish(c, { 'agents/elf-x.md': 'x2\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'updated');
+    assert.strictEqual(fs.readFileSync(path.join(c.agents, 'elf-x.md'), 'utf8'), 'x2\n');
+    assert.ok(!fs.existsSync(path.join(c.agents, 'README.md')));
+  },
+  'T06 extras 變動：跑 skillshare sync extras'() {
+    const c = setup();
+    publish(c, { 'extras/agents-md/AGENTS.md': 'g\n' });
+    runUpdate(c);
+    assert.deepStrictEqual(calls(c), ['sync extras']);
+  },
+  'T07 來源 clone 不在 release：略過，不 fetch 也不改檔'() {
+    const c = setup();
+    sh(c.clone, 'switch', '-q', '-c', 'feat/e-1-x');
+    publish(c, { 'stack/elf-a/SKILL.md': 'a2\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'skipped');
+    assert.strictEqual(read(c, 'stack/elf-a/SKILL.md'), 'a1\n');
+  },
+  'T08 本機改了會衝突的檔：失敗並保留本機改動'() {
+    const c = setup();
+    write(c.clone, 'stack/elf-a/SKILL.md', 'local\n');
+    publish(c, { 'stack/elf-a/SKILL.md': 'a2\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'failed');
+    assert.strictEqual(read(c, 'stack/elf-a/SKILL.md'), 'local\n');
+  },
+  'T09 只有 .metadata.json 被改：還原後快轉'() {
+    const c = setup();
+    write(c.clone, '.metadata.json', '{"local":1}\n');
+    publish(c, { '.metadata.json': '{"v":2}\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'updated');
+    assert.strictEqual(read(c, '.metadata.json'), '{"v":2}\n');
+  },
+  'T10 本機有未推送的提交：失敗，不 reset'() {
+    const c = setup();
+    sh(c.clone, 'config', 'user.email', 't@example.com');
+    sh(c.clone, 'config', 'user.name', 't');
+    write(c.clone, 'local.txt', 'l\n');
+    sh(c.clone, 'add', '-A');
+    sh(c.clone, 'commit', '-q', '-m', 'local');
+    const head = sh(c.clone, 'rev-parse', 'HEAD');
+    publish(c, { 'stack/elf-a/SKILL.md': 'a2\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'failed');
+    assert.strictEqual(sh(c.clone, 'rev-parse', 'HEAD'), head);
+  },
+  'T11 git-guard 與 hooks 變動：列為需手動'() {
+    const c = setup();
+    publish(c, { 'scripts/git-guard/pre-push': 'p\n', 'scripts/elf-guard.hooks.yaml': 'h\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'updated');
+    assert.strictEqual(r.manual.length, 2);
+  },
+};
+
+let failed = 0;
+for (const [name, fn] of Object.entries(tests)) {
+  try {
+    fn();
+    console.log(`PASS ${name}`);
+  } catch (err) {
+    failed += 1;
+    console.log(`FAIL ${name}\n     ${err.message.split('\n')[0]}`);
+  }
+}
+fs.rmSync(ROOT, { recursive: true, force: true });
+console.log(`${Object.keys(tests).length - failed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

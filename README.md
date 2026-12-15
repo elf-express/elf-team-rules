@@ -4,7 +4,7 @@ Elf Express **團隊共用**的 AI 開發規範（skills）與 AI 助手（agent
 [**skillshare**](https://github.com/runkids/skillshare) 同步到每個人電腦上的 AI 工具。
 
 > **這裡只放團隊規範，不放個人設定。**
-> 改規範 = 改這個 repo 開 PR；合併後大家 `skillshare pull` 就拿到同一份。
+> 改規範 = 改這個 repo 開 PR；發版到 `release` 後，裝了自動更新的電腦 30 分鐘內就拿到同一份（見「自動更新」）。
 > 目的：不管誰用哪個 AI 工具，寫出來的程式都照同一套規則，不會再「各寫各的、越寫越簡單」。
 
 ---
@@ -29,7 +29,7 @@ curl -fsSL https://raw.githubusercontent.com/runkids/skillshare/main/install.sh 
 skillshare init -g --remote https://github.com/elf-express/skillshare-source.git
 cd ~/.config/skillshare/skills     # source 目錄；實際路徑看 `skillshare status` 的 Source 一行
 git switch release
-skillshare pull                    # 之後更新也是這一行，只會拿到 release 上的內容
+skillshare pull                    # 只會拿到 release 上的內容；之後的更新交給第 9 步的自動更新
 
 # 2-1. 安裝 superpowers（開發流程 skill；本 repo 以 .gitignore 排除，每台電腦要自己裝）
 #      一定要加 --name _superpowers：不加會裝成 _obra-superpowers，skill 名稱和規範不符，還會改到團隊的 .gitignore／.metadata.json
@@ -78,6 +78,9 @@ skillshare sync extras
 
 # 8.（選用，Windows）安裝 Everything 與命令列 es，AI 找檔案用（見 tools/elf-file-search）
 winget install voidtools.Everything voidtools.Everything.Cli
+
+# 9. 開啟自動更新（在 clone 下來的 repo 目錄執行）：註冊系統排程，每 30 分鐘檢查一次 release
+node scripts/elf-auto-update.cjs --install
 ```
 
 > agents **不用** `skillshare sync agents`：Claude Code 不讀連結形式的 agent 檔（Windows 實測），
@@ -87,6 +90,35 @@ winget install voidtools.Everything voidtools.Everything.Cli
 確認：`skillshare status` 每個啟用的目標都顯示 `✓ N linked`（N 為數字），底部顯示 `all use merge`（skillshare 0.38 的輸出）；若還沒同步過，先跑 `skillshare sync`。新開 Claude Code 輸入 `/agents` 應看到 `elf-*` 開頭的 agent。
 
 ---
+
+## 自動更新
+
+第 9 步裝好後，這台電腦每 30 分鐘（macOS 登入時也會跑一次）檢查 `origin/release`，有新提交就自動更新，
+不必再手動 `skillshare pull`。排程是系統層級的（macOS launchd、Windows 工作排程器、Linux crontab），
+不管用哪個 AI 工具都會跑。
+
+| 指令（在來源 clone 裡執行） | 做什麼 |
+|---|---|
+| `node scripts/elf-auto-update.cjs --status` | 看排程有沒有註冊、上次更新的時間與結果 |
+| `node scripts/elf-auto-update.cjs` | 立刻檢查一次 |
+| `node scripts/elf-auto-update.cjs --uninstall` | 關掉自動更新 |
+
+每次檢查做的事：
+
+- 來源 clone 簽出的不是 `release` 就什麼都不做（開發用的 clone 不會被動到）。
+- 只快轉（`git merge --ff-only`），不 reset、不 force、不 push。本機有改動或提交而無法快轉時，保留現場、
+  記錄失敗，macOS 會跳一次通知；到來源目錄執行 `git status` 檢查。唯一例外是只有 `.metadata.json` 被改
+  （第 2-2 步的已知情況），會先照第 2-2 步還原再快轉。
+- 既有 skill 的修改透過連結立即生效；有 skill 資料夾新增、移除或 `.skillignore` 變動時才跑 `skillshare sync`；
+  `extras/` 有變動跑 `skillshare sync extras`；`agents/` 有變動就複製到 Claude Code。
+
+不會自動更新、仍要手動的：
+
+- `_superpowers`、`_openspec`（`skillshare update …`，更新前要先讀上游的變更說明）與 skillshare CLI。
+- git-guard 與團隊 hook：`release` 上這兩者有變動時，`--status` 會列出要重跑哪一步（第 6、7 步）。
+
+狀態與 log 在 `~/.cache/elf-skillshare-auto-update/`。更新會在其他 AI session 工作到一半時換掉 skill 內容，
+這是自動更新的代價。Windows 與 Linux 的排程註冊還沒有實機測過（macOS 的更新流程已用測試涵蓋）。
 
 ## 目錄結構
 
@@ -243,7 +275,8 @@ skillshare-source/
 | `skillshare status` | 看來源、各目標、追蹤 repo 的狀態 |
 | `skillshare sync` | 同步 skills 到所有 AI 工具 |
 | `bash scripts/sync-agents.sh` | 把 `agents/` 複製到 Claude Code（改完 agent 後執行；`--dry-run` 預覽） |
-| `skillshare pull` | 從 GitHub 拉最新規範並同步 skills（agents 另跑 `sync-agents.sh`） |
+| `skillshare pull` | 手動從 GitHub 拉最新規範並同步 skills（agents 另跑 `sync-agents.sh`）；裝了自動更新就不需要 |
+| `node scripts/elf-auto-update.cjs --status` | 看自動更新的排程與上次結果（見「自動更新」） |
 | `skillshare update _superpowers` | 更新 superpowers（首次安裝見上方第 2-1 步） |
 | `skillshare update tools/code-review-skill` | 更新 code-review-skill（Windows 要關 `core.autocrlf`，見 AGENTS.md 的 Gotchas） |
 | `skillshare update _openspec` | 更新 OpenSpec skill（首次安裝見上方第 2-2 步；被 audit 擋下時先讀 finding，確認是誤報才加 `--force`） |

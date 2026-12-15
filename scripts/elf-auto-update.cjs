@@ -1,0 +1,262 @@
+'use strict';
+// elf-auto-update：讓每台電腦自動拿到 release 上的新版團隊規範。
+// 用法（在 skillshare 的來源 clone 裡執行；來源路徑看 `skillshare status` 的 Source）：
+//   node scripts/elf-auto-update.cjs             檢查一次：release 有新提交就快轉，需要時同步
+//   node scripts/elf-auto-update.cjs --install   註冊系統排程（macOS launchd／Windows 工作排程器／Linux crontab），每 30 分鐘跑一次
+//   node scripts/elf-auto-update.cjs --uninstall 移除排程
+//   node scripts/elf-auto-update.cjs --status    顯示排程與上次結果
+// 只在來源 clone 簽出 release 時動作；只快轉（--ff-only），不 reset、不 force、不 push。
+// 不更新 _superpowers、_openspec、skillshare CLI、git-guard 與 hooks：這些仍由人決定後手動更新。
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const BRANCH = 'release';
+const INTERVAL_SEC = 1800;
+const LABEL = 'tw.elf.skillshare-auto-update';
+const TASK_NAME = 'ElfSkillshareAutoUpdate';
+const CRON_MARK = '# elf-skillshare-auto-update';
+const SOURCE = path.resolve(process.env.ELF_AUTO_UPDATE_SOURCE || path.join(__dirname, '..'));
+const STATE_DIR = path.resolve(process.env.ELF_AUTO_UPDATE_STATE || path.join(os.homedir(), '.cache', 'elf-skillshare-auto-update'));
+const AGENTS_DIR = path.resolve(process.env.CLAUDE_AGENTS_DIR || path.join(os.homedir(), '.claude', 'agents'));
+const RESULT_FILE = path.join(STATE_DIR, 'last-result.json');
+const LOG_FILE = path.join(STATE_DIR, 'auto-update.log');
+const LOCK_DIR = path.join(STATE_DIR, 'lock');
+const SELF = path.join(SOURCE, 'scripts', 'elf-auto-update.cjs');
+
+function run(cmd, args, opts = {}) {
+  const r = spawnSync(cmd, args, { cwd: SOURCE, encoding: 'utf8', windowsHide: true, ...opts });
+  return { code: r.status === null ? 1 : r.status, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() || (r.error ? r.error.message : '') };
+}
+
+function git(...args) {
+  return run('git', ['-c', 'core.quotepath=false', ...args]);
+}
+
+// 測試時把 ELF_AUTO_UPDATE_SKILLSHARE 指到一支 .cjs，就不會碰到真的 skillshare。
+function skillshare(...args) {
+  const fake = process.env.ELF_AUTO_UPDATE_SKILLSHARE;
+  if (fake) return run(process.execPath, [fake, ...args]);
+  return run('skillshare', args, { shell: process.platform === 'win32' });
+}
+
+function log(line) {
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  let old = '';
+  try { old = fs.readFileSync(LOG_FILE, 'utf8'); } catch { /* 第一次執行沒有 log */ }
+  const lines = (old + `${new Date().toISOString()} ${line}\n`).split('\n');
+  fs.writeFileSync(LOG_FILE, lines.slice(-400).join('\n'));
+}
+
+function readResult() {
+  try { return JSON.parse(fs.readFileSync(RESULT_FILE, 'utf8')); } catch { return null; }
+}
+
+function notify(message) {
+  if (process.platform !== 'darwin' || process.env.ELF_AUTO_UPDATE_NO_NOTIFY) return;
+  spawnSync('osascript', ['-e', `display notification ${JSON.stringify(message)} with title "skillshare 團隊規範"`]);
+}
+
+function finish(result) {
+  const previous = readResult();
+  const full = { time: new Date().toISOString(), source: SOURCE, ...result };
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  fs.writeFileSync(RESULT_FILE, JSON.stringify(full, null, 2) + '\n');
+  log(`${full.status}: ${full.message}`);
+  // 失敗只在「剛變成失敗」時通知一次，不每 30 分鐘吵一次。
+  if (full.status === 'failed' && (!previous || previous.status !== 'failed')) notify(`自動更新失敗：${full.message}`);
+  if (full.status === 'updated' && full.manual && full.manual.length) notify(`已更新，另需手動：${full.manual.join('、')}`);
+  return full;
+}
+
+// 把 agents/*.md 複製到 Claude Code（與 scripts/sync-agents.sh 相同的規則：只寫入、不刪除、不複製 README.md）。
+function copyAgents() {
+  const src = path.join(SOURCE, 'agents');
+  if (!fs.existsSync(src) || !fs.existsSync(path.dirname(AGENTS_DIR))) return 0;
+  fs.mkdirSync(AGENTS_DIR, { recursive: true });
+  let copied = 0;
+  for (const name of fs.readdirSync(src)) {
+    if (!name.endsWith('.md') || name === 'README.md') continue;
+    const from = path.join(src, name);
+    const to = path.join(AGENTS_DIR, name);
+    let stat = null;
+    try { stat = fs.lstatSync(to); } catch { /* 目的地還沒有這個檔 */ }
+    if (stat && stat.isSymbolicLink()) fs.rmSync(to);
+    else if (stat && fs.readFileSync(to).equals(fs.readFileSync(from))) continue;
+    fs.copyFileSync(from, to);
+    copied += 1;
+  }
+  return copied;
+}
+
+function update() {
+  if (!fs.existsSync(path.join(SOURCE, '.git'))) return finish({ status: 'skipped', message: `${SOURCE} 不是 git clone` });
+  const branch = git('rev-parse', '--abbrev-ref', 'HEAD').out;
+  if (branch !== BRANCH) return finish({ status: 'skipped', message: `來源 clone 在 ${branch}，不是 ${BRANCH}，不自動更新` });
+
+  const fetch = git('fetch', '--quiet', 'origin', BRANCH);
+  if (fetch.code !== 0) return finish({ status: 'failed', message: `git fetch 失敗：${fetch.err.split('\n')[0]}` });
+  const before = git('rev-parse', 'HEAD').out;
+  const target = git('rev-parse', `origin/${BRANCH}`).out;
+  if (before === target) return finish({ status: 'current', message: `已是最新（${before.slice(0, 7)}）`, head: before });
+
+  // 新電腦安裝 _openspec 時會改到 .metadata.json（README 第 2-2 步）；只有它被改動時照 README 還原，其他改動一律不碰。
+  const dirty = git('status', '--porcelain', '--untracked-files=no').out.split('\n').filter(Boolean);
+  // run() 會去掉輸出頭尾的空白，第一行的狀態欄可能少一格，所以不用固定欄位切。
+  if (dirty.length === 1 && dirty[0].replace(/^\s*\S+\s+/, '') === '.metadata.json') {
+    git('restore', '.metadata.json');
+    log('已還原 .metadata.json（README 第 2-2 步的已知情況）');
+  }
+  const merge = git('merge', '--ff-only', '--quiet', `origin/${BRANCH}`);
+  if (merge.code !== 0) {
+    return finish({ status: 'failed', message: `無法快轉到 ${target.slice(0, 7)}：來源 clone 有本機改動或提交。在來源目錄執行 git status 檢查`, detail: merge.err });
+  }
+
+  const changes = git('diff', '--name-status', before, target).out.split('\n').filter(Boolean).map((l) => l.split('\t'));
+  const paths = changes.flatMap((c) => c.slice(1));
+  const steps = [];
+  const warnings = [];
+  const manual = [];
+
+  // 既有檔案的修改透過 symlink 立即生效；只有 skill 資料夾增減或 .skillignore 變動才需要 sync。
+  const needSync = changes.some((c) => (c[0] !== 'M' && c.slice(1).some((p) => p.endsWith('/SKILL.md'))) || c.slice(1).includes('.skillignore'));
+  if (needSync) {
+    const r = skillshare('sync');
+    if (r.code === 0) steps.push('skillshare sync');
+    else warnings.push(`skillshare sync 失敗：${(r.err || r.out).split('\n')[0]}`);
+  }
+  if (paths.some((p) => p.startsWith('extras/'))) {
+    const r = skillshare('sync', 'extras');
+    if (r.code === 0) steps.push('skillshare sync extras');
+    else warnings.push(`skillshare sync extras 失敗：${(r.err || r.out).split('\n')[0]}`);
+  }
+  if (paths.some((p) => /^agents\/[^/]+\.md$/.test(p))) {
+    const n = copyAgents();
+    if (n) steps.push(`複製 ${n} 個 agent`);
+  }
+  if (paths.some((p) => p.startsWith('scripts/git-guard/'))) manual.push('重跑 sh scripts/git-guard/install.sh');
+  if (paths.some((p) => p.endsWith('.hooks.yaml'))) manual.push('重裝團隊 hook（README 第 7 步）');
+
+  const status = warnings.length ? 'failed' : 'updated';
+  const message = `${before.slice(0, 7)} → ${target.slice(0, 7)}（${changes.length} 個檔案）` + (steps.length ? `；${steps.join('、')}` : '') + (warnings.length ? `；${warnings.join('；')}` : '');
+  return finish({ status, message, head: target, previous: before, steps, warnings, manual });
+}
+
+function withLock(fn) {
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  try {
+    fs.mkdirSync(LOCK_DIR);
+  } catch {
+    // 超過 10 分鐘的鎖視為上一次執行異常結束留下的。
+    let age = 0;
+    try { age = Date.now() - fs.statSync(LOCK_DIR).mtimeMs; } catch { /* 鎖剛被釋放 */ }
+    if (age < 600000) return null;
+    fs.rmSync(LOCK_DIR, { recursive: true, force: true });
+    fs.mkdirSync(LOCK_DIR);
+  }
+  try { return fn(); } finally { fs.rmSync(LOCK_DIR, { recursive: true, force: true }); }
+}
+
+// ---- 排程 ----
+
+function plistPath() {
+  return path.join(os.homedir(), 'Library', 'LaunchAgents', `${LABEL}.plist`);
+}
+
+function xml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function install() {
+  const branch = git('rev-parse', '--abbrev-ref', 'HEAD').out;
+  if (branch !== BRANCH) console.log(`注意：這個 clone 目前在 ${branch}。排程會照裝，但只有簽出 ${BRANCH} 時才會自動更新。`);
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  if (process.platform === 'darwin') {
+    // launchd 的 PATH 很短，找不到 git、skillshare；把安裝當下的 PATH 寫進去。
+    const plist = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>${LABEL}</string>
+  <key>ProgramArguments</key><array><string>${xml(process.execPath)}</string><string>${xml(SELF)}</string></array>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>${xml(process.env.PATH || '')}</string></dict>
+  <key>StartInterval</key><integer>${INTERVAL_SEC}</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>${xml(path.join(STATE_DIR, 'launchd.out'))}</string>
+  <key>StandardErrorPath</key><string>${xml(path.join(STATE_DIR, 'launchd.err'))}</string>
+</dict></plist>
+`;
+    fs.mkdirSync(path.dirname(plistPath()), { recursive: true });
+    fs.writeFileSync(plistPath(), plist);
+    const domain = `gui/${os.userInfo().uid}`;
+    run('launchctl', ['bootout', domain, plistPath()]);
+    const r = run('launchctl', ['bootstrap', domain, plistPath()]);
+    if (r.code !== 0) throw new Error(`launchctl bootstrap 失敗：${r.err}`);
+    console.log(`已註冊 launchd 排程 ${LABEL}（每 ${INTERVAL_SEC / 60} 分鐘，登入時也跑一次）`);
+  } else if (process.platform === 'win32') {
+    // 用 wscript 隱藏視窗執行，不然每 30 分鐘會閃一個主控台視窗。
+    const vbs = path.join(STATE_DIR, 'run-hidden.vbs');
+    fs.writeFileSync(vbs, `CreateObject("WScript.Shell").Run """${process.execPath}"" ""${SELF}""", 0, False\r\n`);
+    const r = run('schtasks', ['/Create', '/F', '/SC', 'MINUTE', '/MO', String(INTERVAL_SEC / 60), '/TN', TASK_NAME, '/TR', `wscript.exe "${vbs}"`]);
+    if (r.code !== 0) throw new Error(`schtasks 失敗：${r.err || r.out}`);
+    console.log(`已註冊工作排程器 ${TASK_NAME}（每 ${INTERVAL_SEC / 60} 分鐘）`);
+  } else {
+    const current = run('crontab', ['-l']);
+    const kept = (current.code === 0 ? current.out.split('\n') : []).filter((l) => l && !l.includes(CRON_MARK));
+    kept.push(`*/${INTERVAL_SEC / 60} * * * * PATH="${process.env.PATH || ''}" "${process.execPath}" "${SELF}" >/dev/null 2>&1 ${CRON_MARK}`);
+    const r = run('crontab', ['-'], { input: kept.join('\n') + '\n' });
+    if (r.code !== 0) throw new Error(`crontab 失敗：${r.err}`);
+    console.log(`已加入 crontab（每 ${INTERVAL_SEC / 60} 分鐘）`);
+  }
+  console.log(`來源：${SOURCE}\n狀態與 log：${STATE_DIR}`);
+}
+
+function uninstall() {
+  if (process.platform === 'darwin') {
+    run('launchctl', ['bootout', `gui/${os.userInfo().uid}`, plistPath()]);
+    fs.rmSync(plistPath(), { force: true });
+  } else if (process.platform === 'win32') {
+    run('schtasks', ['/Delete', '/F', '/TN', TASK_NAME]);
+  } else {
+    const current = run('crontab', ['-l']);
+    if (current.code === 0) run('crontab', ['-'], { input: current.out.split('\n').filter((l) => l && !l.includes(CRON_MARK)).join('\n') + '\n' });
+  }
+  console.log('已移除自動更新排程');
+}
+
+function scheduled() {
+  if (process.platform === 'darwin') return run('launchctl', ['print', `gui/${os.userInfo().uid}/${LABEL}`]).code === 0;
+  if (process.platform === 'win32') return run('schtasks', ['/Query', '/TN', TASK_NAME]).code === 0;
+  const r = run('crontab', ['-l']);
+  return r.code === 0 && r.out.includes(CRON_MARK);
+}
+
+function status() {
+  console.log(`排程：${scheduled() ? '已註冊' : '未註冊（執行 node scripts/elf-auto-update.cjs --install）'}`);
+  console.log(`來源：${SOURCE}`);
+  const r = readResult();
+  if (!r) return console.log('上次結果：還沒跑過');
+  console.log(`上次結果：${r.time} ${r.status}：${r.message}`);
+  if (r.manual && r.manual.length) console.log(`另需手動：${r.manual.join('、')}`);
+}
+
+function main() {
+  const arg = process.argv[2];
+  if (arg === '--install') return install();
+  if (arg === '--uninstall') return uninstall();
+  if (arg === '--status') return status();
+  if (arg) throw new Error(`不認得的參數：${arg}`);
+  const result = withLock(update);
+  if (result) console.log(`${result.status}: ${result.message}`);
+  else console.log('另一個自動更新正在執行，這次略過');
+}
+
+if (require.main === module) {
+  try {
+    main();
+  } catch (err) {
+    console.error(`ERROR: ${err.message}`);
+    process.exit(1);
+  }
+}
