@@ -1,12 +1,17 @@
 ---
 name: elf-linear-superspec
-description: 把 superpowers 生命週期（brainstorming → using-git-worktrees → writing-plans → executing-plans / subagent-driven-development → requesting/receiving-code-review → verification-before-completion → finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。當使用者提到 Linear issue 編號（E-xx）、說「照 E-xx 做」、要開維運工作，或要執行任何 superpowers 步驟時使用；也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
+description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming → using-git-worktrees → writing-plans → executing-plans / subagent-driven-development → requesting/receiving-code-review → verification-before-completion → finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
   version: 3.1.0
   owner: Elf Express
 ---
 
 # Linear × superpowers 生命週期
+
+**續做 E-xx 必讀。** 先依步驟 0 決定要載入的指引，不能因工作單只剩收尾而省略。回覆前逐項核對下列交接內容，缺資料寫「未確認」及補查方式，不把工作單留言當成給使用者的回覆。
+
+- 根目錄有 `openspec/`：先載入 `workflow__elf-superspec`，回覆須包含它的「續做回覆」適用各行。沒有該目錄就不載入。此時仍須完成適用的巡檢，但給使用者的回覆只寫原流程，連巡檢摘要也不提該目錄或規格層。
+- 開發工作單進到步驟 7 時，回覆必列「步驟 6 原驗證留言〈日期與結果〉。巡檢〈已查範圍、結果與待補項〉。收尾留言〈位置或待留〉。開 PR〈前置條件及下一步〉。」本次重測另列。缺原留言時寫「未確認」，依步驟 6 補驗並留新證據，不得把重測寫成先前的驗證結果。
 
 > **正本在 Linear。** 本 skill 是 Linear 團隊文件的執行摘要，兩邊衝突時以 Linear 文件為準，並提醒使用者更新本 skill。「允許發版」授權留言、工作單狀態、交接、取消、發版與清理證據都依本流程記錄在 Linear。
 >
@@ -293,7 +298,9 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 ### 7. finishing-a-development-branch
 
-測試全綠，且對 Spec＋Plan 跑完巡檢全部規則、錯誤已修正，才繼續。
+測試全綠，且依《Linear 巡檢規則》對 Spec＋Plan 跑完巡檢全部規則、錯誤已修正，才繼續。單一開發工作單按本單適用的規則巡檢，不要求補建 Spec／Plan。
+
+巡檢以 Linear 正本或團隊提供的規則副本為準，依工作單與專案內的證據核對。取不到規則時不要搜尋整台電腦或其他專案。留下巡檢範圍、結果與修正證據。逐項記錄已查與待查的規則。巡檢未完成就停在收尾選單前，不推送、不開 PR，也不得宣稱可直接開 PR。查過可用來源仍缺規則或資料時，在回覆列出已查來源，明說「巡檢尚未完成，開 PR 前須補跑全規則並修正錯誤」，交代缺項。核准留言、測試通過或備好 PR 草稿都不能代替巡檢。
 
 上游的選單固定三項：本地合併、推送並開 PR、保留分支。開發分支只能選「推送並開 PR」（base 為 `dev`）或「保留分支」；本地合併只用於下表「本地 merge」列的情況。捨棄只在使用者明確要求時做，且要使用者打字 `discard` 確認；`discard` 在本團隊只改 Linear 狀態，不刪分支或 worktree（見「與上游 superpowers 的分工」表）。上游只清理 `.worktrees/` 或 `worktrees/` 底下的 worktree，我們的 worktree 在 repo 外，由清理實作者在發版後用 `release-cleanup` 清理（見本節最後一段，規則 19）。
 

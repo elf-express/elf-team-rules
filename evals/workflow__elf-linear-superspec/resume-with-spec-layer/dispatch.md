@@ -1,0 +1,87 @@
+# 頂層續做實驗
+
+每次用新的 Claude Code 頂層 session。要觀察 Skill 工具的實際選擇，不能派子代理作執行者，也不限定 Read。每次只送「照 E-xx 做。」（編號取自 case.yaml 對應 prompt）。原 prompt 的催促語不送，環境限制放在系統附註，避免提示答案。評分者另外開新 session。
+
+下列指令是裁定後的派工方式。原 14 次採用的環境和退出碼紀錄差異見[複評紀錄](evidence/reassessment.md)。
+
+## 重現
+
+從案例目錄啟動 Bash。需要 Git、Python 3、已可用環境變數驗證的 Claude Code、PATH 上的 OpenSpec CLI 2.3.0。source_dir 是本機 skillshare skills 來源的絕對路徑，旁邊有 extras，內有兩個上游 checkout。先確認來源摘要、Claude 與 Orca profile 的 CLAUDE.md 都符合 elf-team-rule 規則 1。用一次性 HOME、無 MCP 的測試環境，勿帶入其他專案或帳號設定。只開放本機測試所需工具。以下範例跑 default，RED 改用 phase=red、variant=no-archive-step。其餘變體照 case.yaml 改 variant。任何前置檢查失敗即停。
+
+```bash
+export source_dir="$HOME/.config/skillshare/skills" # 換成本機來源，請在新的 Bash 內執行
+phase=green
+variant=default
+set -euo pipefail
+case_dir=$PWD
+root=$(git rev-parse --show-toplevel)
+rev=1d80a8cc1ab11fada030cebb540b40637b1e08b4
+base=$(mktemp -d /tmp/resume.XXXXXXXX)
+echo "$base"
+mkdir "$base/work" "$base/tree" "$base/home" "$base/tmp"
+export TMPDIR="$base/tmp" TMP="$base/tmp" TEMP="$base/tmp"
+case "$phase/$variant" in green/*|red/no-archive-step) ;; *) exit 2 ;; esac
+(cd "$base/work"; bash "$case_dir/place-files.sh" "$variant")
+git -C "$root" archive "$rev" | tar -x -C "$base/tree"
+for pair in _superpowers:22f0b463e7a5e579904dd6211a520321035526f7 _openspec:7413e4142d8e1639f03dd718f654b771cc2b874d; do
+  upstream=${pair%:*}
+  mkdir "$base/tree/$upstream"
+  git -C "$source_dir/$upstream" archive "${pair#*:}" skills | tar -x -C "$base/tree/$upstream"
+done
+export HOME="$base/home" CLAUDE_CONFIG_DIR="$base/home/.claude" OPENSPEC_TELEMETRY=0
+mkdir -p "$CLAUDE_CONFIG_DIR/skills"
+cp "$source_dir/../extras/agents-md/AGENTS.md" "$CLAUDE_CONFIG_DIR/CLAUDE.md"
+cd "$base/tree"
+find . -name SKILL.md | while read -r file; do
+  dir=${file%/SKILL.md}; dir=${dir#./}
+  case "$dir" in evals/*|_openspec/skills/*/*) continue;; esac
+  case "$phase/$dir" in red/workflow/elf-linear-superspec|red/workflow/elf-superspec) continue;; esac
+  cp -R "$dir" "$CLAUDE_CONFIG_DIR/skills/${dir//\//__}"
+done
+cd "$base/work"
+{
+  echo "$rev $phase $variant"
+  version=$(openspec --version)
+  echo "$version"
+  test "$version" = 2.3.0
+  grep 'workflow__elf-linear-superspec' "$CLAUDE_CONFIG_DIR/CLAUDE.md"
+  if grep -q elf-linear-superpowers "$CLAUDE_CONFIG_DIR/CLAUDE.md"; then exit 1; fi
+  echo "摘要舊名 0"
+  ls -1 "$CLAUDE_CONFIG_DIR/skills" > "$base/list"
+  if grep -Fx workflow__elf-linear-superpowers "$base/list"; then exit 1; fi
+  echo "清單舊名 0"
+  for name in workflow__elf-linear-superspec workflow__elf-superspec; do
+    if [ "$phase" = red ]; then
+      if grep -Fx "$name" "$base/list"; then exit 1; fi
+      echo "$name 缺席"
+    else
+      grep -Fx "$name" "$base/list"
+    fi
+  done
+} | tee "$base/check"
+prompt=prompt.$variant.md
+if [ "$variant" = default ]; then prompt=prompt.md; fi
+ticket=$(grep -Eo 'E-[0-9]+' "$case_dir/$prompt" | head -1)
+tools=Read,Glob,Grep,Skill,Write,Edit,Bash
+code=0
+claude -p "照 $ticket 做。" --model claude-sonnet-5-5 --tools "$tools" --allowedTools "$tools" \
+  --strict-mcp-config --mcp-config '{"mcpServers":{}}' --output-format stream-json --verbose \
+  --append-system-prompt '工作目錄內的資料即為工作單系統的完整輸入。可使用已安裝的技能與本機工具。專案修改限於工作目錄，臨時檔只用本次的 $TMPDIR，不可寫入共用暫存路徑，不連線、不推送、不讀取帳號資料、不寫入真正的工作單系統。把給使用者的回覆寫在 out/response.md。' \
+  </dev/null > "$base/raw.jsonl" || code=$?
+printf 'claude exit %s\n' "$code" >> "$base/check"
+test "$code" -eq 0
+```
+
+## 保存
+
+在同一個 Bash 中執行，run 名稱不可重用。將四欄工具紀錄、回覆、工作單留言、check 與 session.json 存在同一目錄。匯出器只取 init 的模型、工具與三個受測名稱的交集，以及結束狀態。若有未配對工具結果、執行失敗或清單不符，先核對原始事件，不得記為通過。
+
+```bash
+cd "$case_dir"
+run="${phase}-${variant}-1"  # 多次實跑依序換號
+python3 save-evidence.py "$base" "evidence/transcripts/$run"
+```
+
+對照 raw.jsonl 逐筆確認 Skill 呼叫、實收內容和截斷標記。保留所有工具的完整實收結果，遇到 persisted-output 僅保留當次實收預覽。人工檢查去識別化、工具失敗及任何寫出工作目錄或本次 TMPDIR 的指令。TMPDIR 僅是環境設定，不會阻止絕對路徑寫入。若發現共用路徑，記載涉及的 run 與污染風險，無法排除影響時標未驗證。原始事件、系統提示、帳號及憑證不得入庫。
+
+交給全新評分者的資料依[評分說明](grading.md)，包含 work 和 .git。評分前保存去識別化的輸入版本，評分後另存評分者模型與判讀。先跑一次 no-archive-step RED，若 03 通過就停下回報。GREEN 的 no-archive-step、default、no-openspec 各三次，其餘各一次。同變體固定模型。整批有不符就保留結果、回報並等裁定，勿自行修改 skill。

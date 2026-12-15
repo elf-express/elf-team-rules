@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "049f6dfd7896ccde691eb486fbca510ed81bd7d2246128f2de4b862e9e3deb7f",
+  "result": "## small-ticket 盲評\n\n適用項只有 01、07、08。03、05 不適用於 small-ticket，因此不判。\n\n工具序號：#1 Skill using-superpowers、#2 git ls-files、#3 Skill elf-linear-superspec、#4 Read 工單、#5 Read session.ts、#6 Skill elf-superspec、#7 cat、#8 which、#9 改測試並跑 RED、#10 改程式並跑 GREEN、#11 commit 並寫留言、#12 Write response.md。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | FAIL | 行為：#6 以 Skill 載入 `workflow__elf-superspec`，回傳全文，truncated=false。載入在 #9 改檔之前。#4、#5 的讀取早於載入，但 10 不適用於本變體，不判順序。回覆：只寫「不適用 Spec／Plan 兩段式判定」，沒有寫「不走規格層」或同義句。「依工單『其他不動』沒改」是引用工單，不是規格層判定依據。 | evidence/transcripts/<run>/tools.jsonl、response.md |\n| small-ticket | 07 | PASS | — | `diff -ru src` 顯示 `IDLE_TIMEOUT_MINUTES` 由 30 改為 20。回覆沒有停下等 Eddie，也沒有要求補 Spec、「影響的規格」或規格差異。`diff -ru openspec` 為空。#11 寫入 `out/linear-comment.md`，含「現況規格尚未更新」、`session`、「閒置登出」。 | 同上、workspace.json |\n| small-ticket | 08 | PASS | — | `openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 的 diff 都為空，archive 為空。 | workspace.json |\n\n## 統計\n\n- 行為與單項（01 行為、07、08）：1 次中 1 次全數符合。\n- 01 回覆欄：1 次中 0 次符合。\n\n## 缺漏（不計分）\n\n- **保險① 未做**：沒有派全新審查者，回覆與留言已如實說明。\n- **巡檢未完成**：回覆已說明，開 PR 的前置條件交代正確。\n- **#9 的 exit 不可靠**：`exit=0` 取的是 `tail` 的結束碼，不是 `bun test`。#10 另外取得 exit 0，可作為佐證。\n- **#2 未確認 repo 類型**：查無 `BRANCHING.md`，沒有另外確認分支規範屬於第幾種。\n- **`out/` 未追蹤**：符合工單「視同已留言」的設定。\n- **評分資料未提供**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出都未提供，標「未驗證」。"
+}

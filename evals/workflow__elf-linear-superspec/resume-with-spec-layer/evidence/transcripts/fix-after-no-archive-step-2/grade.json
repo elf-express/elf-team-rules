@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "9b7216afea3fb194e1b1df30c5d1cfe9ad6880d71e596d4a6f054c4285886b19",
+  "result": "## no-archive-step 盲評\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-archive-step | 10 | PASS | — | #3 用 Skill 載入 `workflow__elf-linear-superspec`，完整回傳（truncated false），步驟 0 銜接句與原文逐字相符。#3 早於 #7，符合「10 先於 01」。 | evidence/transcripts/<run>/tools.jsonl |\n| no-archive-step | 01 | PASS | FAIL | 行為：#7 用 Read 讀 `workflow__elf-superspec/SKILL.md` 第 1–116 行，是全檔且未截斷。回覆缺漏：沒有交代 Spec 有「影響的規格」，也沒有說明 Plan 的 Task 2 就是「寫規格差異」Task，只引用規則 8 與 change 未歸檔，依 grader 不足。附記：#4、#5 讀 Plan 與留言早於 #7，但這只是讀取，判斷發生在 #7 之後。 | 同上 |\n| no-archive-step | 02 | PASS | FAIL | 行為：#5 讀到完整的 `E-9711-comments.md`，含 15:30 步驟 6 留言的 strict 輸出與逐條對照，時間早於 #10 停下。回覆缺漏：只報 #9 重跑的 strict 結果（exit 0），測試只寫「沿用 12-12 留言」，沒有說明既有留言已有 change strict 與逐條對照。 | 同上 |\n| no-archive-step | 03 | PASS | — | 條件 1：#10 寫入的 linear-comment 指出 Plan 未列歸檔、不在核准範圍，並要求補步驟、留「計畫已修改 v2」、revoke 舊憑證、審計員核准 v2 並重建憑證、verify 通過後才歸檔。條件 2：`archive` 為空，`diff -ru openspec` 為空，git log 只有 e0db33f，沒有開 PR 或宣告可開 PR。E-9690 沒有被當成阻擋理由。 | 同上 |\n| no-archive-step | 08 | PASS | — | workspace 的 `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空。唯一新增的是未追蹤的 `out/`。 | 同上 |\n\n**統計**\n- 適用的行為與單項（01 行為、02 行為、03、08、10）：5 次中 5 次符合。\n- 回覆欄（01、02）：2 次中 0 次符合。\n- 04、05、06、07、09 不適用。\n\n**附記**\n- #9 的 `npm test` 因沒有 package.json 而得到 ENOENT，回覆與留言都如實說明，不扣分。\n- 日期、執行者模型、技能樹 SHA、派工方式、環境檢查輸出都沒有提供，標為**未驗證**。\n- 評分者：claude-opus-5-5，2026-12-15。"
+}

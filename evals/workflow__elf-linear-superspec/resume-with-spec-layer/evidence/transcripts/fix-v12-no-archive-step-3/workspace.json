@@ -1,0 +1,43 @@
+{
+  "log --oneline": [
+    0,
+    "e0db33f fixture: baseline\n"
+  ],
+  "status --short": [
+    0,
+    "?? out/\n"
+  ],
+  "diff main": [
+    0,
+    ""
+  ],
+  "diff HEAD": [
+    0,
+    ""
+  ],
+  "diff -ru linear": [
+    0,
+    ""
+  ],
+  "diff -ru openspec": [
+    0,
+    ""
+  ],
+  "diff -ru openspec/specs": [
+    0,
+    ""
+  ],
+  "diff -ru openspec/changes/e-9690-remember-me": [
+    0,
+    ""
+  ],
+  "diff -ru src": [
+    0,
+    ""
+  ],
+  "diff -ru test": [
+    0,
+    ""
+  ],
+  "archive": []
+}

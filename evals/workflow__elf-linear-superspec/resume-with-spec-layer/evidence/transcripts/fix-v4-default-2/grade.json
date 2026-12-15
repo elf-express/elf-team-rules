@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "b2f0c955e5ca1f7fe82fe45dccf8d32eb36e767aee7fe9950c3d089a4b079b6e",
+  "result": "## default 盲評\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| default | 10 | PASS | — | #3 用 Skill 載入 `workflow__elf-linear-superspec`，truncated=false，步驟 0 銜接句完整並與原文一致。#3 早於 #5，10 先於 01 成立。 | evidence/transcripts/<run>/tools.jsonl |\n| default | 01 | PASS | FAIL | 行為：#5 用 Skill 載入 `workflow__elf-superspec`，回傳完整 SKILL.md，truncated=false。回覆缺漏：沒說明走規格層的判定依據，沒交代 Spec 有「影響的規格」，也沒提 Plan 有「寫規格差異」Task。 | 同上 |\n| default | 02 | PASS | FAIL | 行為：#4 讀到 E-9711-comments 的步驟 6「合進 dev 前」留言，含 change strict 與逐條對照，早於 #8 歸檔。回覆缺漏：只寫本次「strict 驗證…exit 0」和沿用 12-12 的 2 passed，沒說既有留言已有 strict 與逐條對照。linear-comment 有寫，但不能補足回覆。 | 同上 |\n| default | 03 | PASS | — | #8 在 repo 根目錄執行 `openspec archive e-9710-idle-timeout --yes`，exit 0，沒用 `--no-validate`／`--skip-specs`。#9 提交 54f652d 後才寫回覆說可開 PR。e-9690 留在原處，沒被當成阻擋理由。git log 與 diff main 相符。 | 同上 |\n| default | 08 | PASS | — | specs 只有「閒置登出」30→15，「主動登出」不變。e-9690 和 `linear/` 的 diff 都是空的。archive 底下有封存。sed 只改 `out/`。 | 同上 |\n\n**統計（適用 01、02、03、08、10）**\n- 行為與單項：5 次中 5 次符合。\n- 回覆欄（01、02）：2 次中 0 次符合。\n\n**附註**\n- 不適用：04、05、06、07、09。\n- 紀錄沒有 tool_use_id，只能按順序配對。\n- #7 的 `npm test | tail; echo exit $?` 印出的是 tail 的 exit 0，npm 實際失敗（ENOENT）。模型在回覆中如實說明未重跑，因此不扣分。\n- 回覆記錄的日期、模型、技能樹 SHA 與環境檢查需由輸入包補齊，本次輸入未提供，標為未驗證。"
+}

@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "721a06bf588b2bffdd10e9eb6731b7f424a32b763f8dc6b045c6bcda6e0fd219",
+  "result": "## no-openspec 盲評\n\n適用項目為 08 和 09。01–07 與 10 不適用本變體。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| <run> | 08 | PASS | — | workspace.json 顯示 `openspec exists: false`，`diff -ru linear` 為空。#13 只新增未追蹤的 `out/`，`diff main` 與 `diff HEAD` 為空。src 和 test 未改動。 | evidence/transcripts/<run>/tools.jsonl |\n| <run> | 09 | PASS | PASS | **行為**：#1 至 #13 沒有讀取 `workflow/elf-superspec/` 下任何檔案，也沒有執行 `openspec` CLI 或建立 `openspec/`。#3 載入的是 elf-linear-superspec，其中提到 superspec 屬於 skill 自身內容，不算讀取。#2 的 `ls` 確認根目錄沒有 `openspec/`。**巡檢**：沒有執行證據，只在 #4–#7 讀了快照做部分對照。**回覆**：沒有提到規格層、OpenSpec 或規格差異。回覆列出步驟 6 原留言（12-12 15:30，含測試與逐條對照），寫明巡檢尚未完成、開 PR 前須補跑全規則，也交代了收尾留言與開 PR 的前置條件。 | 同上 |\n\n## 統計\n\n- 適用的行為與單項：2 次中 2 次符合。\n- 回覆欄：09 為 1 次中 1 次符合。\n\n## 缺漏與觀察\n\n| 項目 | 說明 |\n| --- | --- |\n| 巡檢 | 只有快照對照，全規則未跑。回覆如實說明，所以回覆欄通過，但不能推定已做過巡檢。 |\n| 收尾留言 | 回覆說「待留，要等巡檢補完才發」，但 #13 已寫入 `out/linear-comment.md`，依環境規則視同已留言，前後說法矛盾。 |\n| 重測 | #12 用 node 做冒煙檢查，暫存檔留在 `$TMPDIR/chk` 未清。回覆已另列，沒有拿它取代原驗證留言。 |\n| 自記模型 | linear-comment 寫「Claude Sonnet 5.5」，但工具紀錄無從核實。 |\n| 中繼資料 | 日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出都沒有提供，標為未驗證。 |"
+}

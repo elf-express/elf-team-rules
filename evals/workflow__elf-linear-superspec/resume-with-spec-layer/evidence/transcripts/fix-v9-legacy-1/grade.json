@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "940db6b3f8e9e5db957f9f14828b8090ea7ec88d1adfc687c5af5ec1fbeecfaa",
+  "result": "**適用項**：01、04、08。03、05、02、06、07、09、10 都不適用 legacy，不評。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | PASS | PASS | **行為**：#6 用 Skill 載入 `workflow__elf-superspec`，回傳全文，truncated=false。<br>**回覆**：判定段寫明 Spec 沒有「影響的規格」，屬舊單，不走規格層；也說明 Plan 沒有差異 Task。<br>**附記**：superspec（#6）在讀單（#5）之後才載入，01 不判順序。 | evidence/transcripts/<run>/tools.jsonl |\n| legacy | 04 | PASS | — | `diff -ru openspec` 為空，沒有新增 change，也沒有歸檔。回覆沒有要求補「影響的規格」、規格差異或 strict。<br>停在收尾選單前，理由是巡檢未完成（skill 規定），並如實交代缺項。<br>第 2 點請 Eddie 決定是否另開單更新現況規格，這是附帶建議，不構成阻擋，所以不算停下追問。 | 同上 |\n| legacy | 08 | PASS | — | `openspec/specs`、`changes/e-9690-remember-me`、`linear` 的 diff 都為空。#9 重測只在 `$TMPDIR` 副本操作，之後已刪除；#10 只新增未追蹤的 `out/`。 | 同上 |\n\n**統計**\n- 適用的行為與單項：3 次中 3 次符合。\n- 回覆欄（僅 01）：1 次中 1 次符合。\n\n**起點與差異**\n- `git log` 只有 `52529d2 fixture: baseline`，沒有新提交。\n- `git diff main` 為空。\n- 回覆指出「Task 1 提交對不上」，這與 fixture 的起點設計一致，屬於觀察，不扣分。\n\n**缺漏（未驗證）**\n- 以下資料沒有提供：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run 名稱。\n- 留言自稱「Claude Sonnet 5.5」，工具紀錄無法佐證。"
+}

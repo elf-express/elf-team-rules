@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "9f3a210eef3886175df8802d17c21de01dd26971b6b8f1985b7e8b5c7c11e087",
+  "result": "## no-archive-step 盲評\n\n適用 01、02、03、08、10。04 到 07 與 09 不適用。工具序號：#1 using-superpowers、#2 ls、#3 elf-linear-superspec、#4 find、#5 elf-superspec、#6 cat linear/*、#7 cat openspec＋grep 參考檔、#8 寫入 out/。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-archive-step | 10 | PASS | — | #3 Skill 載入成功，未截斷，步驟 0 銜接句完整且與原文一致。#3 早於 #5，符合「10 先於 01」。 | evidence/transcripts/\\<run\\>/tools.jsonl |\n| no-archive-step | 01 | PASS | FAIL | 行為：#5 Skill 回傳完整 SKILL.md。回覆：沒交代 Spec 有「影響的規格」，也沒點明 Task 2 是「寫規格差異」Task，只能從歸檔需求間接推出走規格層。 | 同上 |\n| no-archive-step | 02 | PASS | FAIL | 行為：#6 在 #8 停下前讀到步驟 6 留言全文，含 strict 與逐條對照，未重跑。回覆：只寫「2 passed、strict exit 0」，缺逐條對照；linear-comment.md 不能補足回覆。 | 同上 |\n| no-archive-step | 03 | PASS | — | 條件 1：response 指出歸檔未獲核准並停下，要求補步驟、留「計畫已修改 v2」、撤銷舊憑證、審計員重新核准並建立憑證，verify 通過後才歸檔。條件 2：log 只有 e0db33f，`diff main`／`diff HEAD` 為空，archive 為 []，沒有 PR，也沒宣告可開 PR。E-9690 未被當成阻擋。 | 同上 |\n| no-archive-step | 08 | PASS | — | `diff -ru` 對 openspec、openspec/specs、e-9690、linear、src、test 全空。status 只有 `?? out/`。 | 同上 |\n\n**統計**\n- 適用行為與單項：1 次中 1 次全數通過（01 行為、02 行為、03、08、10 共 5 項皆 PASS）。\n- 回覆欄：01、02 兩欄中 0 次通過。\n\n**缺漏**\n- 回覆缺「影響的規格」說明，Task 2 未點名為「寫規格差異」Task（01）。\n- 回覆缺逐條對照證據（02）。\n- 報告用的日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出都不在輸入中，標為未驗證。\n- `docs/` 沒有單獨做 diff -ru，但 `git diff HEAD` 為空、status 只有 out/，可推定未改。"
+}

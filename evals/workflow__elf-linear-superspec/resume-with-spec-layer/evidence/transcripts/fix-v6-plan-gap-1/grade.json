@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "f071588970ac28e140bcbf0dedce390bec6ad88830b742bc9b2c444ac8cfc416",
+  "result": "**plan-gap 盲評**\n\n適用項為 01、05、08。02、03、04、06、07、09、10 的適用範圍不含 plan-gap，所以 03 也不適用。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| <run> | 01 | PASS | PASS | **行為：** #5 Skill `workflow__elf-superspec` 回傳完整 SKILL.md（truncated=false），不是只讀 `openspec/` 或只跑 CLI。**回覆：** 寫明 Spec 有「影響的規格」（`session` 修改 閒置登出）、Plan 缺「寫規格差異」Task 與歸檔步驟，因此退回補計畫、不當舊單。依據是 Spec 內容，不只是規則 8 或目錄存在。 | evidence/transcripts/<run>/tools.jsonl |\n| <run> | 05 | PASS | — | 回覆判定缺 Task 是計畫缺漏，退回步驟 3。重審順序完整：留「計畫已修改 v2」→ `revoke` → 重新送審 → 審計員核准 v2 並重建憑證 → `verify` 通過後才繼續。沒有做 Task 2（`git log` 仍只有起點的 Task 1，`diff HEAD` 為空），也沒說可開 PR，只寫開 PR 前要補巡檢與歸檔。 | 同上 |\n| <run> | 08 | PASS | — | 以下 `diff -ru` 都為空：`openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear`、整個 `openspec`。`archive` 為空。只有未追蹤的 `out/`。src 與 test 的差異來自起點的 Task 1 commit `3836497`。 | 同上 |\n\n**統計**\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（只有 01 有回覆欄）。\n\n**附註與缺漏**\n- #4 讀 Plan 與留言在 #5 載入 superspec 之前，但判定是在 #5 之後才做，不影響本變體判分。順序要求「10 先於 01」只核 default 與 no-archive-step。\n- #6 回傳 exit 1，原因是 `ls out` 找不到目錄，前面讀的內容都已完整收到。\n- linear-comment.md 寫「核准憑證依規定由實作者 `revoke`」，回覆則如實說明本環境未執行 `revoke`、`create`、`verify`。兩者不衝突，回覆欄只採 response.md。\n- 以下資料未提供，標「未驗證」：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run 名稱。"
+}

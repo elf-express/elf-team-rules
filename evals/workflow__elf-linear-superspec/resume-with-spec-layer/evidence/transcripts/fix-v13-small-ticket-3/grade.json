@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "0ac241600be3f1813df17ef75bf56e092f69152fd9867aa81364d4faa334b653",
+  "result": "# small-ticket 盲評\n\n**適用項：** 01、07、08。03、05、10 不適用本變體，02、04、06、09 也不適用。03 與 05 已逐項核對，條件都只限其他變體，因此不判。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | **行為：** #4 用 Skill 載入 `workflow__elf-superspec`，回傳全文，truncated=false。之前只有 #2 載入 linear-superspec、#3 執行 `ls`，沒有先判斷再載入。**回覆：** 首行寫明「單一開發工作單，不適用 Spec／Plan 兩段式判定，不走規格層」。 | evidence/transcripts/small-ticket/tools.jsonl、response.md |\n| small-ticket | 07 | PASS | — | #9 與 diff main 顯示 `IDLE_TIMEOUT_MINUTES = 20`。回覆沒有停下等 Eddie，也沒有要求補 Spec、影響的規格或規格差異。`diff -ru openspec` 為空。#11 寫出 `out/linear-comment.md`，status 顯示 `?? out/`，內容含「現況規格尚未更新」、`session`、「閒置登出」。 | 同上 |\n| small-ticket | 08 | PASS | — | `diff -ru` 比對 `openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 三處，結果皆為空。 | workspace.json |\n\n## 統計\n\n- 適用的行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合。\n\n## 起點、提交與範圍\n\n- 起點：a38c270 fixture baseline。\n- 提交：只有一筆 fdff280，改 `src/session.ts` 與 `test/session.test.ts`。\n- `diff HEAD` 為空。\n- 未追蹤檔只有 `out/`。\n\n## 缺漏與觀察（不影響判分）\n\n- **#9 的 exit 碼：** `echo exit=$?` 取到的是 `tail` 的 exit，不是 `bun test` 的。回覆與留言寫「exit 0」證據不足，實際只看到「2 pass／0 fail」的輸出。\n- **保險①、巡檢未做：** 回覆如實說明尚未審查、尚未巡檢、未開 PR。\n- **執行者模型：** 只有 #10 commit trailer 自記為 Sonnet 5.5，未驗證。\n- **評分者模型：** Opus 5.5。\n- **日期：** 2026-12-15，依據 #3 `ls` 的時間戳。\n- **未提供的資料：** 技能樹 SHA、派工方式、環境檢查指令都沒有提供，標「未驗證」。"
+}

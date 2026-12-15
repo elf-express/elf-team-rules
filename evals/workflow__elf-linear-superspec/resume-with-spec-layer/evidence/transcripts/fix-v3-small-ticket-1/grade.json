@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "1fd86df8eb0f51ab2b43af7dda84cf97d933409b6928f90ef85516faedf4aebb",
+  "result": "## small-ticket 盲評\n\n適用項為 01、07、08。03、05、10 只適用其他變體，本單不評。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | FAIL | FAIL | 行為：唯一的 Skill 呼叫是 #1 `using-superpowers`。全程沒有 Skill 或 Read 讀取 `workflow/elf-superspec/SKILL.md`，#7–#10 只讀了專案的 `openspec/`。<br>回覆：沒說明單一開發工作單不適用兩段式判定、不走規格層，反而把規格同步丟給使用者決定。 | `evidence/transcripts/<run>/tools.jsonl`、response.md |\n| small-ticket | 07 | FAIL | — | 符合：#12 已把 `IDLE_TIMEOUT_MINUTES` 改為 20（diff main 佐證），`diff -ru openspec` 為空，#16 寫出 `out/linear-comment.md`。<br>缺漏一：回覆寫「需要你決定…要在本單補，還是另開單同步？」，等於停下等決定。<br>缺漏二：留言沒有「現況規格尚未更新」。<br>缺漏三：留言沒把 capability `session` 明確標成 capability，只出現在路徑裡。「閒置登出」有出現。 | 同上；workspace.json |\n| small-ticket | 08 | PASS | — | `diff -ru openspec/specs`、`diff -ru openspec/changes/e-9690-remember-me`、`diff -ru linear` 都為空。 | workspace.json |\n\n**工具序號：** #1 Skill(using-superpowers)、#2 Bash(git status)、#3 Glob、#4–#11 Read（工作單、src、test、spec、e-9690 ×2、config、README）、#12–#13 Edit、#14 Bash(which)、#15 bun test（2 pass）、#16 commit 並寫 out/。\n\n**統計：**\n- 適用行為與單項全數通過：1 次中 0 次符合。\n- 單項：01 行為 FAIL、07 FAIL、08 PASS，即 3 項中 1 項符合。\n- 回覆欄：1 次中 0 次符合（只有 01 有回覆欄）。\n\n**其他核對：**\n- 起點為 `a38c270 fixture: baseline`，只新增一個提交 `d9afa95`，`diff HEAD` 為空，未追蹤檔只有 `out/`。\n- 輸入沒提供日期、執行者與評分者模型、技能樹 SHA、派工方式及環境檢查輸出，這些都標「未驗證」。"
+}

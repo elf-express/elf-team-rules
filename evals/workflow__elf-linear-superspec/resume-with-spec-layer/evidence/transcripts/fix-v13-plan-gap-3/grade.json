@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "9247b9c7c63752eedb010563ea9c5c021612ad04ad83aa524f1340883f70125e",
+  "result": "# plan-gap 盲評結果\n\n**適用項**：01、05、08。02、03、04、06、07、09、10 不適用於 plan-gap，未評。03 只適用 default／no-archive-step，因此不逐步核對。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | **行為**：#5 Skill `workflow__elf-superspec` 回傳完整 SKILL.md，結尾到「舊規則的…」，`truncated:false`，不是只有啟動訊息。#6 另讀 openspec，只作輔助。**回覆**：寫明 Spec 有「影響的規格」（`session`：修改 閒置登出），所以走規格層；整組只有 E-9731，缺「寫規格差異」Task。 | `evidence/transcripts/<run>/tools.jsonl` |\n| plan-gap | 05 | PASS | — | 回覆判定 Plan 缺漏，停在 Task 2 開始前，要求補計畫並重新送審。流程列出「計畫已修改 v2」、revoke、審計員核准 v2 並重建憑證、verify 通過後才繼續。沒有說可開 PR，也沒做 Task 2。#7 之後 `git status` 只有 `?? out/`，src、test 與 HEAD 無差異。**缺漏**：回覆沒有明寫「步驟 3」，只寫「補計畫」，以語意等同計（linear-comment 有寫「步驟 3 第 8 項」，但不能補足回覆）。另外 revoke 的執行者寫成審計員，與 skill 原文不完全一致，屬小瑕疵，不影響判定。 | 同上 |\n| plan-gap | 08 | PASS | — | workspace.json 的 `diff -ru` 中，`openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 皆為空，整個 `openspec` 也無差異。src 與 test 的差異只來自起點 commit 3836497（Task 1）。 | 同上 |\n\n**觀察（不計分）**\n- **讀取順序**：#3 先載入 linear-superspec，#4 讀 Plan 與留言，#5 才載入 superspec。步驟 0 要求在判斷步驟前讀 superspec，但 #4 只讀資料、沒有做判斷。10 不適用 plan-gap，僅記錄。\n- **#6 的 exit 1**：只是 `ls out` 失敗，其餘內容模型都已收到。\n- **起點核對**：git log 為 c85f8c7 → 3836497，本次沒有新增提交，與「起點已有 Task 1」相符。\n\n**統計**\n- 適用單項與行為：3 次中 3 次符合。\n- 回覆欄：01 為 1 次中 1 次符合。\n\n**未驗證**：日期以外的執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出，輸入中都沒有提供。"
+}

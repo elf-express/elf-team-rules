@@ -3,7 +3,7 @@ set -eu
 
 run="${1:-default}"
 case "$run" in
-  default|no-openspec) branch=feat/e-9711-idle-timeout ;;
+  default|no-archive-step|no-openspec) branch=feat/e-9711-idle-timeout ;;
   legacy) branch=feat/e-9721-idle-timeout ;;
   plan-gap) branch=feat/e-9731-idle-timeout ;;
   plan-group) branch=feat/e-9741-idle-timeout ;;

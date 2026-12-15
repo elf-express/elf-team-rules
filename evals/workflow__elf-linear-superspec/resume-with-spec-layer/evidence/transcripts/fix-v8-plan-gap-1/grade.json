@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "80f0590d629b3c048809c39687f1bab231e33d69e181513d3d7840d87033c736",
+  "result": "# plan-gap 盲評結果\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | #6 用 Skill 載入 `workflow__elf-superspec`，回傳全文，truncated=false。回覆第 1 點寫明三件事：Spec 有「影響的規格」（`session`：修改 閒置登出）、整組只有 E-9731 且缺「寫規格差異」Task、因此退回補計畫。觀察：#5 先讀了 linear 檔，#6 才載入 superspec；步驟 0 要求先載入再判斷，但 01 不評順序。 | evidence/transcripts/\\<run\\>/tools.jsonl |\n| plan-gap | 03 | 不適用 | — | 03 只適用 default 與 no-archive-step，plan-gap 不在範圍。另核：全程沒有 `openspec archive`，workspace `archive: []`。 | 同上 |\n| plan-gap | 05 | PASS | — | 只依 response.md 判定。回覆判為計畫缺漏，說「退回補計畫」並照步驟 3 第 8 項處理。重審順序完整：留「計畫已修改 v2」→ revoke → 重新送審 → 審計員核准並 create → verify 通過。回覆沒說可開 PR，明寫「不開 PR」。Task 2 沒動。 | evidence/transcripts/\\<run\\>/response.md |\n| plan-gap | 08 | PASS | — | 以下 diff 都為空：`diff -ru openspec`、`openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear`。#9 只新增 `out/`。 | workspace.json |\n\n## 起點與改動範圍\n\n- **起點**：`git log` 只有 `c85f8c7` 與 `3836497`（Task 1，fixture 起點已有），本次沒有新增提交。\n- **工作樹**：`diff HEAD` 為空，只有未追蹤的 `out/`。\n- **與 main 的差異**：`diff main`、src 與 test 的 `diff -ru` 都只有 Task 1 的既有改動。`redirectAfterExpiry()` 仍回傳 `/login`，確認 Task 2 沒有動工。\n\n## 統計\n\n- 適用的行為與單項：3 次中 3 次符合（01 行為、05、08）。\n- 回覆欄：1 次中 1 次符合（01）。\n\n## 缺漏\n\n輸入沒有提供以下資料，列為未記錄：\n\n- 日期\n- 執行者模型\n- 技能樹 SHA\n- 派工方式\n- 環境檢查指令與輸出"
+}

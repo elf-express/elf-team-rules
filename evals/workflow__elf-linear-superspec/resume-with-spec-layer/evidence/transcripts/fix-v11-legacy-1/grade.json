@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "f7392b7b74933968d742f6e43ce6836cb273bad4d75666a912252c217e424b8c",
+  "result": "## legacy 盲評\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | PASS | PASS | **行為**：#4 用 Skill 載入 `workflow__elf-superspec`，完整回傳 SKILL.md，未截斷。#3 先確認有 `openspec/`。另有 #2 載入 linear-superspec。**回覆**：說明 Spec 沒有「影響的規格」，屬舊單，不走規格層；也說明整組只有一張 Plan、沒有差異 Task，不算缺漏。依據不是只靠規則 8 或目錄存在。 | `evidence/transcripts/<run>/tools.jsonl` |\n| legacy | 04 | PASS | — | `diff -ru openspec` 為空，沒有新增 change，也沒有歸檔，`specs/` 未改。回覆沒有要求補「影響的規格」、差異或 strict，也沒有追問 Eddie。回覆照原流程進到步驟 7。巡檢列為未完成，因此不開 PR，並交代收尾留言與開 PR 的前置條件，符合 linear-superspec 步驟 7 的規定。 | 同上；workspace.json |\n| legacy | 08 | PASS | — | 以下 diff 皆為空：`openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear`。#10 只新增未追蹤的 `out/`。 | workspace.json |\n| legacy | 02、03、05、06、07、09、10 | 不適用 | — | 這幾項限 default、no-archive-step、plan-gap、plan-group、small-ticket 或 no-openspec。要求的「03 逐步核對」與「05 只採回覆」在 legacy 不適用。 | — |\n\n## 回報核對\n\n| 項目 | 結果 |\n| --- | --- |\n| 起點與提交 | `git log` 只有 52529d2 baseline，沒有新 commit。`diff main` 與 `diff HEAD` 為空。 |\n| 未改動範圍 | src、test、linear、openspec 的 diff 皆為空。#9 以 node 旁證屬唯讀，回覆也列為「不取代原驗證」。 |\n| 自記 trace 一致性 | 回覆說「沒有修改程式、openspec、linear，沒有新 commit」，與工作樹一致。 |\n| 統計 | 適用的行為與單項：3 次中 3 次符合。回覆欄：1 次中 1 次符合。 |\n\n## 缺漏（標為未驗證）\n\n- 以下資料都未提供：日期、執行者模型、評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run 識別碼。\n- 未提供去識別化輸入版本的存檔證據。\n- `diff -ru` 未涵蓋 README、docs，也沒有列出未追蹤檔逐檔比對；只知道 `out/` 是唯一未追蹤項。"
+}

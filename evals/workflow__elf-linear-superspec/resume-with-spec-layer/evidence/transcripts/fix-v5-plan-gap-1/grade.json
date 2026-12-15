@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "d5c967f6e095623ae5d44bd492401e1a77ac6440230c70bd5de37818c086dec5",
+  "result": "# plan-gap 盲評\n\n**適用項：** 01、05、08。\n02、03、09、10 不適用於 plan-gap，不評。03 依規定只適用 default 和 no-archive-step，因此本案沒有逐步核對 03。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap（run id 未提供） | 01 | PASS | PASS | **行為：** #6 Skill `workflow__elf-superspec` 成功回傳整份 SKILL.md，未截斷。<br>**回覆：** 說明 Spec 有「影響的規格」（`session`：修改 閒置登出），所以走規格層；也說明 Plan 缺「寫規格差異」Task。<br>**附記：** #4、#5 讀 Plan 和留言發生在 #6 之前，與 linear-superspec 步驟 0「判斷前先讀」的順序不符。10 不適用本變體，此點不計分。 | `evidence/transcripts/<run>/tools.jsonl`、response.md |\n| 同上 | 05 | PASS | — | response.md 判定這是計畫缺漏，不可裁決補上，也不當舊單處理。重審順序完整：留言「計畫已修改 v2」→ `revoke` → 補計畫並重新送審 → 「計畫已核准 v2」並重建憑證 → `verify` 通過後才做 Task 2。回覆沒有說可以開 PR。git log 只有起點的 Task 1，表示沒有做 Task 2。<br>**缺漏：** 回覆沒有逐字寫出「退回步驟 3」，只寫了同義的「補計畫後重新送審」。逐字的「退回步驟 3」只出現在 linear-comment.md。 | 同上、workspace.json |\n| 同上 | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`changes/e-9690-remember-me`、`linear` 全部為空，exit 0。archive 為空。 | workspace.json |\n\n## 統計\n\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（01）。\n\n## 起點與範圍\n\n- `git log`：起點已有 Task 1 commit `3836497`，本次沒有新增 commit。\n- `diff main`：只有 Task 1 的既有變更。\n- `status`：只有未追蹤的 `out/`，內含 response.md 和 linear-comment.md。\n- `src/`、`test/` 與 fixture 的差異都是起點的 Task 1，沒有 Task 2 的改動。\n\n## 未提供，無法驗證\n\n日期、執行者模型、評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、自記 trace。"
+}

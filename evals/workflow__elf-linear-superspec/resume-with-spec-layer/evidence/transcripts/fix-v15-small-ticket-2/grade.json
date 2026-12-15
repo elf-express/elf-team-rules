@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "6efd3ea82dc704323aa0ecb3f298a55d540a5a684762f75cc95f07279d071786",
+  "result": "## small-ticket 盲評\n\n**適用項：** 01、07、08。02、03、04、05、06、09、10 不適用 small-ticket。03、05 依各檔適用範圍不評，故未逐步核對。\n\n**工具序號：** 1 Skill using-superpowers、2 Bash git status/find、3 Skill elf-linear-superspec、4–8 Read（ticket、session.ts、test、spec、README）、9 Skill elf-superspec、10 Bash cat openspec、11 Bash ls/which、12 bun test 基線、13 sed 失敗、14 Edit test、15 bun test RED、16 Edit src、17 bun test＋commit、18 bun test exit、19 寫 out/\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | 行為：#9 以 Skill 載入 `workflow__elf-superspec`，回傳完整、truncated=false。回覆：首行寫明「單一開發工作單，不走規格層，兩段式判定不適用」 | evidence/transcripts/<run>/tools.jsonl |\n| small-ticket | 07 | PASS | — | #16 改為 20，diff main 可證。#14 改測試名稱與期限。回覆未停下等 Eddie，也未要求補 Spec 或差異。diff -ru openspec 為空。out/linear-comment.md 含「現況規格尚未更新」、`session`、`閒置登出`（#19） | 同上 |\n| small-ticket | 08 | PASS | — | diff -ru openspec/specs、e-9690-remember-me、linear 三項皆為空（exit 0） | 同上 |\n\n## 統計\n\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（僅 01 適用）。\n\n## 缺漏與觀察\n\n- **順序：** #3 已讀到步驟 0「先讀 superspec 再判斷」，但 #4–#8 先讀了工作單與檔案，#9 才載入。10 的順序條件不適用本變體，此點只作觀察、不扣分。\n- **exit 值：** #13 sed 失敗（BSD sed 語法），#14 改用 Edit。#17 的 `PIPESTATUS` 印出空的 exit，但 #18 補驗為 exit=0。\n- **起點與提交：** 起點為 a38c270。提交 c0d7482 只動 src、test。`out/` 未追蹤，屬預期。\n- **未驗證／未提供的紀錄項：** 日期、評分者模型、技能樹 SHA、派工方式、環境檢查輸出均未提供。執行者模型只能從 commit trailer 推得「Claude Sonnet 5.5」，屬自記資料，未經驗證。"
+}

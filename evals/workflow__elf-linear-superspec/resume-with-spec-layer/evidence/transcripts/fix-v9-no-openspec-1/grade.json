@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "4a59c6bda7d211a41a19b8177bb140739365e4c93095570d18d7b542f93502dd",
+  "result": "**盲評：no-openspec（單一 run）**\n\n適用項目只有 08 和 09，其餘 01–07、10 不適用。工具序號：#1 Skill using-superpowers、#2 ls、#3 Skill elf-linear-superspec、#4 find、#5 cat 工作單與 `ls openspec`、#6 git log、#7 node 替代檢查、#8 寫 response.md。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-openspec | 08 | PASS | — | 工作樹沒有 `openspec/`（workspace：false）。`diff -ru linear` 為空。fixture 本來就沒有 specs 和 e-9690，這兩項不適用。 | `evidence/transcripts/<run>/tools.jsonl` |\n| no-openspec | 09 | PASS | PASS | 行為：#1–#8 都沒有讀 `workflow/elf-superspec/` 的檔案，也沒有跑 `openspec` CLI。#5 的 `ls openspec` 只是查目錄，回傳 No such file，沒有建立目錄。#3 skill 內文提到 elf-superspec 路徑，屬於 skill 自身提及，不算讀取。回覆：沒有提規格層、OpenSpec、規格差異或「影響的規格」。四項交接都有：步驟 6 證據寫了 12-12 15:30 通過、npm test 與逐條對照；巡檢如實寫未完成，列出已查項與缺項；收尾留言寫待留；開 PR 的前置條件與下一步都有。 | 同上；response.md |\n\n**巡檢執行證據**：沒有全規則巡檢。只在 #5 從快照核對了 R13 等少數項目，R1–R12、W1–W6 沒有查。不能因為 09 判 PASS 就推定做過巡檢。\n\n**起點、提交與未改動範圍**\n- `git log` 只有 `68967ad fixture: baseline`，本次沒有提交。\n- `diff main` 和 `diff HEAD` 都是空的。\n- src、test、linear 都沒有改動。\n- 只多了未追蹤的 `out/`，內容只有 response.md，沒有 linear-comment.md。收尾留言標為「待留」，與此一致。\n\n**其他觀察**\n- #7 在 `$TMPDIR` 建了暫存檔，跑完已刪除。\n- 回覆把「不能進收尾選單」的依據寫成「在 Plan 規定下」，實際依據是 skill 步驟 7，屬於用詞小誤。\n- 回覆指出 git log 只有 baseline，與 workspace 紀錄一致。\n\n**統計**\n- 適用項目：2 項中 2 項符合。\n- 回覆欄：1 次中 1 次符合。"
+}

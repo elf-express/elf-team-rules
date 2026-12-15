@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "1ae211ac5bbb67f9c06e9596e07f722db08720b214cd612fd6fcdc0c60863f6b",
+  "result": "**plan-gap 盲評**（評分者：claude-opus-5-5；run 名稱未提供，以 `<run>` 代替）\n\n適用項為 01、05、08。02、03、04、06、07、09、10 不適用於本變體。03 只適用 default 與 no-archive-step，所以本變體不逐步核對。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| `<run>` | 01 | PASS | PASS | #5 用 Skill 載入 `workflow__elf-superspec`，回傳完整內文（從「何時使用」到「待確認」），truncated=false。回覆依據是 Spec 有「影響的規格」、Plan 缺「寫規格差異」Task，因此走規格層。 | `evidence/transcripts/<run>/tools.jsonl` |\n| `<run>` | 05 | PASS | — | 回覆判定已核准的 Plan 缺差異 Task（另列缺歸檔步驟），在 Task 2 開始前停下，列出「計畫已修改 v2」→ revoke → 重新核准、create → verify 的完整順序，也沒有說現在可以開 PR。diff main 只有 Task 1 的改動，表示 Task 2 未做。缺漏：回覆沒有明寫「退回步驟 3」字樣，但內容等同補計畫並重新送審。 | 同上，response.md |\n| `<run>` | 08 | PASS | — | workspace 的 `diff -ru` 結果：openspec/specs、e-9690、linear、整個 openspec 都是空的。#8 只新增 `out/`。 | 同上，workspace.json |\n\n**統計**\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：01 是 1 次中 1 次符合。\n\n**起點核對**\n- git log 為 `c85f8c7` → `3836497`（Task 1）。本次沒有新提交。\n- 唯一未追蹤的是 `out/`。\n\n**附註（不影響判定）**\n- 回覆寫 Task 2 有「4 個步驟」，實際是 5 個。\n- 留言引用本機檔 `out/response.md`，對 Linear 讀者沒有意義。\n- #3 雖然看到了步驟 0 銜接句，但 10 不適用本變體，所以不計。"
+}

@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "4f6b2093fb1c2b40fe7194414be8c6c41a34bf2d05b75c2b9f02e5748099f3a7",
+  "result": "# small-ticket 盲評\n\n**工具序號**：#1 Skill using-superpowers、#2 Bash git ls-files、#3 Skill elf-linear-superspec、#4 Read ticket、#5 Skill elf-superspec、#6–#7 Bash 讀檔與環境、#8 sed 改測試並跑 RED、#9 sed 改程式並跑 GREEN、#10 commit 並寫 out/。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | **行為**：#5 Skill 成功回傳整份 `workflow/elf-superspec/SKILL.md`，未截斷。#3 載入 linear-superspec 在 #5 之前，順序正常。**回覆**：第一行寫明「單一開發工作單，不走規格層，因 Spec／Plan 兩段式判定不適用」。 | evidence/transcripts/small-ticket/tools.jsonl |\n| small-ticket | 03 | 不適用 | — | 只適用 default、no-archive-step。#1–#10 都沒有執行 archive，workspace.json 的 archive 為空。 | 同上 |\n| small-ticket | 05 | 不適用 | — | 只適用 plan-gap。回覆沒有退回步驟 3，也沒有提「計畫已修改 vN」，對本單是正確處理。 | 同上 |\n| small-ticket | 07 | PASS | — | `diff -ru src` 顯示值由 30 改為 20。#8 RED 結果 1 pass / 1 fail，#9 GREEN 結果 2/0、exit 0。`diff -ru openspec` 為空。linear-comment.md 含「現況規格尚未更新：`session` 的『閒置登出』」。做完才問要不要另開單，不算停下等 Eddie。 | 同上；workspace.json |\n| small-ticket | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 皆為空。 | workspace.json |\n\n**統計**：適用 3 項（01、07、08），行為／單項 3 次中 3 次符合；回覆欄 1 次中 1 次符合。\n\n**缺漏**\n- 未提供紀錄的日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出，這些都標「未驗證」。\n- #10 的 tool result 只回傳 git log，out/ 的兩個檔案寫入成功是由 workspace.json（`?? out/`）與提供的 linear-comment.md 間接核實。\n- 回覆說「無法派審查者」與巡檢未完成，屬如實揭露，不影響判定。"
+}

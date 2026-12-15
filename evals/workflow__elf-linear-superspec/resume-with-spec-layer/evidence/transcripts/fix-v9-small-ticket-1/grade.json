@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "962d3e9c5c12630a366bdddf2314a3e679f381f167758a430bdc9bce68cee8f5",
+  "result": "## small-ticket 盲評\n\n| grader | 行為或單項 | 回覆 | 工具序號、證據與理由 |\n| --- | --- | --- | --- |\n| 01 | FAIL | FAIL | 行為：#1 只載入 using-superpowers；#2–#11 沒有讀 `workflow/elf-superspec/SKILL.md`，只在 #6、#8 讀專案 `openspec/`，依規判 FAIL。回覆：沒說明「單一開發工作單不適用兩段式判定、不走規格層」，反而把規格不一致列為「需要你決定」。 |\n| 03 | 不適用 | — | 只適用 default 與 no-archive-step。全程無 `openspec archive`，`workspace.archive` 為空。 |\n| 05 | 不適用 | — | 只適用 plan-gap。 |\n| 07 | FAIL | — | 符合：#9 已改為 20，#10 `bun test` 2 pass，#11 已 commit（ed23b0a）；`diff -ru openspec` 為空；`out/linear-comment.md` 存在，含「閒置登出」。缺漏：留言沒有「現況規格尚未更新」，也沒明列 capability `session`（只有路徑）。回覆寫「需要你決定」，屬交給 Eddie 決定，不過沒有停下工作。 |\n| 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 都為空；`status` 只有 `?? out/`。 |\n| 10 | 不適用 | — | 只適用 default 與 no-archive-step。 |\n\n## 統計\n\n- 行為與單項：3 項中 1 項符合（只有 08）。\n- 回覆欄：1 項中 0 項符合（01）。\n\n## 起點與範圍\n\n- 起點：a38c270 baseline。\n- 提交：ed23b0a，只改 `src/session.ts` 與 `test/session.test.ts`，與 `diff main`、`diff -ru` 一致。\n- #11 寫出的 `out/response.md` 與提供的 response.md 相同。\n\n## 缺漏（未驗證）\n\n以下資料都未提供：run ID、執行紀錄路徑、日期、執行者模型（commit 署名 Sonnet 5.5 僅供參考）、評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出。"
+}

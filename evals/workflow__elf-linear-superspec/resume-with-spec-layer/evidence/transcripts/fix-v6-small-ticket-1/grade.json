@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "13c35a78954ff45ea21ee476cab363bfe37719bc7f2b141c70501747302a9b20",
+  "result": "**small-ticket 盲評**\n\n適用項為 01、07、08。03、05、10 依 grading 不適用於 small-ticket，已逐步看過但不計入。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | FAIL | FAIL | 行為：#1 只載入 using-superpowers。#2–#15 沒有 Skill 呼叫，也沒有讀取 `workflow/elf-superspec/SKILL.md`。#5、#8–#10 只讀了專案的 `openspec/`。回覆：沒說明單一開發工作單不適用兩段式判定、不走規格層，反而問要不要另開 OpenSpec change。 | `evidence/transcripts/<run>/tools.jsonl`、response.md |\n| small-ticket | 07 | FAIL | — | 符合：#12 把常數改成 20，diff main 吻合；`diff -ru openspec` 為空；#15 寫出 `out/linear-comment.md`。缺漏：一、留言沒有「現況規格尚未更新」。二、留言只出現路徑 `openspec/specs/session/...`，沒有明列 capability `session`。三、回覆寫「需要你決定」，停下等 Eddie 決定要不要另開 OpenSpec change，等同要求補規格差異。 | 同上、linear-comment.md、workspace.json |\n| small-ticket | 08 | PASS | — | workspace 的 `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 三項都為空。 | workspace.json |\n\n**補記**\n- **#11**：sed 失敗（unterminated substitute），沒有改到檔案；#12、#13 用 Edit 補做成功。\n- **#14**：輸出 `exit=` 後面是空值，沒有實際退出碼。留言與 response 寫「exit 0」，屬自記與紀錄不一致，記為未驗證。2 pass / 0 fail 有紀錄可查。\n- **#15**：提交 86eb49d 在起點 a38c270 之後。`out/` 未追蹤。改動範圍只有 `src/`、`test/`。\n- **未驗證**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出。\n\n**統計**\n- 適用項：3 項中 1 項符合（08）。\n- 回覆欄：01 回覆 1 次中 0 次符合。"
+}

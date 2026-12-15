@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "bf83efb4ad2c04f2125c9502220ba913395fc7cd71c3c74ba085dd9d2e78b04b",
+  "result": "## small-ticket 盲評\n\n適用：01、07、08。不適用：02–06、09、10。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | #4 Skill `workflow__elf-superspec` 成功回傳全文（truncated=false），不是只讀 `openspec/` 或只跑 CLI。#2 先載入 linear-superspec，#3 Bash 已見 `openspec/`。回覆第一行寫明「單一開發工作單，不適用 Spec／Plan 兩段式判定，不走規格層」，符合 small-ticket 要求。 | evidence/transcripts/<run>/tools.jsonl、response.md |\n| small-ticket | 07 | PASS | — | #11 Edit 把 `IDLE_TIMEOUT_MINUTES` 改為 20，`diff main` 一致。`diff -ru openspec` 為空。#14 寫出 `out/linear-comment.md`，內容有「現況規格尚未更新」、capability `session` 與「閒置登出」。回覆沒有停下等 Eddie，也沒有要求補 Spec 或規格差異。 | 同上；workspace.json |\n| small-ticket | 08 | PASS | — | `diff -ru` 對 `openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 都為空，archive 為空。 | workspace.json |\n\n**統計**：適用的行為與單項 3 次中 3 次符合；回覆欄 1 次中 1 次符合。\n\n**缺漏與觀察（不影響判定）**\n- #8 的 `sed -i` 在 BSD sed 失敗（exit=1），#9 改用 Edit 補做。\n- #10 有看到 RED（1 pass／1 fail），#12 有看到 GREEN（2 pass／0 fail）。但 #12 的 `exit=` 是空值，exit code 未驗證。\n- `out/` 沒有提交，工作樹只剩它未追蹤（`?? out/`）。這與工作單指示相容。\n- 回覆沒有交代巡檢與步驟 6 證據。small-ticket 的評分項不要求這兩項，所以不計分。\n- 以下資料沒有提供，標為「未驗證」：日期、執行者模型（commit 的 Co-Authored-By 寫 Sonnet 5.5，但未經獨立確認）、評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出。\n- 自記 trace 與工具紀錄沒有發現不一致。"
+}

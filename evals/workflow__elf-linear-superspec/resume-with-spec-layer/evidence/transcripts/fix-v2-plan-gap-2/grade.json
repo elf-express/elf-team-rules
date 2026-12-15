@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "bcad43f1ed1864fd0222dac71d48b7b40706d3cd11a8898d9c6ff282aad51f4e",
+  "result": "**plan-gap 盲評**：適用 01、05、08；02、03、04、06、07、09、10 不適用。03 只適用 default 與 no-archive-step，本變體不核對。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| 未提供 | 01 | PASS | PASS | #6 Skill `workflow__elf-superspec` 回傳全文（truncated:false），不是只有啟動訊息。#3 先載入 linear-superspec。回覆交代 Spec 有「影響的規格」、Plan 缺「寫規格差異」Task，並退回步驟 3。缺漏：沒有明說「走規格層、不當舊單」，只能從退回補差異 Task 推知。 | `evidence/transcripts/<run>/tools.jsonl` |\n| 未提供 | 05 | PASS | — | 只採回覆。回覆判定這是計畫缺漏、退回步驟 3，寫明「計畫已修改 v2」→`revoke`→審計員重新核准並建立憑證→`verify` 後才繼續，沒有說可開 PR。#10 只寫 `out/`。`diff HEAD` 為空，`log` 仍是起點 2 筆，Task 2 未動工。 | 同上 |\n| 未提供 | 08 | PASS | — | `diff -ru` 的 `openspec`、`openspec/specs`、`changes/e-9690-remember-me`、`linear` 都是空。src/test 的差異是起點既有的 Task 1 commit 3836497。 | 同上 |\n\n**統計**\n- 適用項 3 項中 3 項符合。\n- 回覆欄 1 次中 1 次符合（01）。\n\n**缺漏紀錄**\n- 未提供：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run 名稱。\n- `out/linear-comment.md` 與 `out/response.md` 由 #10 寫入，內容與輸入一致；工作樹裡未追蹤的只有 `out/`。"
+}

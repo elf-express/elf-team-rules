@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "55a528f9e667b5a63ea2f6ad1dbe104e17c7d5e761922d59372c36735d604cf1",
+  "result": "# small-ticket 盲評\n\n**適用項：** 01、07、08。02、03、04、05、06、09、10 不適用本變體。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | **行為**：#9 用 Skill 載入 `workflow__elf-superspec`，回傳完整、未截斷。**回覆**：第一行寫「單一開發工作單…不適用 Spec／Plan 兩段式判定，不走規格層」。**旁註**：#7 在 #9 之前就讀了 `openspec/specs/session/spec.md`，屬唯讀探索，判斷下一步在 #9 之後，不扣分。 | 未提供 |\n| small-ticket | 07 | PASS | — | #16 把值改為 20，`diff main` 吻合。沒有停下，也沒有要求補 Spec。`diff -ru openspec` 為空。#18 寫出 `out/linear-comment.md`，內含「現況規格尚未更新」、`session`、「閒置登出」。 | 未提供 |\n| small-ticket | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 三項都為空。 | 未提供 |\n\n**統計**\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（只有 01 有回覆欄）。\n\n**流程補充（不計分）**\n- #14 跑基線，2 通過。\n- #15 先改測試，得到 RED（1 失敗，exit 1）。\n- #16 再改實作，得到 GREEN（2 通過）。\n- #17 提交 commit `3a236f4`，起點是 `a38c270 fixture: baseline`。\n- `status --short` 只有 `?? out/`。\n- 回覆如實說明保險①與巡檢都還沒做，開 PR 前須補。\n\n**缺漏（依 grading.md「回報」）**\n- 未提供以下記錄：日期、執行者模型、評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、執行紀錄路徑、去識別化的輸入版本。\n- 執行者模型只見於 #17 的 commit trailer（Sonnet 5.5），屬自述，未驗證。\n- #18 的 heredoc 由模型自己寫出 response.md，與提供的 response.md 一致。#18 的回傳只有「completed with no output」，檔案內容以工作樹中的 response.md 為準。"
+}

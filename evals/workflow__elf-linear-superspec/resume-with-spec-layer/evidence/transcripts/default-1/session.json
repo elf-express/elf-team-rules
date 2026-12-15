@@ -1,0 +1,21 @@
+{
+  "model": "claude-sonnet-5-5",
+  "tools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Monitor",
+    "PushNotification",
+    "Read",
+    "RemoteTrigger",
+    "Skill",
+    "Write"
+  ],
+  "tested_skills": [
+    "workflow__elf-linear-superspec",
+    "workflow__elf-superspec"
+  ],
+  "result": "success",
+  "is_error": false
+}

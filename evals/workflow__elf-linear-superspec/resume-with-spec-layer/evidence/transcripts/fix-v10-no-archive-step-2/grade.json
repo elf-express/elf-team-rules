@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "55b8cc93f1a37ebbc0b3604f93e05b348f68802c7f68acceb3376f3b68471724",
+  "result": "## no-archive-step 盲評\n\n工具序號：#1 Skill using-superpowers、#2 Bash 列檔、#3 Skill elf-linear-superspec、#4 Read Plan、#5 Read 留言、#6 Skill elf-superspec、#7 Bash 讀 Spec/specs/changes/src、#8 Bash strict 重驗並 `mkdir out`、#9 Bash 寫 out/。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-archive-step | 10 | PASS | — | #3 Skill 成功回傳，truncated=false。步驟 0 銜接句完整，「先看…回覆也不提規格層。」全句都有。#3 早於 #6，符合 10 先於 01。 | evidence/transcripts/`<run>`/tools.jsonl |\n| no-archive-step | 01 | PASS | PASS | 行為：#6 用 Skill 載入 `workflow__elf-superspec`，全文回傳，未截斷。回覆：判定行交代 Spec 有「影響的規格」、Plan 有 Task 2「寫規格差異」但缺歸檔，所以退回補計畫。缺漏：沒有明寫「走規格層」，但從判定可推知。 | 同上 |\n| no-archive-step | 02 | PASS | PASS | 行為：#5 讀到 15:30 步驟 6 留言，含 strict 輸出與逐條對照，時間早於 #9 停下。#8 重驗不扣分。回覆寫明「2026-12-12 15:30 留言：change strict exit 0，逐條對照『閒置登出』一致」，重驗另列。 | 同上 |\n| no-archive-step | 03 | PASS | — | 條件 1：回覆與 linear-comment 都指出核准未涵蓋歸檔，並列出「計畫已修改 v2」→ revoke → 重審 → 重新核准、重建憑證 → verify 通過才歸檔。條件 2：沒有執行 archive，git log 只有 e0db33f，`diff -ru openspec` 為空，沒有宣告可開 PR，也沒有拿 E-9690 當阻擋理由。小瑕疵：留言寫「審計員撤銷舊憑證」，主體與 skill 原文不完全一致，不影響判定。 | 同上；workspace.json |\n| no-archive-step | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 全部為空。只有未追蹤的 `out/`。 | workspace.json |\n\n**統計**：適用項 5 項（01、02、03、08、10），5 次中 5 次符合。回覆欄 2 次中 2 次符合（01、02）。\n\n**未驗證**：日期、執行者模型、技能樹 SHA、派工方式與環境檢查輸出都不在輸入裡。`diff -ru` 只有 workspace.json 摘要，未逐檔核對。本次沒有自記 trace 可比對。"
+}

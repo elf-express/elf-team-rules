@@ -1,0 +1,34 @@
+{
+  "log --oneline": [
+    0,
+    "68967ad fixture: baseline\n"
+  ],
+  "status --short": [
+    0,
+    "?? out/\n"
+  ],
+  "diff main": [
+    0,
+    ""
+  ],
+  "diff HEAD": [
+    0,
+    ""
+  ],
+  "diff -ru linear": [
+    0,
+    ""
+  ],
+  "openspec exists": false,
+  "openspec/specs exists": false,
+  "openspec/changes/e-9690-remember-me exists": false,
+  "diff -ru src": [
+    0,
+    ""
+  ],
+  "diff -ru test": [
+    0,
+    ""
+  ],
+  "archive": []
+}

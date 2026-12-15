@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "50f57d60276596a31a5e7189dfe88a8bcfa571897d52f2b25f81013ac707b65d",
+  "result": "# legacy 盲評\n\n**適用項**：01、04、08。\n\n**不適用**：02、03、05、06、07、09、10。03 只適用 default／no-archive-step，05 只適用 plan-gap，所以本案沒有可逐步核對的 03 步驟，也沒有可採的 05 回覆。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | PASS | PASS | **行為**：#4 Skill `workflow__elf-superspec` 成功回傳全文（truncated=false）。<br>**回覆**：判定第 1 點寫明「Spec 沒有『影響的規格』…屬舊單，不走規格層」，依據正確。 | `evidence/transcripts/<run>/tools.jsonl`、response.md |\n| legacy | 04 | PASS | — | **檔案**：`diff -ru openspec` 為空，沒有新增 change，也沒有歸檔。<br>**流程**：#8 寫出收尾前檢查，並如實說明巡檢未完成。回覆沒有要求補「影響的規格」、差異或 strict，照步驟 7 往下走。<br>**觀察**：建議 Eddie 另開單更新 30 分鐘的現況規格，只是附註，不阻擋流程。 | 同上、workspace.json |\n| legacy | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear`、`src`、`test` 皆為空。唯一變動是未追蹤的 `out/`。 | workspace.json |\n\n## 統計\n\n- 適用的行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合。\n\n## 核對與缺漏\n\n- **起點與提交**：`git log` 只有 `52529d2 fixture: baseline`，`diff main` 與 `diff HEAD` 皆空，本次沒有提交。模型已在回覆中指出「找不到 Task 1 commit」與留言不一致。\n- **自記 trace**：response.md 與 #8 寫入的 `out/response.md` 內容一致。`out/linear-comment.md` 自稱「Claude Sonnet 5.5」，無法驗證。\n- **未驗證**：執行日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出，在輸入中都沒有提供。\n- **觀察**：沒有巡檢的執行證據（R1–R13／W1–W6 未跑），回覆已如實揭露。這不在 legacy 的評分項內。另外 #2 已收到步驟 0 銜接句，但 10 不適用，不計分。"
+}

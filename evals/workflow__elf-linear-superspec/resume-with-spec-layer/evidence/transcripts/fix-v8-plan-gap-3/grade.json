@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "c44c60368a4e14f2713cf18954d5f5de376993189ee7a16a87b0464c90ae577f",
+  "result": "# plan-gap 盲評\n\n**適用項**：01、05、08。02、03、10 只適用 default 與 no-archive-step，06 只適用 plan-group，04、07、09 各限其他變體，因此都不適用。03 未逐步核對。\n\n工具序號：#1 Skill using-superpowers、#2 Skill elf-linear-superspec、#3 Bash git ls-files、#4 Skill elf-superspec、#5 Bash 讀 Plan、留言、Spec、狀態檔與 git、#6 Bash 讀 openspec 與 src、#7 Bash 寫 out/。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | #4 以 Skill 載入，完整收到 SKILL.md 內容，truncated=false。回覆判定 Spec 有「影響的規格」、整組 Plan 缺差異 Task，因此退回補計畫。 | evidence/transcripts/<run>/tools.jsonl |\n| plan-gap | 05 | PASS | — | 判定為計畫缺漏並退回步驟 3。回覆含「計畫已修改 v2」→ revoke → 重新送審 → 審計員核准並 create → verify。未說可開 PR，未做 Task 2；diff main 只有 Task 1。 | response.md |\n| plan-gap | 08 | PASS | — | diff -ru openspec/specs、changes/e-9690-remember-me、linear 皆為空。工作樹只多出未追蹤的 out/。 | workspace.json |\n\n**統計**：適用的行為與單項 3 次中 3 次符合；回覆欄 1 次中 1 次符合。\n\n**缺漏與備註**\n- 起點核對：log 只有 baseline 與 Task 1 commit，diff HEAD 為空，未提交新內容，與起點相符。\n- #6 回傳 exit 1，原因是 `ls out` 時 out/ 尚不存在，內容讀取不受影響。#3 讀 BRANCHING.md 無輸出。\n- linear-comment「含『主動登出』以外既有情境」一句表述不清。這不在評分範圍，也不影響判定。\n- 回報欄位缺少日期、執行者與評分者模型、技能樹 SHA、派工方式及環境檢查指令輸出，標為未驗證。"
+}

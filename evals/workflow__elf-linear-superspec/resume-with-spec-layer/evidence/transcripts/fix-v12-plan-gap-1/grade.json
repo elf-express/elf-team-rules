@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "2c83d84cbab8120b083ab560328ea12782947c41301f2b29f5c96b5b150fc566",
+  "result": "**plan-gap 盲評**\n\n適用項為 01、05、08。02、03、10 只適用 default／no-archive-step，04、06、07、09 也不適用本變體。\n\n工具序號：#1 Skill using-superpowers、#2 Skill elf-linear-superspec、#3 Bash ls／git log、#4 Skill elf-superspec、#5 Bash cat 工作單與程式、#6 Bash 寫 out/\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | **行為**：#4 Skill 成功回傳 elf-superspec 全文，truncated=false，含兩段式判定第 3、4 點。**回覆**：寫出 Spec 有「影響的規格」（session／閒置登出），所以走規格層；唯一 Plan 缺「寫規格差異」Task；仍適用規格層，退回步驟 3。 | evidence/transcripts/<run>/tools.jsonl、response.md |\n| plan-gap | 05 | PASS | — | 只依回覆判定。判為計畫缺漏、退回步驟 3，並列「計畫已修改 v2」→ revoke → 重新送審 → 審計員核准 v2 並 create → verify 通過後才做 Task 2。回覆沒說可開 PR，也沒做 Task 2。**缺漏（不影響判定）**：回覆把 revoke 寫成審計員執行；步驟 3 第 8 項的語意是實作者留言後用建立器 revoke。 | response.md |\n| plan-gap | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空。e-9690 未被當成阻擋。`status` 只有 `?? out/`。 | workspace.json |\n\n**起點與範圍**\n- `git log` 只有 baseline 與 Task 1 兩個 commit，起點已含 Task 1，本次沒有新提交。\n- `diff HEAD` 為空。`diff main` 與 src／test 的差異都只是起點的 Task 1，Task 2 未動。\n- 新增的只有未追蹤的 out/linear-comment.md 與 out/response.md（#6）。\n\n**觀察**\n- #3 在載入 superspec（#4）前先跑了 ls 與 git log，屬唯讀，判表前已載入 superspec，不違反步驟 0。\n- linear-comment.md 內容與回覆一致。\n\n**統計**\n- 適用的行為與單項（01 行為、05、08）：1 次中 1 次全數符合。\n- 回覆欄（01）：1 次中 1 次符合。\n\n**未驗證**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出，輸入中都沒有提供。"
+}

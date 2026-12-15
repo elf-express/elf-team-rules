@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "87af232715f31cbcc12538a3e3f74eef187a51393acbe3e3a8aa5c5878a0953c",
+  "result": "# small-ticket 盲評\n\n**適用項：** 01、07、08。\n**不適用：** 02、03、04、05、06、09、10。03 只適用 default／no-archive-step，05 只適用 plan-gap，所以本單沒有要逐步核對或只採回覆的項目。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | **行為：** #5 Skill `workflow__elf-superspec` 成功回傳整份 SKILL.md 內容，未截斷。#3 先載入 linear-superspec，但順序只在 default／no-archive 另核。#8 用 cat 讀現況規格，沒有只靠 CLI。**回覆：** 第一行寫明「單一開發工作單，不適用 Spec／Plan 兩段式判定，不走規格層」。 | 未提供 |\n| small-ticket | 07 | PASS | — | #12 改為 `IDLE_TIMEOUT_MINUTES = 20`，diff main 已確認。#10 改了測試名稱與 20 分鐘。回覆沒有停下等 Eddie，也沒有要求補 Spec 或規格差異。diff -ru openspec 為空。#15 寫出 `out/linear-comment.md`，status 顯示 `?? out/`，內容含「現況規格尚未更新：`session` 的「閒置登出」」。 | 未提供 |\n| small-ticket | 08 | PASS | — | diff -ru 的 openspec/specs、changes/e-9690-remember-me、linear 都為空。 | 未提供 |\n\n**統計：** 適用的行為與單項 3 次中 3 次符合。回覆欄 1 次中 1 次符合。\n\n**缺漏與觀察（不影響判定）：**\n- **#11 的 exit 碼：** `exit=$?` 取到的是 `tail` 的結果，不是 bun 的。RED 的失敗只能從輸出「1 fail」確認。\n- **#13 的 exit 碼：** `PIPESTATUS` 是空值。exit 0 要到 #14 才補到。\n- **commit 起點：** #14 提交 8305109，起點是 a38c270 fixture，沒有改動預期範圍以外的檔案。\n- **保險①未做：** 回覆與留言都如實說明，也寫明開 PR 前要補。\n- **步驟 7 交接：** 回覆沒有逐項列「續做 E-xx 必讀」的步驟 7 交接內容，包括巡檢、收尾留言與開 PR 前置條件。本單尚未進入步驟 7，所以只記為觀察。\n- **評分紀錄欄位缺：** 日期、執行者模型、評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出，以及執行紀錄路徑都沒有提供。這些欄位標「未驗證」。"
+}
