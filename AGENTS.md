@@ -15,9 +15,27 @@ and agents (AI helpers that apply those rules) — fanned out by the
   That is why every 禁止簡化 rule matters more than it looks.
 - Human-facing overview, directory tree and install steps: [README.md](README.md). Agents: [agents/README.md](agents/README.md).
 
-Start new requirements and features, including OpenSpec requests, with
-[SuperSpec](workflow/elf-superspec/SKILL.md). Resume existing Linear tickets and handle
-maintenance, releases and cleanup with [elf-linear-superspec](workflow/elf-linear-superspec/SKILL.md).
+## How changes are made here
+
+**This repo does not follow the team workflow it defines** (Eddie, 2026-12-16, "for now"). It is where
+the rules are written; changing the rules under the rules being changed makes the process block itself.
+Every other repo follows what this repo publishes.
+
+- Eddie talks a change through with an AI (this session or another) and the AI then edits directly.
+  No Linear `[Spec]` / `[Plan]` or 小修正單, no auditor approval, no approval credential, and no required
+  RED / GREEN run or acceptance-criteria comment. Do them only when Eddie asks.
+- Do not load [SuperSpec](workflow/elf-superspec/SKILL.md) or
+  [elf-linear-superspec](workflow/elf-linear-superspec/SKILL.md) as the process for work in this repo.
+  They are the product here: read them as files to edit.
+- What still holds, because it protects the content and the branches rather than the process:
+  [Tracked content](#tracked-content--do-not-hand-edit), the authoring rules in
+  [Writing or editing a team skill](#writing-or-editing-a-team-skill) (never guess, do not simplify existing
+  rules, run `validate.sh`), and the fast-forward-only branch chain in [Branch workflow](#branch-workflow).
+- Ask Eddie in the same session before each of these, whatever was agreed earlier: pushing to `dev`,
+  `release` or `main`; force push; deleting a remote branch; the release fast-forward; `skillshare sync`
+  to real targets. Work on a branch and push that; Eddie opens and merges the PR unless he says otherwise.
+- Other repos only see what is on `release` after `skillshare sync`, so a change merged into `dev` is not
+  in effect for them yet.
 
 ## Layout (short)
 
@@ -313,6 +331,10 @@ Eddie leaves 「允許發版」 on the Linear ticket himself (an AI MUST NOT pos
 in the release that ships these rules, Eddie runs the fast-forward and `skillshare sync`, and the auditor only checks and
 records evidence (elf-team-rule rule 39 transition clause). From the next release the release auditor runs the fast-forward
 and `skillshare sync`.
+
+The three roles below are the team rule as it applies to other repos and as it was applied here until
+2026-12-16. While [How changes are made here](#how-changes-are-made-here) is in effect, who runs a release or
+a cleanup in this repo is whoever Eddie asks in that session.
 
 Do **not** commit on `main` or `release` — it breaks the FF chain. Three roles touch branches (elf-team-rule rules 19 and 39):
 
