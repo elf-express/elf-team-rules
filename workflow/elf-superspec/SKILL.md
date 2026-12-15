@@ -2,7 +2,7 @@
 name: elf-superspec
 description: 團隊開新需求、新功能，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。續做 Linear 工作單時，先用 elf-linear-superspec，若專案根目錄有 openspec/ 再載入本指引，單一開發工作單與 hotfix 也適用。
 metadata:
-  version: 1.2.0
+  version: 1.2.1
   owner: Elf Express
 ---
 
@@ -82,7 +82,7 @@ OpenSpec 的設計寫法、差異格式與附加驗證規則，僅用於根目�
 
 ### 三種情境
 
-1. **Plan 核准後要求改需求。** 立刻停下，依既有步驟 4 的「需要改規格」請 Eddie 在父 Spec 決定。取得同意後修改 Linear Spec 的驗收條件並重新定案；逐一查受影響的 delta 和 Plan 的 `Covers:`，修訂受影響的 Task（含固定差異 Task）。依步驟 3 在 Plan 留「計畫已修改 vN」，撤銷舊憑證（`revoke`），重新送審，審計員核准並重建憑證，實作者重新 `verify` 通過後才按最新 Spec 重寫差異。MUST NOT 先改差異或套用新行為再補工作單。
+1. **Plan 核准後要求改需求。** 立刻停下，依既有步驟 4 的「需要改規格」請 Eddie 在父 Spec 決定。取得同意後修改 Linear Spec 的驗收條件，送審計員重審，由審計員留「規格已定案」重新定案；逐一查受影響的 delta 和 Plan 的 `Covers:`，修訂受影響的 Task（含固定差異 Task）。依步驟 3 在 Plan 留「計畫已修改 vN」，撤銷舊憑證（`revoke`），重新送審，審計員核准並重建憑證，實作者重新 `verify` 通過後才按最新 Spec 重寫差異。MUST NOT 先改差異或套用新行為再補工作單。
 2. **既有 `tasks.md` 與核准 Plan 衝突。** 以核准的 Linear Plan 為準。列出具體衝突，在該 Plan 留言並請 Eddie 決定保留或刪除 `tasks.md`；不依它實作、委派或勾選，也不自行刪除。原 Plan 的續做照既有核准檢查。
 3. **repo 尚未導入 OpenSpec。** 由 SuperSpec 指向既有 brainstorming 或工作單所在步驟，續用 Linear Spec／Plan 和原驗證流程。Spec「規格歸檔」照範本填。每道既有核准照走；導入另開單取得核准，現在不得 init。
 

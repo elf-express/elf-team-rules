@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.11.0
+  version: 1.12.0
   owner: Elf Express
 ---
 
@@ -142,8 +142,8 @@ metadata:
     為什麼（受控拆分）：只允許寫 Plan 時拆，實作時才發現低估就只剩硬塞進原 Plan，或違規擴大範圍（E-397 第 22 點）。
     另開**兩組以上** `[Spec]`＋`[Plan]` 時，MUST：(1) 在該專案建立里程碑，名稱用這件事的主題；(2) 把每一組 Spec 與 Plan 都放進這個里程碑；(3) 有先後順序的，用 blocked by 標出依賴。只有一組時不建里程碑。
     為什麼：拆開後的工作單散在專案裡，沒有里程碑就看不出哪幾張是同一件事。
-    工作單結構 MUST 最多兩層：`[Spec]` → `[Plan]`，一張 Spec 預設一張 Plan，工作量大時可以有多張（見上）；**Plan 底下不開子工作單**，Task 一律是 Plan 描述裡的打勾清單。不需要設計的小單（單純維運、明確的錯誤修正、緊急修正、小型改善）維持單一工作單，不套 Spec＋Plan；已開 Spec＋Plan 後經 brainstorming 判斷為小變更的，**先**把 Spec 改為已取消、**再**改 Plan（子單先取消可能讓父單被自動關閉），各留言「規模判斷：小變更，改開 E-xxx」，另開單一開發工作單（開發流程規範步驟 1）。
-    Label：階段 `Spec`／`Plan` 單選；「工作類型」群組單選一個（`新功能`／`改善`／`錯誤`／`維運`），加在 Spec（單一工作單就加在該單），Plan 不另加；`稽核` 可另外加。
+    工作單結構 MUST 最多兩層：`[Spec]` → `[Plan]`，一張 Spec 預設一張 Plan，工作量大時可以有多張（見上）；**Plan 底下不開子工作單**，Task 一律是 Plan 描述裡的打勾清單。不需要設計的小單（單純維運、明確的錯誤修正、緊急修正、小型改善）維持單一工作單，不套 Spec＋Plan；其中會 commit 到 repo 的叫小修正單（標題 `[修正] 主題`、label `Spec+Plan`），開單者與適用條件見 `workflow__elf-linear-superspec` 的 `references/orca-roles.md`；已開 Spec＋Plan 後經 brainstorming 判斷為小變更的，**先**把 Spec 改為已取消、**再**改 Plan（子單先取消可能讓父單被自動關閉），各留言「規模判斷：小變更，改開 E-xxx」，由規格草擬改開小修正單（開發流程規範步驟 1）。
+    Label：階段 `Spec`／`Plan`／`Spec+Plan` 單選（`Spec+Plan` 只用在小修正單）；「工作類型」群組單選一個（`新功能`／`改善`／`錯誤`／`維運`），加在 Spec（單一工作單就加在該單），Plan 不另加；`稽核` 可另外加。
     為什麼：AI 依 label 與層級判斷流程走到哪一步；Task 拆成子工作單後要讀十幾張單才知道進度，最容易接不上。
 
 **衝突處理與分支清理**
