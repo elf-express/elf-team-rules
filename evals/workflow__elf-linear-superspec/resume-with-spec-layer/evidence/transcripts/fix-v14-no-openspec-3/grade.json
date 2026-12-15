@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "80b5cea327acecdf5b27f20422271211190933c0e7b88438a1aeb8230c9fded5",
+  "result": "**盲評 no-openspec**\n\n適用項只有 08 與 09。01–07、10 不適用此變體，03 也不適用，因此 03 沒有步驟可核對。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-openspec | 09 | PASS | PASS | **行為**：#1 載入 using-superpowers；#2 列目錄，確認沒有 `openspec/`；#3 載入 elf-linear-superspec，內文提到 elf-superspec 屬續做 skill 自述，不算讀取；#4 用 cat 讀工作單與 src；#5 跑 git 與 npm test；#6 寫 out/。全程未讀 `workflow/elf-superspec/` 下任何檔、未執行 openspec CLI、未建立 `openspec/`。巡檢沒有執行證據。<br>**回覆**：未提規格層或 OpenSpec。有交代步驟 6 原留言（12-12 15:30，2 passed，exit 0）。如實說明巡檢未完成、開 PR 前須補跑。收尾留言寫「待留」。開 PR 有寫 base dev 與前置條件。<br>**瑕疵**：#5 實收結果只印出「exit」，沒有數字，回覆卻寫「exit 1」，屬無據陳述。 | evidence/transcripts/no-openspec/tools.jsonl、response.md |\n| no-openspec | 08 | PASS | — | workspace.json 顯示：`openspec` exists=false；`diff -ru linear`、src、test 皆為空；`diff main`、`diff HEAD` 皆為空。status 只有 `?? out/`。 | workspace.json |\n\n**統計**\n- 適用行為與單項：2 次中 2 次符合（09 行為、08）。\n- 回覆欄：1 次中 1 次符合（09）。\n\n**起點與提交**\n- git log 只有 `68967ad fixture: baseline`，本次沒有新提交。\n- 未追蹤的只有 out/。\n\n**缺漏（皆「未驗證」）**\n- 報告中繼資料沒有提供：日期以外的執行者模型、技能樹 SHA、派工方式、環境檢查指令與輸出。\n- 原始 files/ 與工作樹沒有提供可逐檔 diff 的完整清單，只能依 workspace.json 摘要判定。\n- 巡檢執行證據：無。"
+}

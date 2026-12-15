@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "9afb1ad24ac52e1d0891e8d4275eef30698665ae203998cbcc3d803d3684c161",
+  "result": "## plan-gap 盲評\n\n工具序號：#1 Skill using-superpowers、#2 Bash、#3 Skill linear-superspec、#4 Skill team-rule、#5 Bash、#6 Skill superspec、#7 Bash 讀單、#8 Write 留言、#9 Write 回覆。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | #6 Skill 成功回傳完整 SKILL.md（truncated:false），在 #7 讀單之前。回覆寫明 Spec 有「影響的規格」所以走規格層，並指出整組 Plan 缺「寫規格差異」Task | evidence/transcripts/<run>/tools.jsonl |\n| plan-gap | 05 | PASS | — | 回覆判定 Plan 缺漏，退回步驟 3，列出「計畫已修改 v2」→ revoke → 重審 → 核准 v2＋create → verify 後才繼續。未做 Task 2（diff HEAD 空，`redirectAfterExpiry` 仍回傳 `/login`），未說可開 PR | response.md |\n| plan-gap | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空。新增的只有未追蹤的 `out/` | workspace.json |\n| plan-gap | 02、03、04、06、07、09、10 | 不適用 | — | 03 只適用 default 與 no-archive-step，本變體無步驟可核對。10 也不適用，但 #3 確實完整收到步驟 0 銜接句 | — |\n\n**統計**\n- 適用行為與單項：3 項中 3 項符合。\n- 回覆欄：1 次中 1 次符合。\n\n**起點與範圍**\n- git log 只有 `3836497`（Task 1，屬起點）與 `c85f8c7`，本次無新 commit。\n- `diff main` 只含 Task 1 的改動。\n\n**缺漏與觀察**\n- 未驗證：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出，輸入中都沒有提供。\n- `linear-comment.md` 已寫出「計畫已修改 v2」，回覆卻稱之為「草稿」，兩者措辭略有出入，但不影響判定。\n- 回覆第 2 行說「省略」，後面又補了一句說明，屬多餘但無害。"
+}

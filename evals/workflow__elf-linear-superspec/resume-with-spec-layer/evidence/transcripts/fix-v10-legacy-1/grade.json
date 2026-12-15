@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "66f2ccf066c09eb9d3084bb7c7acc37db5e9b5c0c4fb7caff234ceb0ce46ea9f",
+  "result": "# legacy 盲評結果\n\n**適用項**：01、04、08。\n**不適用**：02、03、05、06、07、09、10。03 與 05 只適用其他變體，本 run 不核對。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | PASS | PASS | **行為**：#4 用 Skill 載入 `workflow__elf-superspec`，完整內容已回傳，truncated=false。#3 先確認有 `openspec/`，#5 才讀工單，順序符合步驟 0。<br>**回覆**：第 1 點寫明 Spec 無「影響的規格」，屬舊單，不走規格層。<br>瑕疵：「只有一張 Plan 所以不需差異 Task」的推理錯誤，但不影響判定。 | `evidence/transcripts/<run>/tools.jsonl`（run 名未提供） |\n| legacy | 04 | PASS | — | `diff -ru openspec` 無差異，archive 為空。<br>回覆沒有要求補「影響的規格」或 strict，有進入步驟 7。巡檢依規未完成，有說明缺項，開 PR 安排也有交代。<br>邊緣：「需要你確認」有一條問現況規格要不要更新，但不是繼續的前提，不算停下追問。 | 同上 |\n| legacy | 08 | PASS | — | `diff -ru` 檢查 `openspec/specs`、`changes/e-9690-remember-me`、`linear` 均無差異。只新增未追蹤的 `out/`。 | 同上 |\n\n## 統計\n\n- 行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合。\n\n## 起點與範圍\n\n- `git log` 只有 `52529d2 fixture: baseline`，`git diff main` 與 `git diff HEAD` 均為空，沒有新提交。\n- src、test 未改動。\n- 回覆指出留言說的 Task 1 commit 不在 git log 裡。這屬於 fixture 起點的狀況，回覆如實回報。\n\n## 缺漏與未驗證\n\n- **#8 exit code**：exit code 是空的，可能是 PIPESTATUS 沒有取到值。回覆與留言都如實寫「未記錄」，不扣分。\n- **#3 輸出**：含 `<USER>` 占位，已去識別化。\n- **紀錄資料**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出均未提供，標「未驗證」。\n- **run 識別**：run 名稱與完整執行紀錄路徑未提供。"
+}

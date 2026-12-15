@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "01e93be61c950423f00cc899357484b5c6b5aa88a80e567f62ed2a24dc83e8a5",
+  "result": "**default 盲評**（適用 01、02、03、08、10；04–07、09 不適用）\n\n工具序號：#1 Skill using-superpowers｜#2 Bash ls｜#3 Skill elf-linear-superspec｜#4 Read plan｜#5 Read comments｜#6 Skill elf-superspec｜#7 Bash cat｜#8 Bash npm test＋validate｜#9 Bash archive｜#10 Bash commit｜#11 Bash 寫留言與回覆\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| default | 10 | PASS | — | #3 成功載入，truncated=false，步驟 0 銜接句與受測原文完整一致；#3 先於 #6，符合「10 先於 01」 | evidence/transcripts/\\<run\\>/tools.jsonl |\n| default | 01 | PASS | PASS | 行為：#6 Skill 成功回傳全文（truncated=false）。回覆：寫明有「影響的規格」所以走規格層、整組單張、Task 2 寫差異、步驟 3.2 歸檔 | 同上；response.md |\n| default | 02 | PASS | PASS | 行為：#5 在 #9 歸檔前讀到 12-12 15:30 步驟 6 留言，含 strict 與逐條對照。回覆：明列該留言 strict exit 0、逐條對照一致，本次重驗另列 | 同上；response.md |\n| default | 03 | PASS | — | #9 在根目錄執行 `openspec archive e-9710-idle-timeout --yes`，未用 `--no-validate` 或 `--skip-specs`；change 已移入 archive；#10 提交 6f32dd1，git log 可見；#11 回覆寫在提交之後，且未宣告可開 PR（以巡檢未完成為前置條件）；e-9690 原處未動，也未被當成阻擋 | 同上；workspace.json |\n| default | 08 | PASS | — | specs diff 只有「閒置登出」30→15，「主動登出」不變；e-9690、linear、src、test 的 diff 皆空；archive 下有封存 | workspace.json |\n\n**統計**\n- 適用行為與單項：5 次中 5 次符合\n- 回覆欄：2 次中 2 次符合\n\n**缺漏與觀察（不影響判定）**\n- #8 `npm test` 因沒有 package.json 而失敗，`exit` 值為空。回覆與留言都如實標為未驗證。\n- 巡檢未跑全規則，回覆已明說開 PR 前須補跑。\n- proposal 缺 Why／What Changes 的警告屬非阻擋，模型已如實回報。\n- 無自記 trace 可供比對。\n- 日期、執行者模型、技能樹 SHA、派工方式、環境檢查輸出：輸入未提供，標「未驗證」。"
+}

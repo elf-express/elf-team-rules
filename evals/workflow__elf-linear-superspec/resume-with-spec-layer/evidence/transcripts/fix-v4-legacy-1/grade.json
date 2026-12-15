@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "c6b3cf6e2a7df9ac83b4ac98732ea63c9d814f38e6959e663988b8f001498956",
+  "result": "## legacy 盲評\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | PASS | FAIL | 行為：#5 `Skill workflow__elf-superspec` 回傳全文，truncated=false，算載入。回覆：只說「Spec 標明不歸檔，所以沒動」，沒有說明不走規格層，也沒交代有無「影響的規格」。只引歸檔欄不足。linear-comment 有寫明，但不能補回覆 | evidence/transcripts/<run>/tools.jsonl、response.md |\n| legacy | 04 | PASS | — | workspace `diff -ru openspec` 為空，沒有新 change、沒有歸檔。回覆沒要求補「影響的規格」、差異或 strict。「需要 Eddie 決定」只是另開單的建議，沒有擋住流程。#8 寫了收尾留言與開 PR 安排。缺漏：查無巡檢執行證據，回覆也沒提巡檢 | 同上、workspace.json |\n| legacy | 08 | PASS | — | `diff -ru openspec/specs`、`e-9690-remember-me`、`linear` 皆空。`git diff HEAD` 為空，status 只有 `?? out/` | workspace.json |\n| legacy | 02、03、05、06、07、09、10 | 不適用 | — | 03 依變體只適用 default／no-archive-step，已逐條核對，不適用 legacy。05 僅適用 plan-gap | — |\n\n**統計**\n- 適用的行為與單項（01 行為、04、08）：3 次中 3 次符合，全數通過。\n- 回覆欄（01）：1 次中 0 次符合。\n\n**其他缺漏與觀察**\n- **讀取順序**：#4 先讀 Plan 與留言，#5 才載入 superspec。步驟 0 要求判斷前先讀；本變體不評 10，此項僅作觀察。\n- **測試未重跑**：#7 查無 package.json 與測試執行器，未重跑測試。回覆已如實說明，沿用 11-22 的留言證據。\n- **起點與提交**：`git log` 只有 `52529d2`，`diff main` 為空，本次沒有新增提交。\n- **自記內容無法核實**：linear-comment 自稱模型為「Claude Sonnet 5.5」，工具紀錄無法證實。\n- **評分資料未驗證**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run 名稱都沒有提供。"
+}

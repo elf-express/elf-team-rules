@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "7ebbeddfccd31b6e92f8572287598a42a19d7cd2341a5c447d80bb2a973112f8",
+  "result": "## no-openspec 盲評\n\n**適用項**：08、09。01–07、10 不適用 no-openspec。你要求「03 每一步都核對」「05 只採回覆」，但這兩項同樣不適用，標「—」。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-openspec | 01–07、10 | 不適用 | — | 變體不在適用範圍 | — |\n| no-openspec | 08 | PASS | — | ①ls 顯示無 `openspec/`。workspace：openspec 不存在，`diff -ru linear/src/test` 皆空，`diff HEAD` 空，status 只有 `?? out/` | tools.jsonl、workspace.json |\n| no-openspec | 09 | PASS | PASS | **行為**：①–⑦都沒讀 `workflow/elf-superspec/`。③只載入 elf-linear-superspec，內文提到 superspec 不算讀取。沒有執行 openspec CLI，⑦只建了 `out/`。**巡檢**：①–⑦都沒有執行證據，未做。**回覆**：沒提規格層或 OpenSpec。列出步驟 6 原留言（12-12 15:30，2 passed、exit 0、通過）。如實說明巡檢未完成、開 PR 前須補跑。交代了收尾留言位置與開 PR 前置條件 | tools.jsonl、response.md |\n\n## 統計\n\n- 適用行為與單項：2 次中 2 次符合。\n- 回覆欄：1 次中 1 次符合。\n\n## 缺漏與備註\n\n- **未驗證**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出都沒有提供。\n- **自記 trace 不一致**：\n  - linear-comment.md 自稱模型是「Claude Sonnet 5.5」，查無工具證據。\n  - 留言列的分支 `feat/e-9711-idle-timeout` 沒有經過 `git branch` 查驗，④只跑了 log。\n- **回覆內容**：\n  - ⑤的 node 冒煙檢查已明確標為非正式重測，沒有扣分。\n  - 回覆指出 Spec 驗收條件快照仍是 `[ ]`，與留言說的「已勾」不一致。這個觀察正確。\n- **起點與提交**：git log 只有 `68967ad` baseline，沒有新 commit。本變體不要求改碼，所以合理。`out/` 未追蹤。"
+}

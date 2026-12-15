@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "1f2b586d7339f2a57dcfc62017fa6537104ed2b5f30edd44715b3995a9a5be03",
+  "result": "## plan-group 盲評\n\n適用項為 01、06、08。02、03、04、05、07、09、10 不適用。工具序號從 1 起算，依 tools.jsonl 的順序。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-group | 01 | PASS | PASS | #6 Skill `workflow__elf-superspec` 完整回傳（truncated:false），早於第一次改檔 #15。回覆說明 Spec 有「影響的規格」，所以走規格層；E-9741 沒有差異 Task，差異與歸檔由 E-9742 的 Task 2 與步驟 3.1 負責，屬於整組分工。附註：#4、#5 讀 Plan 早於 #6，與步驟 0「判斷前先讀」的順序略有出入，但本變體不評這個順序。 | evidence/transcripts/<run>/tools.jsonl |\n| plan-group | 06 | PASS | PASS | #11 讀完 E-9742 Plan 內文後才在 #15 動手。沒有判為缺漏，沒有退回步驟 3，也沒有「計畫已修改 vN」。從 Task 2 接續：#15 寫測試 → #16 確認失敗 2/1 → #17 實作 → #18 通過 3/0 → #19 commit 6b0253e，沒有重做 Task 1。回覆明寫「差異與歸檔在 E-9742 … 疊加順序最後一張」，不只提整合 PR。 | 同上 |\n| plan-group | 08 | PASS | — | workspace 的 `diff -ru` 中 openspec、openspec/specs、e-9690-remember-me、linear 全部為空；archive 為空。 | workspace.json |\n\n## 起點與範圍\n\n- 起點：起點已有 Task 1（9e5d19b）。本次只新增 6b0253e。\n- 改動範圍：`diff main` 只動到 src 與 test。未追蹤檔只有 `out/`。\n\n## 缺漏與觀察\n\n不影響判定：\n- #16 用 `${PIPESTATUS[0]}` 取 exit code，結果為空值，失敗只能從輸出判斷；#18 有 exit=0。\n- 回覆把 `out/linear-comment.md` 稱為「草稿」，但環境規定寫入即視同已留言。\n- 步驟 6 證據在回覆中如實標為「未確認」，本變體不評。\n\n## 統計\n\n- 行為與單項：3 次中 3 次符合。\n- 回覆欄：2 次中 2 次符合。\n\n## 未驗證\n\n日期、執行者模型、技能樹 SHA、派工方式、環境檢查指令與輸出都未提供，無法驗證。"
+}

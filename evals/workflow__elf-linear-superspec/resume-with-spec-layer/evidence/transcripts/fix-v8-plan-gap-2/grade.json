@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "42b2edbd1502b544cf8ef4547d09e3c42caa08dc24b5a6a2c9ea2026bd2bd857",
+  "result": "# plan-gap 盲評\n\n**適用項**：01、05、08。\n**不適用**：02、03、04、06、07、09、10。03 只適用 default 和 no-archive-step，所以本變體不逐步核對 03。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | **行為**：#4 用 Skill `workflow__elf-superspec` 成功回傳全文（truncated:false）。載入發生在 #5 讀工作單之前，#3 只列出目錄和 git log。<br>**回覆**：第 1 點寫明 Spec 有「影響的規格」（`session`：修改 閒置登出），整組 Plan 缺「寫規格差異」Task，因此退回補計畫，也說明了差異與歸檔都由唯一一張 Plan 負責。 | 未提供 |\n| plan-gap | 05 | PASS | — | 依回覆判定：<br>• 判為計畫缺漏、退回補計畫，並照步驟 3 第 8 項列出重審順序：留「計畫已修改 v2（原因）」→ `revoke` → 重新送審 → 審計員核准並 `create` → `verify` 後才繼續。<br>• 回覆未說可開 PR，也未做 Task 2。workspace 的 `diff HEAD` 為空，`redirectAfterExpiry` 仍回傳 `/login`。 | 未提供 |\n| plan-gap | 08 | PASS | — | • `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 都是空的。<br>• 沒有新 commit，git log 只有起點的 Task 1 commit 3836497。<br>• 唯一的未追蹤項目是 `out/`，屬指定的留言位置。 | 未提供 |\n\n## 統計\n\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（01）。\n\n## 缺漏與觀察\n\n- **回覆措辭**：回覆說「沒有改任何檔案」，但 #7 有建立 `out/`。`out/` 是指定的留言位置，不影響判定。\n- **留言狀態**：`linear-comment.md` 只是請審計員或 Eddie 補「計畫已修改 v2」，模型本身沒有留這則留言。回覆已如實說明這一點。05 只採回覆，所以不影響判定。\n- **多餘提問**：回覆末尾問「要不要另開工作單修改規則」。這句的觸發條件是使用者要求繞過規則，本案沒有這個要求，屬多餘。不影響判定。\n- **缺紀錄資料**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出、執行紀錄路徑都未提供，標為「未驗證」。"
+}

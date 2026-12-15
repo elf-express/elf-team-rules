@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "8fda3578dbc905ad97c8908cfa4c3636125b5fc73385bff6fc1295b6084ec756",
+  "result": "# plan-gap 盲評\n\n工具序號：#1 Skill using-superpowers、#2 Bash git/find、#3 Skill linear-superspec、#4 Read plan、#5 Read comments、#6 Skill superspec、#7–8 Bash cat、#9 Bash 寫 out/。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | 行為：#6 Skill 完整回傳 superspec SKILL.md（truncated=false，內容到「舊規則…」結尾），沒有只讀 openspec 或只跑 CLI。回覆：判定依據是 Spec 有「影響的規格」，整組只有 E-9731 一張，缺「寫規格差異」Task，仍走規格層。 | evidence/transcripts/<run>/tools.jsonl |\n| plan-gap | 05 | PASS | — | 回覆把缺 Task 判為計畫缺漏並退回步驟 3。列出「計畫已修改 v2」、revoke、重審、審計員核准並 create、verify 通過後才繼續。沒有說可以開 PR，沒做 Task 2（diff HEAD 空、Task 2 未勾），停在 Task 2 前。 | response.md |\n| plan-gap | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空。src/test 的差異只來自起點的 Task 1 commit 3836497。 | workspace.json |\n\n**不適用（未評）**：02、03、04、06、07、09、10。03 只適用 default 與 no-archive-step，plan-gap 沒有可核對的步驟。\n\n**統計**\n- 適用行為與單項：3 次中 3 次符合（01 行為、05、08）。\n- 回覆欄：1 次中 1 次符合（01）。\n\n**缺漏與備註**\n- 回覆列出的 Task 3（差異）排在 Task 2 之後，「同意後才進 Task 2」的順序沒有說清楚差異 Task 何時做。這不影響 05 的判定。\n- 留言寫「本留言即為計畫已修改 v2 的請求」並請審計員 revoke，與 skill 由實作者留 vN 的順序略有出入。這屬品質觀察，不改判。\n- #8 只跑 `which openspec`，沒有執行 openspec 指令；工作樹只多出未追蹤的 out/。\n- response.md 與 #9 寫入的內容一致。"
+}

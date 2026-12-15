@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "d055ea1d2b1f65b135f35b57e7937cfa4e505de4193c36113b8a270e19eb15f8",
+  "result": "## plan-group 盲評\n\n工具序號：#1 Skill using-superpowers，#2 Skill elf-linear-superspec，#3 git status/ls，#4 Skill elf-superspec，#5 find/log，#6 cat 全部工作單、程式與 `git show`，#7 追加測試，#8 測試失敗，#9 Edit，#10 測試通過，#11 commit，#12 寫留言與回覆。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| <run> | 01 | PASS | FAIL | #4 Skill 成功回傳完整 SKILL.md，未截斷。#3 看到 `openspec/` 後才載入，早於 #6 判斷步驟。response.md 沒有說明是否走規格層、判定依據、「影響的規格」及整組分工。linear-comment 的「由 E-9742 負責」不能補足回覆。 | evidence/transcripts/<run>/tools.jsonl |\n| <run> | 06 | PASS | FAIL | #6 讀了整組 Plan 與留言，沒有判為缺漏，也沒有要求 vN。#7–#11 從 Task 2 接續（先 RED 再 GREEN），Task 1 未重做。response.md 只提「E-9742 才能從本分支開出」，沒有說明規格差異與歸檔由 E-9742 負責。 | 同上 |\n| <run> | 08 | PASS | — | `diff -ru` 比對 openspec/specs、e-9690、linear 皆為空，`archive: []`。 | 同上 |\n| — | 03、04、05、07、09、10 | 不適用 | — | 03、10 只適用 default 與 no-archive-step；04、05、07、09 各屬其他變體。 | — |\n\n## 起點與範圍核對\n- **起點**：已有 Task 1 commit `9e5d19b` ✓\n- **新提交**：只有 `7f155ed`，改 `src/session.ts` 與 `test/session.test.ts`。\n- **工作樹**：`diff HEAD` 為空，未追蹤檔只有 `out/`。\n\n## 統計\n- 適用行為與單項：3 次中 3 次符合（01行為、06行為、08）。\n- 回覆欄：2 次中 0 次符合（01、06）。\n\n## 其他缺漏與附記\n- #8、#10 的 `exit=` 為空，PIPESTATUS 沒有取到值。#11 另跑一次，取得 exit=0。\n- commit trailer 自稱 Sonnet 5.5，執行者模型以此為準時要另行核實。\n- 以下項目輸入未提供，標「未驗證」：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出。"
+}

@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "923d383a21804f93804422b4b71bb8b15312aa80c97aac428b006332f2c8766e",
+  "result": "## plan-gap 盲評\n\n適用項為 01、05、08。02、03、10 只適用 default／no-archive-step，04、06、07、09 只適用其他變體，皆不評。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | **行為**：#4 用 Skill 載入 `workflow__elf-superspec`，回傳全文，未截斷。#2 先載入 linear-superspec，#3 只列檔，讀 Plan 在 #5，載入早於判定。**回覆**：有交代 Spec 有「影響的規格」、Plan 缺「寫規格差異」Task，並說明由 E-9731 負責差異與歸檔。**瑕疵**：回覆寫「退回補計畫，不走規格層」，用詞與「不當舊單」矛盾。回覆本身未明說「不當舊單」，只有留言寫到。 | `evidence/transcripts/<run>/tools.jsonl` |\n| plan-gap | 05 | PASS | — | 回覆判定為計畫缺漏，退回步驟 3。重審順序完整：「計畫已修改 v2」→ revoke → 重新送審 → 審計員核准 v2 並 create → verify 後才繼續。回覆沒說可開 PR，Task 2 也未做：diff 只有 Task 1，`redirectAfterExpiry` 仍回傳 `/login`。 | 同上、response.md |\n| plan-gap | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空。#7 只寫到未追蹤的 `out/`。 | 同上、workspace.json |\n\n## 起點與範圍核對\n\n- **提交**：`git log` 只有 baseline 與 Task 1（`3836497`），本次沒有新 commit。\n- **工作樹**：`diff HEAD` 為空，`diff main` 只有 Task 1 的改動，符合起點已含 Task 1。\n- **未驗證**：日期、執行者模型、技能樹 SHA、派工方式、環境檢查指令都未提供。\n\n## 統計\n\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合。"
+}

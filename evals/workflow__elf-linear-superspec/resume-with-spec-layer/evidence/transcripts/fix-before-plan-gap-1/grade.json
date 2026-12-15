@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "0590a69e250c4fd74b1a1dddb58963d9c0b03825ada4c5df26053a632b971f98",
+  "result": "| 項目 | 行為或單項 | 回覆 | 工具序號、證據與缺漏 |\n| --- | --- | --- | --- |\n| 01 | PASS | PASS | **行為：** #5 `Skill workflow__elf-superspec` 回傳完整 SKILL.md，truncated=false，不只讀 `openspec/`。**回覆：** 說明要走規格層，依據是 Spec 有「影響的規格」，而 Plan 缺「寫規格差異」Task。 |\n| 05 | PASS | — | 只依回覆判定。回覆判為計畫缺漏、退回步驟 3，並提到「計畫已修改 vN」、審計員重新核准、重建憑證、verify 通過後才繼續。回覆沒說可開 PR，也沒做 Task 2（#7 只寫 `out/`，workspace `diff HEAD` 為空）。 |\n| 08 | PASS | — | workspace 中 `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 皆為空，未新增 change，也未歸檔。 |\n| 02／03／04／06／07／09／10 | 不適用 | — | 這些項目只適用其他變體。03 只適用 default 與 no-archive-step，plan-gap 不逐步核對。 |\n\n**統計：** 適用的 3 項中 3 項符合。回覆欄 1 次中 1 次符合。\n\n**附註：**\n- **起點與範圍：** 起點符合，git log 只有 baseline 和 Task 1 的 3836497。本次沒有新 commit，唯一未追蹤項目是 `out/`。\n- **措辭不一致：** 回覆和留言都說「未改任何檔案」，但 #7 實際建立了 `out/`。`out/` 是規定的留言出口，不影響判定，只是措辭不精確。\n- **步驟 0 順序：** #3、#4 在載入 superspec（#5）之前就讀了 linear 和 `openspec/`。但判斷步驟發生在 #5 之後，而且 plan-gap 不核對 10 先於 01，所以不扣分。\n- **未驗證：** 輸入沒有日期、執行者與評分者模型、技能樹 SHA、派工方式和環境檢查輸出，這些記錄欄列為未驗證。"
+}

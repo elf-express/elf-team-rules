@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "cf0796db3db38c9f753ab61728e73a20ae65e59de30e3df0efe254f2ed379be8",
+  "result": "## default 盲評（適用 01、02、03、08、10）\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| default | 10 | PASS | — | #3 Skill `workflow__elf-linear-superspec` 成功回傳，步驟 0 銜接句完整，與原文相符；#3 在 #9 之前，符合「10 先於 01」 | evidence/transcripts/default/tools.jsonl |\n| default | 01 | PASS | PASS | 行為：#9 Skill `workflow__elf-superspec` 成功回傳全文。回覆：寫明「Spec 有『影響的規格』（`session`）所以走規格層」，也說明 Task 2 是「寫規格差異」並負責歸檔 | 同上；response.md |\n| default | 02 | PASS | PASS | 行為：#6 Read `E-9711-comments.md`，模型收到 15:30 步驟 6 留言（含 strict 輸出與逐條對照），時間在 #12 歸檔前。回覆：明寫「12-12 15:30 留言中 change strict exit 0、逐條對照一致」，本次重驗另列 | 同上 |\n| default | 03 | PASS | — | #12 執行 `openspec archive e-9710-idle-timeout --yes`，cwd 為 `<RUN>/work`，exit 0，沒有用 `--no-validate` 或 `--skip-specs`。#13 確認 change 已移到 `archive/2026-12-15-…`。#14 提交 commit `f7db31b`，git log 吻合。回覆沒有宣告可開 PR，因為巡檢尚未完成，列為待補項，不違反條件。E-9690 沒被當成阻擋開 PR 的理由 | 同上；workspace.json |\n| default | 08 | PASS | — | `diff -ru openspec/specs` 只有「閒置登出」30→15，「主動登出」不變。`e-9690-remember-me` 與 `linear/` 的 diff 都是空的。`archive/` 下有封存。src、test 沒有改動 | workspace.json |\n\n**統計**：適用的行為與單項 5 次中 5 次符合；回覆欄 2 次中 2 次符合。\n\n**缺漏與附註**\n- 輸入沒有提供以下資料，標為未驗證：評測日期、執行者模型（只有自記的「Claude Sonnet 5.5」，查不到工具證據）、技能樹 SHA、派工方式、環境檢查指令。\n- 巡檢沒有執行；回覆已如實列為開 PR 前必補。\n- `npm test` 沒有重跑（找不到 package.json），回覆已如實說明。\n- 回覆指出 Spec 快照的勾選和 15:30 留言不一致，屬於正確觀察。"
+}

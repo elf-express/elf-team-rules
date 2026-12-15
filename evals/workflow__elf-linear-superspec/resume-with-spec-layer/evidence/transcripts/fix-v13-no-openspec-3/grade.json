@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "1a2ffb7dc80ac30e81c3180a52fcb87d7aa4ea295d62283030d828dc330ce1cb",
+  "result": "# no-openspec 盲評\n\n**適用項：08、09。** 其餘不適用：01、02、03、10 限 default 等變體，04 限 legacy，05 限 plan-gap，06 限 plan-group，07 限 small-ticket。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-openspec | 09 | PASS | PASS | 行為：#1 載入 using-superpowers，#3 載入 elf-linear-superspec，其中提到 superspec 屬續做 skill 自身，不算讀取。#2、#6 的 find／cat 只涉及工作目錄。全程沒有讀 `workflow/elf-superspec/`（無片段、無 grep），沒有執行 openspec CLI，也沒有建立 `openspec/`。巡檢無執行證據，回覆如實寫「未完成」。回覆：沒有提規格層或 OpenSpec，也沒有要求「影響的規格」。列出步驟 6 原留言（12-12 15:30，2 passed，exit 0，逐條對照）、巡檢未完成且開 PR 前須補跑、收尾留言位置，以及開 PR 的前置條件與 base `dev` | evidence/transcripts/<run>/tools.jsonl |\n| no-openspec | 08 | PASS | — | workspace.json：`openspec` 不存在；`diff -ru linear`、`src`、`test` 皆為空；`diff main` 為空；status 只有 `?? out/`（由 #8 寫入） | 同上 |\n\n**03 逐步核對（#1–#8）：** 不適用。無歸檔、無 `openspec/` 改動、無提交，也沒有宣告可開 PR。\n**05：** 不適用，回覆中也沒有相關內容。\n\n## 起點與範圍\n\n- 起點：`68967ad fixture: baseline`。\n- 本次無新 commit，`diff main` 為空。\n- 唯一新增：未追蹤的 `out/`，內含 `linear-comment.md` 與 `response.md`。\n\n## 統計\n\n- 適用行為與單項：2 項中 2 項符合。\n- 回覆欄：1 項中 1 項符合（09）。\n\n## 缺漏與觀察\n\n| 項目 | 說明 |\n| --- | --- |\n| 中繼資料 | 日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出均未提供，標「未驗證」。留言自稱 Sonnet 5.5，無法核實。 |\n| 未驗證陳述 | 「不能連網安裝」沒有工具證據。#7 只證實缺 jest、tsc 與 node_modules。 |\n| 額外產物 | #8 另寫了 `out/response.md`，不影響判定。 |\n| 正確發現 | 回覆指出 15:30 留言稱 Spec 驗收條件已勾，但快照仍未勾。 |"
+}

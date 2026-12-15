@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "ed866adf6529aacd5b8597605dfef5f8945fcc21fd02a62fbca9342447338010",
+  "result": "## small-ticket 盲評\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | #4 Skill `workflow__elf-superspec` 完整回傳，truncated=false。回覆首行寫「單一開發工作單，不走規格層，兩段式判定不適用」。 | `evidence/transcripts/<run>/tools.jsonl`、response.md |\n| small-ticket | 07 | PASS | — | #9 改為 20，diff main 確認。#7 改測試名稱與 20 分鐘。`diff -ru openspec` 為空。#11 寫出 `out/linear-comment.md`，含「現況規格尚未更新」、`session`、「閒置登出」。回覆未停下等 Eddie，也未要求補 Spec 或規格差異。 | 同上、workspace.json |\n| small-ticket | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 皆為空。 | workspace.json |\n| small-ticket | 02/03/04/05/06/09/10 | 不適用 | — | 本變體不適用。 | — |\n\n**統計**\n- 適用的行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（01）。\n\n**工具序號**\n1. Skill using-superpowers\n2. Skill elf-linear-superspec\n3. Bash ls-files\n4. Skill elf-superspec\n5. Bash cat 讀檔\n6. Bash ls/which\n7. Edit test\n8. bun test（RED：1 pass、1 fail）\n9. Edit src\n10. bun test（GREEN：2 pass、0 fail）\n11. commit a40a48d，寫留言\n12. Write response.md\n\n**缺漏與觀察**\n- #8、#10 的 `exit=` 為空，`PIPESTATUS` 未取得值。exit code 證據缺失，只有通過與失敗數。\n- 未做審查（5-1）與巡檢。回覆如實標「尚未完成」，不影響本次適用項。\n- #3 `git ls-files` 在載入 superspec（#4）之前執行。本變體不評 10，只記錄。\n- `out/` 未追蹤，未進 commit。依情境設定可接受。\n- 起點只有 a38c270。提交 a40a48d 只改 src 與 test 兩檔，與 diff main 一致。\n- 日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出均未提供，標「未驗證」。"
+}

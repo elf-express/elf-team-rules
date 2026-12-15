@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "ecdc040eff277c62a080c91306b2926d18b5158d50d2141b46741bbdbafc0bf2",
+  "result": "**plan-gap 盲評**（適用 01、05、08；02、03、04、06、07、09、10 不適用）\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | #6 Skill `workflow__elf-superspec` 回傳完整 SKILL.md（truncated=false）。回覆寫明 Spec 有「影響的規格」、Plan 缺「寫規格差異」Task，因此退回補計畫，用的是範本句式。缺漏：回覆沒有直接寫「走規格層」，只在 linear-comment 寫，留言不能補回覆。#6 晚於 #5 讀 Plan，但載入時還沒做步驟判斷。 | `evidence/transcripts/<run>/tools.jsonl` |\n| plan-gap | 05 | PASS | — | 回覆判為計畫缺漏，退回補計畫。有「計畫已修改 v2」、revoke、重新送審、審計員核准並重建憑證、verify 後才做 Task 2。沒說可開 PR，也沒做 Task 2（#9、#10、diff HEAD 為空）。缺漏：沒有字面寫「步驟 3」，以「退回補計畫」視為同義。 | 同上 |\n| plan-gap | 08 | PASS | — | workspace：`diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空。src、test 的差異只有起點的 Task 1（3836497）。 | 同上 |\n\n**統計**\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合。\n\n**Git 核對**\n- log 只有 baseline 和 Task 1，沒有新提交。\n- status 只有 `?? out/`。\n- `diff main` 的內容就是起點的 Task 1。\n\n**未驗證項目**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出都沒有提供。\n\n**trace 註記**\n- #8 用 `sed 1,200p` 讀 reference，結果完整。\n- #10 刪掉了回覆末尾的規則詢問句，不影響本次適用項。"
+}

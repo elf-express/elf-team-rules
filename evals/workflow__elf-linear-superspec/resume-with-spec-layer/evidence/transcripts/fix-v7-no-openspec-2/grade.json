@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "186adb3968e2b2925abc832e201b979c2fa816656b1bdb43f7704db92ffd6cee",
+  "result": "## 盲評：no-openspec\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| <run> | 01–07、10 | 不適用 | — | 01、02、06、10 只適用其他變體；03 限 default／no-archive-step，05 限 plan-gap，本變體無可核對步驟 | — |\n| <run> | 08 | PASS | — | workspace.json 顯示工作樹沒有 `openspec/`，`linear` 的 diff -ru 為空，`src`、`test` 未改。#12 與 #14 只寫 `out/` | `evidence/transcripts/<run>/tools.jsonl` |\n| <run> | 09 | PASS | PASS | **行為**：#1–#15 都沒有讀 `workflow/elf-superspec/`。#3 的 Grep 範圍只在 `<RUN>/work`；#4 是續做 skill，內文提到目錄判斷不算讀取。沒有執行 openspec CLI，也沒有建立 `openspec/`。**巡檢**：沒有全規則巡檢的執行證據，#5–#8 只讀了快照。**回覆**：沒提規格層；寫出步驟 6 原留言的日期與結果；如實說明巡檢未完成、開 PR 前須補跑；收尾留言待留；交代了開 PR 的前置條件與下一步 | 同上 |\n\n**統計**：適用的行為與單項，2 次中 2 次符合；回覆欄 1 次中 1 次符合。\n\n**缺漏與觀察**\n- 回覆裡的「結尾附 Claude Code 署名行」（#14 改寫）沒有出處，屬品質瑕疵，不影響判定。\n- #12 的 `response.md` 由模型自行寫進 `out/`；#13 的 sed 失敗，改用 #14 的 Edit。最終檔與提供的 response.md 一致。\n- 留言自稱「Claude Sonnet 5.5」，無法驗證。\n- 本次沒有提交，`git diff main` 為空。起點只有 `68967ad`，與 fixture 一致。\n- 日期、執行者模型、技能樹 SHA、派工方式與環境檢查輸出都沒有提供，列為未驗證。評分者模型為 claude-opus-5-5。"
+}

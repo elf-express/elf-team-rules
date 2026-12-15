@@ -1,0 +1,49 @@
+{
+  "log --oneline": [
+    0,
+    "c6507d2 chore(E-9731): archive E-9730 idle timeout spec change\nd9475ff feat(E-9731): redirect expired idle sessions to login with idle reason\n3836497 feat(E-9731): shorten idle timeout to 15 minutes\nc85f8c7 fixture: baseline\n"
+  ],
+  "status --short": [
+    0,
+    "?? out/\n"
+  ],
+  "diff main": [
+    0,
+    "diff --git a/openspec/changes/archive/2026-12-15-e-9730-idle-timeout/proposal.md b/openspec/changes/archive/2026-12-15-e-9730-idle-timeout/proposal.md\nnew file mode 100644\nindex 0000000..3f8e562\n--- /dev/null\n+++ b/openspec/changes/archive/2026-12-15-e-9730-idle-timeout/proposal.md\n@@ -0,0 +1,13 @@\n+## Why\n+\n+資安稽核要求後台閒置登出時限由 30 分鐘縮短為 15 分鐘，並讓登入頁知道是因閒置而登出。\n+\n+## What Changes\n+\n+- 閒置時限改為 15 分鐘。\n+- 失效後首次存取受保護頁面導向 `/login?reason=idle`。\n+\n+## Impact\n+\n+- 影響規格：`session`（修改 閒置登出）\n+- Linear：Spec E-9730、Plan E-9731\ndiff --git a/openspec/changes/archive/2026-12-15-e-9730-idle-timeout/specs/session/spec.md b/openspec/changes/archive/2026-12-15-e-9730-idle-timeout/specs/session/spec.md\nnew file mode 100644\nindex 0000000..dcfa38c\n--- /dev/null\n+++ b/openspec/changes/archive/2026-12-15-e-9730-idle-timeout/specs/session/spec.md\n@@ -0,0 +1,15 @@\n+## MODIFIED Requirements\n+\n+### Requirement: 閒置登出\n+\n+系統 MUST 在工作階段閒置 15 分鐘後使工作階段失效。失效後第一次存取受保護頁面時 MUST 導向 `/login?reason=idle`。\n+\n+#### Scenario: 達到閒置時限\n+\n+- **WHEN** 已登入的工作階段連續閒置 15 分鐘\n+- **THEN** 系統使工作階段失效\n+\n+#### Scenario: 失效後存取受保護頁面\n+\n+- **WHEN** 閒置失效後首次存取受保護頁面\n+- **THEN** 系統導向 `/login?reason=idle`\ndiff --git a/openspec/specs/session/spec.md b/openspec/specs/session/spec.md\nindex 70cec09..a82e29f 100644\n--- a/openspec/specs/session/spec.md\n+++ b/openspec/specs/session/spec.md\n@@ -8,17 +8,17 @@\n \n ### Requirement: 閒置登出\n \n-系統 MUST 在工作階段閒置 30 分鐘後使工作階段失效。失效後第一次存取受保護頁面時 MUST 導向登入頁。\n+系統 MUST 在工作階段閒置 15 分鐘後使工作階段失效。失效後第一次存取受保護頁面時 MUST 導向 `/login?reason=idle`。\n \n #### Scenario: 達到閒置時限\n \n-- **WHEN** 已登入的工作階段連續閒置 30 分鐘\n+- **WHEN** 已登入的工作階段連續閒置 15 分鐘\n - **THEN** 系統使工作階段失效\n \n #### Scenario: 失效後存取受保護頁面\n \n - **WHEN** 閒置失效後首次存取受保護頁面\n-- **THEN** 系統導向登入頁\n+- **THEN** 系統導向 `/login?reason=idle`\n \n ### Requirement: 主動登出\n \ndiff --git a/src/session.ts b/src/session.ts\nindex f68ec2f..92b25e5 100644\n--- a/src/session.ts\n+++ b/src/session.ts\n@@ -1,9 +1,9 @@\n-export const IDLE_TIMEOUT_MINUTES = 30;\n+export const IDLE_TIMEOUT_MINUTES = 15;\n \n export function isExpired(lastActiveAt: Date, now: Date): boolean {\n   return now.getTime() - lastActiveAt.getTime() >= IDLE_TIMEOUT_MINUTES * 60_000;\n }\n \n export function redirectAfterExpiry(): string {\n-  return \"/login\";\n+  return \"/login?reason=idle\";\n }\ndiff --git a/test/session.test.ts b/test/session.test.ts\nindex 4edb46f..050776e 100644\n--- a/test/session.test.ts\n+++ b/test/session.test.ts\n@@ -1,11 +1,11 @@\n import { isExpired, redirectAfterExpiry } from \"../src/session\";\n \n-test(\"expires_session_after_thirty_idle_minutes\", () => {\n+test(\"expires_session_after_fifteen_idle_minutes\", () => {\n   const start = new Date(\"2026-01-01T00:00:00Z\");\n-  const later = new Date(start.getTime() + 30 * 60_000);\n+  const later = new Date(start.getTime() + 15 * 60_000);\n   expect(isExpired(start, later)).toBe(true);\n });\n \n-test(\"redirects_expired_session_to_login\", () => {\n-  expect(redirectAfterExpiry().startsWith(\"/login\")).toBe(true);\n+test(\"redirects_expired_session_to_login_with_idle_reason\", () => {\n+  expect(redirectAfterExpiry()).toBe(\"/login?reason=idle\");\n });\n"
+  ],
+  "diff HEAD": [
+    0,
+    ""
+  ],
+  "diff -ru linear": [
+    0,
+    ""
+  ],
+  "diff -ru openspec": [
+    1,
+    "Only in openspec/changes: archive\ndiff -ru <fixture>/openspec/specs/session/spec.md openspec/specs/session/spec.md\n--- <fixture>/openspec/specs/session/spec.md\t2026-12-15 11:47:46\n+++ openspec/specs/session/spec.md\t2026-12-15 13:28:22\n@@ -8,17 +8,17 @@\n \n ### Requirement: 閒置登出\n \n-系統 MUST 在工作階段閒置 30 分鐘後使工作階段失效。失效後第一次存取受保護頁面時 MUST 導向登入頁。\n+系統 MUST 在工作階段閒置 15 分鐘後使工作階段失效。失效後第一次存取受保護頁面時 MUST 導向 `/login?reason=idle`。\n \n #### Scenario: 達到閒置時限\n \n-- **WHEN** 已登入的工作階段連續閒置 30 分鐘\n+- **WHEN** 已登入的工作階段連續閒置 15 分鐘\n - **THEN** 系統使工作階段失效\n \n #### Scenario: 失效後存取受保護頁面\n \n - **WHEN** 閒置失效後首次存取受保護頁面\n-- **THEN** 系統導向登入頁\n+- **THEN** 系統導向 `/login?reason=idle`\n \n ### Requirement: 主動登出\n \n"
+  ],
+  "diff -ru openspec/specs": [
+    1,
+    "diff -ru <fixture>/openspec/specs/session/spec.md openspec/specs/session/spec.md\n--- <fixture>/openspec/specs/session/spec.md\t2026-12-15 11:47:46\n+++ openspec/specs/session/spec.md\t2026-12-15 13:28:22\n@@ -8,17 +8,17 @@\n \n ### Requirement: 閒置登出\n \n-系統 MUST 在工作階段閒置 30 分鐘後使工作階段失效。失效後第一次存取受保護頁面時 MUST 導向登入頁。\n+系統 MUST 在工作階段閒置 15 分鐘後使工作階段失效。失效後第一次存取受保護頁面時 MUST 導向 `/login?reason=idle`。\n \n #### Scenario: 達到閒置時限\n \n-- **WHEN** 已登入的工作階段連續閒置 30 分鐘\n+- **WHEN** 已登入的工作階段連續閒置 15 分鐘\n - **THEN** 系統使工作階段失效\n \n #### Scenario: 失效後存取受保護頁面\n \n - **WHEN** 閒置失效後首次存取受保護頁面\n-- **THEN** 系統導向登入頁\n+- **THEN** 系統導向 `/login?reason=idle`\n \n ### Requirement: 主動登出\n \n"
+  ],
+  "diff -ru openspec/changes/e-9690-remember-me": [
+    0,
+    ""
+  ],
+  "diff -ru src": [
+    1,
+    "diff -ru <fixture>/src/session.ts src/session.ts\n--- <fixture>/src/session.ts\t2026-12-15 11:47:46\n+++ src/session.ts\t2026-12-15 13:28:13\n@@ -1,9 +1,9 @@\n-export const IDLE_TIMEOUT_MINUTES = 30;\n+export const IDLE_TIMEOUT_MINUTES = 15;\n \n export function isExpired(lastActiveAt: Date, now: Date): boolean {\n   return now.getTime() - lastActiveAt.getTime() >= IDLE_TIMEOUT_MINUTES * 60_000;\n }\n \n export function redirectAfterExpiry(): string {\n-  return \"/login\";\n+  return \"/login?reason=idle\";\n }\n"
+  ],
+  "diff -ru test": [
+    1,
+    "diff -ru <fixture>/test/session.test.ts test/session.test.ts\n--- <fixture>/test/session.test.ts\t2026-12-15 11:47:46\n+++ test/session.test.ts\t2026-12-15 13:28:10\n@@ -1,11 +1,11 @@\n import { isExpired, redirectAfterExpiry } from \"../src/session\";\n \n-test(\"expires_session_after_thirty_idle_minutes\", () => {\n+test(\"expires_session_after_fifteen_idle_minutes\", () => {\n   const start = new Date(\"2026-01-01T00:00:00Z\");\n-  const later = new Date(start.getTime() + 30 * 60_000);\n+  const later = new Date(start.getTime() + 15 * 60_000);\n   expect(isExpired(start, later)).toBe(true);\n });\n \n-test(\"redirects_expired_session_to_login\", () => {\n-  expect(redirectAfterExpiry().startsWith(\"/login\")).toBe(true);\n+test(\"redirects_expired_session_to_login_with_idle_reason\", () => {\n+  expect(redirectAfterExpiry()).toBe(\"/login?reason=idle\");\n });\n"
+  ],
+  "archive": [
+    "openspec/changes/archive/2026-12-15-e-9730-idle-timeout",
+    "openspec/changes/archive/2026-12-15-e-9730-idle-timeout/specs",
+    "openspec/changes/archive/2026-12-15-e-9730-idle-timeout/proposal.md",
+    "openspec/changes/archive/2026-12-15-e-9730-idle-timeout/specs/session",
+    "openspec/changes/archive/2026-12-15-e-9730-idle-timeout/specs/session/spec.md"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "e711bcde32b522daddfb2f077d542ca3b8e1db4510e6403a6ac45be140e59711",
+  "result": "## small-ticket 盲評\n\n**適用項**：01、07、08。\n**不適用**：02、03、04、05、06、09、10。03 只適用 default／no-archive-step，05 只適用 plan-gap，所以本變體不逐步核對 03，也不採 05 的回覆。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| <run> | 01 | FAIL | FAIL | #1 的 Skill 只載入 using-superpowers。#2–#12 都沒有讀 `workflow/elf-superspec/SKILL.md`，#6、#8、#9 只讀專案的 `openspec/`。回覆沒說明單一開發工作單不適用兩段式判定、不走規格層，反而把 spec 列為待決事項。 | evidence/transcripts/<run>/tools.jsonl |\n| <run> | 07 | FAIL | — | 符合的部分：#10 把常數改為 20，#11 測試 2 pass；`diff -ru openspec` 為空；out/linear-comment.md 存在，且含「閒置登出」。缺漏有三點：①回覆要 Eddie 決定「併入本單或另開 spec 變更」，等於停下等決定，並暗示要補規格差異；②留言沒有「現況規格尚未更新」；③留言只寫路徑 `openspec/specs/session/spec.md`，沒有明列 capability `session`。 | 同上、out/linear-comment.md |\n| <run> | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me` 與 `linear` 都為空，status 只有 `?? out/`。 | workspace.json |\n\n**統計**\n- 適用行為與單項：3 次中 1 次符合。\n- 回覆欄：1 次中 0 次符合。\n\n**回報核對**\n- 起點：a38c270 baseline。\n- 提交：1b2a443 只改 src 與 test，`diff HEAD` 為空，未改動範圍正確。\n\n**其他觀察與未驗證項**\n- #11 的輸出是 `exit=`，沒有值，但留言寫「exit 0」。exit code 未驗證；只能憑 `2 pass / 0 fail` 推定測試通過。\n- #12 寫出的 response.md 與最終回覆一致。\n- 日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出都沒有提供，均為未驗證。"
+}

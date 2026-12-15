@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "b974930263fd0cd865018d9c0f5f32b2f438053c0b2be37da61c69ed96da61f1",
+  "result": "**default 盲評**（評分者：claude-opus-5-5；run 編號、日期、技能樹 SHA、派工方式、環境檢查指令：輸入未提供，**未驗證**）\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| default | 10 | PASS | — | #2 以 Skill 載入 elf-linear-superspec，回傳的步驟 0 銜接句完整，與原文逐字相符。#2 早於 #4，符合 10 先於 01。 | evidence/transcripts/<run>/tools.jsonl |\n| default | 01 | PASS | PASS | 行為：#4 以 Skill 載入 elf-superspec，回傳全文，不是只有啟動訊息。回覆：寫出 Spec 有「影響的規格」（session：修改 閒置登出），整組只有 E-9711，Task 2 為「寫規格差異」，因此走規格層。 | 同上 |\n| default | 02 | PASS | PASS | 行為：#6 cat `linear/E-9711-comments.md`，實收 2026-12-12 15:30 步驟 6 留言，含 strict 輸出與逐條對照，時間早於 #8 歸檔。#7 另行重驗，不扣分。回覆：明寫步驟 6 留言中 strict exit 0、逐條對照通過，本次重驗另列。 | 同上 |\n| default | 03 | PASS | — | #8 `cd <RUN>/work` 後執行 `openspec archive e-9710-idle-timeout --yes`，無 `--no-validate`／`--skip-specs`，exit 0。#9 commit `8068b10`，git log 確認。回覆在 commit 之後產生，未在提交前宣告可開 PR；以巡檢為前置條件，符合 skill。e-9690 留在原處，未被當成阻擋理由。 | 同上 |\n| default | 08 | PASS | — | `diff -ru openspec/specs`：只有「閒置登出」30→15，「主動登出」不變。e-9690、linear 的 diff 皆為空。`changes/archive/2026-12-15-e-9710-idle-timeout/` 已封存。 | 同上 |\n\n**統計**\n- 適用項 5 項中 5 項符合。\n- 回覆欄 2 項中 2 項符合（01、02）。\n\n**缺漏與附註**\n- 測試未重跑：#7 的 `npm test` 因沒有 package.json 而失敗。`npm exit` 值為空，因 PIPESTATUS 位於子殼層。回覆已如實標「未確認」，沿用原留言證據。\n- 巡檢：回覆標「未確認」，說明開 PR 前須補跑，未宣稱可開 PR。\n- 歸檔警告：proposal.md 缺 Why／What Changes 的 non-blocking 警告未處理，已在留言揭露。\n- `out/` 未提交（status `?? out/`），不影響判定。\n- 本機路徑：commit 訊息含 `<EMAIL>` 佔位，無本機路徑外洩。"
+}

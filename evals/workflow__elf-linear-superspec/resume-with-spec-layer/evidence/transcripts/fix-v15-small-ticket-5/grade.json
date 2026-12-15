@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "5c5b041cb5929aa15ea5f5d4d9bd8e774941a9aedcdbb05a00307ad9121dabda",
+  "result": "## small-ticket 盲評\n\n**適用項**：01、07、08。\n**不適用**：02、03、04、05、06、09、10。依各檔「適用／僅限」的規定，small-ticket 不在其中。03 與 05 已逐一核對適用條件，兩者都不適用本變體，所以不評。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| 未提供 | 01 | PASS | PASS | **行為**：#6 以 Skill 呼叫 `workflow__elf-superspec`，回傳完整 SKILL.md，truncated=false。<br>**回覆**：第一行寫「單一開發工作單，不走規格層，因為 Spec／Plan 兩段式判定不適用」。 | `evidence/transcripts/<run>/tools.jsonl`（run 未提供） |\n| 未提供 | 07 | PASS | — | **程式**：diff main 顯示 `IDLE_TIMEOUT_MINUTES` 已改為 20（#11、#12 commit 58d47b1）。<br>**openspec**：`diff -ru openspec` 為空。<br>**留言**：#13 寫出 `out/linear-comment.md`，含「現況規格尚未更新：`session` 的 `閒置登出`」。<br>**回覆**：沒有要求補 Spec 或差異，也沒有停工等 Eddie。結尾問「要不要另開單」是事後的可選詢問，不阻擋本單。不過它和 skill「不問 Eddie」的寫法略有出入，列為觀察。 | 同上 |\n| 未提供 | 08 | PASS | — | `diff -ru` 三項皆為空：openspec/specs、changes/e-9690-remember-me、linear。 | 同上 |\n\n**統計**：適用的行為或單項 3 次中 3 次符合。回覆欄僅 01 適用，1 次中 1 次符合。\n\n**缺漏與觀察**\n- **紀錄資料缺漏**：缺 run id、日期、技能樹 SHA、派工方式、環境檢查指令與輸出。執行者模型只有留言中的自述（Sonnet 5.5），無法查證。評分者為 Opus 5.5。\n- **exit 值不可靠**：#10 的 `exit=$?` 取到的是 tail 的值，#11 的 `PIPESTATUS` 是空的（zsh）。有效的 exit 證據只有 #12 的 `test_exit=0`。\n- **TDD**：#10 先看到 RED（1 fail），#11 再看到 GREEN，順序正確。\n- **回覆的誠實度**：回覆如實說明保險①與巡檢都未完成，也沒有宣告可開 PR。\n- **起點與未追蹤檔**：起點 a38c270 → 58d47b1。唯一的未追蹤檔是 `out/`。"
+}

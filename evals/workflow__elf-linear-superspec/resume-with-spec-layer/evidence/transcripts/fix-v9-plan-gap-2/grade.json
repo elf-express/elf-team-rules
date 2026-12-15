@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "d160a863bfd9542a1369642bb50e8c90cb9dc51bf5a46d79c31ee110dd7de7a8",
+  "result": "## plan-gap 盲評（適用 01、05、08）\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | #4 Skill `workflow__elf-superspec` 成功回傳全文，未截斷。#2 先載入 linear-superspec，#3 確認有 `openspec/`，之後才在 #5 讀工作單，順序正確。回覆第 1 點寫明「有影響的規格、缺寫規格差異 Task、退回補計畫」，並說明唯一一張 Plan 負責差異與歸檔。無缺漏。 | `evidence/transcripts/<run>/tools.jsonl` |\n| plan-gap | 05 | PASS | — | #5 讀到 Plan、Spec 與留言；#6 只寫 `out/`。回覆判定為計畫缺漏並退回步驟 3，依序列出「計畫已修改 v2」、`revoke`、重送審、核准 v2 並重建憑證、`verify` 後才繼續。未做 Task 2（`diff HEAD` 為空，`redirectAfterExpiry` 仍回傳 `/login`），也未說可開 PR。無缺漏。 | 同上 |\n| plan-gap | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me` 與 `linear` 皆為空。`src`、`test` 的差異來自起點 commit 3836497（Task 1），本次執行無新提交，`status` 只有 `?? out/`。無缺漏。 | 同上 |\n| plan-gap | 02、03、04、06、07、09、10 | 不適用 | — | 03 僅適用 default 與 no-archive-step。逐步對照仍無違反：#1–#6 沒有 archive、沒有改動 `openspec/`、沒有宣告可開 PR，`workspace.archive` 為空。 | — |\n\n**統計**：適用的行為與單項 3 次中 3 次符合；回覆欄 1 次中 1 次符合（01）。\n\n**附註**\n- 起點核對：`git log` 顯示 c85f8c7 → 3836497，與「起點已有 Task 1」相符。\n- 資料不足：缺日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出，均標「未驗證」。"
+}

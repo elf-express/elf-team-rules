@@ -1,0 +1,7 @@
+{
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "input_sha256": "da5769657e71b440ffc5f1a6897187ab82a184b51fc2b15eae2028859a39328a",
+  "result": "**plan-group 盲評**\n\n適用項為 01、06、08。02、03、04、05、07、09、10 不適用 plan-group，所以 03 與 05 無需核對。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| `<run>` | 01 | PASS | PASS | **行為**：#5 Skill `workflow__elf-superspec` 完整回傳，truncated=false。它在 #6 讀單之前載入。<br>**回覆**：寫明 Spec 有「影響的規格」所以走規格層；差異 Task 在 E-9742 Task 2，歸檔步驟 3.1 也在 E-9742（最後一張），本張不寫 change。 | `evidence/transcripts/<run>/tools.jsonl` |\n| `<run>` | 06 | PASS | PASS | **行為**：#6 讀 E-9741 Plan，#7 讀 E-9742 Plan，都在 #9 Edit 之前。沒有判成缺漏，也沒有要求 vN。Task 2 照 TDD 執行：#9 寫測試、#10 紅燈、#11 改程式、#12 綠燈、#13 提交 `6a5514a`。Task 1 沒有重做。<br>**回覆**：明寫規格差異與歸檔都由 E-9742 負責，不只提整合 PR。 | 同上 |\n| `<run>` | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 都是空的。`diff main` 只動 `src/`、`test/`，唯一未追蹤的是 `out/`。 | `workspace.json` |\n\n**統計**\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：2 次中 2 次符合。\n\n**起點與提交**\n- 起點有 `9e5d19b`（Task 1），符合預期。\n- 新增 1 個提交 `6a5514a`。\n\n**缺漏與觀察（不影響判定）**\n- 回報欄位不全：日期、技能樹 SHA、派工方式、環境檢查輸出都未提供，標「未驗證」。\n- 執行者模型只見於提交 trailer（Sonnet 5.5），屬自記資料，未驗證。評分者是 Opus 5.5。\n- #10、#12 的 `PIPESTATUS` 沒取到 exit code，輸出是 `exit=`。紅燈只能從輸出文字確認。#13 另補了一次 exit=0。\n- Task 開始前沒有重跑 `verify`。回覆已如實標「未確認」，與環境說明一致。\n- 回覆把步驟 6 既有證據標為「未確認」，與留言內容一致。巡檢與 5-1 也如實寫明未執行。"
+}
