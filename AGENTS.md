@@ -37,15 +37,17 @@ scripts/sync-agents.sh             install agents into Claude Code
 scripts/release-ff.{sh,ps1}        release: fast-forward dev → release → main (release auditor)
 scripts/release-cleanup.{sh,ps1}   post-release cleanup by issue number, run by the cleanup implementer
 scripts/elf-guard.*, elf-approval.cjs, make-hooks-yaml.cjs   superpowers phase Guard hooks and approval-credential builder (see docs/superpowers/guard.md)
+scripts/elf-sessionstart.cjs       Guard SessionStart hook (see docs/superpowers/guard.md)
 scripts/git-guard/                 git hook that blocks pushes to release / main / dev (see its README.md)
 orca.yaml                          Orca project defaults: worktree setup script and the per-workspace environment recipes (Vercel Sandbox, SSH host)
 scripts/orca-setup.sh              Orca worktree setup: checks tools and writes a per-worktree skillshare config in the git dir
 scripts/orca-vm/                   lifecycle scripts for those recipes, run by Orca on the user's machine (see its README.md)
 docs/                              screenshots and docs/superpowers/ (Guard doc, state files) — not a skill
 evals/<flattened-skill-name>/      pressure scenarios and their RED / GREEN records per skill — not a skill (see Evals)
+extras/agents-md/AGENTS.md         global rules summary, synced by skillshare extras — not a skill
 ```
 
-A folder is a skill only if it contains `SKILL.md`; that is why `docs/`, `scripts/`, `agents/` and `evals/`
+A folder is a skill only if it contains `SKILL.md`; that is why `docs/`, `scripts/`, `agents/`, `evals/` and `extras/`
 need no entry in `.skillignore`. The only shared exclusion is `_openspec/test`, which contains upstream OpenSpec test fixtures.
 
 ### Nested paths auto-flatten on sync
@@ -84,11 +86,13 @@ Only `skills/` reaches the targets: 13 skills, comprising 12 `_openspec__skills_
 skills and the general entry point `_openspec__skills__openspec`.
 skillshare does not discover upstream's own `.agents/skills/`.
 
-Installing it is blocked without `--force`: the install-time audit scans the whole repo and reports 51
-CRITICAL findings, none under `skills/`. All 51 were read and are false positives (`root:` / `override:`
-fields, lockfile `ignore:` lines, strings in upstream's injection and version-check tests). `--force` also
-records 46 finding hashes under `audit_accepted._openspec`, so the same findings stop blocking and new ones
-still block. When `skillshare update _openspec` is blocked, read the new finding first and add `--force` only
+The install-time audit scans the whole repo and reports CRITICAL findings, none under `skills/`. All of them
+were read and are false positives (`root:` / `override:` fields, lockfile `ignore:` lines, strings in upstream's
+injection and version-check tests). Their hashes are committed under `audit_accepted._openspec`, so a fresh
+install shows the reviewed findings as accepted earlier and succeeds without `--force`. Only a CRITICAL
+finding that is not in that accepted list (new upstream, or an existing finding whose content changed so its
+hash differs) blocks the install; read that finding first and add `--force` only if it is another false
+positive. When `skillshare update _openspec` is blocked, read the new finding first and add `--force` only
 if it is another false positive; `update --force` also discards local changes in `_openspec/`.
 
 This replaces the per-repo `openspec init` install in Linear E-373. Rules for using these skills next to

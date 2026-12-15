@@ -36,7 +36,8 @@ skillshare pull                    # 之後更新也是這一行，只會拿到 
 skillshare install https://github.com/obra/superpowers.git --track --branch main --name _superpowers
 
 # 2-2. 安裝 OpenSpec（規格 skill；一樣由 .gitignore 排除，每台電腦要自己裝）
-#      安裝時先讓 audit 正常執行；只有確認 finding 都是 AGENTS.md 已審查的誤報時才加 --force
+#      已提交的 audit_accepted._openspec 會讓已審查的 finding 顯示 accepted earlier
+#      不在已接受清單的 CRITICAL（上游新增，或既有 finding 內容變動使 hash 不同）才會被擋，屆時先讀 finding、確認是誤報才加 --force
 skillshare install https://github.com/Fission-AI/OpenSpec.git --track --branch main --name _openspec
 npm install -g @fission-ai/openspec@2.3.0
 git restore .metadata.json   # 上游 finding 有變動時，上面的安裝會改到這個檔；不還原，skillshare pull 會拒絕。不要照提示跑 skillshare push
@@ -58,6 +59,23 @@ sh scripts/git-guard/install.sh
 # 7. 安裝團隊 hook：擋掉 AI 從根目錄或整顆磁碟遞迴搜尋的命令（說明見 docs/search-guard.md）
 skillshare hooks add elf-search-guard --file scripts/elf-search-guard.hooks.yaml --sync -g
 
+# 7-1. 安裝團隊 hook：計畫未核准前擋住實作檔寫入（Guard；安裝與 permissions.deny 設定見 docs/superpowers/guard.md 的「permissions.deny 片段」與「安裝與回滾」兩節）
+#      執行前確認沒有其他 session 正在用 skillshare，並在相關的單留言（團隊規則 34）
+#      只有照 guard.md 需要處理 permissions.deny 或 hook conflict 時，才依 guard.md 由 Eddie 執行或同意
+skillshare hooks add elf-guard --file scripts/elf-guard.hooks.yaml --sync -g
+
+# 7-2. 安裝全域規範摘要：同步成 Claude／Codex／Gemini 的全域規範（在 clone 下來的 repo 根目錄執行）
+#      這一步會改全域 skillshare 設定：執行前確認沒有其他 session 正在用 skillshare（團隊規則 34）
+#      extras 來源一定要用絕對路徑：skillshare 預設找的是 skills 來源上一層的 extras/，不是 repo 裡的
+#      Windows Git Bash 的 $PWD 被 skillshare 拒絕時，改用 pwd -W 的值
+#      已經設過 extras 來源的電腦（skillshare extras source 不帶參數會顯示現值，不是 default）不要執行這一步，先問 Eddie
+#      已有 ~/.claude/CLAUDE.md、~/.codex/AGENTS.md 或 ~/.gemini/GEMINI.md 的電腦：同步時會先備份原檔，再改成團隊摘要；要保留個人規則，先問 Eddie
+skillshare extras source "$PWD/extras"
+skillshare extras init agents-md --file AGENTS.md --target ~/.claude --as CLAUDE.md -g
+skillshare extras agents-md --add-target ~/.codex -g
+skillshare extras agents-md --add-target ~/.gemini --as GEMINI.md -g
+skillshare sync extras
+
 # 8.（選用，Windows）安裝 Everything 與命令列 es，AI 找檔案用（見 tools/elf-file-search）
 winget install voidtools.Everything voidtools.Everything.Cli
 ```
@@ -66,7 +84,7 @@ winget install voidtools.Everything voidtools.Everything.Cli
 > 而 skillshare 的 agent 複製模式會把 plugin 裝的 agent 當孤兒刪掉。所以用 `scripts/sync-agents.sh`，
 > 它只複製 `agents/` 裡的檔案、不刪任何東西。
 
-確認：`skillshare status` 每個目標都顯示 `merged`；新開 Claude Code 輸入 `/agents` 應看到 `elf-*` 開頭的 agent。
+確認：`skillshare status` 每個啟用的目標都顯示 `✓ N linked`（N 為數字），底部顯示 `all use merge`（skillshare 0.38 的輸出）；若還沒同步過，先跑 `skillshare sync`。新開 Claude Code 輸入 `/agents` 應看到 `elf-*` 開頭的 agent。
 
 ---
 
@@ -82,9 +100,10 @@ skillshare-source/
 │   ├── elf-i18n/                  ★ vue-i18n、zh-TW / en、中文輸入法（IME）
 │   ├── design/
 │   │   ├── elf-ui-design/         ★ UI 設計流程：原型 → 交接包 → token → 實作 → 驗收
-│   │   ├── ui-ux-pro-max/           第三方：配色、字型、風格探索
+│   │   ├── ui-ux-pro-max/           第三方：配色、字型、風格探索（追蹤內容，不要手動改）
 │   │   ├── frontend-design/         第三方
 │   │   └── web-design-guidelines/   第三方
+│   ├── vue/shadcn-vue/              第三方：shadcn-vue（追蹤內容，不要手動改）
 │   ├── vue/  react/  typescript-advanced-types/  i18n-localization/   第三方
 ├── api/
 │   ├── elf-api-design/            ★ REST、狀態碼、ProblemDetails、分頁、/api/health
@@ -131,7 +150,17 @@ skillshare-source/
 ├── _openspec/                       追蹤 repo：Fission-AI/OpenSpec（規格 skill）
 ├── scripts/elf-search-guard.*       擋從根目錄或整顆磁碟遞迴搜尋的 hook（說明見 docs/search-guard.md）
 ├── scripts/validate.sh              提交前檢查
+├── scripts/sync-agents.sh           把 agents 裝進 Claude Code（複製到 ~/.claude/agents）
+├── scripts/release-ff.*             發版快轉 dev → release → main（發版審計員用）
+├── scripts/release-cleanup.*        發版後依單號清理分支與 worktree（清理實作者用）
 ├── scripts/elf-guard.*、elf-approval.cjs、make-hooks-yaml.cjs   superpowers 階段 Guard hooks 與核准憑證建立器（說明見 docs/superpowers/guard.md）
+├── scripts/elf-sessionstart.cjs     Guard 的 SessionStart hook（說明見 docs/superpowers/guard.md）
+├── scripts/git-guard/               擋推錯 release／main／dev 的 git hook（說明見該目錄的 README.md）
+├── orca.yaml                        Orca 專案預設：worktree 設定腳本與各工作區的環境設定（Vercel Sandbox、SSH 主機）
+├── scripts/orca-setup.sh            Orca worktree 設定：檢查工具，並在 git 目錄寫入該 worktree 專用的 skillshare 設定
+├── scripts/orca-vm/                 上述環境設定的生命週期腳本，由 Orca 在使用者電腦執行（說明見該目錄的 README.md）
+├── evals/                           各 skill 的壓力情境與 RED／GREEN 紀錄，不是 skill
+├── extras/agents-md/                全域規範摘要，由 skillshare extras 同步（安裝見第 7-2 步）
 └── docs/                            截圖與 docs/superpowers/（Guard 說明、狀態檔）
 ```
 
@@ -162,7 +191,7 @@ skillshare-source/
 | `elf-frontend-dev` | 寫 Vue 前端 | elf-stack、elf-vue、elf-ui-pattern、elf-api-contract、elf-unit |
 | `elf-backend-dev` | 寫 .NET 後端 | elf-stack、elf-dotnet、elf-sqlsugar、elf-postgresql、elf-api-design、elf-unit |
 | `elf-ui-designer` | UI 設計、交接包、設計驗收 | elf-ui-design、elf-ui-pattern |
-| `elf-devops` | CI/CD、Docker、發版 | elf-stack、elf-cicd-frontend / backend / review / versioning |
+| `elf-devops` | CI/CD、Docker、發版 | elf-stack、elf-cicd-frontend / backend / review / versioning、elf-team-rule |
 | `elf-mcp-knowledge` | 新增知識庫到 MCPJungle | elf-mcp-knowledge、elf-mcp-book、elf-mcp-gateway |
 | `elf-reviewer` | 唯讀審查：抓違規與「被簡化」 | 依變更內容自行載入 |
 | `168-*`（4 個） | 168小隊：OPNsense 文件翻譯審查 | — |
@@ -200,7 +229,7 @@ skillshare-source/
 
 | 檔案 | 用途 | 進 git？ |
 |---|---|---|
-| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前只排除 `_openspec/test` 下的 OpenSpec 測試資料；`docs/`、`scripts/`、`agents/` 沒有 `SKILL.md`，不用列） | 是 |
+| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前只排除 `_openspec/test` 下的 OpenSpec 測試資料；`docs/`、`scripts/`、`agents/`、`evals/`、`extras/` 沒有 `SKILL.md`，不用列） | 是 |
 | `.skillignore.local` | 本機覆寫（例：`!/skillshare`、`.kilo/`，或排除吃常駐預算的大型第三方包） | 否 |
 
 > VS Code 的 Kilo Code 擴充會在 repo 裡建 `.kilo/worktrees/`，已被忽略；不用 Kilo 可直接解除安裝。
