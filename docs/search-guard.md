@@ -38,7 +38,7 @@ elf-search-guard 是 Claude Code 的 PreToolUse hook：AI 用 Bash 或 PowerShel
 ## 擋下訊息
 
 ```text
-elf-search-guard：已擋下從根目錄或整顆磁碟遞迴搜尋的命令。這種命令會跑很久、拖慢整台電腦，放到背景執行也一樣。改用：① Windows 有 Everything 時用 es -n 20 <關鍵字>（限定範圍加 -path <資料夾>）；② 沒有 es 時把範圍限在專案目錄，用 Glob／Grep 工具或 rg；③ macOS 用 mdfind -name <關鍵字>（限定範圍加 -onlyin <資料夾>）。說明見 skillshare-source 的 docs/search-guard.md。
+elf-search-guard：已擋下從根目錄或整顆磁碟遞迴搜尋的命令。這種命令會跑很久、拖慢整台電腦，放到背景執行也一樣。改用：① Windows 有 Everything 時用 es -n 20 <關鍵字>（限定範圍加 -path <資料夾>）；② 沒有 es 時把範圍限在專案目錄，用 Glob／Grep 工具或 rg；③ macOS 用 mdfind -name <關鍵字>（限定範圍加 -onlyin <資料夾>）。說明見 elf-team-rules 的 docs/search-guard.md。
 ```
 
 ## 已知限制
@@ -53,7 +53,7 @@ elf-search-guard：已擋下從根目錄或整顆磁碟遞迴搜尋的命令。�
 
 ## 安裝與回滾
 
-所有 `skillshare hooks` 指令都要明確指定 `-g`（全域）或 `-p`（專案）；本文件一律用 `-g`。在 skillshare-source 的 clone 目錄執行。
+所有 `skillshare hooks` 指令都要明確指定 `-g`（全域）或 `-p`（專案）；本文件一律用 `-g`。在 elf-team-rules 的 clone 目錄執行。
 
 先預覽：
 

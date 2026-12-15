@@ -6,7 +6,7 @@ description: |
   當任務涉及找檔案、「檔案在哪」、「不知道在哪個資料夾」、要下 find／Get-ChildItem -Recurse／dir /s／where /r、
   搜尋整台電腦或整顆磁碟、Everything、es、mdfind，或要把搜尋命令放到背景執行時觸發。
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   owner: Elf Express
 ---
 
@@ -16,7 +16,7 @@ metadata:
 > 子代理結束後它成了孤兒行程，掃整台電腦 2 個多小時，CPU 飆高、電腦變卡，最後由 Eddie 手動結束（E-422）。
 > 同樣的檔案用 Everything 的 `es` 查，約 240 ms。
 
-Claude Code 另有團隊 hook `elf-search-guard` 在執行前擋下這類命令（說明見 skillshare-source 的 `docs/search-guard.md`）；
+Claude Code 另有團隊 hook `elf-search-guard` 在執行前擋下這類命令（說明見 elf-team-rules 的 `docs/search-guard.md`）；
 其他 AI 工具沒有 hook，只靠本 skill。hook 擋下時照本 skill 改做法，不要換個寫法繞過。
 
 ## 1. 何時使用

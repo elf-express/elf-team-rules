@@ -2,7 +2,7 @@
 
 用在「release 為什麼是紅叉」「發版後 CI/CD 沒過」這類問題。原則：**每一句結論都要有 GitHub 上的紀錄當證據**，查不到就寫「查不到」。
 
-以下 `R=<owner>/<repo>`，例如 `R=elf-express/skillshare-source`。
+以下 `R=<owner>/<repo>`，例如 `R=elf-express/elf-team-rules`。
 
 ## 0. 發佈前判斷（快轉 `release` 之前，規則 28）
 

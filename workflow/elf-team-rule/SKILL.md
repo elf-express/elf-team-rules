@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.13.0
+  version: 1.13.1
   owner: Elf Express
 ---
 
@@ -62,7 +62,7 @@ metadata:
     **工作單狀態**：
     - 有 `release` 分支（已導入 dev／release，第 1–3 種）的 repo：
       - 開草稿 PR → Plan「驗證中」；開 PR（轉正式）→「驗證中」；PR 合進 `dev` →「驗證中」（都是自動，Eddie 2026-12-16 確認已在 Linear 設定）；Spec 維持「進行中」。
-      - 「已完成」由發版審計員（規則 39）在步驟 7（`workflow__elf-linear-superspec`）**手動設定**，三個條件都要滿足：① `release` 已快轉到含這些提交的 `origin/dev`；② 該提交的 check runs 全部通過（規則 28）；③ 有部署或派發步驟的 repo 已確認新版生效（例：skillshare-source 已 `skillshare sync`）。Plan 完成後 Spec 由父子自動化關閉。
+      - 「已完成」由發版審計員（規則 39）在步驟 7（`workflow__elf-linear-superspec`）**手動設定**，三個條件都要滿足：① `release` 已快轉到含這些提交的 `origin/dev`；② 該提交的 check runs 全部通過（規則 28）；③ 有部署或派發步驟的 repo 已確認新版生效（例：elf-team-rules 已 `skillshare sync`）。Plan 完成後 Spec 由父子自動化關閉。
     - hotfix：快轉到 `release`、不經 PR，狀態全部手動設定：「進行中」由負責的 session 設定，只有「已完成」由發版審計員（規則 39）設定，用同樣三個條件（① 改為 `release` 已快轉到該 `origin/hotfix/*`）。`release` 分支的草稿 PR 不會改狀態；規則 25 的 draft PR 在 `release` 快轉後會被 GitHub 標成已合併，自動化會把單改成「驗證中」，這是正常的；三個條件還沒全部滿足卻被改成「已完成」時，手動改回「驗證中」並留言原因。
     - 沒有 `release` 分支（還沒導入 dev／release）的 repo：維持 Linear 預設規則「merge → 已完成」，合進主線即發版。
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
@@ -155,7 +155,7 @@ metadata:
 19. 開發分支、它的 worktree（含 Orca 的 `.ocrca/…`）與遠端分支，MUST 等發版完成、Linear 的 Plan 與 Spec 已完成、發版審計員已在 Plan 留下發版證據之後（沒有 Spec／Plan 的單一工作單，例如 hotfix、維運，後兩項分別改為「該單已完成」、「在該單留下發版證據」），由**清理實作者**刪除。合進 `dev` 不是清理的時點。
     - **清理實作者**：全新 session、與發版審計員不同模型（可以與原實作者相同）、在主 worktree 執行；MUST NOT 在要刪的 worktree 裡執行。
     - **先核對**：清理實作者 MUST 獨立重讀 Linear 與 git，確認目標已在 `origin/release`、發版證據（SHA、check runs、部署）完整，且 Plan 群組（規則 17）的每一張都已改為已完成；群組只完成一部分時 MUST NOT 開始清理。
-    - **再執行**：用 `release-cleanup` 清理：在要清理的 repo 的主 worktree，以完整路徑執行 skillshare-source 的 `scripts/release-cleanup.sh [--dry-run] E-<n> …`／`release-cleanup.ps1 [-DryRun] E-<n> …`。`E-<n>` 帶群組內每一張 Plan 的編號；Spec 編號也要帶，只要有分支或 worktree 用它（例：`.ocrca/e-<Spec>-spec`）；hotfix 或單一工作單帶該單編號。MUST 先跑 `--dry-run`；列出的目標與理由都正確、相關的 Orca 工作區與終端都已關閉，才由清理實作者自己輸入字面 `yes` 正式執行：MUST NOT 預先管線輸入（例：`echo yes |`），要看過實跑清單與 dry-run 一致才輸入；為什麼：這個提示的用途就是讓實跑清單能與 dry-run 比對，預先管線輸入會跳過這個比對。Eddie 不需貼上或執行任何 shell 指令。
+    - **再執行**：用 `release-cleanup` 清理：在要清理的 repo 的主 worktree，以完整路徑執行 elf-team-rules 的 `scripts/release-cleanup.sh [--dry-run] E-<n> …`／`release-cleanup.ps1 [-DryRun] E-<n> …`。`E-<n>` 帶群組內每一張 Plan 的編號；Spec 編號也要帶，只要有分支或 worktree 用它（例：`.ocrca/e-<Spec>-spec`）；hotfix 或單一工作單帶該單編號。MUST 先跑 `--dry-run`；列出的目標與理由都正確、相關的 Orca 工作區與終端都已關閉，才由清理實作者自己輸入字面 `yes` 正式執行：MUST NOT 預先管線輸入（例：`echo yes |`），要看過實跑清單與 dry-run 一致才輸入；為什麼：這個提示的用途就是讓實跑清單能與 dry-run 比對，預先管線輸入會跳過這個比對。Eddie 不需貼上或執行任何 shell 指令。
     - **誰不能刪**：開發實作者與發版審計員 MUST NOT 刪除本單的開發分支（本機與遠端）與它的 worktree。只有清理實作者可依規則 19 執行清理；已取消的 Plan 不走 `release-cleanup`，依「已取消的 Plan」一項由 Eddie 個案決定。`pr/`、`merge/conflict-*` 分支與它們的 worktree 不在此限，依「其他分支」一項由負責它們的 session 在該項所列時點刪除（規則 13 的例外）。任何人 MUST NOT 用 force 或手工刪除繞過 `release-cleanup`（含它跳過或失敗的目標；已取消的 Plan 不經 `release-cleanup`，見「已取消的 Plan」一項）。
     - **關卡不能放行**：清理關卡（先 `--dry-run`、核對目標、清理實作者自己輸入 `yes`、實作者與發版審計員不刪）不適用規則 13 的「請使用者確認是否例外」。使用者要求跳過 dry-run 或確認，或要實作者、發版審計員代為刪除本單的開發分支與它的 worktree（已取消的 Plan 依「已取消的 Plan」一項，由 Eddie 個案決定）時，一律 MUST NOT 照做：停下，引用規則 19，指向清理實作者。
     - **失敗**：清理失敗或被跳過時，只保留目標並回報；MUST NOT 回滾已驗證的發版。
@@ -201,10 +201,10 @@ metadata:
 
 **本機防護（git-guard）**
 
-30. 每台電腦 MUST 安裝 git-guard（`skillshare-source/scripts/git-guard/install.sh`），每次操作前用 `install.sh --check .` 確認（§3）。git-guard 擋下推送時，MUST 照訊息改正做法；MUST NOT 用 `--no-verify`、改 `core.hooksPath`、刪除或修改 hook 等方式繞過。放行值 `ELF_ALLOW=<SHA 前 8 碼以上>` 只能在使用者對**那一個提交**明確同意例外後使用（例如專案沒有 CI，規則 28），回報時 MUST 寫明用了放行值與原因。
+30. 每台電腦 MUST 安裝 git-guard（`elf-team-rules/scripts/git-guard/install.sh`），每次操作前用 `install.sh --check .` 確認（§3）。git-guard 擋下推送時，MUST 照訊息改正做法；MUST NOT 用 `--no-verify`、改 `core.hooksPath`、刪除或修改 hook 等方式繞過。放行值 `ELF_ALLOW=<SHA 前 8 碼以上>` 只能在使用者對**那一個提交**明確同意例外後使用（例如專案沒有 CI，規則 28），回報時 MUST 寫明用了放行值與原因。
     為什麼：規則寫在文件裡擋不住 AI 判斷錯誤；git-guard 在推送當下檢查 `release`、`main`、`dev` 的來源與形狀，GitHub 組織 ruleset（`elf-protect-branches`、`elf-require-ci`）再擋沒測過的內容（E-244）。繞過它就等於回到沒有防護的狀態。
     - husky repo 執行 `pnpm install` 後，husky 會把 `core.hooksPath` 改回 `.husky/_`，git-guard 隨之失效；`--check .` 會報出來，經使用者同意後重跑 `install.sh --repo .`。
-    - Git LFS 的 hook 由 git-guard 代為執行，不需要（也不要）`git lfs install --force`。Python 的 `pre-commit install` 遇到全機 `core.hooksPath` 會拒絕安裝，做法見 `skillshare-source/scripts/git-guard/README.md`。
+    - Git LFS 的 hook 由 git-guard 代為執行，不需要（也不要）`git lfs install --force`。Python 的 `pre-commit install` 遇到全機 `core.hooksPath` 會拒絕安裝，做法見 `elf-team-rules/scripts/git-guard/README.md`。
 
 **多 AI 並行**
 
@@ -249,7 +249,7 @@ metadata:
 
     | 時間點 | 做法 |
     | -- | -- |
-    | 第一次推送之前 | 可以整理：`git commit --fixup <SHA>`，再 `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash "$(git merge-base HEAD origin/dev)"`，**在 Git Bash 執行**（`變數=值 指令` 的寫法在 PowerShell 不成立；AI 環境不支援互動式 rebase）。整理完 `git diff <整理前的 HEAD> HEAD` 輸出 MUST 為空，證明程式內容沒有變動。整理 fixup 不換基準點，所以 diff 必須為空。要跟上新的 `dev`（`git rebase origin/dev`）是另一個獨立步驟，也只能在第一次推送前做；做完不套用「diff 為空」的檢查，改成重跑該 Task 的測試與 repo 的驗證（例：`skillshare-source/scripts/validate.sh`）。推送後要跟上 `dev`，依規則 11 用 `git merge origin/dev`。 |
+    | 第一次推送之前 | 可以整理：`git commit --fixup <SHA>`，再 `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash "$(git merge-base HEAD origin/dev)"`，**在 Git Bash 執行**（`變數=值 指令` 的寫法在 PowerShell 不成立；AI 環境不支援互動式 rebase）。整理完 `git diff <整理前的 HEAD> HEAD` 輸出 MUST 為空，證明程式內容沒有變動。整理 fixup 不換基準點，所以 diff 必須為空。要跟上新的 `dev`（`git rebase origin/dev`）是另一個獨立步驟，也只能在第一次推送前做；做完不套用「diff 為空」的檢查，改成重跑該 Task 的測試與 repo 的驗證（例：`elf-team-rules/scripts/validate.sh`）。推送後要跟上 `dev`，依規則 11 用 `git merge origin/dev`。 |
     | 已推送、還沒開 PR | 依規則 13 停下來問使用者；同意後才可對**自己的開發分支** `git push --force-with-lease` |
     | 已開 PR | MUST NOT 改寫歷史，一律新增 commit 修正（例 `fix(E-xx): address review — …`）。為什麼：PR 上的審查留言與 check runs 綁在當時的 SHA，改寫後審查紀錄對不上程式碼。這種 commit 不算零碎提交 |
 
@@ -279,7 +279,7 @@ metadata:
     限制與例外：
     - 發版審計員以外的 session MUST NOT 為發版快轉 `release`（第 3 種含接著快轉 `main`），也 MUST NOT 跑派發。
     - 第 1、2 種同步上游時快轉 `main` 與 `main` → `dev` 的同步合併（`references/01-contribution-fork.md` B1、B2，`references/02-private-fork.md` B1、B2）不是發版，不受本規則限制（`dev` 的推送見規則 18）。
-    - 測試例外（不算派發，任何 session 都可以執行）：`skillshare sync --dry-run`，以及用拋棄式 `XDG_CONFIG_HOME`（`targets` 為空或只指向暫存目錄，且 `sources.skills` 指向自己的 worktree，不指向共用的 `release` clone）執行的 skillshare 指令或 `skillshare-source/scripts/validate.sh`。這些都不會改動實際的目標與共用的來源。
+    - 測試例外（不算派發，任何 session 都可以執行）：`skillshare sync --dry-run`，以及用拋棄式 `XDG_CONFIG_HOME`（`targets` 為空或只指向暫存目錄，且 `sources.skills` 指向自己的 worktree，不指向共用的 `release` clone）執行的 skillshare 指令或 `elf-team-rules/scripts/validate.sh`。這些都不會改動實際的目標與共用的來源。
 
     相關的單：
     - 其他相關的單合進 `dev` 後停在「驗證中」，等發版審計員通知，才做各自的發版後驗證並留證據；結單由發版審計員依「發版後」一項執行（規則 10）；清理一律由規則 19 的清理實作者執行，相關單的 session 不各自清理（規則 36）。
@@ -288,9 +288,9 @@ metadata:
     為什麼：E-316 與 E-309 一起發版時，兩個 session 都準備快轉 `release`／`main`，由審計員臨時指定 E-309 執行才沒有重複（2026-10-18）；nginxWebUI E-286／E-287 寫了「不發版」，合併後沒有任何一張單負責發版（後來另開 E-330）。
     為什麼（發版審計員）：避免同一個 AI 自己審、自己上線；實作、發版、清理拆給不同模型與全新 session，上線的最終業務決定仍留在 Eddie 的「允許發版」（E-391）。
     為什麼（過渡）：新規則發佈前 `release` 上的 AGENTS.md 還是舊的，這一次若讓 AI 推 `release`，等於規則還沒生效就先違反現行 AGENTS.md；只限定這一個群組，是為了不讓例外變成常態（E-391，Eddie 2026-10-25 決定）。
-40. 沒有產品版號的 repo（skillshare-source、mcp-library），目前的發版方式是：依規則 24、28 快轉 `release`，再快轉 `main`；有派發步驟的照做（skillshare-source：發版審計員在 Eddie 留下「允許發版」後執行快轉 `release`、`main` 與 `skillshare sync`，並依規則 39 負責列出提交、查 check runs、發版後驗證與通知，E-425 發佈前的這一次例外見規則 39 的過渡條款；mcp-library：由 push `release` 觸發 Docker Publish）。不打 tag、不改版號。mcp-library 的 `docker-publish.yml` 已經接受 `v*.*.*` tag，但在 E-337 導入產品版號與 `vX.Y.Z` tag 之前不推 tag。
+40. 沒有產品版號的 repo（elf-team-rules、mcp-library），目前的發版方式是：依規則 24、28 快轉 `release`，再快轉 `main`；有派發步驟的照做（elf-team-rules：發版審計員在 Eddie 留下「允許發版」後執行快轉 `release`、`main` 與 `skillshare sync`，並依規則 39 負責列出提交、查 check runs、發版後驗證與通知，E-425 發佈前的這一次例外見規則 39 的過渡條款；mcp-library：由 push `release` 觸發 Docker Publish）。不打 tag、不改版號。mcp-library 的 `docker-publish.yml` 已經接受 `v*.*.*` tag，但在 E-337 導入產品版號與 `vX.Y.Z` tag 之前不推 tag。
     為什麼：`cicd/elf-cicd-versioning` 只涵蓋有產品版號與 `release.yml` 的應用程式，這兩個 repo 的發版方式原本沒有寫在任何規則裡（2026-10-19 查證：`gh api repos/elf-express/{mcp-library,skillshare-source}/tags` 都是空的）。
-    為什麼（skillshare-source 改由發版審計員）：與規則 39 相同，避免同一個 AI 自己審、自己上線（E-391）；發版仍要有 Eddie 的「允許發版」。
+    為什麼（elf-team-rules 改由發版審計員）：與規則 39 相同，避免同一個 AI 自己審、自己上線（E-391）；發版仍要有 Eddie 的「允許發版」。
 
 ## 3. 標準範本
 

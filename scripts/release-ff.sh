@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # release-ff.sh — 依 elf-team-rule 發版：快轉 release（來源 origin/dev），再把 main 快轉到 release。
 #
-# 適用：第 3 種自有專案（skillshare-source、mcp-library、bob…）。
+# 適用：第 3 種自有專案（elf-team-rules、mcp-library、bob…）。
 #       第 1、2 種（fork）的 main 是上游鏡像，請加 --no-main，只快轉 release。
 #
 # 依據（elf-team-rule）：
@@ -9,7 +9,7 @@
 #   規則 28  快轉 release 前查要發佈那個提交的 check runs（filter=latest），判斷方式見 references/04 第 0 節
 #   規則 27  不在 release、main 上直接提交；只用 --ff-only
 #   規則 30  git-guard 擋下時照訊息改正，不繞過（本腳本不會用 --no-verify）
-#   references/03 B2、B3、skillshare-source AGENTS.md 的發版指令
+#   references/03 B2、B3、elf-team-rules AGENTS.md 的發版指令
 #
 # 用法（在要發版的 repo 裡用 Git Bash 執行；腳本會先切到該 repo 的根目錄，
 #       對別的 repo 發版時改用這支的完整路徑）：
@@ -66,7 +66,7 @@ START_REF=$(git symbolic-ref -q --short HEAD || git rev-parse HEAD)
 
 # git-guard（規則 30）：用本腳本旁的 install.sh 檢查目標 repo，找不到就停
 say "git-guard 檢查"
-[ -f "$GUARD_INSTALL" ] || stop "找不到 $GUARD_INSTALL，無法做 git-guard 檢查（規則 30）。請用 skillshare-source 裡的這支腳本。"
+[ -f "$GUARD_INSTALL" ] || stop "找不到 $GUARD_INSTALL，無法做 git-guard 檢查（規則 30）。請用 elf-team-rules 裡的這支腳本。"
 sh "$GUARD_INSTALL" --check . || stop "git-guard 檢查沒過，先修好再發版（規則 30）。"
 
 # release／main 不能被其他 worktree 簽出（切不過去，也代表有人在用）
@@ -232,7 +232,7 @@ echo
 
 say "接下來（本腳本不做）"
 echo "1. 依 references/04 第 1–5 節核對 release 指向的提交上的 check runs 與部署結果。"
-echo "2. 有派發步驟的 repo 照做，例如 skillshare-source：skillshare sync、bash scripts/sync-agents.sh。"
+echo "2. 有派發步驟的 repo 照做，例如 elf-team-rules：skillshare sync、bash scripts/sync-agents.sh。"
 echo "3. 通知負責驗證的 session 做發版後驗證與結單。"
 
 }

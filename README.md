@@ -1,4 +1,6 @@
-# skillshare-source — Elf Express 團隊規範
+# elf-team-rules — Elf Express 團隊規範
+
+> 這個 repo 原名 `skillshare-source`，2026-12-16 改名為 `elf-team-rules`。舊網址會自動轉到新網址，既有的 clone 不必重設 remote。
 
 Elf Express **團隊共用**的 AI 開發規範（skills）與 AI 助手（agents），用
 [**skillshare**](https://github.com/runkids/skillshare) 同步到每個人電腦上的 AI 工具。
@@ -26,7 +28,7 @@ irm https://raw.githubusercontent.com/runkids/skillshare/main/install.ps1 | iex
 curl -fsSL https://raw.githubusercontent.com/runkids/skillshare/main/install.sh | sh
 
 # 2. 把本 repo 設為來源（會 clone 到本機），再切到穩定版 release
-skillshare init -g --remote https://github.com/elf-express/skillshare-source.git
+skillshare init -g --remote https://github.com/elf-express/elf-team-rules.git
 cd ~/.config/skillshare/skills     # source 目錄；實際路徑看 `skillshare status` 的 Source 一行
 git switch release
 skillshare pull                    # 只會拿到 release 上的內容；之後的更新交給第 9 步的自動更新
@@ -138,7 +140,7 @@ fine-grained personal access token，只選這個 repo、權限只給 **Contents
 ## 目錄結構
 
 ```text
-skillshare-source/
+elf-team-rules/
 ├── stack/
 │   └── elf-stack/                 ★ 版本唯一真實來源（Node 24.22.2、pnpm 12、.NET 10、PG 18、SqlSugar 5.x…）
 ├── frontend/

@@ -2,7 +2,7 @@
 release-ff.ps1 - release per elf-team-rule: fast-forward release to origin/dev, then fast-forward main to release.
 (Same flow as release-ff.sh; runs on Windows PowerShell 5.1 and PowerShell 7.)
 
-For: type 3 own projects (skillshare-source, mcp-library, bob, ...).
+For: type 3 own projects (elf-team-rules, mcp-library, bob, ...).
      In type 1 and 2 repos (forks) main mirrors upstream: add -NoMain to fast-forward release only.
 
 Rules (elf-team-rule):
@@ -10,7 +10,7 @@ Rules (elf-team-rule):
   Rule 28  before fast-forwarding release, check the check runs of the commit being released (filter=latest); see references/04 section 0
   Rule 27  never commit on release or main; --ff-only only
   Rule 30  when git-guard blocks, fix what it reports; never bypass it (this script never uses --no-verify)
-  references/03 B2, B3 and the release commands in skillshare-source AGENTS.md
+  references/03 B2, B3 and the release commands in elf-team-rules AGENTS.md
 
 Usage (run inside the repo to release; the script first changes to that repo's root.
        To release another repo, call this script by its full path):
@@ -108,7 +108,7 @@ $startRef = "$startRef".Trim()
 Say "git-guard check"
 $guardInstall = Join-Path $PSScriptRoot 'git-guard/install.sh'
 if (-not (Test-Path $guardInstall)) {
-    Stop-Release "$guardInstall not found; cannot run the git-guard check (rule 30). Use this script from skillshare-source."
+    Stop-Release "$guardInstall not found; cannot run the git-guard check (rule 30). Use this script from elf-team-rules."
 }
 # When sh is not on PATH (Git for Windows only adds Git\cmd by default), use bin\sh.exe in the Git folder that holds git.exe
 $shCmd = Get-Command sh -ErrorAction SilentlyContinue
@@ -297,7 +297,7 @@ try {
 
     Say "Next (not done by this script)"
     Write-Host "1. Check the check runs and deployment of the commit release points to, per references/04 sections 1-5."
-    Write-Host "2. Run the repo's distribution steps, e.g. for skillshare-source: skillshare sync, bash scripts/sync-agents.sh."
+    Write-Host "2. Run the repo's distribution steps, e.g. for elf-team-rules: skillshare sync, bash scripts/sync-agents.sh."
     Write-Host "3. Tell the session responsible for verification to do the post-release check and close the issue."
 }
 finally {

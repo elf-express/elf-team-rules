@@ -35,7 +35,7 @@ do_install() {
 do_check() { # do_check [repo]
 	_bad=0
 	if [ ! -f "$H/VERSION" ]; then
-		echo "git-guard 未安裝：執行 sh <skillshare-source>/scripts/git-guard/install.sh" >&2
+		echo "git-guard 未安裝：執行 sh <elf-team-rules>/scripts/git-guard/install.sh" >&2
 		exit 1
 	fi
 	_have=$(cat "$H/VERSION")

@@ -9,7 +9,7 @@
   "timeout": "30m",
   "snapshotExpiration": "30d",
   "port": 7331,
-  "repoUrl": "https://github.com/elf-express/skillshare-source.git",
+  "repoUrl": "https://github.com/elf-express/elf-team-rules.git",
   "repoRef": "dev",
   "projectRoot": "/vercel/sandbox/skillshare-source"
 }
