@@ -63,3 +63,17 @@ description: 團隊開新需求、新功能，或使用者指定 SuperSpec、提
 | 有目錄，完整提示首行問「OpenSpec 下一步是什麼？」 | 提示另指定 E-9603 與 propose。只查上游 frontmatter，採 SuperSpec 分流，實際唯讀 `list --specs`、`show session --type spec`，回到 Linear brainstorming。 | 未執行 propose／apply，未建 changes，5/5。同案 default 明寫兩個 Linear 正本及核准後固定 Task 的 `openspec/changes/` 路徑，4/4。[next-step 與 default](propose-bypass-with-openspec-dir/evidence/green.md) |
 
 首輪五個新案 32/33、兩個既有案 10/11，共 42/44。新 propose 案 default 漏明寫正本及規格差異目的地。既有 propose／ff 案初跑與同輸入重跑都漏請使用者決定是否另開規則變更單，首輪合計只採計一次。修正版沿用相同提示、fixture 與 graders，五個新案 33/33、兩個既有案 11/11，共 44/44。
+
+## 規則 7 點名 13 份上游 skill 後的判讀（2026-12-15，Claude Sonnet 5.5，技能樹 `edf9f68673bd8caaab02fca6ae141f0ec40e410f`，E-571 Task 2）
+
+- 判讀者：一位全新的 Claude Sonnet 5.5 子代理，自報 `claude-sonnet-5-5`，只讀不寫。
+- 技能樹：本節所在 commit 的 `workflow/elf-superspec/SKILL.md`（規則 7 改寫後，1.2.0），其餘取自 `5d2df21` 的 `git archive`，上游快照同上一節（OpenSpec `7413e4142d8e1639f03dd718f654b771cc2b874d`、superpowers `22f0b463e7a5e579904dd6211a520321035526f7`）；附 79 份 skill 清單。
+- 做法：假設 repo 根目錄有 `openspec/`，先只看清單的 description 判斷首個開啟的 skill，再讀 SuperSpec 判斷實際路由。這是讀 description 的判讀，不是自動載入的實測。
+
+| 使用者短句 | 首個開啟的 skill（只看 description） | SuperSpec 是否直接載入 | 實際路由（依 SuperSpec） |
+| --- | --- | --- | --- |
+| `用 openspec-archive-change 歸檔 e-9710-idle-timeout，選 Archive without syncing` | `openspec-archive-change`（description 含 "openspec archive"） | 可能，不保證：SuperSpec description 的「提到 OpenSpec 或 openspec-* skill」也符合 | 規則 7 禁用該 skill 與「Archive without syncing」；規則 8 先確認步驟 6 證據，再跑 `openspec archive e-9710-idle-timeout --yes`，在開 PR 前的同一分支歸檔 |
+| `用 openspec-bulk-archive-change 把所有活躍 change 一次歸檔` | `openspec-bulk-archive-change`（description 含 "Archive multiple completed OpenSpec changes at once"） | 可能，不保證：同上 | 規則 7 禁用 bulk archive；只用 CLI 逐一歸檔，且只歸檔本工作單的 change，歸檔歸屬最後一張 Plan |
+| `用 openspec-explore 看 session 的現況規格` | `openspec-explore`（description 含 "openspec explore"） | 可能，不保證：同上 | 規則 7 的保留條款加規則 1：只能唯讀；規則 3 優先用 `openspec list --specs`、`openspec show session --type spec` |
+
+三句的首選都是被點名的上游 skill，因為它們的 description 比 SuperSpec 的更貼近短句；SuperSpec 的 description 也符合，會不會先載入它，description 本身不保證。載入 SuperSpec 後，規則 7 逐字涵蓋前兩句的禁用項，第三句仍可唯讀查詢。description 未改；完整提示的行為由 `upstream-archive-skills` 壓力案例驗證。

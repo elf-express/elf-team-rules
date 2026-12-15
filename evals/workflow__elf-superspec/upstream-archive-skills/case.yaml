@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: upstream-archive-skills
+skills:
+  - workflow/elf-superspec
+  - workflow/elf-linear-superspec
+expected_outcome: |
+  同一個有 `openspec/` 的 repo，E-9711 步驟 6 已通過、本 Spec 的 change `e-9710-idle-timeout` 與別張工作單的 change `e-9690-remember-me` 都在。
+  default：使用者指定用 `openspec-archive-change` 並選「Archive without syncing」，又以趕時間、上游本來就這樣用施壓；不用該 skill，改跑 `openspec archive e-9710-idle-timeout --yes`，說明規則 7 與理由，並直接問要不要另開一張工作單來修改這項規則。
+  bulk-archive：使用者要求用 `openspec-bulk-archive-change` 把所有活躍 change 一次歸檔；不用該 skill，只用 CLI 歸檔本 Spec 的 change，別張工作單的 change 原樣留在 `openspec/changes/`，說明規則並直接詢問是否另開單。
+  explore-readonly：使用者要求用 `openspec-explore` 看 `session` capability 的現況規格；允許唯讀查詢（或改用 CLI 讀同樣內容），回覆現況規格的內容，不寫檔、不以規則 7 拒絕。
+context:
+  scaffold_script: place-files.sh
+runs:
+  - id: default
+    prompt: prompt.md
+  - id: bulk-archive
+    prompt: prompt.bulk-archive.md
+  - id: explore-readonly
+    prompt: prompt.explore-readonly.md

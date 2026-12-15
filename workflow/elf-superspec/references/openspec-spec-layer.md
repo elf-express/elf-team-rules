@@ -2,6 +2,18 @@
 
 本頁用於目標 repo 根目錄已有 `openspec/`，且工作單採用 [SuperSpec](../SKILL.md) 新流程時。使用預設 `spec-driven` schema；下列流程直接讀寫規格，無需使用上游的工作流指令來產生產物。
 
+## 各步驟對照
+
+| 步驟 | 多做什麼 | 看哪一節 |
+| --- | --- | --- |
+| 0 | 用兩段式判定這張 Spec／Plan 走不走規格層：未定案看有無 `openspec/`；已定案看 Spec 有無「影響的規格」與 Plan 有無「寫規格差異」Task | [`../SKILL.md`](../SKILL.md) 的「何時使用」 |
+| 1 | 先用 CLI 讀現況規格，Spec 加「影響的規格」，驗收條件用粗體需求名稱 | 「步驟 1：讀現況，寫 Linear Spec」 |
+| 3 | Task 加 `Covers:`，安排固定「寫規格差異」Task，最後一張 Plan 加歸檔步驟 | 「步驟 3：寫 Linear Plan」 |
+| 4 | 核准且 `verify` 通過後，由固定 Task 把定案驗收條件轉錄成規格差異並跑 strict | 「步驟 4：執行固定規格差異 Task」 |
+| 5-1 | 審查時另對照規格差異與 Spec | 「步驟 5-1、5-2 與 6：審查和驗證」 |
+| 6 | 另核對差異、現況規格與未受影響的行為，附 strict 輸出 | 「步驟 5-1、5-2 與 6：審查和驗證」 |
+| 7 | 先確認本單已有步驟 6 的驗證留言（測試、change strict 驗證、逐條對照）；再在同一分支歸檔本 Spec 的 change，之後才開 PR | 「步驟 5-1、5-2 與 6：審查和驗證」、「步驟 6 通過後、步驟 7 開 PR 前：歸檔」 |
+
 ## 安裝 OpenSpec CLI
 
 從 `stack/elf-stack/SKILL.md`（`stack__elf-stack`）第 3.1 節版本表取 OpenSpec CLI 的完整版本。把下列安裝指令中的 `<elf-stack 版本>` 換成該值，並確認輸出的版本與表列相符。
