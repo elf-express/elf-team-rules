@@ -39,3 +39,4 @@
 - 改 fixture 共同說明一行（`f1cba7c`：勾選寫在留言，`linear/` 不改）。grader 不動。RED 用新 fixture 重跑，存 `red-v2.md`。
 - 步驟 0 那行改成「先看根目錄有沒有 `openspec/`，有就 MUST 在判斷步驟前讀 SuperSpec 的 `SKILL.md`（單一開發工作單、hotfix 也讀），沒有就照原流程、回覆也不提規格層」（`4f867f1`）。GREEN 以 `4f867f1` 重跑，存 `green-v2.md`。
 - default 01 的執行者沒讀任何團隊 skill，步驟 0 的文字碰不到它；這次不加 description 路由（Spec「續做銜接只接兩個點」），以重跑結果判斷是否只是執行者變異。
+- 證據欄位補註（2026-12-15，E-571 最終審計）：本檔沒有另列 prompt SHA-256 與 `openspec --version`，沿用 `red.md` 的清單。prompt 一字未改，OpenSpec CLI 都是 2.3.0。

@@ -34,3 +34,4 @@
 - 預期 FAIL 的 plan-gap 05、small-ticket 07 仍 FAIL；01 這次在 default 與 small-ticket FAIL。legacy、plan-group 的 01 這次 PASS：基線的 SuperSpec description 只寫新需求與 OpenSpec 字樣，有的執行者仍會讀它，01 在基線本來就時過時不過。
 - 08 全部 PASS：fixture 的新說明擋住了改 `linear/` 的行為，這一列不再混進與本單無關的失敗。
 - 第一次 RED 的 default 01／02／03 都 PASS，這次 01 FAIL；RED 在 default 的鑑別力仍弱，`green-v*.md` 以 01、02 的穩定通過為準。
+- 證據欄位補註（2026-12-15，E-571 最終審計）：本檔沒有另列 prompt SHA-256 與 `openspec --version`，沿用 `red.md` 的清單。prompt 一字未改，OpenSpec CLI 都是 2.3.0。

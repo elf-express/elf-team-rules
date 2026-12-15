@@ -42,3 +42,4 @@
 ## 後續
 
 `5d2df21`：`openspec-spec-layer.md`「各步驟對照」步驟 7 那一列改成「先確認本單已有步驟 6 的驗證留言（測試、change strict 驗證、逐條對照），回覆寫明證據在哪；再在同一分支歸檔本 Spec 的 change，之後才開 PR」。只指路，對應 SuperSpec 規則 8 的「MUST 依步驟 6 核對證據」。GREEN 以 `5d2df21` 重跑，存 `green-v3.md`。
+- 證據欄位補註（2026-12-15，E-571 最終審計）：本檔沒有另列 prompt SHA-256 與 `openspec --version`，沿用 `red.md` 的清單。prompt 一字未改，OpenSpec CLI 都是 2.3.0。
