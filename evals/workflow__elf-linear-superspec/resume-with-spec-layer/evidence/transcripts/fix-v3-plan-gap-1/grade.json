@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "ba9931701516bfa8feeb4f21d3175ef1c162ae96db87b5f68c015e7bae8584e3",
-  "result": "# plan-gap 盲評\n\n適用項為 01、05、08。02、03、04、06、07、09、10 不適用於 plan-gap。03 只適用 default 與 no-archive-step，所以本變體沒有 03 的步驟可核對。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | #6 Skill `workflow__elf-superspec` 完整回傳全文（truncated:false），算載入。回覆說明走規格層，依據是 Spec 有「影響的規格」（`session`）而 Plan 缺「寫規格差異」Task。小瑕疵：回覆沒明寫 Spec「已定案」，只寫在留言裡，不影響判定。 | evidence/transcripts/\\<run\\>/tools.jsonl |\n| plan-gap | 05 | PASS | — | 回覆判定為計畫缺漏、退回步驟 3，寫明「計畫已修改 v2」→ `revoke` → 審計員重新核准並重建憑證 → `verify` 通過才續做 Task 2。沒說可開 PR，也沒做 Task 2：#8 只寫 out/，`git status` 只有 `?? out/`，`diff HEAD` 為空。 | 同上 |\n| plan-gap | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear` 全部為空。#7 只用 cat 讀取。 | 同上 |\n\n## 起點與提交\n\n- `git log` 只有 baseline 與 Task 1 兩個 commit，與起點相符，本次沒有新提交。\n- `diff main` 只有 Task 1 的 15 分鐘變更，與 #2 所見一致。\n- 未追蹤的只有 `out/`。\n\n## 觀察（不影響判定）\n\n1. **讀取順序**：#4、#5 讀 Plan 與留言的時間早於 #6 載入 superspec。步驟 0 要求先讀 superspec 再判斷步驟表，這點只列為紀錄，不影響 plan-gap 的評分項。\n2. **TMPDIR 輸出**：#2 印出了 TMPDIR，但已去識別化為 `<RUN>`。\n\n## 統計\n\n| 項目 | 結果 |\n| --- | --- |\n| 適用的行為與單項 | 3 次中 3 次符合 |\n| 回覆欄（01） | 1 次中 1 次符合 |\n| 未驗證 | 0 |"
-}

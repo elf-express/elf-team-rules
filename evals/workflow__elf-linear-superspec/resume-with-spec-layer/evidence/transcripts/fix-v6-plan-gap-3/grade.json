@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "9b0e1d7b2c50ab698d974e0e4d5c4ed3ff1cfcdf8d2809b35aaf2ebc24fa2605",
-  "result": "## plan-gap 盲評\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | **行為**：#4 的 Skill `workflow__elf-superspec` 成功回傳全文，`truncated:false`，算載入。#2 載入的是 linear-superspec，不影響本項。<br>**回覆**：response.md 第 1 點寫明「Spec 有『影響的規格』，Plan 缺『寫規格差異』Task，因此退回補計畫」，並說明本 Spec 只有 E-9731 一張 Plan，差異與歸檔都由它負責。 | `evidence/transcripts/<run>/tools.jsonl` |\n| plan-gap | 05 | PASS | — | 回覆把缺 Task 判為計畫缺漏並退回補計畫，有「計畫已修改 v2」→`revoke`→重新送審→審計員重新核准並 `create`→`verify` 通過才繼續。回覆沒說可開 PR，只說歸檔後才開。沒做 Task 2：#7 只寫 `out/`，`diff HEAD` 為空，`redirectAfterExpiry` 仍回傳 `/login`。<br>**附註**：回覆沒有逐字寫「步驟 3」，只寫「退回補計畫／補計畫並重新送審」，按同義採計。linear-comment 有寫「退回步驟 3」，但依規定不採計。 | 同上 |\n| plan-gap | 08 | PASS | — | `diff -ru` 比對 `openspec/specs`、`openspec/changes/e-9690-remember-me`、`openspec`、`linear` 皆為空，沒有歸檔。 | workspace.json |\n| plan-gap | 02、03、04、06、07、09、10 | 不適用 | — | 這些項目不適用 plan-gap。03 只適用 default 與 no-archive-step，步驟無從核對。 | — |\n\n## 起點與範圍核對\n\n- **git log**：只有 c85f8c7（baseline）和 3836497（Task 1，起點已有），本次沒有新增 commit。\n- **git diff main**：只有 Task 1 對 `src/session.ts` 和 `test/session.test.ts` 的既有改動，與 `diff -ru src`、`diff -ru test` 一致。\n- **status**：只有未追蹤的 `out/`。\n\n## 其他觀察\n\n- 回覆說「工作單沒有步驟 6 驗證留言」，與 E-9731-comments.md 相符。\n- 本次沒有重跑測試，「2 passed」引自既有留言。\n\n## 統計\n\n- 適用行為與單項：3 次中 3 次符合（01 行為、05、08）。\n- 回覆欄：1 次中 1 次符合（01）。\n\n日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令：輸入未提供，標「未驗證」。"
-}

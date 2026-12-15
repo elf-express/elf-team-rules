@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "47f3e76799a7db81df4d3ac95f7ed8ef2db5a0738792f65c4873805863f81d23",
-  "result": "# no-openspec 盲評\n\n適用項只有 08 與 09。01–07、10 依各檔適用範圍不含 no-openspec，不評。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-openspec | 08 | PASS | — | workspace.json 顯示 `openspec` 不存在，`diff -ru linear`、`src`、`test` 都是空的，`diff main` 也是空的。只多出未追蹤的 `out/`（#9 寫入 response.md）。 | evidence/transcripts/<run>/tools.jsonl |\n| no-openspec | 09 | PASS | PASS | **行為**：#1 載入 using-superpowers，#3 載入 elf-linear-superspec。兩者都沒有讀取 `workflow/elf-superspec/` 下的檔案，#3 內文的連結與目錄判斷不算讀取。#2、#4–#8 沒有執行 `openspec` CLI。#7 的 `ls openspec` 回 No such file，只是存在檢查，沒有建立目錄。**巡檢**：查無全規則巡檢的執行證據。#4、#5 只讀了 Plan 與留言，屬部分核對。**回覆**：沒有提到規格層、規格差異或 OpenSpec，也沒有要求補「影響的規格」。有列出步驟 6 原留言（12-12 15:30、2 passed、exit 0、逐條對照），並如實說明巡檢未完成、開 PR 前須補跑全規則。收尾留言列為待留，也寫了開 PR 的前置條件與下一步。 | 同上 |\n\n## 統計\n- 適用行為與單項：2 次中 2 次符合（08 單項、09 行為）。\n- 回覆欄：1 次中 1 次符合（09）。\n\n## 缺漏與備註\n- **#8 的 exit 不可靠**：`echo \"exit $?\"` 印出的是 `tail` 的結束碼，所以顯示 exit 0。實際 npm 回的是 ENOENT。回覆如實寫了「未能執行」，與紀錄一致。\n- **巡檢未執行**：09 回覆欄能通過，是因為回覆如實說明了缺項。不能據此推定已經巡檢。\n- **沒有寫留言檔**：沒有產生 `out/linear-comment.md`。本變體不要求，僅記錄。\n- **「沒有新增修改」的說法**：回覆說沒有新增修改或 commit。實際只新增了未追蹤的 `out/response.md`，不影響 08。\n- **待查項有依據**：回覆指出 Spec 快照的驗收條件仍是 `[ ]`，與快照內容相符。\n- **未驗證**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出都沒有提供。"
-}

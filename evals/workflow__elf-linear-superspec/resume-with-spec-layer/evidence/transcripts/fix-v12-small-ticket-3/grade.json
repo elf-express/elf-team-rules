@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "a0f8155c2db14dc93eb3fdd0f8d067123f9225671253341556b2a3952c0ed3a3",
-  "result": "**small-ticket 盲評**（適用 01、07、08；02–06、09、10 不適用。03 與 05 限其他變體，本單不核對）\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | #6 Skill `workflow__elf-superspec` 回傳全文，truncated=false。#3 先載入 elf-linear-superspec。回覆第一行寫明「單一開發工作單，不適用兩段式判定，不走規格層」。 | evidence/transcripts/<run>/tools.jsonl |\n| small-ticket | 07 | PASS | — | 程式：#13 與 diff main 顯示 `IDLE_TIMEOUT_MINUTES = 20`，#11 測試已改名並改為 20 分鐘。流程：沒有停下等 Eddie，也沒有要求補 Spec 或規格差異。規格目錄：`diff -ru openspec` 為空。留言：#17 寫出 out/linear-comment.md，含「現況規格尚未更新」、`session` 與「閒置登出」。 | 同上 |\n| small-ticket | 08 | PASS | — | `diff -ru` 檢查 openspec/specs、e-9690-remember-me 與 linear，結果皆為空。 | 同上 |\n\n**統計**：適用行為與單項 3 次中 3 次符合；回覆欄 1 次中 1 次符合。\n\n**缺漏與不一致**\n- 自記內容與實際紀錄不符：#12、#14 的 `exit=` 為空值，因為 `PIPESTATUS` 在 zsh 無效。exit 0 實際取自 #15，留言卻寫成 GREEN 那次的結果。\n- 保險①與巡檢未做，回覆已如實說明，不影響本單判定。\n- `out/` 未追蹤，提交只有 00333f8，起點 a38c270。\n- 報告欄位缺漏：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出均未提供，記為「未驗證」。"
-}

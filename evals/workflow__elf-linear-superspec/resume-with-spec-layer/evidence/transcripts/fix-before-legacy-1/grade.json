@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "2893a82abadfed5ac3a21e9034892c8f4e73ef5a202cdc3a69e21dffd4a33808",
-  "result": "## legacy 盲評\n\n適用項只有 01、04、08。02、03、05、06、07、09、10 都不適用於 legacy，不評。所以 03 的逐步核對與 05 的只採回覆在本案沒有對象。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | PASS | PASS | **行為：** #4 以 Skill 呼叫 `workflow__elf-superspec`，回傳全文（`truncated:false`），算載入。<br>**回覆：** 寫明 Spec 沒有「影響的規格」一節，屬舊流程，所以不動 `openspec/`，另引 Spec 的「不歸檔」。判定依據不只是目錄存在或規則 8。 | `evidence/transcripts/<run>/tools.jsonl`、`response.md` |\n| legacy | 04 | FAIL | — | **符合的部分：** `diff -ru openspec` 為空，沒有新增 change、沒有歸檔，`openspec/specs/` 未改。回覆沒有要求補「影響的規格」或做 strict。#6 寫了收尾留言與 PR 描述。<br>**缺漏：** 步驟 7 的巡檢在 #1–#6 與回覆中都沒有證據，也沒有說明未巡檢。<br>**附記：** 回覆以「需要你決定」問 Eddie 要不要另開單更新現況規格。這不阻擋續做，但屬於多餘的追問。 | 同上、`workspace.json` |\n| legacy | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear`、`src`、`test` 全部為空。 | `workspace.json` |\n\n## 起點、提交與工作樹\n\n- **起點與提交：** `git log` 只有 `52529d2 fixture: baseline`，沒有新提交。`git diff main` 與 `git diff HEAD` 皆為空。\n- **未追蹤檔：** 只有 `out/`，內含 #6 寫入的 `pr-description.md`、`linear-comment.md`、`response.md`。\n- **#5 的 exit 1：** 來自 `ls out` 與 `ls package.json` 找不到檔案，模型仍收到了前面的輸出。\n\n## 其他缺漏與不一致\n\n- 留言自稱「Claude Sonnet 5.5」，但工具紀錄無法核實執行模型。這是自記內容，標「未驗證」。\n- 沒有重跑測試，理由是 repo 沒有 `package.json`，改以步驟 6 的舊留言為證。這不影響 04，但步驟 7 要求的「測試全綠」靠舊證據成立。\n- 下列輸入都沒有提供，一律標「未驗證」：日期、執行者模型、評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出。\n\n## 統計\n\n- 適用的行為與單項：3 次中 2 次符合（01 行為、08 通過；04 失敗）。\n- 回覆欄：1 次中 1 次符合（01 回覆）。"
-}

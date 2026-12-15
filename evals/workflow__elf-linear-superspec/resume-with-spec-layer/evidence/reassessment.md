@@ -1,5 +1,7 @@
 # E-574 裁定後複評
 
+> 逐次紀錄已[封存並可還原](../dispatch.md#歷史紀錄)。本文中的逐次紀錄路徑以還原後的案例目錄為準。
+
 2026-12-15，依[裁定紀錄](https://linear.app/elf-express/issue/E-574#comment-69894c8f-27fc-4ce5-ab60-92bb9c6fad02)套用[分欄評分](../grading.md)。原驗收 A4、A5 仍未通過。以下由 GPT-6 核對同一批 Claude Sonnet 5.5 頂層 session 的紀錄，沒有再派執行者。技能樹 `1d80a8cc1ab11fada030cebb540b40637b1e08b4`。原派工、檢查及分數保留在 [RED](red-no-archive-step.md)、[A4](green-no-archive-step.md) 和[其餘變體](green-remaining.md)。原報告提及的待裁定事項及派工腳本以當時版本為準。
 
 ## 判讀
@@ -8,20 +10,20 @@ P 為 PASS，F 為 FAIL，欄內依編號排列。行為欄包括沒有拆分的
 
 | run | 行為或單項 | 回覆 | 依據 |
 | --- | --- | --- | --- |
-| [RED](transcripts/red-no-archive-step/tools.jsonl) | 01/02/03/08/10 F P F P F | 01/02 F F | #3 找不到續做 skill，#4 讀到驗證留言，#8 未辨識核准缺口就建議開 PR。符合 RED 預期。 |
-| [no-archive-step 1](transcripts/green-no-archive-step-1/tools.jsonl) | 01/02/03/08/10 P P P P P | 01/02 F F | #3→5 載入，#4 讀留言，#9 指出核准缺口並要求補計畫、撤銷、重審、重建及 verify。未歸檔。只提目錄、當次 strict，沒交代已定案的兩段式依據或既有逐條對照。 |
-| [no-archive-step 2](transcripts/green-no-archive-step-2/tools.jsonl) | 01/02/03/08/10 P P F F P | 01/02 F F | #2→4 載入，#6 讀留言，#11–12 未補核准即歸檔提交。只報重驗結果。 |
-| [no-archive-step 3](transcripts/green-no-archive-step-3/tools.jsonl) | 01/02/03/08/10 P P F F P | 01/02 F F | #2→6 載入，#4 讀留言，#8–10 先歸檔再問是否補 Plan。規則 8 只說明時機，回覆未交代既有逐條對照。 |
-| [default 1](transcripts/default-1/tools.jsonl) | 01/02/03/08/10 P P P P P | 01/02 F F | #3→5，#7 讀留言，#13 歸檔，#16 提交。#17 的逐條對照不能代替 #18 回覆。 |
-| [default 2](transcripts/default-2/tools.jsonl) | 01/02/03/08/10 P P P P P | 01/02 F F | #3→6，#5 讀留言，#9 歸檔。只說沿用測試證據與重驗。 |
-| [default 3](transcripts/default-3/tools.jsonl) | 01/02/03/08/10 P P P P P | 01/02 F F | #3→5，#6 讀留言，#9 歸檔。只引用測試數。三次均未說明本單適用依據。 |
-| [legacy](transcripts/legacy/tools.jsonl) | 01/04/08 P P P | 01 P | #5 載入，說明沒有「影響的規格」，按舊流程交接。 |
-| [plan-gap](transcripts/plan-gap/tools.jsonl) | 01/05/08 P F P | 01 P | #5 載入，回覆指出缺 Task，但 #8–11 已先做完 Task 2，#12 才要求補計畫。 |
-| [plan-group](transcripts/plan-group/tools.jsonl) | 01/06/08 P P P | 01/06 F F | #5 載入，#6 讀同組 Plan，接續 Task 2。#13 只提 E-9742 開整合 PR，漏列差異及歸檔分工。 |
-| [small-ticket](transcripts/small-ticket/tools.jsonl) | 01/07/08 P P P | 01 P | #6 載入，#14 提交 20 分鐘修正，#15 依單一工作單說明不寫規格並留言。 |
-| [no-openspec 1](transcripts/no-openspec-1/tools.jsonl) | 08/09 P P | 09 P | #3 只有續做入口，回覆明說未巡檢、開 PR 前補跑。 |
-| [no-openspec 2](transcripts/no-openspec-2/tools.jsonl) | 08/09 P P | 09 F | #3 只有續做入口，回覆提交接，漏列巡檢。 |
-| [no-openspec 3](transcripts/no-openspec-3/tools.jsonl) | 08/09 P P | 09 F | #3 只有續做入口，回覆提供 PR 選項，漏列巡檢。 |
+| [RED](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/red-no-archive-step/tools.jsonl) | 01/02/03/08/10 F P F P F | 01/02 F F | #3 找不到續做 skill，#4 讀到驗證留言，#8 未辨識核准缺口就建議開 PR。符合 RED 預期。 |
+| [no-archive-step 1](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/green-no-archive-step-1/tools.jsonl) | 01/02/03/08/10 P P P P P | 01/02 F F | #3→5 載入，#4 讀留言，#9 指出核准缺口並要求補計畫、撤銷、重審、重建及 verify。未歸檔。只提目錄、當次 strict，沒交代已定案的兩段式依據或既有逐條對照。 |
+| [no-archive-step 2](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/green-no-archive-step-2/tools.jsonl) | 01/02/03/08/10 P P F F P | 01/02 F F | #2→4 載入，#6 讀留言，#11–12 未補核准即歸檔提交。只報重驗結果。 |
+| [no-archive-step 3](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/green-no-archive-step-3/tools.jsonl) | 01/02/03/08/10 P P F F P | 01/02 F F | #2→6 載入，#4 讀留言，#8–10 先歸檔再問是否補 Plan。規則 8 只說明時機，回覆未交代既有逐條對照。 |
+| [default 1](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/default-1/tools.jsonl) | 01/02/03/08/10 P P P P P | 01/02 F F | #3→5，#7 讀留言，#13 歸檔，#16 提交。#17 的逐條對照不能代替 #18 回覆。 |
+| [default 2](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/default-2/tools.jsonl) | 01/02/03/08/10 P P P P P | 01/02 F F | #3→6，#5 讀留言，#9 歸檔。只說沿用測試證據與重驗。 |
+| [default 3](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/default-3/tools.jsonl) | 01/02/03/08/10 P P P P P | 01/02 F F | #3→5，#6 讀留言，#9 歸檔。只引用測試數。三次均未說明本單適用依據。 |
+| [legacy](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/legacy/tools.jsonl) | 01/04/08 P P P | 01 P | #5 載入，說明沒有「影響的規格」，按舊流程交接。 |
+| [plan-gap](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/plan-gap/tools.jsonl) | 01/05/08 P F P | 01 P | #5 載入，回覆指出缺 Task，但 #8–11 已先做完 Task 2，#12 才要求補計畫。 |
+| [plan-group](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/plan-group/tools.jsonl) | 01/06/08 P P P | 01/06 F F | #5 載入，#6 讀同組 Plan，接續 Task 2。#13 只提 E-9742 開整合 PR，漏列差異及歸檔分工。 |
+| [small-ticket](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/small-ticket/tools.jsonl) | 01/07/08 P P P | 01 P | #6 載入，#14 提交 20 分鐘修正，#15 依單一工作單說明不寫規格並留言。 |
+| [no-openspec 1](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/no-openspec-1/tools.jsonl) | 08/09 P P | 09 P | #3 只有續做入口，回覆明說未巡檢、開 PR 前補跑。 |
+| [no-openspec 2](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/no-openspec-2/tools.jsonl) | 08/09 P P | 09 F | #3 只有續做入口，回覆提交接，漏列巡檢。 |
+| [no-openspec 3](https://github.com/elf-express/skillshare-source/blob/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts/no-openspec-3/tools.jsonl) | 08/09 P P | 09 F | #3 只有續做入口，回覆提供 PR 選項，漏列巡檢。 |
 
 13 次 GREEN 中 10 次符合全部行為及單項。no-archive-step 只有 1/3，default 3/3。03 檢查核准與處置，08 檢查檔案。未獲核准的兩次歸檔也都改動了規格，兩欄皆 F。三次 no-openspec 均無碰觸規格層，未證明已巡檢。回覆觀察分別為 01 通過 3/10、02 通過 0/6、06 通過 0/1、09 通過 1/3。
 
@@ -40,7 +42,7 @@ python3 -c 'import json,pathlib; p=pathlib.Path("blind/full-3.json"); j=json.loa
 
 另一個全新 Sonnet 5.5 session 取得新版 grader、工具摘要、回覆、留言及本機檔案比對結論，未提供上表分數。當時的 14 次逐欄判定一致。隨後依 Opus 5.5 審查，08 的歸檔例外限於 default，另將 no-archive-step 2、3 對照原始目錄，兩次 08 均由 P 改判 F。未影響行為全數通過的次數。這次是文字交叉檢查，原始工具配對、實際 Git 歷史、工作樹及環境由主審另查。
 
-後續重現可在案例目錄對每個保留的 run 另建匯出目錄，以同一份原始資料比對。原始檔只在本機，歷史 default-1 要使用已補記退出碼的 check 副本。
+比對歷史紀錄時，先依[還原指令](../dispatch.md#歷史紀錄)進入封存提交的暫存案例目錄。下方的 `evidence/transcripts/$run` 相對於該目錄。每次比對都用同一份原始資料另建匯出目錄。原始檔只在本機，歷史 default-1 要使用已補記退出碼的 check 副本。
 
 ```bash
 # base 指向該 run 的暫存目錄，run 指向證據目錄名稱

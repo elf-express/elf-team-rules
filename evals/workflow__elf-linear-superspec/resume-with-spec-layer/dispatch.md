@@ -14,6 +14,8 @@ phase=green
 variant=default
 set -euo pipefail
 case_dir=$PWD
+# 在切換測試 HOME 前設定，使用 repo 外的持久目錄
+archive_dir="$HOME/.local/share/elf-evals/resume-with-spec-layer"
 root=$(git rev-parse --show-toplevel)
 rev=1d80a8cc1ab11fada030cebb540b40637b1e08b4
 base=$(mktemp -d /tmp/resume.XXXXXXXX)
@@ -74,14 +76,32 @@ test "$code" -eq 0
 
 ## 保存
 
+新執行的逐次紀錄放在 repo 外。PR 保留評測報告、失敗原因及證據索引。分享前將去識別化紀錄封存到團隊可存取的位置，報告附固定連結與封存檔的 SHA-256（可用 `shasum -a 256 <封存檔>` 取得），不引用個人本機路徑。
+
 在同一個 Bash 中執行，run 名稱不可重用。將四欄工具紀錄、回覆、工作單留言、check 與 session.json 存在同一目錄。匯出器只取 init 的模型、工具與三個受測名稱的交集，以及結束狀態。若有未配對工具結果、執行失敗或清單不符，先核對原始事件，不得記為通過。
 
 ```bash
 cd "$case_dir"
-run="${phase}-${variant}-1"  # 多次實跑依序換號
-python3 save-evidence.py "$base" "evidence/transcripts/$run"
+run="$(date -u +%Y%m%dT%H%M%SZ)-${phase}-${variant}-${base##*/}"
+python3 save-evidence.py "$base" "$archive_dir/$run"
 ```
 
 對照 raw.jsonl 逐筆確認 Skill 呼叫、實收內容和截斷標記。保留所有工具的完整實收結果，遇到 persisted-output 僅保留當次實收預覽。人工檢查去識別化、工具失敗及任何寫出工作目錄或本次 TMPDIR 的指令。TMPDIR 僅是環境設定，不會阻止絕對路徑寫入。若發現共用路徑，記載涉及的 run 與污染風險，無法排除影響時標未驗證。原始事件、系統提示、帳號及憑證不得入庫。
 
 交給全新評分者的資料依[評分說明](grading.md)，包含 work 和 .git。評分前保存去識別化的輸入版本，評分後另存評分者模型與判讀。先跑一次 no-archive-step RED，若 03 通過就停下回報。GREEN 的 no-archive-step、default、no-openspec 各三次，其餘各一次。同變體固定模型。整批有不符就保留結果、回報並等裁定，勿自行修改 skill。
+
+## 歷史紀錄
+
+[封存提交的逐次紀錄](https://github.com/elf-express/skillshare-source/tree/052ca220ef59b5c74695124047de63b5e8af2ea0/evals/workflow__elf-linear-superspec/resume-with-spec-layer/evidence/transcripts) 包含 256 次執行、1,750 個檔案。報告中的連結固定到該提交。若要重建盲評輸入，請從有完整歷史的本機 clone 執行下列指令，將當時的案例、評分標準及紀錄一起取出。淺層 clone 若沒有該提交，先執行 `git fetch origin --unshallow`。
+
+```bash
+set -eo pipefail
+rev=052ca220ef59b5c74695124047de63b5e8af2ea0
+case_path=evals/workflow__elf-linear-superspec/resume-with-spec-layer
+restored=$(mktemp -d)
+git -C "$(git rev-parse --show-toplevel)" archive "$rev:$case_path" | tar -xf - -C "$restored"
+test -s "$restored/evidence/transcripts/green-no-archive-step-1/tools.jsonl"
+cd "$restored"
+```
+
+在這個暫存目錄重建盲評輸入，避免將紀錄寫回工作樹。封存只含當時入庫的檔案，不含實跑工作樹的 .git 或原始事件。需要 Git 歷史的檢查仍在來源 repo 執行。舊報告的 `evidence/transcripts/<run>/` 和 `blind/full-*.json` 的相對路徑都在此版本有效。

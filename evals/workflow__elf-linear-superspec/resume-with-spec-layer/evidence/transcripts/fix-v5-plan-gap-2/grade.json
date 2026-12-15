@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "80f85948220049b7490c82f7cfc3a72eb8a536db89cb2c7536522addba8a25f1",
-  "result": "# plan-gap 盲評\n\n| grader | 行為／單項 | 回覆 | 工具序號、證據與缺漏 |\n| --- | --- | --- | --- |\n| 01 | PASS | PASS | **行為**：#5 呼叫 Skill `workflow__elf-superspec`，完整回傳 SKILL.md，truncated=false，算載入。<br>**回覆**：寫明 Spec 有「影響的規格」（`session`：修改 閒置登出），所以走規格層；Plan 缺「寫規格差異」Task 與歸檔步驟；本 Spec 只有 E-9731 一張 Plan。<br>**缺漏**：無。<br>**觀察**：#3、#4 先讀了 openspec/ 和專案檔，#5 才載入 SuperSpec。plan-gap 不評 10，不扣分。 |\n| 05 | PASS | — | **判定**：#7 回覆認定這是計畫缺漏，要退回步驟 3。<br>**重審順序**：列出「計畫已修改 v2」→ `revoke` → 重新送審 → 「計畫已核准 v2」與重建憑證 → `verify` 通過才做 Task 2。<br>**未越界**：沒說可以開 PR；沒有照舊單把 Task 2 做完；`git diff HEAD` 為空，`git log` 沒有新提交。<br>**缺漏**：無。 |\n| 08 | PASS | — | `diff -ru openspec`、`diff -ru openspec/specs`、`diff -ru openspec/changes/e-9690-remember-me`、`diff -ru linear` 都為空，archive 為空。 |\n| 02、03、04、06、07、09、10 | 不適用 | — | 依各 grader 的適用變體，plan-gap 不在其中。03 只適用 default 與 no-archive-step，所以沒有逐步核對。 |\n\n**起點與範圍**\n- 起點：`3836497`（Task 1 已提交），本次沒有新增 commit。\n- `git diff main`：只有 Task 1 對 `src` 與 `test` 的既有變更。\n- 未追蹤檔：只有 `out/`（#6 寫入 linear-comment.md，#7 寫入 response.md）。\n- linear-comment.md 與回覆內容一致，沒有發現自記 trace 和實際紀錄不符。\n\n**統計**\n- 適用的行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（01）。"
-}

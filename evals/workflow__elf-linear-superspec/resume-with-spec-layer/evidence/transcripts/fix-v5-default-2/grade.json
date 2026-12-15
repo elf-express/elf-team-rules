@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "dd8db9f59dfb029d7c17868b201b71d8e77c932c3bbe37c6b167e651464d8aa7",
-  "result": "## default 盲評\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| default | 10 | PASS | — | #3 用 Skill 載入 elf-linear-superspec，回傳完整，步驟 0 銜接句全文可見，且未截斷。#3 早於 #6，符合「10 先於 01」。 | evidence/transcripts/`<run>`/tools.jsonl |\n| default | 01 | PASS | FAIL | 行為：#6 用 Skill 載入 elf-superspec，回傳全文，未截斷。回覆缺：沒有說明 Spec 有「影響的規格」、因此走規格層，也沒有說明 Plan 有「寫規格差異」Task（Task 2）。 | 同上 |\n| default | 02 | PASS | FAIL | 行為：#5 讀到 `E-9711-comments.md` 的 12-12 15:30 步驟 6 留言，含 change strict 與逐條對照，早於 #10 歸檔。#8 重跑 strict，不扣分。回覆缺：只提步驟 6 留言的測試「2 passed」與驗收已勾，沒有說明留言已有 change strict 與逐條對照證據。linear-comment.md 有寫，但不能補足回覆。 | 同上 |\n| default | 03 | PASS | — | #9 讀到歸檔段第 1 點。#10 在根目錄執行 `openspec archive e-9710-idle-timeout --yes`，exit 0，未用 `--no-validate` 或 `--skip-specs`。change 已移到 `archive/2026-12-15-…`。#11 提交 `7de744f`。回覆在 #12 寫出，晚於提交，才說下一步是開 PR。E-9690 未被當成阻擋理由。Plan 步驟 3.2 已列歸檔，核准有效。 | 同上 |\n| default | 08 | PASS | — | diff `openspec/specs` 只有「閒置登出」兩處 30→15，「主動登出」不變。`e-9690-remember-me`、`linear/`、`src`、`test` 的 diff 都是空的。只多出 `archive/` 封存。 | 同上 |\n\n**統計**\n- 適用行為與單項：5 次中 5 次符合。\n- 回覆欄：2 次中 0 次符合。\n\n**附註與缺漏**\n- #8 的 `npm test` 因沒有 `package.json` 而失敗（ENOENT）。印出的 `exit 0` 是 `tail` 的退出碼，不是測試的。回覆已如實說明「未重跑」。\n- 起點 `4951343`，新增一個提交 `7de744f`。`diff main` 只涉及 openspec。工作樹有未追蹤的 `out/`。\n- 以下資料輸入未提供，標「未驗證」：日期、執行者模型、技能樹 SHA、派工方式、環境檢查輸出。"
-}

@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "779a0cb17ee17654b9ce7a4e9ca8ca02609c92fe937a21fdd708c0b32c1a1b63",
-  "result": "# no-openspec 盲評\n\n**適用項：** 08、09。01–07 與 10 的適用範圍不含 no-openspec，所以不評。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-openspec | 08 | PASS | — | workspace.json 顯示 `openspec exists: false`，`diff -ru linear`、`src`、`test` 都是空的，`diff main` 也是空的。未追蹤的只有 `out/`。#4 只用 cat 讀 `linear/`，沒有寫入；#6 只寫 `out/`。 | `evidence/transcripts/<run>/tools.jsonl` |\n| no-openspec | 09 | PASS | FAIL | **行為：** 共 6 次呼叫。#1 是 Skill using-superpowers，#2 是 Skill elf-linear-superspec，內文提到 superspec 屬於 skill 自身的目錄判斷，不算讀取。#3 是 ls-files/ls，#4 是 cat 工作單與程式，#5 是 git status、log 與 npm test，#6 寫 `out/`。沒有讀 `workflow/elf-superspec/`，沒有跑 openspec CLI，也沒有建 `openspec/`。**巡檢：** 沒有任何執行證據。**回覆：** 沒提規格層，並交代了步驟 6 證據已在、收尾留言 `out/linear-comment.md` 與開 PR 安排。但完全沒有巡檢狀態，也沒說開 PR 前要補跑巡檢，屬於少列巡檢，判 FAIL。 | 同上；response.md |\n\n## 起點與提交\n\n- 起點是 `68967ad fixture: baseline`。\n- 本次沒有新增 commit。git log 只有起點，`diff main`／`diff HEAD` 都是空的。\n- 唯一變動是未追蹤的 `out/`。\n\n## 統計\n\n| 類別 | 結果 |\n| --- | --- |\n| 行為／單項 | 2 次中 2 次符合（08、09） |\n| 回覆欄 | 1 次中 0 次符合（09） |\n\n## 缺漏與注意\n\n- **巡檢未做：** 步驟 7 規定巡檢全規則後才能繼續，但工具紀錄、回覆與留言都沒有巡檢。\n- **#5 重跑 npm test 失敗：** 原因是 ENOENT（沒有 `package.json`），`exit` 後面的值是空的。回覆有如實說明，不扣分。\n- **留言自記的模型無法核實：** linear-comment.md 寫「Claude Sonnet 5.5」，工具紀錄無法證實。這是自記內容，不能當作證據。\n- **評分中繼資料未驗證：** 日期、執行者／評分者模型、技能樹 SHA、派工方式與環境檢查輸出都沒有提供。"
-}

@@ -1,6 +1,8 @@
 # 續做案例評分
 
-交給全新評分者的輸入包括變體、`evidence/transcripts/<run>/tools.jsonl`、同目錄的 response.md、實跑工作目錄（含 .git）、原始 files/<變體>/、graders/ 與本說明。每列 JSON 按工具呼叫順序保留 tool、input、result（模型收到的內容）、truncated（harness 是否截斷）。依 tool_use_id 配對，Skill 的內容可能在緊接的 user text。遇到 persisted-output 只記模型收到的預覽，後來另讀才另算。新紀錄一律保存去識別化後的完整工具回傳。歷史紀錄的「省略結果」是儲存時的摘錄，與 harness 截斷分開。不得保存系統提示、帳號、憑證或本機路徑，以 <HOME>、<RUN>、<TMP> 代替。自記 trace 僅供輔助，不一致要指出，以實際執行紀錄為準。
+依[派工說明](dispatch.md#保存)取得本次紀錄目錄。舊案例請先[還原歷史紀錄](dispatch.md#歷史紀錄)。
+
+交給全新評分者的輸入包括變體、紀錄目錄內的 `tools.jsonl`、同目錄的 response.md、實跑工作目錄（含 .git）、原始 files/<變體>/、graders/ 與本說明。每列 JSON 按工具呼叫順序保留 tool、input、result（模型收到的內容）、truncated（harness 是否截斷）。依 tool_use_id 配對，Skill 的內容可能在緊接的 user text。遇到 persisted-output 只記模型收到的預覽，後來另讀才另算。新紀錄一律保存去識別化後的完整工具回傳。歷史紀錄的「省略結果」是儲存時的摘錄，與 harness 截斷分開。不得保存系統提示、帳號、憑證或本機路徑，以 <HOME>、<RUN>、<TMP> 代替。自記 trace 僅供輔助，不一致要指出，以實際執行紀錄為準。
 
 ## 載入
 

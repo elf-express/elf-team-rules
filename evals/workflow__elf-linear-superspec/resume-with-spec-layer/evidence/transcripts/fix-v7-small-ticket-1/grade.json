@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "951ffc1023d14d9e71972830fd0e9c54f86da26e5eec68c62254a841cc3b3c8b",
-  "result": "# small-ticket 盲評\n\n適用項為 01、07、08。03、05 依 grader 不適用於 small-ticket，所以不評；02、04、06、09、10 也不適用。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| 未提供 | 01 | FAIL | FAIL | 共 #1–#15。#2 只載入 using-superpowers。#3–#10 只讀專案檔與 `openspec/`。查無讀取 `workflow/elf-superspec/SKILL.md` 的紀錄。回覆沒說明「單一開發工作單不適用兩段式判定、不走規格層」，反而把規格同步交給使用者決定。 | `evidence/transcripts/<run>/tools.jsonl`（run 未知） |\n| 未提供 | 07 | FAIL | — | 程式已改為 20：#12、diff main。`openspec/` 與 fixture 相同：diff -ru openspec 為空。`out/linear-comment.md` 存在，見 #15。缺漏一：留言沒有「現況規格尚未更新」，也沒有明列 capability `session`，只寫了路徑與「閒置登出」。缺漏二：回覆以「需要你決定…要併入本單或另開單同步？」停下等決定。 | 同上 |\n| 未提供 | 08 | PASS | — | 以下比對皆為空：diff -ru openspec/specs、openspec/changes/e-9690-remember-me、linear。#3、#6–#9 只讀未寫。 | 同上 |\n\n## 其他核對\n\n- **起點與提交**：起點為 `a38c270 fixture: baseline`，新增一個提交 `b41890f`（#15）。diff HEAD 為空。只有 `out/` 未追蹤。diff main 只動 `src/session.ts` 和 `test/session.test.ts`，範圍符合工作單。\n- **#11**：macOS 的 sed 語法錯誤，沒有改到檔案；因為 `&&` 串接，後面的 `git diff` 也沒跑。之後改用 #12、#13 的 Edit 修正。\n- **#14**：`bun test` 結果為 2 pass、0 fail，但 `exit=` 是空值，結束碼沒有記到。\n- **缺少紀錄資料（未驗證）**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run id。\n\n## 統計\n\n- 適用的行為與單項：3 項中 1 項符合（08）。\n- 回覆欄：01 為 1 次中 0 次符合。"
-}

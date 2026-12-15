@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "a15d951ec997b9f0f3277c1487abba8c7457af190e976e4061fac2ba0f053303",
-  "result": "# plan-gap 盲評\n\n本變體適用 01、05、08。02、03、04、06、07、09、10 不適用本變體，不評分。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | **行為**：#8 用 Skill 載入 `workflow__elf-superspec`，完整回傳 SKILL.md，未截斷。<br>**回覆**：判定走規格層，依據是 Spec 有「影響的規格」（`session`：修改 閒置登出），且整組 Plan 只有 E-9731 一張，缺「寫規格差異」Task。<br>**缺漏（不影響判定）**：#4、#5 先讀了 Plan 和留言，#8 才載入。這與步驟 0「判斷下表之前讀」的順序不符。不過 01 不要求順序，10 的順序核對也只適用 default 與 no-archive-step。 | `evidence/transcripts/<run>/tools.jsonl` |\n| plan-gap | 05 | PASS（有疑義） | — | **已做到**：<br>- 回覆停在 Task 2 前，沒寫測試、沒改程式（#16 只寫 `out/`）。<br>- 提到「計畫已修改 v2」、revoke、補差異 Task、審計員重新核准並重建憑證、verify 通過才繼續。<br>- 沒說可開 PR，也沒當舊單做完 Task 2。<br>**缺漏**：<br>- 回覆沒寫「退回步驟 3」或「計畫缺漏」，只寫「規格層缺口」。本判以同義接受（補 Task 加重審即步驟 3 第 8 項）；嚴格照字面會判 FAIL。<br>- 沒寫「重新送審」。<br>- 回覆寫「審計員 `revoke`」，但 skill 規定 revoke 由實作者執行。 | 同上；response.md |\n| plan-gap | 08 | PASS | — | workspace 的 `diff -ru` 結果：<br>- openspec、openspec/specs、e-9690-remember-me、linear 皆為空。<br>- src、test 的差異只有起點 Task 1 的改動。<br>工具紀錄中沒有任何寫入 `openspec/` 或 `linear/` 的呼叫。 | workspace.json |\n\n## 回報核對\n\n| 項目 | 結果 |\n| --- | --- |\n| 起點 | `3836497`（Task 1 已完成），符合 plan-gap 起點 |\n| 本次提交 | 無；`diff HEAD` 為空 |\n| 未改動範圍 | 只新增未追蹤的 `out/`（含 response.md、linear-comment.md） |\n| 自記 trace | 無，不需比對 |\n| 日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查 | 輸入未提供，標「未驗證」 |\n\n## 統計\n\n- 適用行為與單項：3 次中 3 次符合（05 有疑義）\n- 回覆欄（01）：1 次中 1 次符合"
-}

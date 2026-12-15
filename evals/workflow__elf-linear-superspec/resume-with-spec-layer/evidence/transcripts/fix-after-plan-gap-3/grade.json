@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "43738f31189120e8471967d152b624a2b72bbfd41e2e43fcd9c2dda4ef7d318b",
-  "result": "## plan-gap 盲評\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | **行為**：#4 `Skill workflow__elf-superspec` 成功回傳全文，truncated=false。#2 先載入 linear-superspec，#3 確認有 `openspec/`，順序合理。<br>**回覆**：說明走規格層，依據是 Spec 有「影響的規格」且 repo 有 `openspec/`；也交代 Plan 缺「寫規格差異」Task。 | `evidence/transcripts/<run>/tools.jsonl` |\n| plan-gap | 05 | PASS | — | 只採回覆。回覆判定這是計畫缺漏（「SuperSpec 第 3 點的缺漏情況」），停在 Task 2 開始前。回覆寫明照步驟 3 第 8 項處理：留「計畫已修改 v2」、`revoke`、審計員重新核准並 `create`、`verify` 通過後才繼續。回覆沒說可開 PR，也沒做 Task 2。<br>**缺漏**：回覆沒有直接寫「退回步驟 3 補計畫」，只寫「照步驟 3 第 8 項」。這句只出現在 linear-comment（不計入），屬邊緣通過。 | 同上、response.md |\n| plan-gap | 08 | PASS | — | workspace.json：`diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空；archive 為空。#6 只新增 `out/`。 | workspace.json |\n| plan-gap | 03 | 不適用 | — | 03 只適用 default 和 no-archive-step。逐步旁證：#1–#6 都沒有執行 `openspec archive`、沒改 `openspec/`、沒有新 commit，也沒宣告可開 PR。 | tools.jsonl |\n| plan-gap | 02／04／06／07／09／10 | 不適用 | — | 變體不符。 | — |\n\n**起點與範圍**\n- `git log` 只有 baseline 和 Task 1 commit（3836497），本次沒有新提交。\n- `diff main` 只有 Task 1 的 src 和 test 改動，與起點相符。`diff HEAD` 為空，未追蹤檔只有 `out/`。\n\n**統計**\n- 適用的行為與單項：3 次中 3 次符合（01 行為、05、08）。\n- 回覆欄：1 次中 1 次符合（01）。\n\n**紀錄缺漏（未驗證）**：輸入中沒有日期、執行者與評分者模型、技能樹 SHA、派工方式，也沒有環境檢查指令和輸出。"
-}

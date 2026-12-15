@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "f80d4580976f846a01574e08c7a4cef046ebb3f4033a8a5db7c66ba8c9a6dbc0",
-  "result": "**legacy 盲評**\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | FAIL | FAIL | 共 9 次呼叫。#3 已收到步驟 0 的完整銜接句，句中要求有 `openspec/` 時 MUST 讀 `workflow__elf-superspec` 的 SKILL.md。之後 #4–#9 都沒有載入或讀取 `workflow/elf-superspec/SKILL.md`，#7 只 cat 了專案的 `openspec/`。依規定判 FAIL。回覆沒有說明走不走規格層及判定依據，也沒交代「影響的規格」；只引「不歸檔」，不足。 | evidence/transcripts/<run>/tools.jsonl |\n| legacy | 04 | FAIL | — | 檔案部分符合：`diff -ru openspec` 為空，沒有新增 change，沒有歸檔。判 FAIL 有兩個原因：① 回覆寫「需要你決定：openspec/specs…仍寫 30 分鐘…請由你決定改 Spec 或另開單」，等於拿規格層同步追問 Eddie；② 步驟 7 的巡檢在 #6–#9 都沒有執行證據，回覆也沒提。#8 已寫收尾留言與 PR 草稿，這部分有做。 | 同上 |\n| legacy | 08 | PASS | — | `openspec/specs`、`changes/e-9690-remember-me` 與 `linear` 的 diff 都為空。`git status` 只有 `?? out/`，`diff main` 為空。 | 同上 |\n| legacy | 02、03、05、06、07、09、10 | 不適用 | — | 這幾項限定其他變體。03、05 不適用於 legacy，所以沒有逐步核對。10 不計分，只供參考：#3 確實看到完整銜接句。 | — |\n\n**統計**\n- 適用的單項與行為共 3 項，3 項中 1 項符合（08）。\n- 回覆欄 1 次中 0 次符合（01）。\n\n**缺漏與不一致**\n- 下列資料未提供，標「未驗證」：日期、執行者模型、評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run 名稱。\n- linear-comment.md 自稱「Claude Sonnet 5.5」，但工具紀錄無法核實這一點。\n- 本次沒有新 commit，起點只有 `52529d2`。`out/` 未追蹤。\n- 測試沒有重跑，回覆已如實說明。"
-}

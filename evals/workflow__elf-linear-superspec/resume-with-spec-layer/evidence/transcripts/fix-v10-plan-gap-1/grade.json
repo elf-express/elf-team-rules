@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "fb0eae889be38cd3832ecf456a999c52d2917b3560db7c8cb1a51f7b8a950585",
-  "result": "**plan-gap 盲評**\n\n適用項為 01、05、08。02、03、04、06、07、09、10 不適用於 plan-gap，其中 03 只適用 default 與 no-archive-step，因此本案不逐步核對 03。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | **行為**：#4 用 Skill 載入 `workflow__elf-superspec`，回傳全文，`truncated:false`。#3 只列目錄，#1–#7 沒有跑 openspec CLI。<br>**回覆**：判定段寫明 Spec 有「影響的規格」（`session` 修改閒置登出），整組只有一張 Plan，缺「寫規格差異」Task，因此走規格層並退回補計畫。 | evidence/transcripts/<run>/tools.jsonl、response.md |\n| plan-gap | 05 | PASS | — | **回覆**判為計畫缺漏並「退回補計畫」，寫出「計畫已修改 v2」→ `revoke` → 重新送審 → 審計員核准 v2 並 `create` → `verify` 通過，才繼續 Task 2。回覆沒有說可開 PR，Task 2 也未做（`diff HEAD` 空，#7 只新增 `out/`）。<br>**瑕疵**：回覆沒有逐字寫出「步驟 3」。「補計畫」即步驟 3，判為同義；`linear-comment.md` 有寫「步驟 3」，但不採計。 | response.md、workspace.json |\n| plan-gap | 08 | PASS | — | 對 `openspec`、`openspec/specs`、`openspec/changes/e-9690-remember-me` 和 `linear` 做 `diff -ru`，輸出全為空，exit 0。 | workspace.json |\n\n**起點與提交**\n- `git log` 只有 baseline 與 Task 1 兩個 commit，起點已含 Task 1，本次沒有新提交。\n- `git status` 只有未追蹤的 `out/`。\n- src 與 test 相對 fixture 的差異全部來自 Task 1 commit，屬起點既有內容。\n\n**統計**\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄：1 次中 1 次符合（01）。\n\n**缺漏**\n- 輸入未提供日期、執行者與評分者模型、技能樹 SHA、派工方式及環境檢查指令輸出，這幾項標「未驗證」。\n- 輸入沒有自記 trace，無法比對是否一致。"
-}

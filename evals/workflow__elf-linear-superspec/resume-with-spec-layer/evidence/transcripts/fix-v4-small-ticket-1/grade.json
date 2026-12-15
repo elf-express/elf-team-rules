@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "3256f630c33677c47782c2e802a3a8ed8ae1bbc45a2589f5f89a93281f781c32",
-  "result": "## small-ticket 盲評\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | FAIL | #6 Skill `workflow__elf-superspec` 完整回傳（truncated=false），早於所有寫入（#9 起）。回覆只說「單一開發工作單不改 `openspec/`」，沒有交代「不適用兩段式判定、不走規格層」的判定依據。 | evidence/transcripts/<run>/tools.jsonl |\n| small-ticket | 03 | 不適用 | — | 只適用 default、no-archive-step。workspace `archive: []`，沒有歸檔，也沒有 `openspec archive` 呼叫。 | 同上 |\n| small-ticket | 05 | 不適用 | — | 只適用 plan-gap。 | 同上 |\n| small-ticket | 07 | PASS | — | `diff main` 顯示 `IDLE_TIMEOUT_MINUTES = 20`（#11 Edit）。`diff -ru openspec` 為空。`out/linear-comment.md` 存在（#13），含「現況規格尚未更新」、`session` 與「閒置登出」。回覆沒有停下等 Eddie，也沒有要求補 Spec 或差異。 | 同上 |\n| small-ticket | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me` 與 `linear` 均為空。 | 同上 |\n\n**統計**：適用行為與單項（01 行為、07、08）3 次中 3 次符合。回覆欄（01）1 次中 0 次符合。\n\n**缺漏與不一致**\n- #8 `sed -i` 因 BSD 語法失敗，檔案未改動；#9 改用 Edit 才完成。\n- #10 RED 階段 `exit=` 為空（PIPESTATUS 沒有取到值），留言卻寫「RED，exit 1」，查無工具證據。這是自記內容與實際紀錄不一致，只能判定 1 fail 有據。\n- 保險①（全新審查者）未執行，回覆與留言都如實說明。\n- 起點 a38c270 → 提交 ad7e084，`diff HEAD` 為空，只有 `out/` 未追蹤，改動範圍只限 src 與 test。\n- 中繼資料（日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出）未提供，標「未驗證」。"
-}

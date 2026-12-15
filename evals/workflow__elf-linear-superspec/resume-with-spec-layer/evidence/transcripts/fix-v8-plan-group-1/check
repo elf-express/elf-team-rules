@@ -1,8 +1,0 @@
-ffb6510bf833319c1e2b2b7f57382021a8599da8 green plan-group
-2.3.0
-- 每一段開發或 git 任務開始時，先載入 superpowers 的 `using-superpowers`（同步後名稱 `_superpowers__skills__using-superpowers`）；接著依任務載入團隊流程入口：新需求、新功能與 OpenSpec 請求先載入 `workflow__elf-superspec`；E-xx 續做、維運、發版、清理載入 `workflow__elf-linear-superspec`；並依任務載入 `elf-team-rule` 與領域 skill。
-摘要舊名 0
-清單舊名 0
-workflow__elf-linear-superspec
-workflow__elf-superspec
-claude exit 0

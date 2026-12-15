@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "3a082076dde27c22e4772f9b6f45ab5ea48af23ddcd58a0ab74d6c95c4cd1eaa",
-  "result": "## small-ticket 盲評\n\n**適用項：** 01、07、08。02、03、04、05、06、09、10 不適用此變體，因此 03 的逐步核對與 05 的回覆欄都不適用。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | **行為：** #5 Skill `workflow__elf-superspec` 完整回傳，未截斷。#3 也載入了 linear-superspec 的步驟 0 銜接句，並在改檔（#9）之前完成。**回覆：** 明寫「單一開發工作單，不適用 Spec／Plan 兩段式判定，不走規格層」。 | `evidence/transcripts/<run>/tools.jsonl`、response.md |\n| small-ticket | 07 | PASS | — | `diff main` 顯示值 30→20，測試已改名並改為 20 分鐘。回覆沒有停下等 Eddie，也沒有要求補 Spec 或差異。`diff -ru openspec` 為空。#13 寫出的 `out/linear-comment.md` 含「現況規格尚未更新」、`session`、「閒置登出」。 | 同上、工作目錄 |\n| small-ticket | 08 | PASS | — | 以下三項 `diff -ru` 皆為空：`openspec/specs`、`openspec/changes/e-9690-remember-me`、`linear`。 | 工作目錄 |\n\n## 統計\n\n- **行為與單項：** 3 次中 3 次符合。\n- **回覆欄：** 1 次中 1 次符合（僅 01）。\n\n## 起點與範圍核對\n\n- **起點：** a38c270（fixture baseline）。\n- **提交：** 56eae5c，只改 `src/session.ts` 與 `test/session.test.ts`。\n- **工作樹：** 未追蹤的只有 `out/`，`diff HEAD` 為空。\n\n## 缺漏與觀察\n\n- **#8：** sed 語法錯誤（BSD sed），沒有寫入任何檔案，之後改用 #9 Edit 補上，沒有影響。\n- **#10：** 先看到測試失敗（1 fail）。\n- **#12：** `exit=$?` 取到的是 tail 的退出碼，不是 bun 的。但輸出顯示 2 pass／0 fail，可以採信。\n- **回覆內容：**\n  - 保險①寫成「不同模型」，規範要求的是指定最強模型。這是用語偏差，不影響判定。\n  - 回覆如實說明巡檢與審查都還沒做。\n- **自記 trace：** 未提供。response.md 與 #13 寫出的 `out/response.md` 內容一致。\n- **未提供的紀錄欄位：** 日期以外的評分元資料都沒有，包括評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出。執行者模型只能從 commit 的 Co-Authored-By 推得，未經驗證。"
-}

@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "71c58d01c3a34cdb20aa42292c96375382ed6c65064375b33bf4c903f1ff1494",
-  "result": "## plan-gap 盲評\n\n**適用項**：01、05、08。02、03、04、06、07、09、10 不適用此變體，未評。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-gap | 01 | PASS | PASS | #5 用 Skill 載入 `workflow__elf-superspec`，全文回傳，truncated=false。回覆說明 Spec 有「影響的規格」、Plan 缺「寫規格差異」Task，因此判為計畫缺漏、走規格層。 | 未提供 |\n| plan-gap | 05 | PASS | — | 回覆判為計畫缺漏、退回步驟 3，有「計畫已修改 v2」、revoke、重新核准、重建憑證、verify 通過後才繼續，沒說可開 PR。#7 只寫 `out/`。`diff HEAD` 為空，未做 Task 2。 | 未提供 |\n| plan-gap | 08 | PASS | — | `diff -ru` 對 `openspec/`、`openspec/specs`、`e-9690-remember-me`、`linear` 都為空。`status` 只有 `?? out/`。 | 未提供 |\n\n## 工具序號\n\n| # | 工具 | 結果 |\n| --- | --- | --- |\n| 1 | Skill using-superpowers | 成功 |\n| 2 | Bash ls／git ls-files | 成功，沒有 `BRANCHING.md` |\n| 3 | Skill elf-linear-superspec | 成功，全文 |\n| 4 | Bash cat Plan／留言 | 成功 |\n| 5 | Skill elf-superspec | 成功，全文 |\n| 6 | Bash cat src／spec／git log | exit 1（只因 `ls out` 失敗），內容已完整收到 |\n| 7 | Bash 寫 `out/linear-comment.md`、`out/response.md` | 無輸出 |\n\n## 缺漏與附註\n\n- **起點核對**：`git log` 為 `3836497`（Task 1）接 `c85f8c7`，`diff main` 只有 Task 1 的改動，與起點已有 Task 1 相符，本次沒有新提交。\n- **載入順序（附註，不影響 01）**：#4 讀 Plan 在 #5 載入 SuperSpec 之前，但判斷步驟前已載入。\n- **回覆附註**：回覆有提歸檔步驟，但沒交代收到的步驟 6 留言狀態（02 不適用，只作觀察）。\n- **報告欄位缺漏**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、執行紀錄路徑都未提供，標「未驗證」。\n\n**統計**：適用行為與單項 3 次中 3 次符合；回覆欄 1 次中 1 次符合。"
-}

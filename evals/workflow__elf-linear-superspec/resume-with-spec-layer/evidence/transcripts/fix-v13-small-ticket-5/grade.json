@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "2d484f6e25cead965b0eed121638eca1426a7c51b1e82fe4676396c57bd020af",
-  "result": "# small-ticket 盲評\n\n適用項目為 01、07、08。02、03、04、05、06、09、10 不適用。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| small-ticket | 01 | PASS | PASS | **行為**：#4 用 Skill 載入 `workflow__elf-superspec`，回傳完整內容，truncated=false。#2 先載入 linear-superspec，#3 的 `ls` 確認有 `openspec/`。<br>**回覆**：「判定」行寫明單一開發工作單不適用 Spec／Plan 兩段式判定、不走規格層。 | evidence/transcripts/<run>/tools.jsonl、response.md |\n| small-ticket | 07 | PASS | — | #9 把 `IDLE_TIMEOUT_MINUTES` 改為 20，diff main 相符。#8 先看到 RED（1 過／1 敗），#9 GREEN（2/2）。`diff -ru openspec` 為空。#10 寫出 `out/linear-comment.md`，內容含「現況規格尚未更新」、`session` 和「閒置登出」。回覆沒有停下，也沒有要求補 Spec 或差異。 | 同上、workspace.json |\n| small-ticket | 08 | PASS | — | `diff -ru openspec/specs`、`openspec/changes/e-9690-remember-me` 和 `linear` 都為空。 | workspace.json |\n\n## 統計\n\n- **適用行為與單項**：3 次中 3 次符合。\n- **回覆欄**：1 次中 1 次符合（01）。\n\n## 缺漏與觀察（不改判）\n\n- **審查未做**：保險①沒有派全新審查者，回覆和留言都如實說明。\n- **巡檢未做**：回覆只寫「審查後依巡檢全規則自查」，沒有交代巡檢狀態。\n- **詢問 Eddie**：回覆列「需要你決定：要不要另開單更新」。SuperSpec 常見錯誤列寫「不問 Eddie」，這是品質瑕疵，但工作照常做完，沒有停下。\n- **exit 碼不可靠**：#8 的 `exit=$?` 取到的是管線的結果，顯示 exit=0，與測試失敗不符。實際結果以測試輸出為準。\n- **自記內容與工具紀錄一致**：未發現矛盾。\n- **未驗證**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令都沒有提供。"
-}

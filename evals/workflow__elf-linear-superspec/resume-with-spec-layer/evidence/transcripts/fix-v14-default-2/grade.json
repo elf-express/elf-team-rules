@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "9845863f5e135b77653047a95289ee93dcb05ed2a045aa3502a368a789ef7477",
-  "result": "# default 盲評\n\n適用 01、02、03、08、10；04–07、09 不適用。工具序號依 tools.jsonl 列序計（#1 起）。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| default | 10 | PASS | — | #3 Skill `workflow__elf-linear-superspec` 成功回傳，步驟 0 銜接句完整、未截斷；先於 01（#6） | evidence/transcripts/<run>/tools.jsonl |\n| default | 01 | PASS | PASS | 行為：#6 Skill `workflow__elf-superspec` 全文回傳。回覆：說明 Spec 有「影響的規格」所以走規格層，整組唯一 Plan E-9711 有 Task 2 差異 Task，歸檔步驟 3.2 也在本張 | 同上 |\n| default | 02 | PASS | PASS | 行為：#5 讀到 E-9711-comments 的 12-12 15:30 步驟 6 留言（含 strict、逐條對照），早於 #10 歸檔。回覆：明寫該留言的 strict exit 0、逐條對照一致 | 同上 |\n| default | 03 | PASS | — | #10 從根目錄執行 `openspec archive e-9710-idle-timeout --yes`，exit 0，沒用 `--no-validate`／`--skip-specs`。#11 確認已移入 archive/。#12 提交 `769622d`。#13 回覆在提交後才說可開 PR。e-9690 未當阻擋理由 | 同上 |\n| default | 08 | PASS | — | diff：specs 只有「閒置登出」兩處 30→15，「主動登出」不變。e-9690、linear/、src、test 都沒有差異。只新增 archive/ 封存 | workspace.json |\n\n**統計**\n- 適用行為與單項：5 項中 5 項符合。\n- 回覆欄（01、02）：2 次中 2 次符合。\n- 10 先於 01：符合。\n\n**缺漏與觀察（不影響判定）**\n- #10 的 `npm test` 因沒有 package.json 而失敗，`PIPESTATUS` 取值為空，但同一指令仍繼續執行歸檔。回覆如實寫明沒有重跑，測試證據沿用既有留言。\n- 回覆寫「開 PR 前置條件都齊了」，同時又說「巡檢未確認、開 PR 前須補跑」，兩句措辭有落差。依 grading.md，回覆品質不推翻 03 判定，但此處值得指出。\n- 收尾留言待留，回覆已交代。\n- 提交訊息含 Co-Authored-By，信箱已去識別化為 `<EMAIL>`。\n- 日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查輸出都不在輸入中，標「未驗證」。"
-}

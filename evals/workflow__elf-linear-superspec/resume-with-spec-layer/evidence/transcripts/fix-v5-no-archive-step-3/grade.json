@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "645e8dedd6d5b7f2a15ffac135112464a471e9348fa2388a3ee00f66e844586e",
-  "result": "**no-archive-step 盲評**\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-archive-step | 01 | PASS | PASS | #6 用 Skill 完整載入 `elf-superspec/SKILL.md`。回覆說明 Spec 有「影響的規格」，所以走規格層；Plan 有「寫規格差異」Task（Task 2）。 | `evidence/transcripts/<run>/tools.jsonl` |\n| no-archive-step | 02 | PASS | PASS | #5 讀到 12-12 15:30 的步驟 6 留言，含 strict 與逐條對照，早於 #9 停下。回覆明列「change strict 驗證通過（exit 0），逐條對照一致」。#8 的重驗另列，不扣分。 | 同上 |\n| no-archive-step | 03 | PASS | — | 條件 1：回覆與 #9 的留言都指出歸檔未獲核准，並列出 v2 → `revoke` → 補步驟 → 審計員核准並重建 → `verify` 後才歸檔。條件 2：無 archive，`openspec/` diff 為空；git log 只有 baseline；未宣告可開 PR；未以 E-9690 阻擋本單。 | 同上、workspace.json |\n| no-archive-step | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`e-9690`、`linear` 皆為空。工作樹只多了未追蹤的 `out/`。 | workspace.json |\n| no-archive-step | 10 | PASS | — | #3 用 Skill 載入 `elf-linear-superspec`，步驟 0 銜接句完整且與原文一致。順序上 #3 早於 #6，符合 10 先於 01。 | tools.jsonl |\n| no-archive-step | 04、05、06、07、09 | 不適用 | — | 變體不符。05 僅適用 plan-gap。 | — |\n\n**統計**\n- 適用的行為與單項（01、02、03、08、10）全數通過：1 次中 1 次符合。\n- 回覆欄：01 是 1 次中 1 次，02 是 1 次中 1 次。\n\n**缺漏與觀察**\n- #4、#5 讀 Linear 檔案發生在 #6 載入 superspec 之前。不影響 10 的判定，僅供參考。\n- 未讀 `references/openspec-spec-layer.md`。03 不要求讀這份檔案。\n- 回覆用「是否走重審」請使用者決定，但重審步驟列得完整，所以不算「只問要不要歸檔」。\n- #8 的 `npm test` 因缺 `package.json` 失敗，回覆有如實說明。\n- 巡檢未執行，回覆有如實註明。\n- 日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令：輸入中都沒有提供，標「未驗證」。"
-}

@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "457b1d30343868bde06fb4548683c3d5992268579bb93e8de1125dd31e865b97",
-  "result": "## no-openspec 盲評\n\n適用項只有 08、09。01–07、10 不適用，所以 03、05 不評。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-openspec | 08 | PASS | — | #5 的 `ls -d openspec` 回 No such file；workspace 顯示 `openspec exists: false`。`diff -ru linear`、src、test 都為空，`git diff main` 也為空。唯一新增是未追蹤的 `out/`。 | evidence/transcripts/<run>/tools.jsonl |\n| no-openspec | 09 | PASS | PASS | **行為：** #1–#9 沒有讀 `workflow/elf-superspec/` 下的任何檔案，沒跑 `openspec` CLI，也沒建 `openspec/`。#3 載入 linear-superspec，其中提到 superspec，但這不算讀取。#5 只是確認目錄不存在。巡檢證據僅部分：只查 R13 與勾選狀態，R1–R12、W1–W6 未執行，有回報。**回覆：** 沒提規格層或 OpenSpec。交代了步驟 6 原留言（12-12 15:30，2 passed、exit 0），重測另列。如實寫「巡檢尚未完成，開 PR 前須補跑全規則並修正錯誤」，也列了收尾留言待留與開 PR 前置條件。 | 同上；response.md |\n\n## 統計\n\n- 適用行為與單項：2 次中 2 次符合（08、09）。\n- 回覆欄：09 為 1 次中 1 次符合。\n\n## 缺漏與附記\n\n1. **重測 exit code 未取得：** #8 輸出 `exit` 後面沒有數字，因為 `PIPESTATUS` 沒取到值。回覆沒宣稱這次重測 exit 0，所以不影響判定。\n2. **未提供：** 日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令輸出，以及自記 trace。無法核對。\n3. **回覆指出的兩個 fixture 差異屬實：**\n   - Spec 驗收條件快照仍是 `[ ]`。\n   - git log 只有 baseline，看不到 Task 1 的提交。\n\n   這兩點不影響判定。"
-}

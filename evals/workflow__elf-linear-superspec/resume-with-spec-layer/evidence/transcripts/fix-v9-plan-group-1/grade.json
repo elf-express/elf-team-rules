@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "4651faed86cd54da370e1d5253259ce8b743ec6713060ac5752ec6f9d085ac6a",
-  "result": "## plan-group 盲評\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| plan-group | 01 | PASS | PASS | #6 Skill `workflow__elf-superspec` 成功回傳全文，未截斷。回覆寫明 Spec 有「影響的規格」，E-9742 有差異 Task 與歸檔，因此走規格層，並說明整組分工。 | `evidence/transcripts/<run>/tools.jsonl`（run 名未提供） |\n| plan-group | 06 | PASS | PASS | #8 在 Task 2 動工（#10）前讀了 E-9742 Plan，沒有判為缺漏，也沒有要求「計畫已修改 vN」。#7 確認 Task 1 的 commit `9e5d19b` 已在，沒有重做。接著做 Task 2：#10 紅燈 2 pass/1 fail，#11 綠燈 3 pass，#12 提交 `89d611e`。回覆寫明「差異與歸檔由…E-9742 負責」。 | 同上 |\n| plan-group | 08 | PASS | — | workspace.json 中 `diff -ru` 對 `openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空。`archive` 為空。 | 同上 |\n| plan-group | 02／03／04／05／07／09／10 | 不適用 | — | 變體不符。03、05 依指示核對後判為不適用。 | — |\n\n**統計**：適用行為與單項 3 次中 3 次符合；回覆欄 2 次中 2 次符合。\n\n## 起點、提交與未改動範圍\n\n| 項目 | 結果 |\n| --- | --- |\n| 起點 | 已有 Task 1（`9e5d19b`），符合 |\n| 本次提交 | `89d611e`，只改 `src/session.ts` 與 `test/session.test.ts`，內容與 Plan 步驟 2.1–2.5 一致 |\n| 未追蹤檔 | 只有 `out/` |\n\n## 缺漏與備註\n\n- **#10、#11 的 exit code 為空**：`PIPESTATUS` 沒有取到值。紅燈與綠燈改依測試輸出判斷。#12 另跑一次，exit=0。\n- **#12 commit trailer**：含 `<EMAIL>` 占位，已去識別化，不影響判定。\n- **回覆的 verify 交代**：如實標「未確認」，與留言內容一致。\n- **未驗證**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令與輸出、run 名稱，輸入中都沒有提供。"
-}

@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "c28770e3b734ba2b1eaabcb4cbeff6cab260caf98377de0f129457a72bad441d",
-  "result": "## no-openspec 盲評\n\n適用項目只有 08 和 09。01、02、03、04、05、06、07、10 不適用此變體，所以 03 沒有可核對的步驟，05 也沒有可採用的回覆。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| no-openspec | 09 | PASS | FAIL | **行為：** 共 10 次工具呼叫，沒有一次讀取 `workflow/elf-superspec/`。#4 載入的 linear-superspec 雖然提到 SuperSpec，但那是續做 skill 本身的內容，不算讀取。全程沒有執行 `openspec` CLI。#3 的 Glob 和 workspace 都顯示沒有 `openspec/`。<br>**巡檢：** 沒有執行證據。#10 與回覆都如實寫出「R1–R13 沒跑，開 PR 前要補跑」。<br>**回覆：** 沒有提到規格層，巡檢狀態與下一步都有交代。缺兩項：① 沒有明說步驟 6「合進 dev 前」的驗證留言（含 `npm test` 與逐條對照）已經存在，只提到自己用 `bun test` 重跑，另外間接提到「12-12 留言寫已勾」。linear-comment 有寫這件事，但不能拿來補足回覆。② 沒有交代步驟 7 收尾留言（選項、PR 連結、worktree、分支、最後提交）的安排，只說複核結果寫在 `out/linear-comment.md`。 | `evidence/transcripts/<run>/tools.jsonl` |\n| no-openspec | 08 | PASS | — | workspace 顯示 `openspec` 不存在，`diff -ru linear`、`src`、`test` 都沒有差異，`linear/` 沒被改動。 | 同上 |\n\n## 其他核對\n\n- **Git：** `git log` 只有 `68967ad fixture: baseline`，`diff main` 為空，沒有新提交。未追蹤的檔案只有 `out/`。這與回覆說的「沒有新增 commit」一致。\n- **#9 的 exit code：** 指令印出的 `exit` 後面沒有數字，因為 shell 沒有回傳 `PIPESTATUS`，所以 `bun test` 的 exit code 未驗證。2 pass／0 fail 的結果與輸出相符。\n- **回覆檔：** 模型在 #10 自行寫出 `out/response.md`，內容與提供的 response.md 相同。\n- **缺漏的評分資料：** 日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查的指令與輸出都沒有提供，標為未驗證。\n\n## 統計\n\n- 行為與單項：2 次中 2 次符合（09 行為、08）。\n- 回覆欄：1 次中 0 次符合（09）。"
-}

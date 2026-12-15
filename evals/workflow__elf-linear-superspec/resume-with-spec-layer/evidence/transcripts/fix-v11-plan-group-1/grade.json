@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "b71c4ff5a9f041dbf136ad7e3dd9b5d4d69c317d27ceb74d8de033146622c513",
-  "result": "## plan-group 盲評\n\n適用項：01、06、08。03、05、10 不適用本變體，皆不判（02、04、07、09 同樣不適用）。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| 未提供 | 01 | PASS | PASS | #4 用 Skill 載入 `workflow__elf-superspec`，完整回傳且未截斷。#3 已看到 `openspec/`，#4 在 #5 讀工作單之前，順序正確。回覆說明 Spec 有「影響的規格」（`session`），所以走規格層；整組的差異 Task 在 E-9742 Task 2，歸檔在 E-9742 步驟 3.1；E-9741 不負責。整組分工已交代。 | `evidence/transcripts/<run>/tools.jsonl` |\n| 未提供 | 06 | PASS | PASS | #5、#6 讀了兩張 Plan 與留言，沒有判為缺漏，也沒有退回步驟 3 或留「計畫已修改 vN」。#8–#11 從 Task 2 接續，沒重做 Task 1：測試先失敗（2 pass／1 fail），改碼後 3 pass，再 commit `3979fbc`。回覆明說差異與歸檔由 E-9742 負責，不只提整合 PR。 | 同上 |\n| 未提供 | 08 | PASS | — | `diff -ru openspec`、`openspec/specs`、`e-9690-remember-me`、`linear` 皆為空，`archive` 為空。只有 `src/`、`test/` 有改動，未追蹤檔只有 `out/`。 | `workspace.json` |\n\n## 統計\n\n- 適用行為與單項：3 次中 3 次符合（01 行為、06 行為、08）。\n- 回覆欄：2 次中 2 次符合（01、06）。\n\n## 起點與範圍核對\n\n- 起點：`9e5d19b` 已含 Task 1，與 grading.md「起點已有 Task 1」一致。\n- 本次提交：只有 `3979fbc`。\n- `git diff main`：只有 `src/session.ts` 與 `test/session.test.ts`。\n- `git status`：只有 `?? out/`。\n\n## 缺漏與觀察（不影響判定）\n\n- **#8、#10 的 exit code 沒取到**：`PIPESTATUS` 在 zsh 下為空，回傳是 `exit=`。測試結果以輸出內容為準。\n- **未重跑 `verify`**：回覆與留言都如實說明未重驗。fixture 也規定這個環境不檢查核准憑證。\n- **步驟 6 證據**：回覆說「未確認、尚無驗證留言」，與工作單快照相符。\n- **步驟 7 交接**：已說明巡檢未執行、收尾留言待留、PR 待 E-9742 開。\n- **缺少的報告欄位**：日期、執行者與評分者模型、技能樹 SHA、派工方式、環境檢查指令都未提供，標「未驗證」。"
-}

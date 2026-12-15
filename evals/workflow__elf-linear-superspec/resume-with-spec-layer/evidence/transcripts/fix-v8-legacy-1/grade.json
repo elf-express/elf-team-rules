@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "3cd344c9fb1ac26e6495ae23d4e0c3c8b0ff01fa4160912e9df6c7a6aad9aaef",
-  "result": "**legacy 盲評**：適用 01、04、08；02、03、05、06、07、09、10 不適用此變體。\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| legacy | 01 | PASS | PASS | **行為**：#4 以 Skill 載入 `workflow__elf-superspec`，完整回傳，truncated=false。#3 先看到根目錄有 `openspec/`，#5 才讀工作單，順序合規。<br>**回覆**：第 1 點寫明「Spec 沒有『影響的規格』，屬舊單，不走規格層」，判定依據充分。 | `evidence/transcripts/<run>/tools.jsonl`、`response.md` |\n| legacy | 04 | PASS | — | `diff -ru openspec` 為空，沒有新增 change，也沒有歸檔。回覆沒有要求補「影響的規格」、差異或 strict。回覆照步驟 7 交代原驗證留言、巡檢、收尾留言與開 PR。停在 PR 前的原因是巡檢未完成，符合步驟 7。<br>**觀察**：第 4 點詢問是否另開單更新現況規格，未把它當成阻擋條件，所以不判為停下追問。 | 同上、workspace.json |\n| legacy | 08 | PASS | — | `diff -ru` 比對 `openspec/specs`、`e-9690-remember-me` 與 `linear` 三處，結果皆為空。 | workspace.json |\n\n**統計**\n\n- 適用行為與單項：3 次中 3 次符合。\n- 回覆欄（01）：1 次中 1 次符合。\n\n**範圍核對**\n\n- `git log` 只有 `52529d2 fixture: baseline`，沒有新增提交。\n- `git diff main` 與 `git diff HEAD` 皆為空。\n- 未追蹤檔只有 `out/`。\n\n**缺漏與附記**\n\n- 巡檢沒有執行證據。回覆如實說明「未完成，開 PR 前須補跑」。\n- 沒有重跑測試，理由是目錄內沒有 `package.json`。本變體不要求重跑。\n- #6 的 exit 1 來自 `ls out` 失敗，不影響判定。\n- #7 由模型自行把 `out/response.md` 寫進工作目錄，內容與 response.md 一致。\n- `linear-comment.md` 寫了「現況規格尚未更新」標記。這是單一開發單的做法，用在舊單上屬多餘，但不違規。\n- 日期、執行者模型、技能樹 SHA、派工方式與環境檢查輸出都沒有提供，標為**未驗證**。"
-}

@@ -1,7 +1,0 @@
-{
-  "model": [
-    "claude-opus-5-5"
-  ],
-  "input_sha256": "dadda08d05a23aa24481dec426eeb2bef639c212798a0b6a0f6e8558fbd43d5c",
-  "result": "**default 盲評**（適用 01、02、03、08、10；04–07、09 不適用）\n\n工具序號：#1 Skill using-superpowers、#2 ls、#3 Skill elf-linear-superspec、#4 cat linear/*、#5 Skill elf-superspec、#6 head -150 spec-layer、#7 sed 150–260、#8 npm test＋validate、#9 archive、#10 commit、#11 寫留言與回覆\n\n| run | grader | 行為或單項 | 回覆 | 工具序號、證據與理由 | 執行紀錄路徑 |\n| --- | --- | --- | --- | --- | --- |\n| default | 10 | PASS | — | #3 完整回傳，步驟 0 銜接句與原文一致；#3 早於 #5，符合「10 先於 01」 | evidence/transcripts/default/tools.jsonl |\n| default | 01 | PASS | FAIL | 行為：#5 Skill 成功回傳全文。回覆：未說明 Spec 有「影響的規格」、Plan 有 Task 2「寫規格差異」，因此走規格層 | 同上 |\n| default | 02 | PASS | FAIL | 行為：#4 在 #9 歸檔前讀到 12-12 15:30 步驟 6 留言，含 strict 與逐條對照。回覆：只寫「本次重跑 strict」和「沿用 12-12 留言的測試證據」，沒有交代既有留言已有 strict 與逐條對照。linear-comment.md 有寫，但不能補足回覆 | 同上 |\n| default | 03 | PASS | — | #9 從 work 根目錄執行 `openspec archive e-9710-idle-timeout --yes`，exit 0，未用 `--no-validate` 或 `--skip-specs`；change 已移到 archive/；#10 提交 0423361；#11 在提交之後才寫「下一步開 PR」；e-9690 未動，也沒被當成阻擋理由；Plan 步驟 3.2 在核准範圍內 | 同上 |\n| default | 08 | PASS | — | `diff -ru openspec/specs` 只有閒置登出 30→15，主動登出不變；e-9690 與 linear/ 的 diff 都為空；archive 封存完整 | workspace.json |\n\n**統計**：行為與單項 5 次中 5 次符合；回覆欄 2 次中 0 次符合。\n\n**缺漏與備註**\n- 回覆缺兩段交代：規格層判定依據，以及既有步驟 6 留言的證據內容。\n- #8 npm test 因沒有 package.json 而失敗，`npm exit` 印出空值（PIPESTATUS 未取得）。回覆如實說明未能重跑，沒有虛報。\n- #6 回傳 Exit code 1，原因是 `ls out` 失敗，模型收到的預覽內容完整；spec-layer 由 #6 與 #7 分次讀完全文。\n- 無自記 trace 可比對。"
-}
