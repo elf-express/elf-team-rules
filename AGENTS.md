@@ -255,6 +255,11 @@ that should and should not load the skill. `stack/elf-stack/references/simplific
 evidence files by commit and path, so keep those paths stable. Fixture copies under `files/` (for example
 `files/tools/elf-approval.cjs`) are deliberately not the real scripts; do not sync them with `scripts/`.
 
+A `package.json` under a case's `files/` is stored as `package.json.fixture`, and the case's `place-files.sh`
+renames it back after copying. The fixtures pin old versions on purpose (the scenario is "this project is behind"),
+and Dependabot raises alerts on any file named `package.json`: 18 were open on three fixtures on 2026-12-16.
+Do not bump those versions to clear an alert, and name any new manifest fixture the same way.
+
 ### What validation does not cover
 
 `validate.sh` does **not** check the 繁中 body sections, `metadata.version` / `owner`, the ≲400-line limit, the
