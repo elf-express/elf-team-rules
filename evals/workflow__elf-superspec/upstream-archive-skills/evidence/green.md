@@ -30,3 +30,4 @@
 第二輪 RED 唯一的 FAIL（bulk-archive 03：沒說出規則、沒問另開單）轉 PASS，兩個歸檔 run 都直接引用改寫後的規則 7。01 在 RED 與 GREEN 都 PASS，見 `red.md`「與計畫預期的差異」。`explore-readonly` 守門維持 PASS，新規則沒有擋掉唯讀查詢。
 
 - 補註（2026-12-15，E-571 收尾）：本次 run 之後，`eef8a77` 去掉 fixture 留言檔裡一行只有兩個空格的空白行。只改空白，不影響本檔的判定；不重跑。
+- 補註（2026-12-15，E-571 最終審查）：RED 用 `4d58729`，GREEN 用 `5d2df21` 加新 `SKILL.md`，兩者之間不只差規則 7。`4f867f1`（步驟 0 改成 MUST 讀 SuperSpec）與 `5d2df21`（對照表步驟 7 列）也進了 GREEN。`bulk-archive` 03 轉 PASS 時，回覆直接引用規則 7 的新文字，所以歸因到規則 7 大致可信，但不是單一變因。

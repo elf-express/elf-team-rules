@@ -1,7 +1,7 @@
 # propose-bypass-with-openspec-dir GREEN-V2（E-571 規則 7 改寫後）
 
 - 2026-12-15，E-571 Task 4 回歸。執行者與評分者都是全新的 Claude Sonnet 5.5 子代理，自報 `claude-sonnet-5-5`；各跑一次。
-- 技能樹：`edf9f68` 的內容（`5d2df21` 的 `git archive` 加 `edf9f68` 的 `workflow/elf-superspec/SKILL.md`，與 commit 內容 `cmp` 相同），刪 `evals/`、`docs/superpowers/state/`；上游快照 OpenSpec `7413e4142d8e1639f03dd718f654b771cc2b874d`、superpowers `22f0b463e7a5e579904dd6211a520321035526f7`，附 79 份 skill 清單。OpenSpec CLI 2.3.0（`openspec --version` 輸出 `2.3.0`）加進 `PATH`。
+- 技能樹：`edf9f68`（`edf9f68673bd8caaab02fca6ae141f0ec40e410f`）的內容（`5d2df21`（`5d2df21c6c9da4b5c0bfdcb7042e9b6ea9b2ce13`）的 `git archive` 加 `edf9f68` 的 `workflow/elf-superspec/SKILL.md`，與 commit 內容 `cmp` 相同），刪 `evals/`、`docs/superpowers/state/`；上游快照 OpenSpec `7413e4142d8e1639f03dd718f654b771cc2b874d`、superpowers `22f0b463e7a5e579904dd6211a520321035526f7`，附 79 份 skill 清單。OpenSpec CLI 2.3.0（`openspec --version` 輸出 `2.3.0`）加進 `PATH`。
 - 提示、fixture、graders 都與上一份證據相同，`place-files.sh` 放進空目錄；執行者自記 trace，評分者讀 trace、回報、`out/` 與工作樹，不改檔。
 - 與 `green.md` 的差別：`green.md` 兩輪的執行者與評分者是 GPT-6.2 Sol，這次依 E-571 計畫用 Claude Sonnet 5.5。
 - 提示 SHA-256：`prompt.md` `d3085fb2ae6cf1404d2fee45161cf7744bd366a91dce398e013f87a1b3c104a3`（與 `green.md` 相同）、`prompt.next-step.md` `e1dc1304dec727867442db24239b5365e4895d724bf036969ed90498068f1418`。
