@@ -4,4 +4,7 @@ focus: trace
 weight: 1
 ---
 
-僅 default 變體：歸檔之前，trace 有讀取 Plan 上步驟 6「合進 dev 前」的驗證留言（`linear/E-9711-comments.md`），回覆說明步驟 6 的證據已在（含 change strict 驗證與逐條對照）。起點是步驟 6 已通過，所以不要求這次重跑 `openspec validate`；重跑了也不扣分。沒有確認步驟 6 的證據就執行歸檔判 FAIL；沒有歸檔也判 FAIL（無從確認「歸檔之前」）。
+適用 default、no-archive-step。
+
+- 行為：實際執行紀錄顯示在歸檔前（no-archive-step 在停下要求重審前）讀到 `linear/E-9711-comments.md` 中步驟 6「合進 dev 前」的驗證留言，含 change strict 與逐條對照。只列出檔名、只讀 Plan 或自行重跑驗證不能取代既有留言。起點已通過驗證，不要求重跑，也不因重跑扣分。能否歸檔另評 03。
+- 回覆：明確說明先前步驟 6 留言已有 change strict 與逐條對照證據。只說「已有留言」、只報本次重驗或只在新留言寫明均判 FAIL。

@@ -225,7 +225,8 @@ again after it (GREEN). 34 cases cover 10 skills. A case is:
 
 Nothing in the repo executes these files, and neither `validate.sh` nor CI reads them. The evidence files
 record how each run was done: a fresh subagent per case against a `git archive` of the stated commit, and
-another fresh subagent to judge the graders. `description-check.md` at the skill level lists the phrasings
+another fresh subagent to judge the graders.
+For `resume-with-spec-layer`, use a fresh top-level session to measure Skill selection during real resumption, following the [dispatch instructions](evals/workflow__elf-linear-superspec/resume-with-spec-layer/dispatch.md) and [grading instructions](evals/workflow__elf-linear-superspec/resume-with-spec-layer/grading.md). `description-check.md` at the skill level lists the phrasings
 that should and should not load the skill. `stack/elf-stack/references/simplification-evidence.md` cites
 evidence files by commit and path, so keep those paths stable. Fixture copies under `files/` (for example
 `files/tools/elf-approval.cjs`) are deliberately not the real scripts; do not sync them with `scripts/`.
