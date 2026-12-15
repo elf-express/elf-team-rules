@@ -85,11 +85,13 @@ Only `skills/` reaches the targets: 13 skills, comprising 12 `_openspec__skills_
 skills and the general entry point `_openspec__skills__openspec`.
 skillshare does not discover upstream's own `.agents/skills/`.
 
-Installing it is blocked without `--force`: the install-time audit scans the whole repo and reports 51
-CRITICAL findings, none under `skills/`. All 51 were read and are false positives (`root:` / `override:`
-fields, lockfile `ignore:` lines, strings in upstream's injection and version-check tests). `--force` also
-records 46 finding hashes under `audit_accepted._openspec`, so the same findings stop blocking and new ones
-still block. When `skillshare update _openspec` is blocked, read the new finding first and add `--force` only
+The install-time audit scans the whole repo and reports CRITICAL findings, none under `skills/`. All of them
+were read and are false positives (`root:` / `override:` fields, lockfile `ignore:` lines, strings in upstream's
+injection and version-check tests). Their hashes are committed under `audit_accepted._openspec`, so a fresh
+install shows the reviewed findings as accepted earlier and succeeds without `--force`. Only a CRITICAL
+finding that is not in that accepted list (new upstream, or an existing finding whose content changed so its
+hash differs) blocks the install; read that finding first and add `--force` only if it is another false
+positive. When `skillshare update _openspec` is blocked, read the new finding first and add `--force` only
 if it is another false positive; `update --force` also discards local changes in `_openspec/`.
 
 This replaces the per-repo `openspec init` install in Linear E-373. Rules for using these skills next to

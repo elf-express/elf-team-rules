@@ -36,7 +36,8 @@ skillshare pull                    # 之後更新也是這一行，只會拿到 
 skillshare install https://github.com/obra/superpowers.git --track --branch main --name _superpowers
 
 # 2-2. 安裝 OpenSpec（規格 skill；一樣由 .gitignore 排除，每台電腦要自己裝）
-#      安裝時先讓 audit 正常執行；只有確認 finding 都是 AGENTS.md 已審查的誤報時才加 --force
+#      已提交的 audit_accepted._openspec 會讓已審查的 finding 顯示 accepted earlier
+#      不在已接受清單的 CRITICAL（上游新增，或既有 finding 內容變動使 hash 不同）才會被擋，屆時先讀 finding、確認是誤報才加 --force
 skillshare install https://github.com/Fission-AI/OpenSpec.git --track --branch main --name _openspec
 npm install -g @fission-ai/openspec@2.3.0
 git restore .metadata.json   # 上游 finding 有變動時，上面的安裝會改到這個檔；不還原，skillshare pull 會拒絕。不要照提示跑 skillshare push
@@ -58,6 +59,11 @@ sh scripts/git-guard/install.sh
 # 7. 安裝團隊 hook：擋掉 AI 從根目錄或整顆磁碟遞迴搜尋的命令（說明見 docs/search-guard.md）
 skillshare hooks add elf-search-guard --file scripts/elf-search-guard.hooks.yaml --sync -g
 
+# 7-1. 安裝團隊 hook：計畫未核准前擋住實作檔寫入（Guard；安裝與 permissions.deny 設定見 docs/superpowers/guard.md 的「permissions.deny 片段」與「安裝與回滾」兩節）
+#      執行前確認沒有其他 session 正在用 skillshare，並在相關的單留言（團隊規則 34）
+#      只有照 guard.md 需要處理 permissions.deny 或 hook conflict 時，才依 guard.md 由 Eddie 執行或同意
+skillshare hooks add elf-guard --file scripts/elf-guard.hooks.yaml --sync -g
+
 # 8.（選用，Windows）安裝 Everything 與命令列 es，AI 找檔案用（見 tools/elf-file-search）
 winget install voidtools.Everything voidtools.Everything.Cli
 ```
@@ -66,7 +72,7 @@ winget install voidtools.Everything voidtools.Everything.Cli
 > 而 skillshare 的 agent 複製模式會把 plugin 裝的 agent 當孤兒刪掉。所以用 `scripts/sync-agents.sh`，
 > 它只複製 `agents/` 裡的檔案、不刪任何東西。
 
-確認：`skillshare status` 每個目標都顯示 `merged`；新開 Claude Code 輸入 `/agents` 應看到 `elf-*` 開頭的 agent。
+確認：`skillshare status` 每個啟用的目標都顯示 `✓ N linked`（N 為數字），底部顯示 `all use merge`（skillshare 0.38 的輸出）；若還沒同步過，先跑 `skillshare sync`。新開 Claude Code 輸入 `/agents` 應看到 `elf-*` 開頭的 agent。
 
 ---
 
