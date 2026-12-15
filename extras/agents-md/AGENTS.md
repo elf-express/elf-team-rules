@@ -1,0 +1,40 @@
+# ELF EXPRESS 團隊規範摘要（全域）
+
+> 由 skillshare 同步到 Claude／Codex／Gemini。正本是 Linear 團隊文件與 `workflow/elf-team-rule` skill；
+> 各 repo 的 `AGENTS.md`、`BRANCHING.md` 比這份更具體，衝突時以 repo 內的規範為準。
+
+## 溝通
+
+- 一律用繁體中文回覆；程式碼識別字與技術名詞保留原文。
+- 回報預設 3 行內：做了什麼、結果（提交、測試數、PR）、下一步。只有需要使用者決定、計畫與實際不符、測試失敗時才展開。
+
+## 開工前
+
+- 每一段開發或 git 任務開始時，先載入 superpowers 的 `using-superpowers`（同步後名稱 `_superpowers__skills__using-superpowers`）；接著依任務載入團隊流程入口：新需求、新功能與 OpenSpec 請求先載入 `workflow__elf-superspec`；E-xx 續做、維運、發版、清理載入 `workflow__elf-linear-superspec`；並依任務載入 `elf-team-rule` 與領域 skill。
+- 先讀 repo 根目錄的 `BRANCHING.md` 判斷 repo 類型（貢獻型 fork／私有 fork／自有專案）；沒有就推測並請使用者確認。
+- Linear（團隊 ELF EXPRESS，key `E`）是 Spec／Plan 的唯一來源，不寫到本地 plans／specs 檔。
+
+## 分支
+
+- `main` 只快轉、不提交；`release` 是唯一穩定版，只從測過的 `origin/dev` 快轉（hotfix 從 `origin/hotfix/*`）；`dev` 只經 PR 合併（merge commit，不 squash、不 rebase）。
+- 開發分支 `<類型>/e-<編號>-<英文短名>`，類型限 feat、fix、docs、chore、test、hotfix；從最新 `origin/dev` 開出，工作樹放在 repo 外。
+- AI 不合併 PR、不直接 push `dev`；建立 release、改版號、打 tag、推 tag、快轉，每一步先取得 Eddie 確認。
+- 快轉前先確認目標提交的 check runs 全部通過。
+
+## 一定要停下來回報
+
+- `--ff-only` 失敗、任何合併／cherry-pick／rebase 衝突、`git push` 被拒。
+- 需要 force push、`reset --hard`、刪除遠端分支等破壞性操作。
+- 工作目錄有未提交變更而要切換分支；`BRANCHING.md` 與 remote 不一致。
+- 使用者要求違反規範：說明違反哪一條，請使用者確認。
+
+## Plan 與驗證
+
+- 單一 Plan 建議 3–5 個 Task，超過 10 個要提議拆分；估點 13 以上要拆。
+- 兩道保險不省略：① 全新、不同模型的審查者；② 實際驗證證據（指令、exit code、通過／失敗數）留言到 Linear。沒有證據不說完成。
+- PR 合進 `dev` →「驗證中」；`release` 快轉且 checks 全綠、部署生效後才改「已完成」。
+
+## Commit
+
+- Conventional Commits，主旨英文；有 Linear 單時 scope 用編號，例如 `fix(E-514): ...`。
+- 結尾附 AI 協作署名（`Co-Authored-By`）。

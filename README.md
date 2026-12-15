@@ -64,6 +64,17 @@ skillshare hooks add elf-search-guard --file scripts/elf-search-guard.hooks.yaml
 #      只有照 guard.md 需要處理 permissions.deny 或 hook conflict 時，才依 guard.md 由 Eddie 執行或同意
 skillshare hooks add elf-guard --file scripts/elf-guard.hooks.yaml --sync -g
 
+# 7-2. 安裝全域規範摘要：同步成 Claude／Codex／Gemini 的全域規範（在 clone 下來的 repo 根目錄執行）
+#      這一步會改全域 skillshare 設定：執行前確認沒有其他 session 正在用 skillshare（團隊規則 34）
+#      extras 來源一定要用絕對路徑：skillshare 預設找的是 skills 來源上一層的 extras/，不是 repo 裡的
+#      Windows Git Bash 的 $PWD 被 skillshare 拒絕時，改用 pwd -W 的值
+#      已經設過 extras 來源的電腦（skillshare extras source 不帶參數會顯示現值，不是 default）不要執行這一步，先問 Eddie
+skillshare extras source "$PWD/extras"
+skillshare extras init agents-md --file AGENTS.md --target ~/.claude --as CLAUDE.md -g
+skillshare extras agents-md --add-target ~/.codex -g
+skillshare extras agents-md --add-target ~/.gemini --as GEMINI.md -g
+skillshare sync extras
+
 # 8.（選用，Windows）安裝 Everything 與命令列 es，AI 找檔案用（見 tools/elf-file-search）
 winget install voidtools.Everything voidtools.Everything.Cli
 ```
@@ -148,6 +159,7 @@ skillshare-source/
 ├── scripts/orca-setup.sh            Orca worktree 設定：檢查工具，並在 git 目錄寫入該 worktree 專用的 skillshare 設定
 ├── scripts/orca-vm/                 上述環境設定的生命週期腳本，由 Orca 在使用者電腦執行（說明見該目錄的 README.md）
 ├── evals/                           各 skill 的壓力情境與 RED／GREEN 紀錄，不是 skill
+├── extras/agents-md/                全域規範摘要，由 skillshare extras 同步（安裝見第 7-2 步）
 └── docs/                            截圖與 docs/superpowers/（Guard 說明、狀態檔）
 ```
 
@@ -216,7 +228,7 @@ skillshare-source/
 
 | 檔案 | 用途 | 進 git？ |
 |---|---|---|
-| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前只排除 `_openspec/test` 下的 OpenSpec 測試資料；`docs/`、`scripts/`、`agents/`、`evals/` 沒有 `SKILL.md`，不用列） | 是 |
+| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前只排除 `_openspec/test` 下的 OpenSpec 測試資料；`docs/`、`scripts/`、`agents/`、`evals/`、`extras/` 沒有 `SKILL.md`，不用列） | 是 |
 | `.skillignore.local` | 本機覆寫（例：`!/skillshare`、`.kilo/`，或排除吃常駐預算的大型第三方包） | 否 |
 
 > VS Code 的 Kilo Code 擴充會在 repo 裡建 `.kilo/worktrees/`，已被忽略；不用 Kilo 可直接解除安裝。

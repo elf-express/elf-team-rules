@@ -44,9 +44,10 @@ scripts/orca-setup.sh              Orca worktree setup: checks tools and writes 
 scripts/orca-vm/                   lifecycle scripts for those recipes, run by Orca on the user's machine (see its README.md)
 docs/                              screenshots and docs/superpowers/ (Guard doc, state files) — not a skill
 evals/<flattened-skill-name>/      pressure scenarios and their RED / GREEN records per skill — not a skill (see Evals)
+extras/agents-md/AGENTS.md         global rules summary, synced by skillshare extras — not a skill
 ```
 
-A folder is a skill only if it contains `SKILL.md`; that is why `docs/`, `scripts/`, `agents/` and `evals/`
+A folder is a skill only if it contains `SKILL.md`; that is why `docs/`, `scripts/`, `agents/`, `evals/` and `extras/`
 need no entry in `.skillignore`. The only shared exclusion is `_openspec/test`, which contains upstream OpenSpec test fixtures.
 
 ### Nested paths auto-flatten on sync
