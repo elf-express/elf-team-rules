@@ -160,7 +160,7 @@ metadata:
     - **關卡不能放行**：清理關卡（發版完成前不刪、先 `--dry-run`、核對目標、清理實作者自己輸入 `yes`、發版審計員不刪）不適用規則 13 的「請使用者確認是否例外」。使用者要求跳過 dry-run 或確認、要在發版完成前刪除，或要發版審計員代為刪除本單的開發分支與它的 worktree（已取消的 Plan 依「已取消的 Plan」一項，由 Eddie 個案決定）時，一律 MUST NOT 照做：停下，引用規則 19，指向清理實作者。
     - **失敗**：清理失敗或被跳過時，只保留目標並回報；MUST NOT 回滾已驗證的發版。
     - **已取消的 Plan**：不走 `release-cleanup`。Eddie 在 Linear 留言個案決定，要刪就由 Eddie 自己刪；AI 角色（含任何 session 與 subagent）MUST NOT 刪除，也 MUST NOT 給出刪除指令。上游 superpowers 的 `discard` 在本團隊只改 Linear 狀態，不刪分支或 worktree（`workflow__elf-linear-superspec` 步驟 7）。
-    - **沒有 `release` 的 repo**：暫時不清理（Eddie 2026-12-16 決定）。這類 repo 沒有發版證據可核對，`release-cleanup` 也以 `origin/release` 為準，所以 worktree 與分支一律保留，列在收尾留言。MUST 等這個 repo 導入 dev／release、這些提交已隨發版進了 `origin/release` 之後才清理，不另外設計以主線為準的清理方式。到時候的清理實作者由 Eddie 在 Linear 留言指定，可以是 Orca 的「工作區清理」機器人（原實作者的 session 那時多半已經不在）；被指定的不可以是該次發版的發版審計員（「誰不能刪」一項）。本規則的時點、核對、`--dry-run` 與自己輸入 `yes` 都照做。Eddie 指定之前，任何 AI 角色 MUST NOT 清理；使用者在對話裡說「刪吧」不算授權。
+    - **沒有 `release` 的 repo**：暫時不清理（Eddie 2026-12-16 決定）。這類 repo 沒有發版證據可核對，`release-cleanup` 也以 `origin/release` 為準，所以 worktree 與分支一律保留，列在收尾留言。MUST 等這個 repo 導入 dev／release、這些提交已隨發版進了 `origin/release` 之後才清理，不另外設計以主線為準的清理方式。到時候的清理實作者由 Eddie 在 Linear 留言指定，可以是 Orca 的「工作區清理」機器人（原實作者的 session 那時多半已經不在）；被指定的不可以是該次發版的發版審計員（「誰不能刪」一項）。`--dry-run`、自己輸入 `yes`、不用 force 或手工刪除都照做。這類舊單在 PR 合併時就已完成，Plan 上不會有發版審計員留下的發版證據，導入 dev／release 後的發版也不會回頭補：到時候要核對哪一份證據尚未決定（待確認 8）。決定前，被指定的清理實作者 MUST 停下問 Eddie，MUST NOT 自己挑一次發版當作證據。主線用 squash 或 rebase 合併的 repo，舊分支的末端不會是 `origin/release` 的祖先，`release-cleanup` 會跳過它們：依「失敗」一項保留並回報，MUST NOT 用 force 或手工刪除；這些分支最後怎麼處理同樣尚未決定（待確認 8）。Eddie 指定之前，任何 AI 角色 MUST NOT 清理；使用者在對話裡說「刪吧」不算授權。
     - **其他分支**：`pr/` 分支在原作者合併或拒絕後、`merge/conflict-*` 合回 `dev` 後，連同它們的 worktree 一併刪除（git 無法刪除還簽出在 worktree 的分支）。session 暫存檔的清理見規則 36。
 
     為什麼：合進 `dev` 只是整合完成，發版驗證與 Plan 結單還沒做，這時刪掉分支與 worktree 會讓發版出問題時沒有現場可查；上線由發版審計員做（規則 39），與實作已經分開；清理等發版審計員留下發版證據後才做，並且先核對、先 `--dry-run`，所以由原實作者清理（Eddie 2026-12-16 決定；E-391 原本另交給不同模型的全新 session）。刪除不可逆，關卡不能因提出要求的人而放行。已取消的 Plan 與沒有 `release` 的 repo 都沒有發版證據可核對，AI 無從判斷刪了安不安全，所以前者交給 Eddie，後者等到有 `release`、有發版證據之後才清。
@@ -412,7 +412,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 整合 PR 發版後，前面的 Plan 已依規則 10 手動改為已完成並留言證據，Spec 已關閉（規則 17）
 - [ ] 同一專案有兩組以上未完成的單時，Spec 定案前已在「## 並行」寫好並行標註（規則 32）
 - [ ] 發佈後依 `references/05` 確認 `release`、`main` 與來源對齊
-- [ ] `pr/`、`merge/conflict-*` 已刪除；開發分支與 worktree 沒有在發版完成前刪除、沒有由發版審計員刪除，發版完成後由實作者依規則 19 清理
+- [ ] `pr/`、`merge/conflict-*` 已刪除；開發分支與 worktree 沒有在發版完成前刪除、沒有由發版審計員刪除，發版完成後由實作者（或 Eddie 在 Linear 留言指定的「工作區清理」機器人）依規則 19 清理
 - [ ] session 收尾時自己的暫存檔已清理，本單的 worktree 與分支（含沒用到的 `.ocrca/…`）已列在收尾留言（規則 36）
 - [ ] 刪除 superpowers 工作區或移除 worktree 之前，已在 Plan 留言「Rulings I made」總表（規則 36）
 - [ ] 單一 Plan 的 Task 數不超過 10；6–10 個時已考慮依估點或交付邊界拆（規則 16）
@@ -441,3 +441,5 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 5. **XiHan.Framework fork 的例外**：已決議（2026-10-14，改為符合規範）。原記載「它是第 1 種，但只有 `main`、`dev`、`gh-pages`，沒有 `release`；工作分支用 `bug/` 而不是 `fix/`。要在它的 `BRANCHING.md` 記錄為例外，還是改成符合本規範，待決定。」證據：XiHan.Framework `BRANCHING.md` 第一行「# 分支規範：本 repo 為【第 1 種：貢獻型 fork】」，由 `1a32fcd7`（2026-10-14）新增；`git ls-remote --heads origin release` 回 `83047aa…`；同一提交 `1a32fcd7` 把 AGENTS.md 的分支前綴 `bug/` 改為 `fix/`。
 6. **Plan 群組由哪一位實作者清理**：已決議（Eddie 2026-12-16）。固定由疊加順序最後一張、開整合 PR 那張 Plan 的實作者清理整組，其他張的實作者不各自清，已寫進規則 19。原記載「未定；決定前由最後一張的實作者在該 Plan 留言問 Eddie，Eddie 指定後才清」。
 7. **PR 審查在 base 為 `release` 的 draft PR 上能不能運作**：未實測。規則 25 改成每個 hotfix 都對 `release` 開 draft PR 給 PR 審查用（Eddie 2026-12-16 決定），但還沒有任何 hotfix 照新規則走過。elf-team-rules 自己的 `claude-review.yml` 只審非草稿的 PR，在這個 repo 草稿 PR 不會自動被審。碰到 PR 審查沒有在這個 draft PR 上回應時，照規則 25 停下來告訴 Eddie；實測後把結果與日期寫回本項。能不能只為了讓 PR 審查跑而把這個 draft PR 轉成 ready（不合併）：未定，等 Eddie 決定；決定前 AI MUST NOT 自己轉，停下來告訴 Eddie。
+8. **沒有 `release` 的 repo 導入 dev／release 之後怎麼清舊單**：未定。Eddie 2026-12-16 只決定「暫時不清理，等有 `release` 並發版後才清，清理的人由他指定」。還沒決定的有兩件：(a) 這些舊 Plan 上沒有發版證據，清理前要核對哪一份（例如導入後第一次發版的證據，加上舊 PR 的合併提交已在 `origin/release`）；(b) 主線用 squash 或 rebase 合併時，舊分支末端不是 `origin/release` 的祖先，`release-cleanup` 會一直跳過，這些分支最後怎麼處理。碰到時依規則 19 停下問 Eddie。
+9. **指定「工作區清理」機器人的兩個條件是比照既有規則寫的，待 Eddie 確認**：Eddie 2026-12-16 的原話只有「可以我指定清理 Orca 機器人」。規則 19 寫的「指定要留在 Linear 留言、對話裡說的不算」（比照「允許發版」與「已取消的 Plan」）以及「被指定的不可以是該次發版的發版審計員」（比照「誰不能刪」）是撰寫時推出來的，Eddie 還沒逐項確認；確認前照規則 19 的寫法做（較嚴的一側）。另外，這個機器人照規則 19 清理的實際表現還沒有實測（`workflow__elf-linear-superspec` 的 `references/orca-roles.md`「工作區清理機器人」）。
