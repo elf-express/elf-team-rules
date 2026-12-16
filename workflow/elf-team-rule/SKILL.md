@@ -61,9 +61,9 @@ metadata:
     編號：有 `[Spec]`＋`[Plan]` 時用 **Plan 編號**；沒有 Spec／Plan 的單一工作單（例如緊急修正）用**該單編號**。本規則是團隊唯一的分支命名，Linear「開發流程規範」引用本規則，不另外定義。
     **工作單狀態**：
     - 有 `release` 分支（已導入 dev／release，第 1–3 種）的 repo：
-      - 開草稿 PR → Plan「驗證中」；開 PR（轉正式）→「驗證中」；PR 合進 `dev` →「驗證中」（都是自動，Eddie 2026-12-16 確認已在 Linear 設定）；Spec 維持「進行中」。
+      - 開草稿 PR → Plan「驗證中」；開 PR（轉正式）→「驗證中」；PR 有審查活動 →「驗證中」；PR 合進 `dev` →「驗證中」（都是自動，Eddie 2026-12-16 確認已在 Linear 設定）；Spec 維持「進行中」。
       - 「已完成」由發版審計員（規則 39）在步驟 7（`workflow__elf-linear-superspec`）**手動設定**，三個條件都要滿足：① `release` 已快轉到含這些提交的 `origin/dev`；② 該提交的 check runs 全部通過（規則 28）；③ 有部署或派發步驟的 repo 已確認新版生效（例：elf-team-rules 已 `skillshare sync`）。Plan 完成後 Spec 由父子自動化關閉。
-    - hotfix：快轉到 `release`、不經 PR，狀態全部手動設定：「進行中」由負責的 session 設定，只有「已完成」由發版審計員（規則 39）設定，用同樣三個條件（① 改為 `release` 已快轉到該 `origin/hotfix/*`）。規則 25 對 `release` 開的 draft PR 會讓單自動變成「驗證中」（草稿 PR 的預設自動化），這是正常的；`release` 快轉後 GitHub 會把它標成已合併，合進 `release` 的自動化設為不動，單維持「驗證中」；三個條件還沒全部滿足卻被改成「已完成」時，手動改回「驗證中」並留言原因。
+    - hotfix：快轉到 `release`、不經 PR，狀態手動設定（例外：有開規則 25 的 draft PR 時，開了就會自動變「驗證中」，見本項後段）：「進行中」由負責的 session 設定，只有「已完成」由發版審計員（規則 39）設定，用同樣三個條件（① 改為 `release` 已快轉到該 `origin/hotfix/*`）。規則 25 對 `release` 開的 draft PR 會讓單自動變成「驗證中」（草稿 PR 的預設自動化），這是正常的；`release` 快轉後 GitHub 會把它標成已合併，合進 `release` 的自動化設為不動，單維持「驗證中」；三個條件還沒全部滿足卻被改成「已完成」時，手動改回「驗證中」並留言原因。放棄發佈而關閉這個 draft PR 時，自動化不會改狀態（PR 未合併就關閉 → 不動），由負責的 session 手動把單改回「進行中」（繼續修）或依 Eddie 決定改「已取消」，並留言原因。
     - 沒有 `release` 分支（還沒導入 dev／release）的 repo：維持 Linear 預設規則「merge → 已完成」，合進主線即發版。
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
 

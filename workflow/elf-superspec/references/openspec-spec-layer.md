@@ -156,7 +156,8 @@ openspec validate "$change_id" --type change --strict --json
 
 ## 步驟 6、5-1 與 5-2：驗證和審查
 
-- 步驟 5-1 審查包附 Spec、Plan 與差異，請審查者逐條核對差異與已定案驗收條件，連同既有品質審查一併記錄。步驟 5-2 依團隊規則處理。
+- 步驟 5-1 的 PR 審查在歸檔之後，這時活躍 change 已移進 `openspec/changes/archive/`、差異已合進 `openspec/specs/`。審查對照的是封存目錄裡的 proposal 與差異，加上 PR diff 裡 `openspec/specs/` 的變動；在 Plan 留言的 PR 連結旁寫明封存路徑，請審查者逐條核對差異與已定案驗收條件，連同既有品質審查一併記錄。步驟 5-2 依團隊規則處理。
+- 審查要求改差異或改已合併的現況規格時（缺情境、REMOVED 的原因不對等）：停下問 Eddie（[`../SKILL.md`](../SKILL.md)「待確認」第 2 項），不手改 `openspec/specs/`、不還原封存、不用上游 OpenSpec skill 改。只需要改程式或測試、不動規格的審查意見照步驟 5-2 處理。
 - 步驟 6 先按 [spec-verification](../../elf-linear-superspec/references/spec-verification.md) 和 [既有步驟 6](../../elf-linear-superspec/SKILL.md) 跑完整驗證，另外重跑上面的 change strict 驗證。逐條用「Spec 需求名稱 → delta → Plan 的 Covers → 測試輸出 → 審查結論」核對，並確認現況規格的其他行為未受影響。REMOVED 先讀舊規格與情境，再用證據確認該行為已無。
 - OpenSpec 規格對照結果依影響記在 Linear Plan：CRITICAL（缺定案行為、與定案矛盾或破壞既有行為）、WARNING（需查清的風險或證據不足）、SUGGESTION（可改善且不影響驗收）。沒驗到的項目另明列「未驗證」與欠缺的證據，不能算通過。既有完整性／正確性／一致性關卡仍適用，未通過就不勾驗收、不開 PR；多 Plan 只勾自己認領的項目，最後一張再驗整份 Spec。
 - 留言附執行命令、實際輸出、exit code、通過／失敗數、逐條對照與三級發現。若某級無發現可寫「無」。
