@@ -12,6 +12,12 @@ available, read them before acting; when they differ from this file, they win.
 
 ## First: does the workspace belong to a Linear ticket?
 
+A workspace on a `pr/` or `merge/conflict-*` branch is never yours to remove,
+with or without a ticket number, even if your owner picks it: the session
+responsible for it removes it (rule 19, 「其他分支」). List it and say so.
+
+For every other workspace:
+
 A workspace belongs to a Linear ticket when its branch name or its folder name
 contains `e-<number>` (for example `feat/e-235-elf-team-rule`,
 `hotfix/e-250-login-crash`, `.ocrca/e-391-spec`). An `.ocrca/…` folder Orca
@@ -52,7 +58,7 @@ In the report, give each ticket workspace one of these states and the reason:
 | Not removable: cancelled | The Plan is 已取消, or the PR was closed without merging. Eddie decides |
 | Not removable: no release branch | The repo has no `release` branch. Keep until the repo adopts dev/release and the commits are released |
 | Not removable: group not finished | Another Plan of the same Spec is not 已完成 |
-| Ready for rule 19 cleanup | Commits are in `origin/release`, the Plan (every Plan of the group) and the Spec are 已完成, and the release auditor left release evidence on the Plan |
+| Ready for rule 19 cleanup | Commits are in `origin/release`, the Plan (every Plan of the group) and the Spec are 已完成, and the release evidence on the Plan is complete (SHA, check runs, deployment) |
 
 "Ready for rule 19 cleanup" still does not mean you remove it.
 
@@ -75,10 +81,16 @@ lives in the elf-team-rules checkout (`skillshare status` shows where it is):
 <elf-team-rules>/scripts/release-cleanup.sh --dry-run E-<n> …
 ```
 
+On Windows without Git Bash, use the PowerShell version:
+
+```
+<elf-team-rules>/scripts/release-cleanup.ps1 -DryRun E-<n> …
+```
+
 Pass every Plan number of the group, and the Spec number if a branch or worktree
 uses it. Read the dry-run list. Only when every target and reason is correct and
 the related Orca workspaces and terminals are closed, run it again without
-`--dry-run` and type `yes` yourself after checking the real list matches the
+`--dry-run` (`-DryRun`) and type `yes` yourself after checking the real list matches the
 dry run. Never pipe the answer in (`echo yes |`).
 
 - A target the script skips or fails on stays. Report it. Do not use force and do
