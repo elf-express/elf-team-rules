@@ -144,7 +144,7 @@ git switch -c hotfix/e-<編號>-<短名> origin/release
 # 修改、測試、提交
 git push -u origin hotfix/e-<編號>-<短名>
 gh pr create --repo elf-express/<repo> --draft --base release --head hotfix/e-<編號>-<短名> \
-  --title "hotfix(E-<編號>): <說明>（僅觸發 CI，不要合併）" --body "E-<編號>"   # 規則 25：CI 沒有 hotfix/** 觸發時才需要
+  --title "hotfix(E-<編號>): <說明>（供 PR 審查與 CI，不要合併）" --body "E-<編號>"   # 規則 25：每個 hotfix 都開，PR 審查在這個 PR 上做；不用 GitHub 合併
 ```
 
 發佈前**停下**，給使用者看會帶進去的提交，並依 `references/04-release-ci-check.md` 第 0 節判斷 check runs（規則 28）：

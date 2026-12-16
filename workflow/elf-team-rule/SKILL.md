@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.14.0
+  version: 1.15.0
   owner: Elf Express
 ---
 
@@ -63,7 +63,7 @@ metadata:
     - 有 `release` 分支（已導入 dev／release，第 1–3 種）的 repo：
       - 開草稿 PR → Plan「驗證中」；開 PR（轉正式）→「驗證中」；PR 有審查活動 →「驗證中」；PR 合進 `dev` →「驗證中」（都是自動，Eddie 2026-12-16 確認已在 Linear 設定）；Spec 維持「進行中」。
       - 「已完成」由發版審計員（規則 39）在步驟 7（`workflow__elf-linear-superspec`）**手動設定**，三個條件都要滿足：① `release` 已快轉到含這些提交的 `origin/dev`；② 該提交的 check runs 全部通過（規則 28）；③ 有部署或派發步驟的 repo 已確認新版生效（例：elf-team-rules 已 `skillshare sync`，且規則 40 的 `vX.Y.Z` tag 已推送）。Plan 完成後 Spec 由父子自動化關閉。
-    - hotfix：快轉到 `release`、不經 PR，狀態手動設定（例外：有開規則 25 的 draft PR 時，開了就會自動變「驗證中」，見本項後段）：「進行中」由負責的 session 設定，只有「已完成」由發版審計員（規則 39）設定，用同樣三個條件（① 改為 `release` 已快轉到該 `origin/hotfix/*`）。規則 25 對 `release` 開的 draft PR 會讓單自動變成「驗證中」（草稿 PR 的預設自動化），這是正常的；`release` 快轉後 GitHub 會把它標成已合併，合進 `release` 的自動化設為不動，單維持「驗證中」；三個條件還沒全部滿足卻被改成「已完成」時，手動改回「驗證中」並留言原因。放棄發佈而關閉這個 draft PR 時，自動化不會改狀態（PR 未合併就關閉 → 不動），由負責的 session 手動把單改回「進行中」（繼續修）或依 Eddie 決定改「已取消」，並留言原因。
+    - hotfix：快轉到 `release`、不經 PR 合併，狀態手動設定（例外：規則 25 的 draft PR 一開就會自動變「驗證中」，見本項後段）：「進行中」由負責的 session 設定，只有「已完成」由發版審計員（規則 39）設定，用同樣三個條件（① 改為 `release` 已快轉到該 `origin/hotfix/*`）。規則 25 對 `release` 開的 draft PR 會讓單自動變成「驗證中」（草稿 PR 的預設自動化），這是正常的；`release` 快轉後 GitHub 會把它標成已合併，合進 `release` 的自動化設為不動，單維持「驗證中」；三個條件還沒全部滿足卻被改成「已完成」時，手動改回「驗證中」並留言原因。放棄發佈而關閉這個 draft PR 時，自動化不會改狀態（PR 未合併就關閉 → 不動），由負責的 session 手動把單改回「進行中」（繼續修）或依 Eddie 決定改「已取消」，並留言原因。
     - 沒有 `release` 分支（還沒導入 dev／release）的 repo：維持 Linear 預設規則「merge → 已完成」，合進主線即發版。
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
 
@@ -153,7 +153,7 @@ metadata:
     為什麼：同步合併沒有新內容，強制走 PR 只是多一道手續；有衝突時才需要留下可審查的紀錄。
     為什麼（AI 可推）：這個合併只搬上游已經審過的提交，沒有衝突就沒有需要人判斷的內容，有衝突仍走 PR；每日同步上游不能卡在等人（E-425，Eddie 2026-10-28 決定）。
 19. 開發分支、它的 worktree（含 Orca 的 `.ocrca/…`）與遠端分支，MUST 等發版完成、Linear 的 Plan 與 Spec 已完成、發版審計員已在 Plan 留下發版證據之後（沒有 Spec／Plan 的單一工作單，例如 hotfix、維運，後兩項分別改為「該單已完成」、「在該單留下發版證據」），由**清理實作者**刪除。合進 `dev` 不是清理的時點。
-    - **清理實作者**：由本單的實作者擔任（原 session，或接手實作者角色的 session），在主 worktree 執行；MUST NOT 在要刪的 worktree 裡執行。原本要求「全新 session、與發版審計員不同模型」，Eddie 2026-12-16 決定取消，改由原實作者清理；下面的時點、核對、`--dry-run` 與自己輸入 `yes` 都不變。
+    - **清理實作者**：由本單的實作者擔任（原 session，或接手實作者角色的 session），在主 worktree 執行；MUST NOT 在要刪的 worktree 裡執行。原本要求「全新 session、與發版審計員不同模型」，Eddie 2026-12-16 決定取消，改由原實作者清理；下面的時點、核對、`--dry-run` 與自己輸入 `yes` 都不變。Plan 群組（規則 17）固定由疊加順序最後一張、開整合 PR 那張 Plan 的實作者清理整組，其他張的實作者 MUST NOT 各自清理（Eddie 2026-12-16 決定）。為什麼：`release-cleanup` 要一次帶整組的單號，最後一張的分支含全組的提交，由它的實作者清，才不會有兩個 session 各清一半。
     - **先核對**：清理實作者 MUST 獨立重讀 Linear 與 git，確認目標已在 `origin/release`、發版證據（SHA、check runs、部署）完整，且 Plan 群組（規則 17）的每一張都已改為已完成；群組只完成一部分時 MUST NOT 開始清理。
     - **再執行**：用 `release-cleanup` 清理：在要清理的 repo 的主 worktree，以完整路徑執行 elf-team-rules 的 `scripts/release-cleanup.sh [--dry-run] E-<n> …`／`release-cleanup.ps1 [-DryRun] E-<n> …`。`E-<n>` 帶群組內每一張 Plan 的編號；Spec 編號也要帶，只要有分支或 worktree 用它（例：`.ocrca/e-<Spec>-spec`）；hotfix 或單一工作單帶該單編號。MUST 先跑 `--dry-run`；列出的目標與理由都正確、相關的 Orca 工作區與終端都已關閉，才由清理實作者自己輸入字面 `yes` 正式執行：MUST NOT 預先管線輸入（例：`echo yes |`），要看過實跑清單與 dry-run 一致才輸入；為什麼：這個提示的用途就是讓實跑清單能與 dry-run 比對，預先管線輸入會跳過這個比對。Eddie 不需貼上或執行任何 shell 指令。
     - **誰不能刪**：發版審計員 MUST NOT 刪除本單的開發分支（本機與遠端）與它的 worktree。實作者在本規則開頭的條件（發版完成、Plan 與 Spec 已完成、發版證據已留言）滿足之前 MUST NOT 刪除；滿足後才以清理實作者的身分依規則 19 執行清理；已取消的 Plan 不走 `release-cleanup`，依「已取消的 Plan」一項由 Eddie 個案決定。`pr/`、`merge/conflict-*` 分支與它們的 worktree 不在此限，依「其他分支」一項由負責它們的 session 在該項所列時點刪除（規則 13 的例外）。任何人 MUST NOT 用 force 或手工刪除繞過 `release-cleanup`（含它跳過或失敗的目標；已取消的 Plan 不經 `release-cleanup`，見「已取消的 Plan」一項）。
@@ -182,8 +182,10 @@ metadata:
 
 25. 正式版要緊急修正、而 `dev` 上有未測完的內容時，MUST 走 hotfix（第 1、2、3 種皆同）：
     - 從 `origin/release` 開出 `hotfix/e-<編號>-<英文短名>`（`git switch -c hotfix/e-<編號>-<短名> origin/release`），在上面修改、測試、推送。
-    - 推送後 CI MUST 在該提交上執行：依 `elf-cicd-*`，CI 在 push `hotfix/**` 時就會觸發；repo 的 CI 還沒加 `hotfix/**` 觸發時，才對 `release` 開一個 **draft PR**（`gh pr create --draft --base release --head hotfix/e-<編號>-<短名>`，標題註明「僅觸發 CI，不要合併」），讓 `pull_request` 觸發的 CI 在該提交上執行。`release` 快轉後 GitHub 會自動把這個 PR 標成已合併；放棄發佈時關閉它。repo 沒有任何 workflow 時不用開。開了 draft PR 仍沒有任何 check run（例如 workflow 的 `pull_request` 只篩 `main`、`dev`）→ 視為 CI 不合規（規則 29）：回報並建議用 `chore/` 修正觸發條件；這次要發佈，比照「專案沒有 CI」需要使用者明確同意例外（規則 28）。
-      為什麼：`release` 只能快轉到 CI 通過的提交（規則 28）；舊版 `elf-cicd-*` 的 CI 只在 push `dev`／`release` 與 `pull_request` 時觸發，hotfix 分支單純推送不會有任何 check run，draft PR 是給還沒更新 CI 的 repo 用的。
+    - 推送後 MUST 對 `release` 開一個 **draft PR**（`gh pr create --draft --base release --head hotfix/e-<編號>-<短名>`，標題註明「供 PR 審查與 CI，不要合併」），每一個 hotfix 都開，CI 已有 `hotfix/**` 觸發、或 repo 沒有任何 workflow 時也一樣（Eddie 2026-12-16 決定；原本只在 CI 沒有 `hotfix/**` 觸發時才開）。它有兩個用途：PR 審查在這個 PR 上做（`workflow__elf-linear-superspec` 步驟 5-1；PR 審查不可用時停下來告訴 Eddie，不自審、不派人代審），以及讓 `pull_request` 觸發的 CI 在該提交上執行。任何人 MUST NOT 用 GitHub 的合併功能合併這個 PR，也 MUST NOT 把它轉成正式 PR 來合併：`release` 仍只用下面的快轉更新，快轉後 GitHub 會自動把這個 PR 標成已合併；放棄發佈時關閉它。
+    - CI MUST 在該提交上執行：依 `elf-cicd-*`，CI 在 push `hotfix/**` 時就會觸發；還沒加這個觸發的 repo 靠上面的 draft PR 觸發。開了 draft PR 仍沒有任何 check run（例如 workflow 的 `pull_request` 只篩 `main`、`dev`）→ 視為 CI 不合規（規則 29）：回報並建議用 `chore/` 修正觸發條件；這次要發佈，比照「專案沒有 CI」需要使用者明確同意例外（規則 28）。
+      為什麼：`release` 只能快轉到 CI 通過的提交（規則 28）；舊版 `elf-cicd-*` 的 CI 只在 push `dev`／`release` 與 `pull_request` 時觸發，hotfix 分支單純推送不會有任何 check run。
+      為什麼（每個 hotfix 都開）：PR 審查是必經的一關，又不能自審或派人代審；hotfix 不開對 `dev` 的 PR，沒有這個 draft PR 就沒有東西可審。用 GitHub 合併會產生合併提交，`release` 就不再是快轉來的（規則 8、20）。
     - 發佈前 MUST 停下，給使用者看 `git log --oneline origin/release..origin/hotfix/<名>` 與該提交的 check runs（依規則 28 判斷），使用者同意（及 Eddie 在 Linear 的「允許發版」，規則 39）後，才由規則 39 決定的執行者 `git fetch origin && git switch release && git merge --ff-only origin/release && git merge --ff-only origin/hotfix/<名> && git push origin release`（先把本機 `release` 更新到最新，`release` 被別人動過時第二個快轉才會在本機失敗，而不是到 push 才被拒）。
     - 快轉失敗（開出 hotfix 後 `release` 又被更新）→ 依規則 13 停下回報；使用者同意後在 hotfix 分支上 `git merge --no-edit origin/release`、測試、`git push`，讓 CI 在新提交上執行，再依規則 28 重新判斷後發佈。
     為什麼：從 `dev` 發佈會連同未測完的內容一起出去；從 `origin/release` 開出，修正的基礎就是使用者正在用的版本，`release` 仍然只快轉。
@@ -437,4 +439,5 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 3. （已決議 2026-10-11）skillshare-source 的 `master` 已改名為 `main`，改由 `release` 快轉，並補上 `BRANCHING.md`。其他主線叫 `master` 的 repo，一律比照改名，不記為例外。
 4. **團隊標準容量**：已決議（2026-10-17）。規則 16 的「預估總工時超過團隊標準容量」原本沒有具體數字，改以估點分三級：13 以上 MUST 拆單；8 可以不拆，但 MUST 在 Plan 留言說明不拆的理由；5 以下照常進行。實際資料見規則 16。
 5. **XiHan.Framework fork 的例外**：已決議（2026-10-14，改為符合規範）。原記載「它是第 1 種，但只有 `main`、`dev`、`gh-pages`，沒有 `release`；工作分支用 `bug/` 而不是 `fix/`。要在它的 `BRANCHING.md` 記錄為例外，還是改成符合本規範，待決定。」證據：XiHan.Framework `BRANCHING.md` 第一行「# 分支規範：本 repo 為【第 1 種：貢獻型 fork】」，由 `1a32fcd7`（2026-10-14）新增；`git ls-remote --heads origin release` 回 `83047aa…`；同一提交 `1a32fcd7` 把 AGENTS.md 的分支前綴 `bug/` 改為 `fix/`。
-6. **Plan 群組由哪一位實作者清理**：未定。規則 19 的清理實作者改由本單的實作者擔任（2026-12-16），但 Plan 群組（規則 17）每張 Plan 各有 session，`release-cleanup` 要一次帶整組的單號，由哪一張的實作者清整組沒有規定。決定前：由疊加順序最後一張（開整合 PR 那張）的實作者在該 Plan 留言問 Eddie，Eddie 指定後才清，其他張的實作者不各自清。
+6. **Plan 群組由哪一位實作者清理**：已決議（Eddie 2026-12-16）。固定由疊加順序最後一張、開整合 PR 那張 Plan 的實作者清理整組，其他張的實作者不各自清，已寫進規則 19。原記載「未定；決定前由最後一張的實作者在該 Plan 留言問 Eddie，Eddie 指定後才清」。
+7. **PR 審查在 base 為 `release` 的 draft PR 上能不能運作**：未實測。規則 25 改成每個 hotfix 都對 `release` 開 draft PR 給 PR 審查用（Eddie 2026-12-16 決定），但還沒有任何 hotfix 照新規則走過。elf-team-rules 自己的 `claude-review.yml` 只審非草稿的 PR，在這個 repo 草稿 PR 不會自動被審。碰到 PR 審查沒有在這個 draft PR 上回應時，照規則 25 停下來告訴 Eddie；實測後把結果與日期寫回本項。
