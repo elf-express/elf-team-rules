@@ -88,6 +88,11 @@ jobs:
               skillshare/. A hand edit there, or to .metadata.json, is a
               finding; so is a jump in file count after an update.
             - No folder name may contain `__` (skillshare generates it).
+            - A Markdown link in an elf-* skill must not point outside that
+              skill's own folder (../elf-other/..., ../../scripts/...). It is
+              a finding: targets are flattened, so the link never resolves, and
+              skillshare audit reports it as HIGH reference-escapes-root. The
+              fix is plain text with the flattened skill name plus file path.
             - scripts/*.hooks.yaml are generated from the .cjs sources by
               scripts/make-hooks-yaml.cjs. A .cjs change without the
               regenerated YAML, or a hand-edited YAML, is a finding.
