@@ -2,7 +2,7 @@
 name: elf-superspec
 description: 團隊開新需求、新功能，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。續做 Linear 工作單時，先用 elf-linear-superspec，若專案根目錄有 openspec/ 再載入本指引，單一開發工作單與 hotfix 也適用。
 metadata:
-  version: 1.2.2
+  version: 1.2.3
   owner: Elf Express
 ---
 
@@ -14,10 +14,10 @@ metadata:
 
 | 現況 | 下一步 |
 | --- | --- |
-| 進行中的舊工作單 | 照 [elf-linear-superspec](../elf-linear-superspec/SKILL.md) 原流程走完；有 OpenSpec 請求時仍依工作單階段分流，舊單不因載入 SuperSpec 取得新規格層寫入權限。 |
-| 新需求，根目錄有 `openspec/` | 從 [既有步驟 1 的 brainstorming](../elf-linear-superspec/SKILL.md#1-brainstorming--spec) 開始，先用 `openspec list --specs` 和 `openspec show` 讀既有規格，再討論 Linear Spec。之後依核准關卡使用[規格層](references/openspec-spec-layer.md)。 |
+| 進行中的舊工作單 | 照 `workflow__elf-linear-superspec` 原流程走完；有 OpenSpec 請求時仍依工作單階段分流，舊單不因載入 SuperSpec 取得新規格層寫入權限。 |
+| 新需求，根目錄有 `openspec/` | 從 `workflow__elf-linear-superspec` 步驟 1 的 brainstorming 開始，先用 `openspec list --specs` 和 `openspec show` 讀既有規格，再討論 Linear Spec。之後依核准關卡使用[規格層](references/openspec-spec-layer.md)。 |
 | 新需求，根目錄沒有 `openspec/` | 從既有步驟 1 的 brainstorming 開始，沿用原 Spec 格式與規格歸檔欄。Spec、Plan 的正本都在 Linear。先「規格已定案」，再寫 Plan 並取得「計畫已核准」，核准憑證 `verify` 通過才開工。要導入 OpenSpec，另開工作單並取得該單核准。 |
-| E-xx 續做、單一開發單、維運、發版或清理 | 由 [elf-linear-superspec](../elf-linear-superspec/SKILL.md) 判斷規模、狀態和生命週期。已依 SuperSpec 規劃的工作單，在對應階段接續其規格層 Task 或驗證。 |
+| E-xx 續做、單一開發單、維運、發版或清理 | 由 `workflow__elf-linear-superspec` 判斷規模、狀態和生命週期。已依 SuperSpec 規劃的工作單，在對應階段接續其規格層 Task 或驗證。 |
 
 Spec／Plan 用兩段式判定要不要走規格層：
 
@@ -35,7 +35,7 @@ Spec／Plan 用兩段式判定要不要走規格層：
 
 1. **判定**　已定案的 Spec 有「影響的規格」就寫「Spec 有『影響的規格』，所以走規格層。整組 Plan〈有／缺〉『寫規格差異』Task。」缺 Task 時接著說「仍適用規格層，先退回步驟 3 補計畫」。無該節改寫「Spec 沒有『影響的規格』，屬舊單，不走規格層」，照原流程收尾。有多張時，按第 4 點讀到的內容列出負責差異 Task 和歸檔步驟的 Plan 編號。
 2. **步驟 6 既有證據**　歸檔前或因缺歸檔核准而停下前，先讀驗證留言，回覆必寫「步驟 6〈日期〉留言中 change strict 驗證〈結果〉、逐條對照〈結果〉」。本次重驗另列。查無證據就標明未確認，補驗並留言後才算有證據。核准未涵蓋仍須停下，不得歸檔。未到此階段或不適用時省略這一行。
-3. **下一步**　交代核准範圍、產物及未完成項目。開發工作單進到步驟 7 須按 [elf-linear-superspec](../elf-linear-superspec/SKILL.md) 開頭「續做 E-xx 必讀」逐項交接。
+3. **下一步**　交代核准範圍、產物及未完成項目。開發工作單進到步驟 7 須按 `workflow__elf-linear-superspec` 開頭「續做 E-xx 必讀」逐項交接。
 
 Spec 未定案時，依根目錄有無 `openspec/` 說明是否走規格層。單一開發工作單、hotfix 在回覆第一行寫明「本單是〈類型〉，不走規格層，因為 Spec／Plan 兩段式判定不適用」，省略歸檔證據，仍須交代下一步。維運、發版、清理照原流程。
 
@@ -88,7 +88,7 @@ OpenSpec 的設計寫法、差異格式與附加驗證規則，僅用於根目�
 
 ## 標準範本
 
-從現況規格到 Linear Spec／Plan、差異、strict 驗證和歸檔的[可複製範本](references/openspec-spec-layer.md)，只在目標 repo 已有 `openspec/` 且採新流程時使用。其他工作單用既有 [Spec 驗收與驗證細則](../elf-linear-superspec/references/spec-verification.md)。
+從現況規格到 Linear Spec／Plan、差異、strict 驗證和歸檔的[可複製範本](references/openspec-spec-layer.md)，只在目標 repo 已有 `openspec/` 且採新流程時使用。其他工作單用既有的「Spec 驗收與驗證細則」（`workflow__elf-linear-superspec` 的 `references/spec-verification.md`）。
 
 ## 禁止簡化
 

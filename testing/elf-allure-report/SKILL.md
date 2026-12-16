@@ -6,7 +6,7 @@ description: |
   當任務涉及設置測試報告、讓測試框架輸出 Allure 結果、撰寫 `allurerc.*`、CI 產出 / 上傳報告、
   quality gate、watch 即時報告、多框架或 rerun 結果合併時觸發。
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   owner: Elf Express
   upstream:
     name: Allure Report
@@ -41,7 +41,7 @@ metadata:
 
 ## 2. 固定規則
 
-0. **MUST** 開發測試依團隊 skill `testing__elf-unit` 的 `references/local-sandbox.md`（原始碼見 [測試位置與隔離流程](../elf-unit/references/local-sandbox.md)）先選執行位置，再用該處的 Docker Sandboxes（`sbx`），避免測試改動主機或使用個人憑證。
+0. **MUST** 開發測試依團隊 skill `testing__elf-unit` 的 `references/local-sandbox.md` 先選執行位置，再用該處的 Docker Sandboxes（`sbx`），避免測試改動主機或使用個人憑證。
    Orca 優先用該專案的 Orca 遠端，已在該專案授權的遠端就留在原處，僅確認無專案遠端才用開發機。非 Orca 維持本機。
    查詢失敗、遠端離線、權限不足、未登入或無法隔離就停下回報，不得回退。**MUST NOT** 直接在主機執行、改用普通容器或 `sbx --cloud`。CI 沿用原流程。
    包含 `allure run`、重跑和產報告。同一輪 Vitest、xUnit 和 Playwright 共用同一沙盒及 repo 根目錄的 `allure-results/`。只在整輪開始前清空一次，保留原測試退出碼。單純檢視已審核、匯出的報告可在主機進行。

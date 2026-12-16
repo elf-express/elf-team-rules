@@ -2,7 +2,7 @@
 name: elf-orca-remote
 description: Elf Express 的 Orca 遠端測試主機部署規範，當任務涉及準備 Ubuntu 遠端伺服器、安裝 docker-sbx、設定 KVM 權限或驗證 Orca 工作區的 Docker Sandboxes 時觸發。
 metadata:
-  version: 1.0.1
+  version: 1.0.2
   owner: Elf Express
 ---
 
@@ -10,10 +10,10 @@ metadata:
 
 ## 1. 何時使用
 
-為已指定的 Orca 專案遠端準備測試環境，或排查「已連線但無法啟動沙盒」。一般測試走 `testing__elf-unit` 的 [測試位置與隔離流程](../../testing/elf-unit/references/local-sandbox.md)。只需要執行測試時，沒有安裝、變更群組或初始化政策的授權。
+為已指定的 Orca 專案遠端準備測試環境，或排查「已連線但無法啟動沙盒」。一般測試走 `testing__elf-unit` 的「測試位置與隔離流程」（`references/local-sandbox.md`）。只需要執行測試時，沒有安裝、變更群組或初始化政策的授權。
 
-- [Orca 部署入口](../../scripts/orca-vm/README.md) 與 [orca.yaml](../../orca.yaml) 記錄兩種 recipe。Vercel 由 [base-install.sh](../../scripts/orca-vm/remote/base-install.sh) 準備映像、[start-serve.sh](../../scripts/orca-vm/remote/start-serve.sh) 啟動 Orca server。共用 SSH 主機由 [ssh-create.sh](../../scripts/orca-vm/ssh-create.sh) 準備 repo，無須在該機啟動 Orca server。兩者都不自動設定測試主機。
-- [Ubuntu bootstrap](../../scripts/orca-vm/remote/ubuntu-test-host.sh) 只處理測試工具。以下路徑相對於 `elf-express/elf-team-rules` 已核對版本的 repo 根目錄。同步後只有 skill 時，切到團隊來源 checkout，以 `git remote get-url origin` 在終端核對 repo（不要回傳可能含憑證的 URL），再用 `git rev-parse HEAD` 比對已審核的 SHA、`git status --short -- scripts/orca-vm/remote/ubuntu-test-host.sh` 確認沒有本地修改。若遠端沒有此 checkout，可由已核對的來源以 `git show HEAD:scripts/orca-vm/remote/ubuntu-test-host.sh` 匯出單檔，經專案核准的檔案傳輸方式送至遠端私有暫存目錄，兩端核對 SHA-256 後以該檔絕對路徑取代下列腳本路徑。不傳整個 repo 或憑證。
+- Orca 部署入口（`scripts/orca-vm/README.md`）與 `orca.yaml` 記錄兩種 recipe（本節的路徑都相對於 `elf-express/elf-team-rules` 的 repo 根目錄）。Vercel 由 `scripts/orca-vm/remote/base-install.sh` 準備映像、`scripts/orca-vm/remote/start-serve.sh` 啟動 Orca server。共用 SSH 主機由 `scripts/orca-vm/ssh-create.sh` 準備 repo，無須在該機啟動 Orca server。兩者都不自動設定測試主機。
+- Ubuntu bootstrap（`scripts/orca-vm/remote/ubuntu-test-host.sh`）只處理測試工具。以下路徑相對於 `elf-express/elf-team-rules` 已核對版本的 repo 根目錄。同步後只有 skill 時，切到團隊來源 checkout，以 `git remote get-url origin` 在終端核對 repo（不要回傳可能含憑證的 URL），再用 `git rev-parse HEAD` 比對已審核的 SHA、`git status --short -- scripts/orca-vm/remote/ubuntu-test-host.sh` 確認沒有本地修改。若遠端沒有此 checkout，可由已核對的來源以 `git show HEAD:scripts/orca-vm/remote/ubuntu-test-host.sh` 匯出單檔，經專案核准的檔案傳輸方式送至遠端私有暫存目錄，兩端核對 SHA-256 後以該檔絕對路徑取代下列腳本路徑。不傳整個 repo 或憑證。
 
 ## 2. 固定規則
 
@@ -82,7 +82,7 @@ sg kvm -c 'sbx --no-input policy ls'
 | 帳號有 kvm，終端仍無權限 | 比對兩種 `id -nG`，重新登入或使用上述 `sg`，仍失敗就查裝置與虛擬化 |
 | `ls` 成功，`policy ls` 失敗 | 讀取原始錯誤，依 §3.3 區分首次初始化、權限或連線問題 |
 | 套件已安裝但 CLI 或服務不可用 | 核對 PATH、systemd 狀態與帳號，勿重裝、提權或回退 |
-| 腳本模擬通過但真機不通 | [模擬測試](../../scripts/orca-vm/remote/ubuntu-test-host.test.sh) 不連真實 daemon，仍需在目標帳號下驗證 |
+| 腳本模擬通過但真機不通 | 模擬測試（`scripts/orca-vm/remote/ubuntu-test-host.test.sh`）不連真實 daemon，仍需在目標帳號下驗證 |
 
 ## 7. 待確認
 
