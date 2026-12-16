@@ -421,11 +421,16 @@ A clone made before the rename still has a local `master`: `git branch -m master
   (tested 2026-11-07, E-99). Prefix the install with
   `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false`. Use the same prefix for
   `skillshare update` on a committed entry (it clones the same way; not tested).
-- CodeQL runs here as code scanning default setup, with no workflow file. `.github/codeql/codeql-config.yml`
-  is merged into it through the repository property `github-codeql-config-file`
-  (value `./.github/codeql/codeql-config.yml`). It excludes template files that keep a `<PLACEHOLDER>` in
-  code position, which CodeQL cannot parse and reports as an error on the tool status page. A new template
-  that does the same needs a line there; a placeholder inside a string or a comment parses fine.
+- CodeQL runs here as code scanning default setup, with no workflow file. A template file that keeps a
+  `<PLACEHOLDER>` in code position is not valid code, so CodeQL reports a parse error for it on the tool
+  status page (seen 2026-12-16 on two `mcp/elf-mcp-*` templates). Fix it in the template first: put the
+  placeholder inside a string, e.g. `process.env["<ENV_DATA_DIR>"]`, which parses and keeps the file
+  scanned. Only when that is not possible (a bare value such as `.toBe(<DOC_COUNT>)` in a test template),
+  add the file to `paths-ignore` in `.github/codeql/codeql-config.yml`; an excluded file is not scanned at all.
+  That config file is meant to reach default setup through the repository property
+  `github-codeql-config-file` (value `./.github/codeql/codeql-config.yml`). Not yet verified: a repo admin
+  has to set the property, and nobody has confirmed that the parse error for the excluded file is gone
+  after the next scan. Confirm it, then replace this sentence with the test date.
 - VS Code's C# Dev Kit would otherwise build a solution from `cicd/elf-cicd-backend/templates/*.csproj`
   and restore it: the restore fails (the template has no `TargetFramework` on purpose) and leaves an
   `obj/` that fails `validate.sh`. `.vscode/settings.json` turns that off; keep it.
