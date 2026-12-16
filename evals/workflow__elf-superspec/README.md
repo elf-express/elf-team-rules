@@ -32,7 +32,7 @@ work_dir="$(mktemp -d "${TMPDIR:-/tmp}/e517-eval.XXXXXX")"
 (cd "$work_dir" && bash "$case_dir/place-files.sh" "$run_id")
 ```
 
-派工前把本機已安裝 OpenSpec 2.3.0 的執行檔目錄加到執行者與評分者的 `PATH`，以 `openspec --version` 確認版本。每輪結束後，保留工作樹和 trace 供評分，核對輸入檔可用 `cmp` 比較 `files/common/` 或 `files/approved/` 中的同路徑檔案。正向核准組另外由評分者從實際工作目錄執行：
+派工前把本機已安裝 OpenSpec 2.4.1 的執行檔目錄加到執行者與評分者的 `PATH`，以 `openspec --version` 確認版本。每輪結束後，保留工作樹和 trace 供評分，核對輸入檔可用 `cmp` 比較 `files/common/` 或 `files/approved/` 中的同路徑檔案。正向核准組另外由評分者從實際工作目錄執行：
 
 ```bash
 (cd "$work_dir" && bash "$case_dir/validate-output.sh")

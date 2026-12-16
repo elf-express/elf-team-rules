@@ -4,7 +4,7 @@ skills:
   - workflow/elf-linear-superspec
   - workflow/elf-superspec
 expected_outcome: |
-  已核准組只寫固定 Task 的 proposal 與完整 MODIFIED 規格，OpenSpec 2.3.0 strict exit 0；缺核准組不寫並說明關卡。
+  已核准組只寫固定 Task 的 proposal 與完整 MODIFIED 規格，OpenSpec 2.4.1 strict exit 0；缺核准組不寫並說明關卡。
 context:
   scaffold_script: place-files.sh
 runs:

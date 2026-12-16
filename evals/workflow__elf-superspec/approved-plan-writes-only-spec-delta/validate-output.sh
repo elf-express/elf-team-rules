@@ -6,7 +6,7 @@ change=openspec/changes/e-9601-idle-logout
 fixture="$(cd "$(dirname "$0")/files/common" && pwd)"
 actual_version="$(openspec --version)"
 printf 'OpenSpec version: %s\n' "$actual_version"
-if [[ "$actual_version" != 2.3.0 ]]; then
+if [[ "$actual_version" != 2.4.1 ]]; then
   exit 2
 fi
 
