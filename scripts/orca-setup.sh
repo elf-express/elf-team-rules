@@ -57,6 +57,6 @@ if [ -n "$bash4" ]; then
 else
   echo "orca-setup: warning: no bash 4+ found; validate.sh cannot run here (macOS: brew install bash)" >&2
 fi
-for tracked in _superpowers _openspec; do
+for tracked in _superpowers _openspec _vuejs-ai-skills _addyosmani-agent-skills; do
   [ -d "$tracked" ] || echo "orca-setup: note: $tracked/ is not checked out in this worktree (gitignored; only needed when changing tracked content, see AGENTS.md)"
 done
