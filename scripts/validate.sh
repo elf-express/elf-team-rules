@@ -252,8 +252,16 @@ if command -v skillshare >/dev/null; then
       [ -f "$blocked/SKILL.md" ] || continue
       echo "  ── findings: $blocked ──"
       # Only the findings that can block: a skill can carry hundreds of LOW ones.
-      skillshare audit "$blocked" --yes --no-tui 2>&1 | sed 's/\x1b\[[0-9;]*m//g' \
-        | grep -A3 -E '^[[:space:]]*(CRITICAL|HIGH)[[:space:]]' | head -n 80 | sed 's/^/  /' || true
+      # "./" makes skillshare read it as a path, not a skill name (AGENTS.md uses the same form).
+      one_out="$(skillshare audit "./$blocked" --yes --no-tui 2>&1 | sed 's/\x1b\[[0-9;]*m//g' || true)"
+      one_hits="$(printf '%s\n' "$one_out" | grep -A3 -E '^[[:space:]]*(CRITICAL|HIGH)[[:space:]]' | head -n 80 || true)"
+      if [ -n "$one_hits" ]; then
+        printf '%s\n' "$one_hits" | sed 's/^/  /'
+      else
+        # Nothing matched: the command failed or this version prints another format.
+        echo "  (no line starting with CRITICAL or HIGH; first 40 lines of the unfiltered output follow)"
+        printf '%s\n' "$one_out" | head -n 40 | sed 's/^/  /'
+      fi
     done < <(printf '%s\n' "$audit_out" | sed 's/\x1b\[[0-9;]*m//g' | awk '$1=="✗" && $2 ~ /\// {print $2}')
   fi
 else
