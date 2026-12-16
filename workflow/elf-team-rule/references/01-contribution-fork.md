@@ -105,7 +105,7 @@ gh pr create --repo elf-express/<repo> --base dev --head feat/e-<編號>-<短名
 
 經 PR 合回 `dev`，用 merge commit（規則 37），不可 squash 或 rebase。
 
-合進 `dev` 後不刪除 `feat/e-<編號>-<短名>`（本地、遠端與它的 worktree）：發版完成、Plan 與 Spec 已完成後，由實作者以清理實作者的身分依規則 19 用 `release-cleanup` 刪除；發版完成前實作者不刪。
+合進 `dev` 後不刪除 `feat/e-<編號>-<短名>`（本地、遠端與它的 worktree）：發版完成、Plan 與 Spec 已完成後，由清理實作者（Orca 的「工作區清理」機器人）依規則 19 用 `release-cleanup` 刪除；實作者不自己刪。
 
 ### B4. 發佈給下游（`dev` → `release`）
 
@@ -169,7 +169,7 @@ git push origin dev              # 被拒 → 停下來回報，不要 pull --re
 * 每個 hotfix 都要開這個 draft PR（規則 25），CI 已有 `hotfix/**` 推送觸發（`elf-cicd-*` 現行範本）或 repo 沒有任何 workflow 時也一樣：PR 審查在它上面做，也讓 `pull_request` 觸發的 CI 執行。不用 GitHub 合併它，也不轉成正式 PR 來合併：`release` 快轉後 GitHub 會自動把它標成已合併；放棄發佈時關閉它。開了卻沒有任何 check run（例如 workflow 的 `pull_request` 只篩 `main`、`dev`）→ 依規則 28、29 處理，不要一直等。
 * 發佈後提醒使用者：下游的第 2 種 repo 可以執行同步了。
 * 修正如果也適用原作者，另依 B5 用 `pr/` 送 PR。
-* 發佈後不立刻刪除 `hotfix/e-<編號>-<短名>`（本地與遠端）：該單已完成、發版證據齊全後，由實作者以清理實作者的身分依規則 19 用 `release-cleanup` 刪除。
+* 發佈後不立刻刪除 `hotfix/e-<編號>-<短名>`（本地與遠端）：該單已完成、發版證據齊全後，由清理實作者（Orca 的「工作區清理」機器人）依規則 19 用 `release-cleanup` 刪除。
 
 ### B5. 送 PR 給原作者（`main` → `pr/xxx`）
 
