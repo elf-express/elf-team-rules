@@ -152,6 +152,8 @@ server/
    WHY：版本與套件只在 `elf-stack` 一處決定；照第三方範例寫，會把沒有決定過的套件裝進專案。
 3. 專案已經有 `@pinia/testing`（`package.json` 查得到）時，可以照 `unit-test-vue-pinia` 的用法寫，其餘規則仍以本 skill 為準。
    WHY：套件已經在專案裡，代表加入它的決定已經做過，這條不再擋。
+4. 發現 `unit-test-vue-pinia` 與本 skill 有具體衝突時，照本 skill 做，並把衝突點（第三方檔案路徑與本 skill 的章節、條號）回報使用者，由使用者決定要不要記進「待確認」。**MUST NOT** 修改 `testing/unit-test-vue-pinia/` 的檔案來消除衝突。
+   WHY：追蹤內容手改後，下次 `skillshare update` 會被覆蓋，`skillshare status` 也會報 drift。
 
 ## 3. 標準範本
 

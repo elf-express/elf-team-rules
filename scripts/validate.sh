@@ -244,8 +244,15 @@ if command -v skillshare >/dev/null; then
     err "skillshare audit reported issues — run 'skillshare audit' to inspect"
     # Print what blocked: in CI nobody can run the command by hand, and the installed
     # skillshare version there can report findings a newer local version does not.
+    audit_out="$(skillshare audit --yes --no-tui 2>&1 || true)"
     echo "  ── skillshare audit output (last 150 lines) ──"
-    skillshare audit --yes --no-tui 2>&1 | tail -n 150 | sed 's/^/  /' || true
+    printf '%s\n' "$audit_out" | tail -n 150 | sed 's/^/  /'
+    # The summary only names the blocked skills; print each one's findings as well.
+    while IFS= read -r blocked; do
+      [ -f "$blocked/SKILL.md" ] || continue
+      echo "  ── findings: $blocked ──"
+      skillshare audit "$blocked" --yes --no-tui 2>&1 | tail -n 80 | sed 's/^/  /' || true
+    done < <(printf '%s\n' "$audit_out" | sed 's/\x1b\[[0-9;]*m//g' | awk '$1=="✗" && $2 ~ /\// {print $2}')
   fi
 else
   warn "skillshare CLI not installed — skipping sync/audit checks"
