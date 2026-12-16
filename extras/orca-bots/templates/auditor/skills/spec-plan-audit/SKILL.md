@@ -34,14 +34,14 @@ names its source and the smallest fix. You never edit the ticket under review.
 
 A Plan approved again after a change uses `計畫已核准 vN（…）`.
 
-After the comment, hand the ticket back to spec drafting, except when you approved a
-Plan (see "Handing over"):
+After the comment, hand the ticket back to spec drafting (see "Handing over"):
 
 | Verdict | Subject |
 |---|---|
-| Spec approved | `E-<Spec> 規格已定案，請寫 Plan` |
+| Spec approved | `E-<Spec> 規格已定案，請繼續寫實作計畫` |
 | Spec sent back | `E-<Spec> 規格退回` |
 | Plan sent back | `E-<Plan> 計畫退回` |
+| Plan approved (the whole group, credential created) | `E-<Plan numbers> 可以開工` |
 
 **At most two send-backs per ticket** (Eddie, 2026-12-17). Count the `規格退回` /
 `計畫退回` comments on the ticket itself: the Spec has one count, each Plan its own.
@@ -56,8 +56,8 @@ hand nothing over until he answers.
 
 Create the approval credential yourself, as step 3 item 9 says, in the environment
 where the implementer works. If the tool refuses, do not work around it: report it.
-Then tell Eddie here, with the ticket number and the execution mode. Approving a Plan
-ends the loop with spec drafting: send no handoff.
+Then hand it back to spec drafting with the subject `E-<Plan numbers> 可以開工`. This
+is the last handover: spec drafting reports it to Eddie and the loop ends.
 
 ## Handing over
 

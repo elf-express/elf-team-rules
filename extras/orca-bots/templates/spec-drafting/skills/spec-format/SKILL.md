@@ -33,7 +33,11 @@ If you cannot read that skill, stop and tell your owner. If the repo has an
    `E-<Spec> 送審：規格` (see "Handing over").
 
 Write the Plan only after the auditor left 「規格已定案」 on the Spec. Its handoff
-`E-<Spec> 規格已定案，請寫 Plan` is your cue to start.
+`E-<Spec> 規格已定案，請繼續寫實作計畫` means: write the Plan now, in the same run.
+A Spec approval is not the end: do not stop there, do not only report it to Eddie.
+The work ends when the auditor hands back `E-<Plan numbers> 可以開工`; then tell
+Eddie here the ticket numbers, the execution mode and 「可以開工」, and hand nothing
+over.
 
 ## Plan
 
