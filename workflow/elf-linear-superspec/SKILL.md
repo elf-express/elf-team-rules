@@ -69,7 +69,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 同一件事兩者都有時拆兩張：先開維運單把事情做掉，工具化另開 Spec／Plan。
 
-單一開發工作單用的上游 skill：using-git-worktrees（照步驟 2 建在 repo 外同層，分支用該單編號，不建狀態檔；這種單沒有計畫核准這一關，開單者留言「小修正：三條符合」後就可以建 worktree；hotfix 開單後就可以建）→ 錯誤類先用 systematic-debugging 找出根因 → test-driven-development → verification-before-completion（貼測試證據；有前端畫面變更照步驟 6 用 Playwright MCP 實測）→ requesting-code-review（推送並開草稿 PR，Eddie 請 PR 審查審；PR 審查不可用時才照上游的審查範本派全新審查者，明確指定最強模型審整個分支；`BASE_SHA` 用 `git merge-base origin/dev HEAD`，hotfix 用 `origin/release`，不用上游範例的 `main`；沒有計畫檔，不用 `review-package`）→ receiving-code-review（逐項處理並留言）→ finishing-a-development-branch。不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單，審查的 Minor 寫進該單的「後續清單」留言。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
+單一開發工作單用的上游 skill：using-git-worktrees（照步驟 2 建在 repo 外同層，分支用該單編號，不建狀態檔；這種單沒有計畫核准這一關，開單者留言「小修正：三條符合」後就可以建 worktree；hotfix 開單後就可以建）→ 錯誤類先用 systematic-debugging 找出根因 → test-driven-development → verification-before-completion（貼測試證據；有前端畫面變更照步驟 6 用 Playwright MCP 實測）→ requesting-code-review（推送並開草稿 PR，Eddie 請 PR 審查審；PR 審查不可用時才照上游的審查範本派全新審查者，明確指定最強模型、且與實作者不同模型審整個分支（做法同步驟 5-1）；`BASE_SHA` 用 `git merge-base origin/dev HEAD`，hotfix 用 `origin/release`，不用上游範例的 `main`；沒有計畫檔，不用 `review-package`）→ receiving-code-review（逐項處理並留言）→ finishing-a-development-branch。不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單，審查的 Minor 寫進該單的「後續清單」留言。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
 
 ## Linear 設定（ELF EXPRESS 團隊，key：E）
 
@@ -264,7 +264,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 步驟 6 的證據已留言後（先 6 再 5-1），推送分支，開**草稿 PR**（base 為 `dev`，PR 描述只寫 Plan 編號；統籌不轉正式、不合併），在 Plan 留言 PR 連結。Eddie 請 PR 審查機器人審這個 PR：審查留在 PR 上，依嚴重度（Critical／Important／Minor）、寫明模型，並有一段「驗收條件逐條對照」（Spec 的每條驗收條件標示有做到或沒做到）。PR 審查用與實作者不同的模型（Plan 模板引言：「審查者用與實作者不同的模型」）；審查留言寫的模型與實作者相同時，統籌在 Plan 留言指出，請 Eddie 換模型再審。為什麼：合併前的審查只剩這一道，同一個模型審不出自己共有的盲點（原「最終審計」擋的就是這個，2026-12-16 拿掉後由這一句承接）。必經的機器人只有 PR 審查；安全性檢查等其他機器人是 Eddie 需要時才叫，統籌不把它們當成必經步驟，不等審計員，也不自行派最終審查（見 `references/orca-roles.md`）。
 
-PR 審查不可用時才照原做法：派全新審查者審整個分支，**明確指定最強的模型**；用上游的 `review-package` 把 diff 打包成檔案交給它（`MERGE_BASE` 見步驟 4），並附上 Plan 的「檢查重點」、ledger 的 `Ruling:` 行與已寫進後續清單的 Minor。依嚴重度（Critical／Important／Minor）留言，寫明審查者用的模型。
+PR 審查不可用時才照原做法：派全新審查者審整個分支，**明確指定最強的模型**，且與實作者不同模型（Plan 模板完成檢查：「全新、不同模型的審查者」；理由同上一段；最強模型就是實作者用的模型時，統籌在 Plan 留言請 Eddie 指定審查模型）；用上游的 `review-package` 把 diff 打包成檔案交給它（`MERGE_BASE` 見步驟 4），並附上 Plan 的「檢查重點」、ledger 的 `Ruling:` 行與已寫進後續清單的 Minor。依嚴重度（Critical／Important／Minor）留言，寫明審查者用的模型。
 
 有問題時依執行方式照上游處理，**兩種都只修一輪**：
 
