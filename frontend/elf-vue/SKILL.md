@@ -6,7 +6,7 @@ description: |
   `@/` 路徑別名、`apps/` 前端目錄、`VITE_*` 環境變數、ant-design-vue 元件註冊、eslint / prettier / vue-tsc 設定、
   前端 `*.test.ts`（Vitest + @vue/test-utils）或覆蓋率門檻時觸發。
 metadata:
-  version: 1.1.0
+  version: 1.2.0
   owner: Elf Express
 ---
 
@@ -166,7 +166,7 @@ apps/
 
 ### 2.11 與第三方 Vue skill 的關係（MUST）
 
-49. `frontend__vue__vue-best-practices`、`frontend__vue__vue-debug-guides`（第三方，追蹤上游 `hyf0/vue-skills`）是 Vue 的通用參考，可以同時載入。它們的內容與本 skill 或其他 `elf-*` skill 衝突時，**MUST** 以 `elf-*` 為準；`vue-best-practices` 的描述寫「MUST be used for Vue.js tasks」，不代表它優先於本 skill。
+49. `_vuejs-ai-skills` 的 8 個 skill（第三方，追蹤上游 `vuejs-ai/skills`，即原本的 `hyf0/vue-skills`；扁平名稱為 `_vuejs-ai-skills__skills__<名稱>`，例如 `_vuejs-ai-skills__skills__vue-best-practices`、`_vuejs-ai-skills__skills__vue-debug-guides`、`_vuejs-ai-skills__skills__vue-pinia-best-practices`、`_vuejs-ai-skills__skills__vue-options-api-best-practices`）是 Vue 的通用參考，可以同時載入。它們的內容與本 skill 或其他 `elf-*` skill 衝突時，**MUST** 以 `elf-*` 為準；`vue-best-practices` 的描述寫「MUST be used for Vue.js tasks」，不代表它優先於本 skill；`vue-options-api-best-practices` 教的 Options API 寫法也不改變本 skill 對 `<script setup>` 的規定。
     WHY：第三方 skill 不知道本團隊的目錄結構、UI 函式庫與版本（`elf-stack`），而且隨上游更新、內容會變；本 skill 的規則是依實際專案訂的。
 50. **MUST NOT** 因為第三方 skill 的範例用到某個套件，就把它加進專案。專案要加的依賴一律以 `elf-stack` 為準；`elf-stack` 沒有的套件，先停下來問使用者。
     WHY：版本與套件只在 `elf-stack` 一處決定，第三方範例用的套件沒有經過這個決定。
@@ -299,7 +299,7 @@ pnpm --filter ./apps add <pkg>        # 前端依賴加在 apps，不加在根�
 - [ ] 對話框 / 確認 / 載入 / 空狀態用 ant-design-vue `a-*` 元件，且已加入 `src/plugins/antd.ts`
 - [ ] `VITE_USE_MOCK` 判斷為 `!== 'false'`；`.env.example` 為 `true`
 - [ ] `pnpm verify` 全綠
-- [ ] 第三方 Vue skill（`vue-best-practices`、`vue-debug-guides`）與本 skill 衝突時照本 skill 做，沒有因為它的範例加入 `elf-stack` 以外的套件（2.11）
+- [ ] 第三方 Vue skill（`_vuejs-ai-skills` 的 8 個 skill）與本 skill 衝突時照本 skill 做，沒有因為它的範例加入 `elf-stack` 以外的套件（2.11）
 
 ---
 
