@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "elf-bot-templates",
+  "name": "ELF Bot Templates",
+  "version": "0.1.0",
+  "description": "ELF EXPRESS team bot templates: browse the team roles by category and install one into a bot in Orca.",
+  "engines": { "orca": ">=1.4.246" },
+  "pluginApi": 1,
+  "main": "worker/main.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "templates",
+        "title": "ELF Bot Templates",
+        "icon": "bot",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ]
+  },
+  "capabilities": []
+}

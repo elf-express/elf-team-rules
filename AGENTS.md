@@ -64,10 +64,12 @@ scripts/orca-vm/                   lifecycle scripts for those recipes, run by O
 docs/                              screenshots and docs/superpowers/ (Guard doc, state files) — not a skill
 evals/<flattened-skill-name>/      pressure scenarios and their RED / GREEN records per skill — not a skill (see Evals)
 extras/agents-md/AGENTS.md         global rules summary, synced by skillshare extras — not a skill
+extras/orca-bots/                  Orca plugin with the team's bot templates (templates/<role>/), see its README.md — not team skills
 ```
 
-A folder is a skill only if it contains `SKILL.md`; that is why `docs/`, `scripts/`, `agents/`, `evals/` and `extras/`
-need no entry in `.skillignore`. The only shared exclusion is `_openspec/test`, which contains upstream OpenSpec test fixtures.
+A folder is a skill only if it contains `SKILL.md`; that is why `docs/`, `scripts/`, `agents/` and `evals/`
+need no entry in `.skillignore`. The shared exclusions are `_openspec/test`, which contains upstream OpenSpec test fixtures, and `/extras`, because an Orca
+bot template holds the bot's own `SKILL.md` files, which must not sync as team skills.
 
 ### Nested paths auto-flatten on sync
 
@@ -243,8 +245,8 @@ CI (`.github/workflows/validate.yml`) runs the same script on every push to `dev
 `hotfix/**` and on every PR, so the commit a release fast-forwards to has a check run (elf-team-rule
 rule 28). It installs skillshare at `SKILLSHARE_VERSION` (keep it at the team's version; the checksum is
 read from that release's `checksums.txt`) and points it at the checkout, so the sync/audit checks really
-run there. CI has no `_superpowers/` or `_openspec/` checkout and reports 54 folders; that is expected.
-That 54 is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
+run there. CI has no `_superpowers/` or `_openspec/` checkout and reports 59 folders; that is expected.
+That 59 (54 before `extras/orca-bots/` was added on 2026-12-16; the five bot skills in it are checked but never synced) is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
 caveats below never apply there.
 
 `.github/workflows/claude-review.yml` has Claude review every non-draft pull request that is not opened by a bot
@@ -264,6 +266,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs` |
 | `elf-auto-update.cjs` | `node scripts/elf-auto-update.test.cjs` (covers the update run only; the scheduler registration in `--install` and fetching a private repo with the token are not tested) |
 | `release-cleanup.{sh,ps1}` | `bash scripts/release-cleanup.test.sh` (`IMPL=sh` / `IMPL=ps1`, or case IDs such as `C01`, to narrow) |
+| `extras/orca-bots/` | `orca plugin test extras/orca-bots` and `orca plugin check extras/orca-bots` (needs Orca 1.4.246 or newer) |
 | `scripts/git-guard/` | `sh scripts/git-guard/tests/run.sh` |
 
 `elf-guard.hooks.yaml` and `elf-search-guard.hooks.yaml` embed the `.cjs` sources verbatim and are
@@ -308,7 +311,7 @@ Three caveats before you treat a red result as your own doing:
 
 - Its `find` excludes only `.git/`, `node_modules/` and `_openspec/bin`, so any extra copy of the tree that lands in the
   repo (Kilo Code's `.kilo/worktrees/` used to do this) is validated too. With no such copy present and
-  `_superpowers/` and `_openspec/` checked out it reports 101 folders (measured 2026-12-16; it was 79 on 2026-11-25). That is validate's count (both included,
+  `_superpowers/` and `_openspec/` checked out it reports 101 folders (measured 2026-12-16 before the five bot skills in `extras/orca-bots/` were added; it was 79 on 2026-11-25). That is validate's count (both included,
   with the 4 `_openspec/.agents/skills/` folders that never sync),
   not the number that syncs: with `.skillignore.local` exclusions in effect on the maintainer's machine
   (E-303, 2026-10-17: `/frontend/design/ui-ux-pro-max` and `/tools/agent-browser`), 73 actually sync.

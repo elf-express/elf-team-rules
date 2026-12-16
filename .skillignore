@@ -1,2 +1,4 @@
 # openspec 上游 repo 自己的測試 fixture，不是真的 skill
 _openspec/test
+# Orca bot 範本裡的 SKILL.md 是 bot 的能力，不是團隊 skill（見 extras/orca-bots/README.md）
+/extras

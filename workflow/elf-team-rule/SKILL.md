@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.16.2
+  version: 1.16.3
   owner: Elf Express
 ---
 
@@ -442,4 +442,4 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 6. **Plan 群組由哪一位實作者清理**：已決議（Eddie 2026-12-16）。固定由疊加順序最後一張、開整合 PR 那張 Plan 的實作者清理整組，其他張的實作者不各自清，已寫進規則 19。原記載「未定；決定前由最後一張的實作者在該 Plan 留言問 Eddie，Eddie 指定後才清」。同日 Eddie 再決定清理統一由「工作區清理」機器人執行，整組由它一次清，這一項不再適用（規則 19「清理實作者」）。
 7. **PR 審查在 base 為 `release` 的 draft PR 上能不能運作**：未實測。規則 25 改成每個 hotfix 都對 `release` 開 draft PR 給 PR 審查用（Eddie 2026-12-16 決定），但還沒有任何 hotfix 照新規則走過。elf-team-rules 自己的 `claude-review.yml` 只審非草稿的 PR，在這個 repo 草稿 PR 不會自動被審。碰到 PR 審查沒有在這個 draft PR 上回應時，照規則 25 停下來告訴 Eddie；實測後把結果與日期寫回本項。能不能只為了讓 PR 審查跑而把這個 draft PR 轉成 ready（不合併）：已決議（Eddie 2026-12-16），可以轉，已寫進規則 25；原記載「未定；決定前 AI MUST NOT 自己轉，停下來告訴 Eddie」。轉成 ready 後 PR 審查會不會在 base 為 `release` 的 PR 上跑，同樣未實測。
 8. **沒有 `release` 的 repo 導入 dev／release 之後怎麼清舊單**：未定。Eddie 2026-12-16 只決定「暫時不清理，等有 `release` 並發版後才清，清理的人由他指定」（同日再決定清理統一由「工作區清理」機器人執行，不必再等他指定人選，見規則 19「清理實作者」）。還沒決定的有兩件：(a) 這些舊 Plan 上沒有發版證據，清理前要核對哪一份（例如導入後第一次發版的證據，加上舊 PR 的合併提交已在 `origin/release`）；(b) 主線用 squash 或 rebase 合併時，舊分支末端不是 `origin/release` 的祖先，`release-cleanup` 會一直跳過，這些分支最後怎麼處理。碰到時依規則 19 停下問 Eddie。
-9. **「工作區清理」機器人擔任清理實作者，還沒確認的事**：Eddie 2026-12-16 決定清理統一由它執行。(a) 未實測：它照規則 19 清理的實際表現。它目前只連了 GitHub，能不能讀 Linear 來核對 Plan／Spec 狀態與發版證據沒有確認；讀不到時依「先核對」MUST NOT 清理，停下回報 Eddie。(b) 未定：Eddie 怎麼叫它清才算數。規則 19 寫成「在 Orca 對它說，或在 Linear 留言」，Eddie 的原話只有「我統一讓他清理」。(c) 未定：機器人的設定只存在建立它的那台機器的 Orca 資料夾，其他隊友機器上的 worktree 由誰清。(d) 機器人自己的 `workspace-hygiene` skill 不在這個 repo，換機器或從範本重建會回到範本內容（`workflow__elf-linear-superspec` 的 `references/orca-roles.md`）。碰到 (b)(c) 時停下問 Eddie。
+9. **「工作區清理」機器人擔任清理實作者，還沒確認的事**：Eddie 2026-12-16 決定清理統一由它執行。(a) 未實測：它照規則 19 清理的實際表現。它目前只連了 GitHub，能不能讀 Linear 來核對 Plan／Spec 狀態與發版證據沒有確認；讀不到時依「先核對」MUST NOT 清理，停下回報 Eddie。(b) 未定：Eddie 怎麼叫它清才算數。規則 19 寫成「在 Orca 對它說，或在 Linear 留言」，Eddie 的原話只有「我統一讓他清理」。(c) 未定：機器人的設定只存在建立它的那台機器的 Orca 資料夾，其他隊友機器上的 worktree 由誰清。(d) 部分處理（2026-12-16）：機器人自己的 `workspace-hygiene` skill 已收進 elf-team-rules 的 `extras/orca-bots/templates/workspace-cleanup/`，換機器或從 Orca 內建範本重建後，用 `extras/orca-bots/` 插件套用（`workflow__elf-linear-superspec` 的 `references/orca-roles.md`）。尚未實測：用插件對真實 bot 安裝，以及在 Windows 上安裝；實測後把結果與日期寫回本項。原記載「不在這個 repo，換機器或從範本重建會回到範本內容」。碰到 (b)(c) 時停下問 Eddie。

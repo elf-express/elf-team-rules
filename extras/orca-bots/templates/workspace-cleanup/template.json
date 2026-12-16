@@ -1,0 +1,51 @@
+{
+  "id": "workspace-cleanup",
+  "basedOn": "workspace-cleanup",
+  "category": "ops",
+  "name": "Workspace cleanup",
+  "line": "Lists workspaces that may be cleaned up, and cleans released tickets when Eddie asks.",
+  "firstChat": "Lists your workspaces in two groups, with and without a Linear ticket, and says which can be cleaned and why. It removes nothing.",
+  "watches": "Your Orca workspaces and their pull requests",
+  "does": "Says which workspaces can be cleaned and why; when Eddie asks, cleans released tickets with release-cleanup.",
+  "reports": "Here, Fridays at 4 PM",
+  "connectors": [
+    "github",
+    "linear"
+  ],
+  "schedules": [
+    {
+      "id": "weekly-list",
+      "when": "Fridays at 4 PM",
+      "what": "Workspaces and their cleanup state",
+      "rrule": "0 16 * * 5"
+    }
+  ],
+  "skills": [
+    "workspace-hygiene"
+  ],
+  "example": [
+    "E-582: not removable, its commits are not in release yet.",
+    "E-560 and E-561: ready for cleanup. Say so and I will start with a dry run."
+  ],
+  "shareUrl": null,
+  "translations": {
+    "zh-Hant": {
+      "name": "工作區清理",
+      "line": "列出可清理的工作區；Eddie 要它清時，清理已發版的單。",
+      "firstChat": "把工作區分成有 Linear 單與沒有單兩份清單，說明哪些能清與原因。它不會移除任何東西。",
+      "watches": "你的 Orca 工作區與它們的 PR",
+      "does": "說明哪些工作區能清與原因；Eddie 要它清時，用 release-cleanup 清理已發版的單。",
+      "reports": "在這裡，每週五下午 4 點",
+      "schedules": {
+        "weekly-list": {
+          "when": "每週五下午 4 點",
+          "what": "工作區與能不能清理"
+        }
+      },
+      "example": [
+        "E-582：不能清，提交還沒進 release。",
+        "E-560、E-561：可以清理。你說要清，我就先跑 dry run。"
+      ]
+    }
+  }
+}
