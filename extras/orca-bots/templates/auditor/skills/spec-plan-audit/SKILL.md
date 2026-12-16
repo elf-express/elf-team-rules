@@ -23,6 +23,9 @@ read them first. If you cannot read that skill, stop and tell your owner.
    credential: comment `計畫退回（must-fix：…）` on each Plan that has a must-fix item
    (only those count as sent back) and hand the failing ones back in one handoff.
    Only when every Plan passes, comment 「計畫已核准」 on each and create the credentials.
+   When some Plans come back with `重送：計畫`, review the whole group again, not only
+   the resent ones: a change can touch interfaces or dependencies of the others. A Plan
+   that passed last round and now has a must-fix item counts one send-back as usual.
 
 ## Verdict
 
