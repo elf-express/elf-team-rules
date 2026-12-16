@@ -11,6 +11,25 @@
       "tracked": true,
       "branch": "main"
     },
+    "design-mobile-apps": {
+      "source": "github.com/designed-by-ai/skills/design-mobile-apps",
+      "type": "github-subdir",
+      "installed_at": "2026-12-16T09:25:39.307522+08:00",
+      "repo_url": "https://github.com/designed-by-ai/skills.git",
+      "subdir": "skills/design-mobile-apps",
+      "version": "f47b51b",
+      "tree_hash": "56db25763a64197b82bc6ba73a45f57d48d6abbb",
+      "commit": "f47b51b1bccec1eb6394709edd0230db0c32863f",
+      "file_hashes": {
+        "SKILL.md": "sha256:8e6819da7c911ab6eb453d171e01655402ef15ce8a01d0a505673205379f0eed",
+        "designing.md": "sha256:f5b12f5909c10f5e92ed1b6ebf2833f8d449de7f4900c6ea2dc953576a8ffd48",
+        "endpoints.md": "sha256:4168d48923e6709a26834c49172961bdc7634ac9f6f37767012efcf58d563536",
+        "implementing.md": "sha256:a1a4e61c4d0565a97b3206d2e65db2f5628c71a5b5f83b1436af34e8879ba9ad",
+        "styling/nativewind.md": "sha256:d7fd11a01cb613cbfe969343033400610c1971b8258f92f0fa0802283c485c00",
+        "styling/stylesheet.md": "sha256:2c973bb451ebe461140ebf00136cd5b7a42c06b040413b7f3aa967cd0393c51b",
+        "styling/uniwind.md": "sha256:a67d6406d686a8dd162781f617c7e82a436bbcbb340148bbe58967a940bda6ee"
+      }
+    },
     "frontend/design/ui-ux-pro-max": {
       "source": "github.com/nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max",
       "type": "github-subdir",
@@ -505,6 +524,12 @@
       "repo_url": "https://github.com/awesome-skills/code-review-skill.git",
       "skills": [
         "."
+      ]
+    },
+    {
+      "repo_url": "https://github.com/designed-by-ai/skills.git",
+      "skills": [
+        "skills/design-mobile-apps"
       ]
     }
   ]
