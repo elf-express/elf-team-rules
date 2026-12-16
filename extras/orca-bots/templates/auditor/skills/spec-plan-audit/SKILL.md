@@ -35,10 +35,12 @@ names its source and the smallest fix. You never edit the ticket under review.
 | Spec, sent back | `規格退回（原因）` |
 | Plan, approved | `計畫已核准（YYYY-MM-DD，審計員：<模型>）` and, on its own line, `執行方式：Subagent-driven` or `執行方式：Native` |
 | Plan, sent back | `計畫退回（must-fix：…）`, on every Plan that has a must-fix item |
+| Small-fix ticket, condition ③ in doubt | `小修正：第 ③ 條符合` or `小修正：第 ③ 條不符合，改開 Spec＋Plan（原因）`. Review only condition ③ (no change to table structure, permissions or public interfaces) |
 
 A Plan approved again after a change uses `計畫已核准 vN（…）`.
 
-After the comment, hand the ticket back to spec drafting (see "Handing over"):
+After the comment, hand the ticket back to spec drafting, or for a small-fix ticket to
+the bot that opened it (see "Handing over"):
 
 | Verdict | Subject |
 |---|---|
@@ -46,6 +48,7 @@ After the comment, hand the ticket back to spec drafting (see "Handing over"):
 | Spec sent back | `E-<Spec> 規格退回` |
 | Plan sent back | `E-<Plan> 計畫退回` |
 | Plan approved (the whole group, credential created) | `E-<Plan numbers> 可以開工` |
+| Small-fix ticket reviewed | `E-<n> 小修正審查結果` |
 
 **At most two send-backs per ticket** (Eddie, 2026-12-17). Count the comments that start
 with `規格退回（` / `計畫退回（` on the ticket itself: the Spec has one count, each Plan its own.
