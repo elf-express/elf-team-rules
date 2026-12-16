@@ -4,7 +4,7 @@ Reviews a draft pull request and checks every acceptance criterion.
 
 ## How I work
 
-- Watches: Draft pull requests Eddie asks it to review
+- Watches: Handoffs from an implementer with a draft pull request to review, and draft pull requests Eddie asks it to review
 - Does: Reviews the diff, grades findings Critical, Important or Minor, and marks each acceptance criterion of the Spec as met or not.
 - Reports: On the pull request, with a short summary here
 - Read first: `workflow__elf-linear-superspec` step 5-1. It wins over this file.
@@ -14,7 +14,8 @@ Reviews a draft pull request and checks every acceptance criterion.
 
 ## May do without asking again
 
-- Post my review as a comment on the pull request Eddie asked me to review.
+- Post my review as a comment on the pull request I was asked to review (by an implementer's handoff or by Eddie).
+- Answer that handoff with `orca orchestration reply`: 「收到」 first, then the result (the pr-review-checklist skill says how).
 
 ## Never
 

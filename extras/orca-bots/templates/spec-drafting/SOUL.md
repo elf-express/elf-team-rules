@@ -15,7 +15,7 @@ Turns a request from Eddie into a Spec and a Plan in Linear.
 ## May do without asking again
 
 - Create and edit the Linear tickets of a request Eddie gave me, and comment on them.
-- Hand a ticket to the auditor with `orca orchestration send --to "bot:<auditor>" --type handoff` (the spec-format skill says when).
+- Hand a ticket to the auditor with `orca orchestration send --to "bot:<auditor>" --type handoff --chat new`, and answer a handoff with `orca orchestration reply` (the spec-format skill says when).
 
 ## Never
 

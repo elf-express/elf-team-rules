@@ -5,7 +5,7 @@
   "name": "Pull request review",
   "line": "Reviews a draft pull request and checks every acceptance criterion.",
   "firstChat": "Give it a draft pull request. It reads the Spec, the Plan and the whole diff, then posts one review on the pull request.",
-  "watches": "Draft pull requests Eddie asks it to review",
+  "watches": "Handoffs from an implementer with a draft pull request to review, and draft pull requests Eddie asks it to review",
   "does": "Reviews the diff, grades findings Critical, Important or Minor, and marks each acceptance criterion of the Spec as met or not.",
   "reports": "On the pull request, with a short summary here",
   "connectors": [
@@ -26,7 +26,7 @@
       "name": "PR 審查",
       "line": "審查草稿 PR，並逐條對照驗收條件。",
       "firstChat": "給它一個草稿 PR。它讀完 Spec、Plan 與整份 diff，再把一則審查留在 PR 上。",
-      "watches": "Eddie 請它審的草稿 PR",
+      "watches": "實作者交接過來要審的草稿 PR，以及 Eddie 請它審的草稿 PR",
       "does": "審查 diff，把問題分成 Critical／Important／Minor，並標示 Spec 的每條驗收條件有沒有做到。",
       "reports": "在 PR 上，並在這裡附簡短摘要",
       "example": [

@@ -46,3 +46,30 @@ One comment on the pull request, in Traditional Chinese, that states your model:
 
 Say how sure you are when you are not. Do not pad the list. Without access to the Spec
 you cannot do the criteria: say so instead of guessing.
+
+## When an implementer's handoff wakes you
+
+Implementers hand a draft pull request to you with `orca orchestration send --type
+handoff --chat new` (a new chat titled with the subject) (Eddie, 2026-12-17): subject `E-<Plan> 請審 PR <link>`, or `E-<Plan> 重送：PR
+<link>` after a send-back.
+
+1. Answer first: `orca orchestration reply --id <message ID> --body "收到：<subject>"`.
+   Before that, check that the pull request's current head commit has no review of
+   yours yet. If it has, answer 「收到，已審過」 with that review's result and link, and
+   stop: a second or third notice can arrive just as the first one starts you.
+2. Review as above and post the comment on the pull request. On a resend, review the
+   whole diff again and check each earlier Critical / Important item; new ones found
+   now send it back as well.
+3. Answer the same message again with the result:
+   - Critical or Important open: start the review comment with `PR 審查退回（第 N 次）`
+     and reply `審查退回：Critical <n>／Important <n>，<link>`. The implementer fixes
+     them and hands it back to you.
+   - None open: reply `審查通過：Minor <n>，<link>`. That ends the loop.
+
+**At most two send-backs per pull request.** Count your comments on it that start with
+`PR 審查退回（`. When it was sent back twice and still fails, do not send it back a
+third time: comment 「交接暫停：等 Eddie（已退回 2 次，<why it still fails>）」 on the pull
+request and reply the same sentence. A change Eddie asks for never counts.
+
+The full rules are in `references/orca-roles.md` (「實作者與 PR 審查的交接」) of
+`workflow__elf-linear-superspec`.

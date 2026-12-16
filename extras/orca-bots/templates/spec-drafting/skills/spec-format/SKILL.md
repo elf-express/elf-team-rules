@@ -67,14 +67,38 @@ answers, and then do what he says.
 ## Handing over
 
 Every handover between spec drafting and the auditor is automatic and must be done
-within 3 minutes (Eddie, 2026-12-17). A comment or a status change in Linear does not
+within 5 minutes (Eddie, 2026-12-17; at most three notices, so Eddie hears of a
+stalled handover within 15 minutes). A comment or a status change in Linear does not
 wake the other bot: both bots act in Linear as Eddie, and Orca starts nothing on its
 owner's own comments. So at the end of your turn, in this order:
 
 1. Leave the comment on the ticket.
-2. Run `orca orchestration send --to "bot:<name>" --type handoff --subject "<subject>"
+2. Run `orca orchestration send --to "bot:<name>" --type handoff --chat new --subject "<subject>"
    --body "<ticket link and what to do>"`, with the name `orca bot list` shows.
-3. Check that it printed a message ID. Only then is the ticket handed over.
+   Always `--chat new`: it opens a new chat on the other bot, titled from the subject,
+   instead of its Home Chat, which may be busy with another ticket (Eddie, 2026-12-17).
+   Send the second and third notice into that same chat: find it with `orca bot chats
+   --bot <name>` (the chat titled with your subject) and use `--chat <its id>`; only if
+   it is not there, use `--chat new` again.
+3. Check that it printed a message ID.
+4. Wait for the answer: `orca orchestration check --wait --timeout-ms 300000`. With no
+   reply in 5 minutes, send the same handoff again (body starting 「第 2 次通知」) and
+   wait again; then a third time. After three sends with no reply within 5 minutes of
+   the third, send no more: tell Eddie here 「E-<number> 交接無回應：已通知 <name> 3 次」
+   and stop (Eddie, 2026-12-17). Only a reply means the ticket is handed over.
+
+When a handoff wakes you, answer first: `orca orchestration reply --id <message ID>
+--body "收到：<subject>"`, then read the ticket. If you are already working on that
+ticket when a second or third notice comes, answer 「收到，處理中」 and do not start over.
+
+A notice can arrive just as an earlier one starts you, and then you would run twice
+(Eddie, 2026-12-17). Before answering, check that this turn is not already done or
+under way: an earlier 「收到」 you sent for the same subject, or a comment of yours on
+the ticket after its handoff comment. If so, answer 「收到，處理中」 or 「收到，已處理」 and
+do nothing else. When you are the sender, right after each second or third notice run
+`orca orchestration check --all --json` and match each reply's `payload.requestId`
+against every message ID you sent: a reply to any of them means the ticket is handed
+over, so stop resending.
 
 If the send fails, try once more. If it fails again, tell Eddie here
 「E-<number> 交接失敗：<error>」 and stop. A comment alone is never a handover.
