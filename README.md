@@ -213,6 +213,7 @@ elf-team-rules/
 ├── scripts/orca-vm/                 上述環境設定的生命週期腳本，由 Orca 在使用者電腦執行（說明見該目錄的 README.md）
 ├── evals/                           各 skill 的壓力情境與 RED／GREEN 紀錄，不是 skill
 ├── extras/agents-md/                全域規範摘要，由 skillshare extras 同步（安裝見第 7-2 步）
+├── extras/orca-bots/              ★ Orca 插件：團隊機器人範本（安裝見 extras/orca-bots/README.md）
 └── docs/                            截圖與 docs/superpowers/（Guard 說明、狀態檔）
 ```
 
@@ -281,7 +282,7 @@ elf-team-rules/
 
 | 檔案 | 用途 | 進 git？ |
 |---|---|---|
-| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前只排除 `_openspec/test` 下的 OpenSpec 測試資料；`docs/`、`scripts/`、`agents/`、`evals/`、`extras/` 沒有 `SKILL.md`，不用列） | 是 |
+| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前排除 `_openspec/test` 下的 OpenSpec 測試資料，以及 `extras/`，裡面有 Orca bot 的 `SKILL.md`；`docs/`、`scripts/`、`agents/`、`evals/` 沒有 `SKILL.md`，不用列） | 是 |
 | `.skillignore.local` | 本機覆寫（例：`!/skillshare`、`.kilo/`，或排除吃常駐預算的大型第三方包） | 否 |
 
 > VS Code 的 Kilo Code 擴充會在 repo 裡建 `.kilo/worktrees/`，已被忽略；不用 Kilo 可直接解除安裝。

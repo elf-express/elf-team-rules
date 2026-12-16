@@ -1,0 +1,156 @@
+// Reads the templates and installs one into a bot folder. Shared by the plugin's worker (main.mjs)
+// and the command line (../cli.mjs), so both write the same files in the same way.
+//
+// Why files are copied, not linked: Orca ignores a SKILL.md that is itself a symlink.
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const TEMPLATES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates')
+const botsDir = () => process.env.ORCA_BOTS_DIR || join(homedir(), '.orca', 'bots')
+// Outside the bots folder, so Orca never takes a backup for a bot.
+const backupDir = () => process.env.ORCA_BOT_BACKUP_DIR || join(homedir(), '.orca', 'elf-bot-backups')
+
+export const CATEGORIES = ['coding', 'releases', 'support', 'planning', 'ops', 'personal']
+const CONNECTORS = ['github', 'slack', 'linear', 'google', 'composio']
+const TEXT_FIELDS = ['name', 'line', 'firstChat', 'watches', 'does', 'reports']
+const PLAIN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
+const SHARE_URL = /^https:\/\/app\.orca\.dev\/bots\/share\/[^\s]+$/
+
+const folders = (dir) =>
+  existsSync(dir)
+    ? readdirSync(dir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
+        .sort()
+    : []
+
+const present = (path) => lstatSync(path, { throwIfNoEntry: false })
+
+/** What is wrong with a template folder; empty when it is fine. */
+export function templateProblems(id, dir = TEMPLATES_DIR) {
+  const home = join(dir, id)
+  const problems = []
+  let template
+  let soul
+  try {
+    template = JSON.parse(readFileSync(join(home, 'template.json'), 'utf8'))
+    soul = readFileSync(join(home, 'SOUL.md'), 'utf8')
+  } catch (error) {
+    return [error.message]
+  }
+  const need = (ok, message) => ok || problems.push(message)
+  const text = (value) => typeof value === 'string' && value.trim() !== ''
+  need(template.id === id, 'id is not the folder name')
+  need(CATEGORIES.includes(template.category), `unknown category: ${template.category}`)
+  need(template.shareUrl === null || SHARE_URL.test(template.shareUrl), 'shareUrl is not an Orca bot link')
+  need(template.connectors?.every((name) => CONNECTORS.includes(name)), 'unknown connector')
+  need(
+    JSON.stringify([...(template.skills ?? [])].sort()) === JSON.stringify(folders(join(home, 'skills'))),
+    'skills does not match the folders under skills/'
+  )
+  for (const skill of template.skills ?? []) {
+    need(existsSync(join(home, 'skills', skill, 'SKILL.md')), `skills/${skill} has no SKILL.md`)
+  }
+  const zh = template.translations?.['zh-Hant'] ?? {}
+  for (const field of TEXT_FIELDS) {
+    need(text(template[field]), `${field} is missing`)
+    need(text(zh[field]), `zh-Hant ${field} is missing`)
+  }
+  for (const example of [template.example, zh.example]) {
+    need(example?.length === 2 && example.every(text), 'example needs two lines, in English and zh-Hant')
+  }
+  for (const schedule of template.schedules ?? []) {
+    const shown = zh.schedules?.[schedule.id]
+    need(text(schedule.when) && text(schedule.what) && text(schedule.rrule), `schedule ${schedule.id} is incomplete`)
+    need(text(shown?.when) && text(shown?.what), `schedule ${schedule.id} has no zh-Hant text`)
+  }
+  // SOUL.md is what the bot reads, template.json what people read: they must say the same.
+  for (const field of ['line', 'watches', 'does', 'reports']) {
+    need(soul.includes(template[field]), `SOUL.md does not contain ${field}`)
+  }
+  return problems
+}
+
+export function loadTemplates(dir = TEMPLATES_DIR) {
+  return folders(dir).map((id) => {
+    const problems = templateProblems(id, dir)
+    if (problems.length > 0) {
+      throw new Error(`template ${id}: ${problems.join('; ')}`)
+    }
+    return JSON.parse(readFileSync(join(dir, id, 'template.json'), 'utf8'))
+  })
+}
+
+/** The bots on this computer: the folder and the name Orca shows. */
+export function listBots() {
+  return folders(botsDir()).flatMap((folder) => {
+    try {
+      const { name } = JSON.parse(readFileSync(join(botsDir(), folder, 'bot.json'), 'utf8'))
+      return [{ folder, name: String(name) }]
+    } catch {
+      return []
+    }
+  })
+}
+
+/** What an install would do, file by file. Throws before anything is written. */
+export function planInstall(templateId, folder) {
+  if (!folders(TEMPLATES_DIR).includes(templateId)) {
+    throw new Error(`no such template: ${templateId}`)
+  }
+  if (!PLAIN_NAME.test(folder) || !listBots().some((bot) => bot.folder === folder)) {
+    throw new Error(`no such bot: ${folder}. Create it in Orca first`)
+  }
+  const problems = templateProblems(templateId)
+  if (problems.length > 0) {
+    throw new Error(`template ${templateId}: ${problems.join('; ')}`)
+  }
+  const source = join(TEMPLATES_DIR, templateId)
+  const home = join(botsDir(), folder)
+  const paths = [['SOUL.md'], ...folders(join(source, 'skills')).map((skill) => ['skills', skill, 'SKILL.md'])]
+  const files = paths.map((parts) => {
+    // A link anywhere on the way would send the write somewhere else.
+    parts.forEach((part, index) => {
+      const stat = present(join(home, ...parts.slice(0, index + 1)))
+      const last = index === parts.length - 1
+      if (stat && (last ? !stat.isFile() : !stat.isDirectory())) {
+        throw new Error(`${parts.slice(0, index + 1).join('/')} is a link or not a plain ${last ? 'file' : 'folder'}`)
+      }
+    })
+    const target = join(home, ...parts)
+    const next = readFileSync(join(source, ...parts), 'utf8')
+    const current = existsSync(target) ? readFileSync(target, 'utf8') : null
+    return {
+      path: parts.join('/'),
+      status: current === null ? 'add' : current === next ? 'same' : 'replace',
+      current,
+      next
+    }
+  })
+  return { files }
+}
+
+/** Installs a template. Never touches bot.json, AGENTS.md, CLAUDE.md, MEMORY.md or memory/. */
+export function install(templateId, folder) {
+  const { files } = planInstall(templateId, folder)
+  const home = join(botsDir(), folder)
+  const changed = files.filter((file) => file.status !== 'same')
+  const replaced = changed.filter((file) => file.status === 'replace')
+  let backup = null
+  if (replaced.length > 0) {
+    mkdirSync(join(backupDir(), folder), { recursive: true })
+    const stamp = new Date().toISOString().slice(0, 19).replaceAll(':', '')
+    backup = mkdtempSync(join(backupDir(), folder, `${stamp}-`))
+    for (const { path } of replaced) {
+      mkdirSync(dirname(join(backup, path)), { recursive: true })
+      cpSync(join(home, path), join(backup, path))
+    }
+  }
+  for (const { path } of changed) {
+    mkdirSync(dirname(join(home, path)), { recursive: true })
+    cpSync(join(TEMPLATES_DIR, templateId, path), join(home, path))
+  }
+  return { changed: changed.map((file) => file.path), backup }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "pr-review",
+  "basedOn": "pr-review",
+  "category": "coding",
+  "name": "Pull request review",
+  "line": "Reviews a draft pull request and checks every acceptance criterion.",
+  "firstChat": "Give it a draft pull request. It reads the Spec, the Plan and the whole diff, then posts one review on the pull request.",
+  "watches": "Draft pull requests Eddie asks it to review",
+  "does": "Reviews the diff, grades findings Critical, Important or Minor, and marks each acceptance criterion of the Spec as met or not.",
+  "reports": "On the pull request, with a short summary here",
+  "connectors": [
+    "github",
+    "linear"
+  ],
+  "schedules": [],
+  "skills": [
+    "pr-review-checklist"
+  ],
+  "example": [
+    "Important: the retry counter is never reset (src/retry.ts:42), so a second outage stops retries.",
+    "Acceptance criteria: 5 of 6 met. “Export keeps the old columns” is not."
+  ],
+  "shareUrl": null,
+  "translations": {
+    "zh-Hant": {
+      "name": "PR 審查",
+      "line": "審查草稿 PR，並逐條對照驗收條件。",
+      "firstChat": "給它一個草稿 PR。它讀完 Spec、Plan 與整份 diff，再把一則審查留在 PR 上。",
+      "watches": "Eddie 請它審的草稿 PR",
+      "does": "審查 diff，把問題分成 Critical／Important／Minor，並標示 Spec 的每條驗收條件有沒有做到。",
+      "reports": "在 PR 上，並在這裡附簡短摘要",
+      "example": [
+        "Important：重試計數器沒有重設（src/retry.ts:42），第二次中斷後就不再重試。",
+        "驗收條件：6 條做到 5 條，「匯出保留舊欄位」沒做到。"
+      ]
+    }
+  }
+}
