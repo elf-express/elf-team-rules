@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming → using-git-worktrees → writing-plans → executing-plans / subagent-driven-development → requesting/receiving-code-review → verification-before-completion → finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.4.0
+  version: 3.4.1
   owner: Elf Express
 ---
 
@@ -24,7 +24,7 @@ metadata:
 > | 流程：維運單 | 不改 repo 的維運工作 |
 > | Linear 巡檢規則 | 可自動檢查的規則 R1–R14、W1–W7 |
 >
-> 版本：2026-10-20 核准稿（對齊 superpowers v7.0.0；Linear 正本於發版時依核准稿更新）；2026-12-16 同步 Orca 機器人分工（鐵則 9、週期停用、審計員、步驟 5–7、小修正單），細節見 `references/orca-roles.md`；同日定稿（E-593）：合併前不經過審計員、先貼證據再開草稿 PR、必經的機器人只有 PR 審查、PR 自動化新設定、模板引言改「給 Agent」；3.3.2 對照正本再校正：步驟 6 期間 Plan 維持進行中（開草稿 PR 時才自動變驗證中）、PR 自動化照 Linear 設定頁實際值、小修正單留言後才建 worktree、審查後殘留的 Critical 不進步驟 7、步驟 7 收尾流程拿掉合併前的「最終審計」（Eddie 2026-12-16 決定）；3.4.0（Eddie 2026-12-16 逐項決定）：PR 審查不可用時停下來告訴 Eddie、不派人代審（刪掉「最終審查」隊友），發版後由原實作者清理，「允許發版」只認 Eddie 的 Linear 留言
+> 版本：2026-10-20 核准稿（對齊 superpowers v7.0.0；Linear 正本於發版時依核准稿更新）；2026-12-16 同步 Orca 機器人分工（鐵則 9、週期停用、審計員、步驟 5–7、小修正單），細節見 `references/orca-roles.md`；同日定稿（E-593）：合併前不經過審計員、先貼證據再開草稿 PR、必經的機器人只有 PR 審查、PR 自動化新設定、模板引言改「給 Agent」；3.3.2 對照正本再校正：步驟 6 期間 Plan 維持進行中（開草稿 PR 時才自動變驗證中）、PR 自動化照 Linear 設定頁實際值、小修正單留言後才建 worktree、審查後殘留的 Critical 不進步驟 7、步驟 7 收尾流程拿掉合併前的「最終審計」（Eddie 2026-12-16 決定）；3.4.0（Eddie 2026-12-16 逐項決定）：PR 審查不可用時停下來告訴 Eddie、不派人代審（刪掉「最終審查」隊友），發版後由原實作者清理，「允許發版」只認 Eddie 的 Linear 留言；3.4.1：對齊 superpowers v7.1.0（分工表補小修改捷徑與 worktree 清理兩處、brainstorming 與匯出「完成檢查」的說明照新版改寫、延後項目進 PR 描述列待確認）
 
 Linear 是規格與計畫的唯一來源（single source of truth）。superpowers 各 skill 照常執行，但**產出寫進 Linear issue，不寫 `docs/superpowers/specs/`、`docs/superpowers/plans/` 檔案**（除非使用者明確要求另存）。superpowers 允許使用者偏好覆蓋這兩個預設位置。
 
@@ -34,12 +34,12 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 ## 與上游 superpowers 的分工
 
-本 skill 對齊 obra/superpowers **v7.0.0**（2026-10-09）。superpowers 的流程行為以上游為準，本 skill 只補上游沒有的部分：Linear 紀錄、分支與發版規則、稽核留痕。本 skill 是團隊規範，等同使用者指示；上游 `using-superpowers` 規定使用者指示優先於 skill，所以兩者衝突時以本 skill 為準。**本 skill 覆蓋上游的地方全部列在下表，表外一律照上游做**。本 skill 對上游做法的轉述（四種停止條件、模型級別、5 項自審等）都是摘要，以上游原文為準。
+本 skill 對齊 obra/superpowers **v7.1.0**（2026-12-11）。superpowers 的流程行為以上游為準，本 skill 只補上游沒有的部分：Linear 紀錄、分支與發版規則、稽核留痕。本 skill 是團隊規範，等同使用者指示；上游 `using-superpowers` 規定使用者指示優先於 skill，所以兩者衝突時以本 skill 為準。**本 skill 覆蓋上游的地方全部列在下表，表外一律照上游做**。本 skill 對上游做法的轉述（四種停止條件、模型級別、5 項自審等）都是摘要，以上游原文為準。
 
 | 上游預設 | 本團隊改為 | 原因 |
 |---|---|---|
 | brainstorming 把設計寫進 `docs/superpowers/specs/`；writing-plans 把計畫寫進 `docs/superpowers/plans/` | 寫進 Linear 的 Spec、Plan；步驟 4 才匯出本機副本 | Linear 是唯一來源，稽核可追溯 |
-| 快速、明確的小事直接做 | 只要會 commit 到 repo，就開單一開發工作單，兩道保險不省略 | 每個變更都要有工作單與證據 |
+| 快速、明確的小事直接做。v7.1.0 起：整個修改放得進一則訊息時，貼出修改、使用者同意就動手，不寫設計文件與計畫；一個檔案就能完成的獨立小工具直接做 | 只要會 commit 到 repo，就開單一開發工作單，兩道保險不省略；使用者在對話裡同意貼出的修改，不等於開單，也不等於計畫核准 | 每個變更都要有工作單與證據 |
 | 使用者說跳過提問直接做時，brainstorming 結束、HARD-GATE 一併解除 | 跳過的只是訪談；仍要開單（Spec／Plan 或單一開發工作單），Spec／Plan 仍要定案、審計員核准，兩道保險不省略 | 每個變更都要有工作單與證據 |
 | 使用者同意的 spike 可以直接做，不寫測試、跳過計畫與審查 | spike 只在拋棄式 worktree 裡做（不用 Plan 的 worktree：spike 的 commit 會混進開發分支；也不為了 spike 建核准憑證），不 commit 進開發分支、不開 PR；要留下成果就另開單 | 拋棄式探索不進 repo |
 | 設計核准後下一步只能是 writing-plans；writing-plans 說 worktree 在執行時才建 | Spec 定案後**先寫 Plan**；取得「計畫已核准」留言、核准憑證 `verify` 通過、相依條件（blocked by 的單都已合進 `dev`）確認後，才走步驟 2 建 worktree（分支用 Plan 編號、基線測試留言、Orca 連單、狀態檔） | Guard 在本 Plan 的 worktree 建立前沒有保護對象：主目錄的分支不是 Guard 認得的格式，判斷順序第 5 條一律放行，核准前不在主目錄寫實作檔靠 elf-team-rule 規則 31 與步驟 3 第 1 項，不是靠狀態檔。核准前先建分支與狀態檔，只是讓一條還不確定要不要做的分支先存在，計畫被退回時還要回頭清掉（E-423 審計，2026-10-25） |
@@ -49,6 +49,8 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 | 最終審查後殘留的問題，到 finishing-a-development-branch 列選項時才告訴使用者 | 殘留的 Critical 不進步驟 7（不請 Eddie 轉正式、合併）：先在 Plan 留言列出，由使用者決定修或停 | 合併與發版前先處理嚴重問題 |
 | finishing-a-development-branch 選單有「本地合併」 | 開發分支只開 PR 合進 `dev`；本地合併只用於規則 18、26 的情況 | 分支規範 |
 | 使用者打字 `discard` 後，finishing-a-development-branch 執行 `git branch -D` 與 `git worktree remove` | `discard` 只改 Linear 狀態（Plan → 已取消，見步驟 7），不刪分支，也不移除 worktree；要刪由 Eddie 個案決定並自己刪，AI 不刪、不給刪除指令（規則 19「已取消的 Plan」） | 刪除不可逆，已取消的 Plan 沒有發版證據可核對（E-391，Eddie 2026-10-25 決定） |
+| finishing-a-development-branch 會清理 `.worktrees/`、`worktrees/` 底下的 worktree；v7.1.0 起也清理指示裡宣告的 worktree 目錄 | 本單的 worktree（repo 外同層）不由 finishing-a-development-branch 清理，一律等發版後由清理實作者用 `release-cleanup` 清（規則 19）。上游 Step 2 對未提交檔案的檢查照做：步驟 7 開始時在本單的 worktree 跑 `git status --porcelain -uall`，有輸出就把檔案清單列進收尾留言並問使用者怎麼處理，不刪、不 `git clean`、不 `git stash` | 清理時點與關卡由規則 19 決定；repo 外同層是本 skill 宣告的 worktree 位置，上游新版會把它當成可清理的目錄 |
+| finishing-a-development-branch 開 PR 時，把執行者最後訊息裡延後的 Minor 與擱置的發現抄進 PR 描述的「Deferred items」（v7.1.0） | 暫不抄：PR 描述只寫 Plan 編號，延後項目留在 Plan 的「Rulings I made」總表與後續清單（步驟 5-1）。要不要改成照上游，等 Eddie 決定（見「待確認」） | 現行規定是 PR 描述只寫 Plan 編號（步驟 7 表格）；Linear 是紀錄的唯一來源 |
 | subagent-driven-development 收尾段在最終審查後用 `rm -rf <工作區>` 刪除工作區 | 不刪：`.superpowers/sdd/E-<Plan 編號>-plan/` 保留，隨 worktree 由清理實作者的 `release-cleanup` 移除（規則 36）；PR 審查後只在 Plan 留言「Rulings I made」總表 | 發版前還可能回頭修正（步驟 6、PR 審查後），ledger 要留著；session 自己刪除沒有第二個角色核對（E-425，Eddie 2026-10-28 決定） |
 | 裁決（Ruling）記在 ledger，收尾時在對話回報 | 每個 Task 完成時把該 Task 的裁決原文留言到 Plan；PR 審查後再留一則「Rulings I made」總表 | ledger 不進版控、會隨 worktree 由 `release-cleanup` 移除；session 中斷時 Linear 仍有紀錄 |
 | 上游 OpenSpec（含通用入口 `openspec`）可建 change 或執行 tasks | 有、無 `openspec/` 的 repo 都由 [SuperSpec](../elf-superspec/SKILL.md)（`workflow__elf-superspec`）依團隊工作單分流；通用入口 `_openspec__skills__openspec` MUST NOT 主導 propose／apply。進行中的舊工作單照原流程續做 | 上游入口同步到各工具；依工作單分流才能保留核准關卡與 TDD（E-373 決定 6、E-94、E-516） |
@@ -144,7 +146,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 ### 1. brainstorming → Spec
 
 1. Spec 改為 **進行中**。
-2. 照 superpowers 的 brainstorming 談（v7：先請使用者描述想要什麼與為什麼、不先給選項；每弄懂一部分就回放並標明哪些是猜測；先問使用者哪些技術選擇要自己決定）。本 skill 不重寫它的做法。
+2. 照 superpowers 的 brainstorming 談（v7.1.0：先讀專案與使用者指到的檔案；還不知道使用者為什麼要這個之前問開放式問題、不附選項，知道之後遇到說得出選項的決定才列出各選項、取捨與自己的建議；需求或專案已經講明的事不再問，改成說出自己的理解讓使用者更正；只有答案會改變做法、又沒有別處能回答時才問；每弄懂一部分就回放，自己補上的部分標明是提議；哪些技術選擇使用者要自己決定，從對話判斷，不再先問；brainstorming 不是使用者點名要求的時候，問題後面附上自己會採用的設計）。本 skill 不重寫它的做法。
 3. brainstorming 判斷規模並明講，使用者可推翻：
    - 快速小事或小變更 → 依「先分流」最後一列轉單一開發工作單。
    - 專案 → 繼續寫 Spec，Spec 就是上游所說的「書面設計」。
@@ -230,7 +232,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - **匯出計畫**（在 worktree 根目錄）：
   1. 先建 `.superpowers/sdd/`，在裡面寫一個內容只有 `*` 的 `.gitignore`。上游 `sdd-workspace` 也會建這個檔，先建是為了讓匯出檔從一開始就不被 git 看到。
   2. 用 `get_issue` 把 Plan 描述存成 `.superpowers/sdd/E-<Plan 編號>-plan.md`，父 Spec 存成 `.superpowers/sdd/E-<Spec 編號>-spec.md`。
-  3. 匯出的 Plan 拿掉「## 完成檢查」一節：上游的 task brief 會把最後一個 Task 標題之後的內容全部切進該 Task。
+  3. 匯出的 Plan 拿掉「## 完成檢查」一節。v7.1.0 起，上游在最終審查前會讀最後一個 Task 之後的計畫層章節，把裡面的檢查逐項執行；「完成檢查」的項目（驗證證據、PR、發版、清理）是步驟 6、7 才做的，留在匯出檔裡會被當成這時要跑的檢查。v7.0.2 以前拿掉它的原因不同：當時 task brief 會把最後一個 Task 標題之後的內容全部切進該 Task。
   4. 把匯出 Plan 的「**Spec：**」整行換成 `**Spec：** .superpowers/sdd/E-<Spec 編號>-spec.md`，讓執行者讀得到規格。
   5. 一律以這個相對路徑當 `PLAN_FILE`（ledger 第一行靠它對應本 Plan）；ledger 在 `.superpowers/sdd/E-<Plan 編號>-plan/progress.md`。
   6. repo 的格式化或 lint 工具（例如 prettier）會掃到 `.superpowers/` 時，把它加進該工具的忽略清單，用一個 `chore` commit 提交到本分支，並當成裁決記進 ledger（E-268 遇過）。不提交的話 worktree 會一直有未提交的變更，收尾時移除不了。
@@ -298,7 +300,7 @@ PR 審查與修正完成後，在 Plan 留言一則「Rulings I made」總表（
 
 巡檢以 Linear 正本或團隊提供的規則副本為準，依工作單與專案內的證據核對。取不到規則時不要搜尋整台電腦或其他專案。留下巡檢範圍、結果與修正證據。逐項記錄已查與待查的規則。巡檢未完成就停在收尾選單前，不得告訴 Eddie 可以合併；從步驟 7 才接手、還沒開過草稿 PR 的單不推送、不開 PR，也不得宣稱可直接開 PR（照步驟 5-1 的順序開草稿 PR 不必先跑完巡檢，巡檢在 Eddie 合併前補齊）。查過可用來源仍缺規則或資料時，在回覆列出已查來源，明說「巡檢尚未完成，Eddie 合併前須補跑全規則並修正錯誤」，交代缺項。核准留言、測試通過或備好 PR 草稿都不能代替巡檢。
 
-上游的選單固定三項：本地合併、推送並開 PR、保留分支。開發分支只能選「推送並開 PR」（base 為 `dev`）或「保留分支」；本地合併只用於下表「本地 merge」列的情況。捨棄只在使用者明確要求時做，且要使用者打字 `discard` 確認；`discard` 在本團隊只改 Linear 狀態，不刪分支或 worktree（見「與上游 superpowers 的分工」表）。上游只清理 `.worktrees/` 或 `worktrees/` 底下的 worktree，我們的 worktree 在 repo 外，由清理實作者在發版後用 `release-cleanup` 清理（見本節最後一段，規則 19）。
+上游的選單固定三項：本地合併、推送並開 PR、保留分支。開發分支只能選「推送並開 PR」（base 為 `dev`）或「保留分支」；本地合併只用於下表「本地 merge」列的情況。捨棄只在使用者明確要求時做，且要使用者打字 `discard` 確認；`discard` 在本團隊只改 Linear 狀態，不刪分支或 worktree（見「與上游 superpowers 的分工」表）。上游清理 `.worktrees/`、`worktrees/` 底下的 worktree，v7.1.0 起也清理指示裡宣告的 worktree 目錄；我們的 worktree 在 repo 外同層，不由上游的收尾步驟清理，由清理實作者在發版後用 `release-cleanup` 清理（見本節最後一段，規則 19，以及「與上游 superpowers 的分工」表）。
 
 依使用者選擇：
 
@@ -413,5 +415,6 @@ Plan 群組：收尾留言與清理清單列出全組每張 Plan 的 worktree �
 - **派發參數覆蓋 `model: inherit`**：依 Claude Code 文件，Agent 工具的 `model` 參數優先於 agent 檔的 `model`。確認前，派出後看隊友回報的模型名稱，不符就停下來回報使用者。 實測（2026-10-22）：沒能實測；本次 Codex 派發工具沒有選擇 elf-reviewer 角色的參數，一般子代理不能代替 Claude Code 原生 Agent 的角色覆寫測試。
 - **`EnterWorktree` 的 `path` 參數**：Eddie 的 Claude Code 版本是否已有。依 Claude Code 文件，從啟動目錄第一次切換時才能切到 repo 外的 worktree；session 已經在別的 worktree 裡時，只能切到 `.claude/worktrees/` 底下，這時改開新 session。沒有 `path` 參數時改用 `cd`，但 session 的專案設定（CLAUDE.md、記憶）不會跟著切換。 實測（2026-10-22）：沒能實測；本次 session 從 Orca 的 .ocrca worktree 啟動，且 Codex 沒有 EnterWorktree 工具。逐指令指定 cwd 可進入 repo 外 worktree，但不等同 Claude Code 的 path 切換。
 - **未導入 dev／release 的 repo 的收尾**（已決議 2026-10-25，清理方式另開單設計）：這類 repo 沒有 `release` 分支，`release-cleanup` 以 `origin/release` 為準，規則 39 也只適用於有 `release` 的 repo，規則 19 的前提又是發版審計員留下的發版證據，所以步驟 7 的發版審計員與清理實作者流程不適用；PR 合併後 Plan 自動完成，worktree 與分支怎麼清、由誰清，規則沒有明定。這不是待實測的項目，處理方式見 elf-team-rule 規則 19「沒有 `release` 的 repo」：決定前不刪、把 worktree 與分支列在收尾留言、等 Eddie 決定，清理方式另開單設計；使用者在對話裡說「刪吧」不算授權。
+- **延後項目要不要抄進 PR 描述**：未定，等 Eddie 決定。上游 v7.1.0 起，finishing-a-development-branch 把執行者最後訊息裡延後的 Minor 與擱置的發現抄進 PR 描述的「Deferred items」。本團隊這些內容留在 Plan 的「Rulings I made」總表與後續清單（步驟 5-1），PR 描述只寫 Plan 編號。決定前照「與上游 superpowers 的分工」表那一列，PR 描述不加這一段。
 - **hotfix 的保險①**：hotfix 從 `origin/release` 開出、不開對 `dev` 的草稿 PR（elf-team-rule 規則 25），PR 審查要審哪個 PR 還沒有規則。3.4.0 刪掉派審查者代審的做法後，這條路沒有預設做法：碰到時停下問 Eddie，不自審、不自行派人代審。
 - **審計員與實作者不在同一台機器時如何建立核准憑證**：未定，也是等 Eddie 決定的規則缺口。核准憑證存在本機，步驟 3 第 9 項只寫審計員建立；確認前實作者停下，在 Plan 留言請審計員處理。`docs/superpowers/guard.md` 的建立者說明尚未對齊本 skill，另開單處理。
