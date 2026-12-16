@@ -85,7 +85,10 @@ function readResult() {
   try { return JSON.parse(fs.readFileSync(RESULT_FILE, 'utf8')); } catch { return null; }
 }
 
+// 測試時把 ELF_AUTO_UPDATE_NOTIFY_LOG 指到一個檔，通知改成附加寫進檔案，不跳系統通知。
 function notify(message) {
+  const notifyLog = process.env.ELF_AUTO_UPDATE_NOTIFY_LOG;
+  if (notifyLog) return fs.appendFileSync(notifyLog, message + '\n');
   if (process.platform !== 'darwin' || process.env.ELF_AUTO_UPDATE_NO_NOTIFY) return;
   spawnSync('osascript', ['-e', `display notification ${JSON.stringify(message)} with title "skillshare 團隊規範"`]);
 }
@@ -125,7 +128,8 @@ function copyAgents() {
   return copied;
 }
 
-// 追蹤倉庫（.metadata.json 裡 tracked: true，例 _superpowers）由 .gitignore 排除，每台電腦要自己裝（README 第 2 步）。
+// 追蹤倉庫（.metadata.json 裡 tracked: true，例 _superpowers）由 .gitignore 排除，每台電腦要自己裝（README 第 2-1～2-3 步）。
+// 裝好的新 skill 資料夾要 skillshare sync 才會進到 AI 工具，之後的快轉也不會替它觸發 sync，所以提醒裡一併寫出。
 // 新版本新增一個追蹤倉庫時，快轉只帶來它的登記，不會裝它；所以列出登記了、磁碟上卻沒有的，提醒手動安裝。
 function missingTrackedRepos() {
   let entries;
@@ -134,7 +138,7 @@ function missingTrackedRepos() {
   return Object.keys(entries)
     .filter((name) => entries[name] && entries[name].tracked === true && !fs.existsSync(path.join(SOURCE, name)))
     .sort()
-    .map((name) => `安裝 ${name}（README「新同事：第一次安裝」第 2 步）`);
+    .map((name) => `安裝 ${name}（README「新同事：第一次安裝」第 2-1～2-3 步裡對應的那行），再跑 skillshare sync`);
 }
 
 function update() {
