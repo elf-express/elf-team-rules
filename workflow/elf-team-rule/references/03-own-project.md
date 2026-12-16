@@ -64,7 +64,7 @@ gh pr create --repo elf-express/<repo> --base dev --head feat/e-<編號>-<短名
 
 經 PR 合回 `dev`，用 merge commit（規則 37），不可 squash 或 rebase。
 
-合進 `dev` 後不刪除 `feat/e-<編號>-<短名>`（本地、遠端與它的 worktree）：發版完成、Plan 與 Spec 已完成後，由實作者以清理實作者的身分依規則 19 用 `release-cleanup` 刪除；實作者不刪。
+合進 `dev` 後不刪除 `feat/e-<編號>-<短名>`（本地、遠端與它的 worktree）：發版完成、Plan 與 Spec 已完成後，由實作者以清理實作者的身分依規則 19 用 `release-cleanup` 刪除；發版完成前實作者不刪。
 
 ### B2. 發佈（`dev` → `release`）
 

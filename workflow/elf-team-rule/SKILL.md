@@ -62,7 +62,7 @@ metadata:
     **工作單狀態**：
     - 有 `release` 分支（已導入 dev／release，第 1–3 種）的 repo：
       - 開草稿 PR → Plan「驗證中」；開 PR（轉正式）→「驗證中」；PR 有審查活動 →「驗證中」；PR 合進 `dev` →「驗證中」（都是自動，Eddie 2026-12-16 確認已在 Linear 設定）；Spec 維持「進行中」。
-      - 「已完成」由發版審計員（規則 39）在步驟 7（`workflow__elf-linear-superspec`）**手動設定**，三個條件都要滿足：① `release` 已快轉到含這些提交的 `origin/dev`；② 該提交的 check runs 全部通過（規則 28）；③ 有部署或派發步驟的 repo 已確認新版生效（例：elf-team-rules 已 `skillshare sync`）。Plan 完成後 Spec 由父子自動化關閉。
+      - 「已完成」由發版審計員（規則 39）在步驟 7（`workflow__elf-linear-superspec`）**手動設定**，三個條件都要滿足：① `release` 已快轉到含這些提交的 `origin/dev`；② 該提交的 check runs 全部通過（規則 28）；③ 有部署或派發步驟的 repo 已確認新版生效（例：elf-team-rules 已 `skillshare sync`，且規則 40 的 `vX.Y.Z` tag 已推送）。Plan 完成後 Spec 由父子自動化關閉。
     - hotfix：快轉到 `release`、不經 PR，狀態手動設定（例外：有開規則 25 的 draft PR 時，開了就會自動變「驗證中」，見本項後段）：「進行中」由負責的 session 設定，只有「已完成」由發版審計員（規則 39）設定，用同樣三個條件（① 改為 `release` 已快轉到該 `origin/hotfix/*`）。規則 25 對 `release` 開的 draft PR 會讓單自動變成「驗證中」（草稿 PR 的預設自動化），這是正常的；`release` 快轉後 GitHub 會把它標成已合併，合進 `release` 的自動化設為不動，單維持「驗證中」；三個條件還沒全部滿足卻被改成「已完成」時，手動改回「驗證中」並留言原因。放棄發佈而關閉這個 draft PR 時，自動化不會改狀態（PR 未合併就關閉 → 不動），由負責的 session 手動把單改回「進行中」（繼續修）或依 Eddie 決定改「已取消」，並留言原因。
     - 沒有 `release` 分支（還沒導入 dev／release）的 repo：維持 Linear 預設規則「merge → 已完成」，合進主線即發版。
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
@@ -261,7 +261,7 @@ metadata:
 39. 本規則只適用於有 `release` 分支（已導入 dev／release，第 1–3 種）的 repo；沒有 `release` 分支（還沒導入 dev／release）的 repo 維持規則 10 的「merge → 已完成」，合進主線就等於發版。
     發版是獨立的一步，包括快轉 `release`（第 3 種接著把 `main` 快轉到 `release`），以及有派發步驟的 repo 跑派發（例：`skillshare sync`）。每次發版 MUST 由**發版審計員**負責；依規則 24 列出提交給使用者看時，一併確認發版審計員是誰。
     - **發版審計員**：全新 session（不是任何實作者的 session）、與本次任何實作者不同模型。「本次任何實作者」指為這個 Plan 群組寫過程式、commit，或控制、派工過的每個 session 與 subagent，含 subagent-driven 的控制者。Eddie 在 Linear 留下明確的「允許發版」之前 MUST NOT 發版。清理由本單的實作者在發版完成後做（規則 19），發版審計員不清理。
-    - **發版審計員的職責範圍**：推送只限快轉 `release`／`main` 與規則 26 的 hotfix 合回 `dev`；另外執行 `skillshare sync`（規則 40）（誰執行依下方 repo 規定與過渡）。任何 AI 角色 MUST NOT 推 `dev`，只有兩個例外：① 發版審計員在「允許發版」後執行規則 26 的 hotfix 合回（`git push origin dev`）；② 規則 18 的上游同步合併（第 1、2 種，只含上游提交、沒有衝突，任何 AI 角色都可以推）。清理實作者只跑 `release-cleanup`。為什麼：`dev` 只經 PR 進，AI 直接推會繞過審查；這兩個例外一個與發版同一則授權、一個只搬已審過的上游提交。
+    - **發版審計員的職責範圍**：推送只限快轉 `release`／`main`、規則 26 的 hotfix 合回 `dev`，與規則 40 的 elf-team-rules 發版 tag（`git push origin vX.Y.Z`）；另外執行 `skillshare sync`（規則 40）（誰執行依下方 repo 規定與過渡）。任何 AI 角色 MUST NOT 推 `dev`，只有兩個例外：① 發版審計員在「允許發版」後執行規則 26 的 hotfix 合回（`git push origin dev`）；② 規則 18 的上游同步合併（第 1、2 種，只含上游提交、沒有衝突，任何 AI 角色都可以推）。清理實作者只跑 `release-cleanup`。為什麼：`dev` 只經 PR 進，AI 直接推會繞過審查；這兩個例外一個與發版同一則授權、一個只搬已審過的上游提交。
     - **發版前**：MUST 重讀 PR、候選 SHA、所有 required check（規則 28）、`release` 快轉條件與部署／sync 證據；MUST NOT 在發版階段修改程式或補實作。
     - **發版後**：MUST 依規則 10 的三個條件把 Plan 改為已完成並在 Plan 留證據。這一步適用於該次發版帶出去的每一張 Plan。Plan 群組（規則 17）要群組內每一張（例：E-391 的 E-392 與 E-425）都改為已完成，清理實作者才可開始清理（規則 19）。Spec 沒有自動關閉時，由發版審計員手動設定並留言（規則 17 的「狀態回寫」）。
     - **合併前沒有審計這一棒**：合併前的程式審查由 PR 審查在草稿 PR 上做（`workflow__elf-linear-superspec` 步驟 5-1），發版審計員不審 PR（Eddie 2026-12-16 決定，原「最終審計員」拿掉）。Eddie 合進 `dev` 並留下「允許發版」後，發版審計員 MUST 重新讀工作單與 git 核對發版條件，不沿用先前（例如審規格與計畫時）的判斷。換 session 時，新 session 一樣 MUST 與實作者不同模型。
@@ -286,7 +286,7 @@ metadata:
     - 單的範圍寫「不發版」時，MUST 同時寫明由哪張單或誰負責發版。
 
     為什麼：E-316 與 E-309 一起發版時，兩個 session 都準備快轉 `release`／`main`，由審計員臨時指定 E-309 執行才沒有重複（2026-10-18）；nginxWebUI E-286／E-287 寫了「不發版」，合併後沒有任何一張單負責發版（後來另開 E-330）。
-    為什麼（發版審計員）：避免同一個 AI 自己審、自己上線；實作、發版、清理拆給不同模型與全新 session，上線的最終業務決定仍留在 Eddie 的「允許發版」（E-391）。
+    為什麼（發版審計員）：避免同一個 AI 自己審、自己上線；實作與發版拆給不同模型與全新 session（清理在發版後由原實作者依規則 19 執行，Eddie 2026-12-16 決定），上線的最終業務決定仍留在 Eddie 的「允許發版」（E-391）。
     為什麼（過渡）：新規則發佈前 `release` 上的 AGENTS.md 還是舊的，這一次若讓 AI 推 `release`，等於規則還沒生效就先違反現行 AGENTS.md；只限定這一個群組，是為了不讓例外變成常態（E-391，Eddie 2026-10-25 決定）。
 40. 沒有產品版號檔的 repo（elf-team-rules、mcp-library），目前的發版方式是：依規則 24、28 快轉 `release`，再快轉 `main`；有派發步驟的照做（elf-team-rules：發版審計員在 Eddie 留下「允許發版」後執行快轉 `release`、`main` 與 `skillshare sync`，並依規則 39 負責列出提交、查 check runs、發版後驗證與通知，E-425 發佈前的這一次例外見規則 39 的過渡條款；mcp-library：由 push `release` 觸發 Docker Publish）。
     - **elf-team-rules 每次發版 MUST 打 tag**（Eddie 2026-12-16 決定）：`release`、`main` 快轉並推送後，在 `release` 指向的提交打 annotated tag `vX.Y.Z` 並 `git push origin vX.Y.Z`；tag 推上去才算發版完成（規則 10 的條件 ③）。版號由 Eddie 在「允許發版」留言寫明；沒寫就停下問，MUST NOT 自行決定版號。已推送的 tag MUST NOT 移動或刪除。沒有版號檔要改，不走 `cicd/elf-cicd-versioning` 的版號 PR。
