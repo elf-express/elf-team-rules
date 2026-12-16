@@ -56,12 +56,17 @@ same, at any round, when the problem can only be decided by Eddie (the requireme
 or scope itself), with 「交接暫停：等 Eddie（<what he must decide>）」. After that
 hand nothing over until he answers.
 
-## After approving a Plan
+## After approving the Plans
 
-Create the approval credential yourself, as step 3 item 9 says, in the environment
-where the implementer works. If the tool refuses, do not work around it: report it.
-Then hand it back to spec drafting with the subject `E-<Plan numbers> 可以開工`. This
-is the last handover: spec drafting reports it to Eddie and the loop ends.
+Only when every Plan of the group passed this round. While any Plan of the group is
+not approved, hand back only `E-<Plans sent back> 計畫退回`: create no credential and
+send no `可以開工`.
+
+Create the approval credential of each Plan yourself, as step 3 item 9 says, in the
+environment where the implementer works. If the tool refuses, do not work around it:
+report it. Then hand the group back to spec drafting once, with the subject
+`E-<every Plan number of the group> 可以開工`. This is the last handover: spec
+drafting reports it to Eddie and the loop ends.
 
 ## Handing over
 
