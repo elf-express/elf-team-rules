@@ -51,10 +51,11 @@ None of these makes a ticket workspace removable:
   them. If a check fails, do not remove it and say why.
 
 In the report, give each ticket workspace one of these states and the reason.
-A single ticket with no Spec or Plan of its own (a hotfix, a `[修正]` small-fix
-ticket, a 維運 ticket) is checked the same way, with "the Plan and the Spec are
-已完成" read as "that ticket is 已完成" and "the release evidence on the Plan" read
-as "the release evidence on that ticket" (rule 19). There is no group to wait for.
+A single development ticket that is not a Spec / Plan pair (a hotfix, a `[修正]`
+small-fix ticket, which is Spec and Plan in one, or a 維運 ticket) is checked the
+same way, with "the Plan and the Spec are 已完成" read as "that ticket is 已完成"
+and "the release evidence on the Plan" read as "the release evidence on that ticket"
+(rule 19). There is no group to wait for.
 
 | State | When |
 |---|---|
@@ -92,8 +93,9 @@ On Windows without Git Bash, use the PowerShell version:
 ```
 
 Pass every Plan number of the group, and the Spec number if a branch or worktree
-uses it. For a single ticket (hotfix, small fix, 維運), pass that ticket's number. Read the dry-run list. Only when every target and reason is correct and
-the related Orca workspaces and terminals are closed, run it again without
+uses it. For a single ticket (hotfix, small fix, 維運), pass that ticket's number.
+Read the dry-run list. Only when every target and reason is correct and the
+related Orca workspaces and terminals are closed, run it again without
 `--dry-run` (`-DryRun`) and type `yes` yourself after checking the real list matches the
 dry run. Never pipe the answer in (`echo yes |`).
 
