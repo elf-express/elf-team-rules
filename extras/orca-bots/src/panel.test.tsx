@@ -1,7 +1,9 @@
 // `orca plugin test extras/orca-bots`: the real worker on a temporary bots folder, never ~/.orca.
+import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, assert, beforeEach, mockHost, mount, mountWorker, test } from 'orca/testing'
 import * as worker from '../worker/main.mjs'
 import * as panel from './panel'
@@ -10,6 +12,7 @@ let root: string
 let home: string
 const read = (path: string): string => readFileSync(join(home, path), 'utf8')
 const KEPT = ['AGENTS.md', 'CLAUDE.md', 'MEMORY.md', 'memory/a.md', 'skills/own/SKILL.md']
+const CLI = fileURLToPath(new URL('../cli.mjs', import.meta.url))
 const CHOICE = { template: 'workspace-cleanup', bot: 'workspace-cleanup' }
 const SKILL = 'skills/workspace-hygiene/SKILL.md'
 
@@ -76,6 +79,24 @@ test('a link in the way is refused before anything is written', async () => {
   await assert.rejects((await mountWorker(worker)).request('templates.install', CHOICE))
   assert.equal(readFileSync(join(root, 'outside'), 'utf8'), 'outside')
   assert.equal(read('SOUL.md'), 'old soul')
+})
+
+test('the command line lists, previews without writing, installs, and fails on bad input', () => {
+  const cli = (...args: string[]) =>
+    spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env: process.env })
+  const list = cli()
+  assert.equal(list.status, 0, list.stderr)
+  assert.ok(list.stdout.includes('workspace-cleanup  工作區清理'))
+
+  const choice = ['install', CHOICE.template, CHOICE.bot]
+  assert.equal(cli(...choice, '--dry-run').status, 0)
+  assert.equal(read('SOUL.md'), 'old soul')
+  assert.equal(cli(...choice).status, 0)
+  assert.notEqual(read('SOUL.md'), 'old soul')
+
+  for (const bad of [['install', CHOICE.template, 'missing'], ['install', CHOICE.template], ['--dry-run']]) {
+    assert.equal(cli(...bad).status, 1, bad.join(' '))
+  }
 })
 
 async function mountPanel(locale: string) {
