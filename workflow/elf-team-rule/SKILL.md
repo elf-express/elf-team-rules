@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.16.1
+  version: 1.16.2
   owner: Elf Express
 ---
 
@@ -262,7 +262,7 @@ metadata:
 
 39. 本規則只適用於有 `release` 分支（已導入 dev／release，第 1–3 種）的 repo；沒有 `release` 分支（還沒導入 dev／release）的 repo 維持規則 10 的「merge → 已完成」，合進主線就等於發版。
     發版是獨立的一步，包括快轉 `release`（第 3 種接著把 `main` 快轉到 `release`），以及有派發步驟的 repo 跑派發（例：`skillshare sync`）。每次發版 MUST 由**發版審計員**負責；依規則 24 列出提交給使用者看時，一併確認發版審計員是誰。
-    - **發版審計員**：全新 session（不是任何實作者的 session）、與本次任何實作者不同模型。「本次任何實作者」指為這個 Plan 群組寫過程式、commit，或控制、派工過的每個 session 與 subagent，含 subagent-driven 的控制者。Eddie 在 Linear 留下明確的「允許發版」之前 MUST NOT 發版。清理由本單的實作者在發版完成後做（規則 19），發版審計員不清理。
+    - **發版審計員**：全新 session（不是任何實作者的 session）、與本次任何實作者不同模型。「本次任何實作者」指為這個 Plan 群組寫過程式、commit，或控制、派工過的每個 session 與 subagent，含 subagent-driven 的控制者。Eddie 在 Linear 留下明確的「允許發版」之前 MUST NOT 發版。清理由清理實作者（Orca 的「工作區清理」機器人）在發版完成後做（規則 19），本單的實作者與發版審計員都不清理。
     - **發版審計員的職責範圍**：推送只限快轉 `release`／`main`、規則 26 的 hotfix 合回 `dev`，與規則 40 的 elf-team-rules 發版 tag（`git push origin vX.Y.Z`）；另外執行 `skillshare sync`（規則 40）（誰執行依下方 repo 規定與過渡）。任何 AI 角色 MUST NOT 推 `dev`，只有兩個例外：① 發版審計員在「允許發版」後執行規則 26 的 hotfix 合回（`git push origin dev`）；② 規則 18 的上游同步合併（第 1、2 種，只含上游提交、沒有衝突，任何 AI 角色都可以推）。清理實作者只跑 `release-cleanup`。為什麼：`dev` 只經 PR 進，AI 直接推會繞過審查；這兩個例外一個與發版同一則授權、一個只搬已審過的上游提交。
     - **發版前**：MUST 重讀 PR、候選 SHA、所有 required check（規則 28）、`release` 快轉條件與部署／sync 證據；MUST NOT 在發版階段修改程式或補實作。
     - **發版後**：MUST 依規則 10 的三個條件把 Plan 改為已完成並在 Plan 留證據。這一步適用於該次發版帶出去的每一張 Plan。Plan 群組（規則 17）要群組內每一張（例：E-391 的 E-392 與 E-425）都改為已完成，清理實作者才可開始清理（規則 19）。Spec 沒有自動關閉時，由發版審計員手動設定並留言（規則 17 的「狀態回寫」）。
