@@ -30,7 +30,7 @@ export function _clearCaches(): void {
 
 /** Data root resolution: <ENV_DATA_DIR> → bundled <data-dir>/ next to dist/ → server root's parent. */
 export function resolveDataDir(): string {
-  const envDir = process.env.<ENV_DATA_DIR>;
+  const envDir = process.env["<ENV_DATA_DIR>"];
   if (envDir && envDir.trim().length > 0) return path.resolve(envDir);
   const serverRoot = path.resolve(__dirname, "..");
   const bundled = path.join(serverRoot, "<data-dir>");
