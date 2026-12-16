@@ -260,14 +260,14 @@ metadata:
 
 39. 本規則只適用於有 `release` 分支（已導入 dev／release，第 1–3 種）的 repo；沒有 `release` 分支（還沒導入 dev／release）的 repo 維持規則 10 的「merge → 已完成」，合進主線就等於發版。
     發版是獨立的一步，包括快轉 `release`（第 3 種接著把 `main` 快轉到 `release`），以及有派發步驟的 repo 跑派發（例：`skillshare sync`）。每次發版 MUST 由**發版審計員**負責；依規則 24 列出提交給使用者看時，一併確認發版審計員是誰。
-    - **發版審計員**：全新 session（不是任何實作者的 session；可由最終審計員的 session 接續，見下）、與本次任何實作者不同模型。「本次任何實作者」指為這個 Plan 群組寫過程式、commit，或控制、派工過的每個 session 與 subagent，含 subagent-driven 的控制者。Eddie 在 Linear 留下明確的「允許發版」之前 MUST NOT 發版。清理實作者的要求不變：與發版審計員不同模型。
+    - **發版審計員**：全新 session（不是任何實作者的 session）、與本次任何實作者不同模型。「本次任何實作者」指為這個 Plan 群組寫過程式、commit，或控制、派工過的每個 session 與 subagent，含 subagent-driven 的控制者。Eddie 在 Linear 留下明確的「允許發版」之前 MUST NOT 發版。清理實作者的要求不變：與發版審計員不同模型。
     - **發版審計員的職責範圍**：推送只限快轉 `release`／`main` 與規則 26 的 hotfix 合回 `dev`；另外執行 `skillshare sync`（規則 40）（誰執行依下方 repo 規定與過渡）。任何 AI 角色 MUST NOT 推 `dev`，只有兩個例外：① 發版審計員在「允許發版」後執行規則 26 的 hotfix 合回（`git push origin dev`）；② 規則 18 的上游同步合併（第 1、2 種，只含上游提交、沒有衝突，任何 AI 角色都可以推）。清理實作者只跑 `release-cleanup`。為什麼：`dev` 只經 PR 進，AI 直接推會繞過審查；這兩個例外一個與發版同一則授權、一個只搬已審過的上游提交。
     - **發版前**：MUST 重讀 PR、候選 SHA、所有 required check（規則 28）、`release` 快轉條件與部署／sync 證據；MUST NOT 在發版階段修改程式或補實作。
     - **發版後**：MUST 依規則 10 的三個條件把 Plan 改為已完成並在 Plan 留證據。這一步適用於該次發版帶出去的每一張 Plan。Plan 群組（規則 17）要群組內每一張（例：E-391 的 E-392 與 E-425）都改為已完成，清理實作者才可開始清理（規則 19）。Spec 沒有自動關閉時，由發版審計員手動設定並留言（規則 17 的「狀態回寫」）。
-    - **與最終審計員的關係**：最終審計員與發版審計員是同一個審計角色，可以是同一個 session 接續：合併前審 PR；Eddie 合進 `dev` 並留下「允許發版」後，MUST 重新讀工作單與 git 核對發版條件，不沿用合併前的判斷。換 session 時，新 session 一樣 MUST 與實作者不同模型。
+    - **合併前沒有審計這一棒**：合併前的程式審查由 PR 審查在草稿 PR 上做（`workflow__elf-linear-superspec` 步驟 5-1），發版審計員不審 PR（Eddie 2026-12-16 決定，原「最終審計員」拿掉）。Eddie 合進 `dev` 並留下「允許發版」後，發版審計員 MUST 重新讀工作單與 git 核對發版條件，不沿用先前（例如審規格與計畫時）的判斷。換 session 時，新 session 一樣 MUST 與實作者不同模型。
     - **Eddie 保留三項決策**：Spec 定案、PR 合進 `dev`、Linear「允許發版」。AI MUST NOT 取代這三項授權。
     - **「允許發版」只認 Linear 留言**：只有 Eddie 在 Linear 留下的「允許發版」留言算數；對話裡的口頭同意或催促（例：「應該沒問題，先推」）都不能取代，AI 也不能自行判斷「應該可以」。任何 AI 角色 MUST NOT 自己留下「允許發版」，使用者要求代為留言也一樣：只有 Eddie 自己寫的留言算數。為什麼：Linear 的作者欄分不出 Eddie 與用 Eddie 帳號留言的 AI（`docs/superpowers/guard.md` 的核准留言說明），讓 AI 代留就等於自己放行自己。這道關卡不適用規則 13 的「請使用者確認是否例外」：沒有該留言就停下，請 Eddie 到 Linear 留言。
-    - **發版角色不能以例外放行**：發版審計員不是實作者、與實作者不同模型、是全新 session 或最終審計員的 session，這些要求同樣不適用規則 13 的「請使用者確認是否例外」。使用者要求實作者（或與實作者同模型、同 session 的審計員）發版時，一律 MUST NOT 照做：停下，引用規則 39，指向發版審計員。
+    - **發版角色不能以例外放行**：發版審計員不是實作者、與實作者不同模型、是全新 session，這些要求同樣不適用規則 13 的「請使用者確認是否例外」。使用者要求實作者（或與實作者同模型、同 session 的審計員）發版時，一律 MUST NOT 照做：停下，引用規則 39，指向發版審計員。
 
     快轉與實際派發由誰執行，依 repo 的規定：
     - repo 允許 AI 推 `release`：由發版審計員在「允許發版」後執行（含規則 26 的 `dev` 合回）。
@@ -395,7 +395,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] `release` 要快轉的提交 check runs 全部通過（或沒有 CI 而使用者已明確同意例外，規則 28）
 - [ ] `release` 指向的提交在 GitHub 上的 check runs 全綠（`references/04`）
 - [ ] hotfix 發佈後已把 `release` 合回 `dev`（規則 26）
-- [ ] 發版前 Eddie 已在 Linear 留下「允許發版」；發版審計員是全新 session（不是實作者的 session，可由最終審計員的 session 接續）、與實作者不同模型；發版審計員以外的 session 沒有為發版快轉 `release`（第 3 種含接著快轉 `main`）、沒有跑派發（規則 39 的測試例外不算派發）；repo 的 AGENTS.md 規定 AI 不推時，快轉與派發由 Eddie 執行（規則 39）
+- [ ] 發版前 Eddie 已在 Linear 留下「允許發版」；發版審計員是全新 session（不是實作者的 session）、與實作者不同模型；發版審計員以外的 session 沒有為發版快轉 `release`（第 3 種含接著快轉 `main`）、沒有跑派發（規則 39 的測試例外不算派發）；repo 的 AGENTS.md 規定 AI 不推時，快轉與派發由 Eddie 執行（規則 39）
 - [ ] 沒有任何 AI 角色推 `dev`（規則 18 的上游同步、規則 26 由發版審計員執行的 hotfix 合回除外）；沒有 AI 代 Eddie 留「允許發版」（規則 39）
 - [ ] 發版後，發版審計員已把 Plan 群組內每一張都依規則 10 改為已完成並留證據，清理實作者才開始清理（規則 39、19）
 - [ ] 範圍寫「不發版」的單，已寫明由哪張單或誰負責發版（規則 39）
