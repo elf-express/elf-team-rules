@@ -333,10 +333,11 @@ git log --oneline origin/release..origin/dev     # show what is about to ship
 git switch release && git merge --ff-only origin/dev     && git push origin release
 git log --oneline origin/main..origin/release
 git switch main    && git merge --ff-only origin/release && git push origin main
+git tag -a vX.Y.Z -m "vX.Y.Z" origin/release && git push origin vX.Y.Z     # version comes from Eddie
 ```
 
 `scripts/release-ff.sh` (Git Bash) and `scripts/release-ff.ps1` (Windows PowerShell 5.1 / PowerShell 7) run the
-same steps with the rule 24 and 28 checks (commit list, check runs on `origin/dev`) and ask for the first 8 characters
+fast-forward steps (not the tag, which is still made by hand after them) with the rule 24 and 28 checks (commit list, check runs on `origin/dev`) and ask for the first 8 characters
 of the SHA before each push; `--dry-run` / `-DryRun` only checks. The release auditor runs them, and only after
 Eddie leaves 「允許發版」 on the Linear ticket himself (an AI MUST NOT post it on his behalf). Transition, for the E-392/E-425 group only:
 in the release that ships these rules, Eddie runs the fast-forward and `skillshare sync`, and the auditor only checks and
@@ -351,7 +352,7 @@ Do **not** commit on `main` or `release` — it breaks the FF chain. Three roles
 
 - No AI role pushes `dev`, with the exception below (rule 18's upstream sync pushes `dev` too, but it applies only to type 1/2 forks, not to this type 3 repo). Implementers open a feature branch and a PR. They MUST NOT push to `dev`, `release` or `main`, and MUST NOT delete the ticket's development branch or its worktree (rule 19's `pr/` and `merge/conflict-*` cleanup by the owning session is separate).
 - The release auditor (fresh session, a different model from every implementer) fast-forwards `release` and `main` and runs `skillshare sync` after Eddie's 「允許發版」. Its only `dev` push is rule 26's hotfix merge-back, after that same 「允許發版」. "Every implementer" means each session or subagent that wrote code, committed, or controlled or dispatched work for the Plan group, including a subagent-driven controller.
-- The cleanup implementer (fresh session, a different model from the release auditor, run from the main worktree) deletes released branches and worktrees with `release-cleanup`, only after every Plan in the group is 已完成.
+- The cleanup implementer is the ticket's own implementer (Eddie, 2026-12-16; it used to be a fresh session on a different model from the release auditor). Run from the main worktree, it deletes released branches and worktrees with `release-cleanup`, only after every Plan in the group is 已完成. The release auditor does not clean up.
 
 When `--ff-only` refuses, the target carries commits the source never saw — report that instead of forcing anything.
 
