@@ -421,6 +421,11 @@ A clone made before the rename still has a local `master`: `git branch -m master
   (tested 2026-11-07, E-99). Prefix the install with
   `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false`. Use the same prefix for
   `skillshare update` on a committed entry (it clones the same way; not tested).
+- CodeQL runs here as code scanning default setup, with no workflow file. `.github/codeql/codeql-config.yml`
+  is merged into it through the repository property `github-codeql-config-file`
+  (value `./.github/codeql/codeql-config.yml`). It excludes template files that keep a `<PLACEHOLDER>` in
+  code position, which CodeQL cannot parse and reports as an error on the tool status page. A new template
+  that does the same needs a line there; a placeholder inside a string or a comment parses fine.
 - VS Code's C# Dev Kit would otherwise build a solution from `cicd/elf-cicd-backend/templates/*.csproj`
   and restore it: the restore fails (the template has no `TargetFramework` on purpose) and leaves an
   `obj/` that fails `validate.sh`. `.vscode/settings.json` turns that off; keep it.

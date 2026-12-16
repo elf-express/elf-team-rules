@@ -1,0 +1,14 @@
+# CodeQL configuration for code scanning default setup.
+#
+# Applied through the repository property `github-codeql-config-file`
+# (value: ./.github/codeql/codeql-config.yml). Default setup merges this file
+# with the configuration it generates, so no CodeQL workflow is needed.
+#
+# The two files below are skill templates. They keep `<PLACEHOLDER>` tokens in
+# code position (`process.env.<ENV_DATA_DIR>`, `.toBe(<DOC_COUNT>)`) for the
+# reader to replace, so they are not valid TypeScript until copied into a real
+# project. CodeQL reports each as a parse error on the tool status page.
+# Exclude only these files; every other template is still scanned.
+paths-ignore:
+  - mcp/elf-mcp-server/templates/src/knowledge.ts
+  - mcp/elf-mcp-knowledge/templates/corpus-smoke.test.ts
