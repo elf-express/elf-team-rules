@@ -123,7 +123,8 @@ pause) until the other bot's next comment, or a 「交接暫停」, is there. Th
 its handoff opens a new chat, which does the next turn, not this one. With nothing 2
 hours after 「收到」, tell Eddie here 「E-<number> 交接逾時：<name> 已收到，但 2 小時沒有結果」
 and stop; do not resend and do not do its work. After
-`可以開工` and `小修正審查結果` nothing comes back: 「收到」 ends it.
+`可以開工` and `小修正審查結果` nothing comes back, and after `規格已定案` writing the Plans
+often takes longer than 2 hours: for these three, 「收到」 ends it.
 
 If the send fails, try once more. If it fails again, tell Eddie here
 「E-<number> 交接失敗：<error>」 and stop. A comment alone is never a handover.
