@@ -48,10 +48,16 @@ the bot that opened it (see "Handing over"):
 | Verdict | Subject |
 |---|---|
 | Spec approved | `E-<Spec> 規格已定案，請繼續寫實作計畫` |
-| Spec sent back | `E-<Spec> 規格退回` |
-| Plan sent back | `E-<Plan> 計畫退回` |
+| Spec sent back | `E-<Spec> 規格退回（第 N 次）` |
+| Plan sent back | `E-<Plan numbers sent back> 計畫退回（第 N 次）` |
 | Plan approved (the whole group, credential created) | `E-<Plan numbers> 可以開工` |
 | Small-fix ticket reviewed | `E-<n> 小修正審查結果` |
+
+**Number the rounds.** N in a subject is how many comments of that kind (`規格退回（` or
+`計畫退回（`) the ticket has, the one you just left included; for several Plans, the highest. Any other
+subject used a second time on the same ticket gets 「（第 2 次）」 and so on. A second or
+third notice of the same handover keeps its subject. Without the number the other bot
+takes the new round for one it already did. N is not the send-back limit.
 
 **At most two send-backs per ticket** (Eddie, 2026-12-17). Count the comments that start
 with `規格退回（` / `計畫退回（` on the ticket itself: the Spec has one count, each Plan its own.
@@ -65,7 +71,7 @@ hand nothing over until he answers.
 ## After approving the Plans
 
 Only when every Plan of the group passed this round. While any Plan of the group is
-not approved, hand back only `E-<Plans sent back> 計畫退回`: create no credential and
+not approved, hand back only `E-<Plans sent back> 計畫退回（第 N 次）`: create no credential and
 send no `可以開工`.
 
 Create the approval credential of each Plan yourself, as step 3 item 9 says, in the
@@ -103,12 +109,21 @@ ticket when a second or third notice comes, answer 「收到，處理中」 and 
 
 A notice can arrive just as an earlier one starts you, and then you would run twice
 (Eddie, 2026-12-17). Before answering, check that this turn is not already done or
-under way: an earlier 「收到」 you sent for the same subject, or a comment of yours on
-the ticket after its handoff comment. If so, answer 「收到，處理中」 or 「收到，已處理」 and
-do nothing else. When you are the sender, right after each second or third notice run
+under way: an earlier 「收到」 you sent for exactly the same subject, 「（第 N 次）」 included,
+or a comment of yours on the ticket after its handoff comment. If so,
+answer 「收到，處理中」 or 「收到，已處理」 and do nothing else. A subject with a new N is a
+new round, never a repeat: do it. When you are the sender, right after each second or third notice run
 `orca orchestration check --all --json` and match each reply's `payload.requestId`
 against every message ID you sent: a reply to any of them means the ticket is handed
 over, so stop resending.
+
+**「收到」 is not the result.** After it, keep waiting in this chat: read the ticket about
+every 10 minutes (`orca orchestration check --wait --timeout-ms 600000` works as the
+pause) until the other bot's next comment, or a 「交接暫停」, is there. Then stop waiting:
+its handoff opens a new chat, which does the next turn, not this one. With nothing 2
+hours after 「收到」, tell Eddie here 「E-<number> 交接逾時：<name> 已收到，但 2 小時沒有結果」
+and stop; do not resend and do not do its work. After
+`可以開工` and `小修正審查結果` nothing comes back: 「收到」 ends it.
 
 If the send fails, try once more. If it fails again, tell Eddie here
 「E-<number> 交接失敗：<error>」 and stop. A comment alone is never a handover.

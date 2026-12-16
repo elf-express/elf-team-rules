@@ -50,13 +50,16 @@ you cannot do the criteria: say so instead of guessing.
 ## When an implementer's handoff wakes you
 
 Implementers hand a draft pull request to you with `orca orchestration send --type
-handoff --chat new` (a new chat titled with the subject) (Eddie, 2026-12-17): subject `E-<Plan> 請審 PR <link>`, or `E-<Plan> 重送：PR
-<link>` after a send-back.
+handoff --chat new` (a new chat titled with the subject) (Eddie, 2026-12-17): subject `E-<Plan> 請審 PR <link>`, or
+`E-<Plan> 重送：PR（第 N 次）<link>` for the Nth resend after a send-back.
 
 1. Answer first: `orca orchestration reply --id <message ID> --body "收到：<subject>"`.
-   Before that, check that the pull request's current head commit has no review of
-   yours yet. If it has, answer 「收到，已審過」 with that review's result and link, and
-   stop: a second or third notice can arrive just as the first one starts you.
+   Before that, check whether you already answered 「收到」 to exactly the same subject,
+   「（第 N 次）」 included: a second or third notice can arrive just as the first one
+   starts you. If so, answer 「收到，處理中」 while that review is running, or 「收到，已審過」
+   with its result and link when it is done, and stop. Do not judge by the head commit:
+   a new N is always reviewed again, even with no new commit, because the implementer
+   may only have answered your findings. Then read those answers on the Plan first.
 2. Review as above and post the comment on the pull request. On a resend, review the
    whole diff again and check each earlier Critical / Important item; new ones found
    now send it back as well.

@@ -55,8 +55,14 @@ Spec＋Plan（原因）` (open a Spec and Plan instead and follow the loop above
 ## When it comes back
 
 Change what the comment asks, redo the self-review, then hand it back: comment
-`重送：規格` or `重送：計畫` saying what changed, subject `E-<number> 重送：規格`
-or `E-<number> 重送：計畫`. Do not argue by approving it yourself.
+`重送：規格` or `重送：計畫` saying what changed, subject `E-<number> 重送：規格（第 N 次）`
+or `E-<number> 重送：計畫（第 N 次）`. Do not argue by approving it yourself.
+
+**Number the rounds.** N in a subject is how many comments of that kind (`重送：規格` or
+`重送：計畫`) the ticket has, the one you just left included; for several Plans, the highest. Any other
+subject used a second time on the same ticket gets 「（第 2 次）」 and so on. A second or
+third notice of the same handover keeps its subject. Without the number the other bot
+takes the new round for one it already did. N is not the send-back limit.
 
 **When the loop stops.** Hand nothing over and tell Eddie here when what the comment
 asks can only be decided by him (a change of requirement, scope or trade-off, or a
@@ -93,12 +99,21 @@ ticket when a second or third notice comes, answer 「收到，處理中」 and 
 
 A notice can arrive just as an earlier one starts you, and then you would run twice
 (Eddie, 2026-12-17). Before answering, check that this turn is not already done or
-under way: an earlier 「收到」 you sent for the same subject, or a comment of yours on
-the ticket after its handoff comment. If so, answer 「收到，處理中」 or 「收到，已處理」 and
-do nothing else. When you are the sender, right after each second or third notice run
+under way: an earlier 「收到」 you sent for exactly the same subject, 「（第 N 次）」 included,
+or a comment of yours on the ticket after its handoff comment. If so,
+answer 「收到，處理中」 or 「收到，已處理」 and do nothing else. A subject with a new N is a
+new round, never a repeat: do it. When you are the sender, right after each second or third notice run
 `orca orchestration check --all --json` and match each reply's `payload.requestId`
 against every message ID you sent: a reply to any of them means the ticket is handed
 over, so stop resending.
+
+**「收到」 is not the result.** After it, keep waiting in this chat: read the ticket about
+every 10 minutes (`orca orchestration check --wait --timeout-ms 600000` works as the
+pause) until the other bot's next comment, or a 「交接暫停」, is there. Then stop waiting:
+its handoff opens a new chat, which does the next turn, not this one. With nothing 2
+hours after 「收到」, tell Eddie here 「E-<number> 交接逾時：<name> 已收到，但 2 小時沒有結果」
+and stop; do not resend and do not do its work. The
+auditor answers every handover of yours, so this always applies.
 
 If the send fails, try once more. If it fails again, tell Eddie here
 「E-<number> 交接失敗：<error>」 and stop. A comment alone is never a handover.

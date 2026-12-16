@@ -65,6 +65,14 @@ Orca starts nothing on its owner's own comments. So, in this order (Eddie, 2026-
    against every message ID you sent: a reply to any of them means it is handed
    over, so stop resending (Eddie, 2026-12-17: one notice may start the auditor just
    as the next is sent).
+5. 「收到」 is not the result. Keep waiting in this chat: read the ticket about every 10
+   minutes (`orca orchestration check --wait --timeout-ms 600000` works as the pause)
+   until the auditor's `小修正：…` comment, or a 「交接暫停」, is there; its handoff opens a
+   new chat, which goes on. With nothing 2 hours after 「收到」, tell Eddie here
+   「E-<number> 交接逾時：<name> 已收到，但 2 小時沒有結果」 and stop; do not resend.
+
+If the same ticket goes to the auditor again, add 「（第 2 次）」 and so on to the subject:
+the auditor takes an identical subject for a repeat of a handover it already did.
 
 When the auditor's handoff wakes you, answer first with `orca orchestration reply --id
 <message ID> --body "收到：<subject>"`, then read the ticket. The full rules are in
