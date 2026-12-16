@@ -78,7 +78,7 @@ Agent `skills:` lists use the flattened name.
 
 ## Tracked content — do not hand-edit
 
-Six paths are **not ours**: skillshare pulls them from upstream and records their commit plus
+Seven paths are **not ours**: skillshare pulls them from upstream and records their commit plus
 per-file hashes in `.metadata.json` (`entries`). Local edits there are silently undone on the next
 update and make `skillshare status` report drift.
 
@@ -89,6 +89,7 @@ update and make `skillshare status` report drift.
 | `tools/code-review-skill/` | `awesome-skills/code-review-skill` (repo root) | `skillshare update tools/code-review-skill` |
 | `frontend/design/ui-ux-pro-max/` | `nextlevelbuilder/ui-ux-pro-max-skill`, subdir `.claude/skills/ui-ux-pro-max` | `skillshare update frontend/design/ui-ux-pro-max` |
 | `frontend/vue/shadcn-vue/` | `noartem/skills`, subdir `skills/shadcn-vue` | `skillshare update frontend/vue/shadcn-vue` |
+| `design-mobile-apps/` | `designed-by-ai/skills`, subdir `skills/design-mobile-apps` | `skillshare update design-mobile-apps` |
 | `skillshare/` | `runkids/skillshare`, subdir `skills/skillshare` | `skillshare upgrade --skill` |
 
 `_superpowers` tracks `main` and upgrades with upstream on purpose: superpowers is tuned to current
@@ -116,6 +117,11 @@ if it is another false positive; `update --force` also discards local changes in
 
 This replaces the per-repo `openspec init` install in Linear E-373. Rules for using these skills next to
 superpowers: `workflow/elf-superspec/`.
+
+`design-mobile-apps/` (installed 2026-12-16 from the skillshare UI, upstream commit `f47b51b`) drives the paid
+third-party service sleek.design: it sends the design brief, and any reference image URLs, to that service's API,
+and needs `SLEEK_API_KEY`. Its device flow has the agent store the key it receives. It sits at the repo root, not
+under a category folder, because that is where the UI installed it.
 
 `frontend/vue/shadcn-vue/` was a hand copy of `noartem/skills@249519a` from 2026-05 until E-253 reinstalled
 it as a tracked subdir. Other third-party folders may still be hand copies — check `.metadata.json`
@@ -224,8 +230,8 @@ CI (`.github/workflows/validate.yml`) runs the same script on every push to `dev
 `hotfix/**` and on every PR, so the commit a release fast-forwards to has a check run (elf-team-rule
 rule 28). It installs skillshare at `SKILLSHARE_VERSION` (keep it at the team's version; the checksum is
 read from that release's `checksums.txt`) and points it at the checkout, so the sync/audit checks really
-run there. CI has no `_superpowers/` or `_openspec/` checkout and reports 49 folders; that is expected.
-That 49 is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
+run there. CI has no `_superpowers/` or `_openspec/` checkout and reports 52 folders; that is expected.
+That 52 is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
 caveats below never apply there.
 
 `.github/workflows/claude-review.yml` has Claude review every non-draft pull request that is not opened by a bot
