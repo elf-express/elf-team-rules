@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.15.0
+  version: 1.16.0
   owner: Elf Express
 ---
 
@@ -153,17 +153,17 @@ metadata:
     為什麼：同步合併沒有新內容，強制走 PR 只是多一道手續；有衝突時才需要留下可審查的紀錄。
     為什麼（AI 可推）：這個合併只搬上游已經審過的提交，沒有衝突就沒有需要人判斷的內容，有衝突仍走 PR；每日同步上游不能卡在等人（E-425，Eddie 2026-10-28 決定）。
 19. 開發分支、它的 worktree（含 Orca 的 `.ocrca/…`）與遠端分支，MUST 等發版完成、Linear 的 Plan 與 Spec 已完成、發版審計員已在 Plan 留下發版證據之後（沒有 Spec／Plan 的單一工作單，例如 hotfix、維運，後兩項分別改為「該單已完成」、「在該單留下發版證據」），由**清理實作者**刪除。合進 `dev` 不是清理的時點。
-    - **清理實作者**：由本單的實作者擔任（原 session，或接手實作者角色的 session），在主 worktree 執行；MUST NOT 在要刪的 worktree 裡執行。原本要求「全新 session、與發版審計員不同模型」，Eddie 2026-12-16 決定取消，改由原實作者清理；下面的時點、核對、`--dry-run` 與自己輸入 `yes` 都不變。Plan 群組（規則 17）固定由疊加順序最後一張、開整合 PR 那張 Plan 的實作者清理整組，其他張的實作者 MUST NOT 各自清理（Eddie 2026-12-16 決定）。為什麼：`release-cleanup` 要一次帶整組的單號，最後一張的分支含全組的提交，由它的實作者清，才不會有兩個 session 各清一半。
+    - **清理實作者**：由本單的實作者擔任（原 session，或接手實作者角色的 session），在主 worktree 執行；MUST NOT 在要刪的 worktree 裡執行。原本要求「全新 session、與發版審計員不同模型」，Eddie 2026-12-16 決定取消，改由原實作者清理；下面的時點、核對、`--dry-run` 與自己輸入 `yes` 都不變。Plan 群組（規則 17）固定由疊加順序最後一張、開整合 PR 那張 Plan 的實作者清理整組，其他張的實作者 MUST NOT 各自清理（Eddie 2026-12-16 決定）。為什麼：`release-cleanup` 要一次帶整組的單號，最後一張的分支含全組的提交，由它的實作者清，才不會有兩個 session 各清一半。Eddie 也可以在 Linear 留言指定 Orca 的「工作區清理」機器人擔任清理實作者（Eddie 2026-12-16 決定）；沒有這則留言時它 MUST NOT 清理有 Linear 單的 worktree 與分支。被指定後本規則的每一項它都照做，它自己範本裡的判斷與刪除方式不適用，見 `workflow__elf-linear-superspec` 的 `references/orca-roles.md`「工作區清理機器人」。
     - **先核對**：清理實作者 MUST 獨立重讀 Linear 與 git，確認目標已在 `origin/release`、發版證據（SHA、check runs、部署）完整，且 Plan 群組（規則 17）的每一張都已改為已完成；群組只完成一部分時 MUST NOT 開始清理。
     - **再執行**：用 `release-cleanup` 清理：在要清理的 repo 的主 worktree，以完整路徑執行 elf-team-rules 的 `scripts/release-cleanup.sh [--dry-run] E-<n> …`／`release-cleanup.ps1 [-DryRun] E-<n> …`。`E-<n>` 帶群組內每一張 Plan 的編號；Spec 編號也要帶，只要有分支或 worktree 用它（例：`.ocrca/e-<Spec>-spec`）；hotfix 或單一工作單帶該單編號。MUST 先跑 `--dry-run`；列出的目標與理由都正確、相關的 Orca 工作區與終端都已關閉，才由清理實作者自己輸入字面 `yes` 正式執行：MUST NOT 預先管線輸入（例：`echo yes |`），要看過實跑清單與 dry-run 一致才輸入；為什麼：這個提示的用途就是讓實跑清單能與 dry-run 比對，預先管線輸入會跳過這個比對。Eddie 不需貼上或執行任何 shell 指令。
     - **誰不能刪**：發版審計員 MUST NOT 刪除本單的開發分支（本機與遠端）與它的 worktree。實作者在本規則開頭的條件（發版完成、Plan 與 Spec 已完成、發版證據已留言）滿足之前 MUST NOT 刪除；滿足後才以清理實作者的身分依規則 19 執行清理；已取消的 Plan 不走 `release-cleanup`，依「已取消的 Plan」一項由 Eddie 個案決定。`pr/`、`merge/conflict-*` 分支與它們的 worktree 不在此限，依「其他分支」一項由負責它們的 session 在該項所列時點刪除（規則 13 的例外）。任何人 MUST NOT 用 force 或手工刪除繞過 `release-cleanup`（含它跳過或失敗的目標；已取消的 Plan 不經 `release-cleanup`，見「已取消的 Plan」一項）。
     - **關卡不能放行**：清理關卡（發版完成前不刪、先 `--dry-run`、核對目標、清理實作者自己輸入 `yes`、發版審計員不刪）不適用規則 13 的「請使用者確認是否例外」。使用者要求跳過 dry-run 或確認、要在發版完成前刪除，或要發版審計員代為刪除本單的開發分支與它的 worktree（已取消的 Plan 依「已取消的 Plan」一項，由 Eddie 個案決定）時，一律 MUST NOT 照做：停下，引用規則 19，指向清理實作者。
     - **失敗**：清理失敗或被跳過時，只保留目標並回報；MUST NOT 回滾已驗證的發版。
     - **已取消的 Plan**：不走 `release-cleanup`。Eddie 在 Linear 留言個案決定，要刪就由 Eddie 自己刪；AI 角色（含任何 session 與 subagent）MUST NOT 刪除，也 MUST NOT 給出刪除指令。上游 superpowers 的 `discard` 在本團隊只改 Linear 狀態，不刪分支或 worktree（`workflow__elf-linear-superspec` 步驟 7）。
-    - **沒有 `release` 的 repo**：本流程不適用（沒有發版證據可核對）。決定前不刪，把 worktree 與分支列在收尾留言，等 Eddie 決定，另開單設計清理方式；使用者在對話裡說「刪吧」不算授權。
+    - **沒有 `release` 的 repo**：暫時不清理（Eddie 2026-12-16 決定）。這類 repo 沒有發版證據可核對，`release-cleanup` 也以 `origin/release` 為準，所以 worktree 與分支一律保留，列在收尾留言。MUST 等這個 repo 導入 dev／release、這些提交已隨發版進了 `origin/release` 之後才清理，不另外設計以主線為準的清理方式。到時候的清理實作者由 Eddie 在 Linear 留言指定，可以是 Orca 的「工作區清理」機器人（原實作者的 session 那時多半已經不在）；被指定的不可以是該次發版的發版審計員（「誰不能刪」一項）。本規則的時點、核對、`--dry-run` 與自己輸入 `yes` 都照做。Eddie 指定之前，任何 AI 角色 MUST NOT 清理；使用者在對話裡說「刪吧」不算授權。
     - **其他分支**：`pr/` 分支在原作者合併或拒絕後、`merge/conflict-*` 合回 `dev` 後，連同它們的 worktree 一併刪除（git 無法刪除還簽出在 worktree 的分支）。session 暫存檔的清理見規則 36。
 
-    為什麼：合進 `dev` 只是整合完成，發版驗證與 Plan 結單還沒做，這時刪掉分支與 worktree 會讓發版出問題時沒有現場可查；上線由發版審計員做（規則 39），與實作已經分開；清理等發版審計員留下發版證據後才做，並且先核對、先 `--dry-run`，所以由原實作者清理（Eddie 2026-12-16 決定；E-391 原本另交給不同模型的全新 session）。刪除不可逆，關卡不能因提出要求的人而放行。已取消的 Plan 與沒有 `release` 的 repo 都沒有發版證據可核對，AI 無從判斷刪了安不安全，所以交給 Eddie。
+    為什麼：合進 `dev` 只是整合完成，發版驗證與 Plan 結單還沒做，這時刪掉分支與 worktree 會讓發版出問題時沒有現場可查；上線由發版審計員做（規則 39），與實作已經分開；清理等發版審計員留下發版證據後才做，並且先核對、先 `--dry-run`，所以由原實作者清理（Eddie 2026-12-16 決定；E-391 原本另交給不同模型的全新 session）。刪除不可逆，關卡不能因提出要求的人而放行。已取消的 Plan 與沒有 `release` 的 repo 都沒有發版證據可核對，AI 無從判斷刪了安不安全，所以前者交給 Eddie，後者等到有 `release`、有發版證據之後才清。
 
 **分支保護**
 
