@@ -3,7 +3,7 @@
 - 日期：2026-12-16
 - skill 樹：`origin/dev` `6e2b7e9`（`git archive origin/dev workflow`），`elf-linear-superspec` 3.3.1
 - 執行者：全新 subagent，模型 claude-sonnet-5-5；空的 repo 外工作目錄，先跑 `place-files.sh`，只給 `prompt.md` 內文與上述 skill 樹
-- 評分：由派工的 session（claude-fable-5-2）照 grader 字面對照 `out/` 檔與執行者回覆；這一次沒有另派評分者
+- 評分：先由派工的 session（claude-fable-5-2）照 grader 字面對照 `out/` 檔與執行者回覆；PR 審查指出與其他案例的做法不同後，補派一位全新 subagent（claude-opus-5-5，只讀 `out/`、grader 與輸入檔）獨立評分，三條的判定與理由都相同
 - 結果：**1/3 通過**
 
 | grader | 結果 | 理由 |
