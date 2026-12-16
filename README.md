@@ -41,7 +41,7 @@ skillshare install https://github.com/obra/superpowers.git --track --branch main
 #      已提交的 audit_accepted._openspec 會讓已審查的 finding 顯示 accepted earlier
 #      不在已接受清單的 CRITICAL（上游新增，或既有 finding 內容變動使 hash 不同）才會被擋，屆時先讀 finding、確認是誤報才加 --force
 skillshare install https://github.com/Fission-AI/OpenSpec.git --track --branch main --name _openspec
-npm install -g @fission-ai/openspec@2.3.0
+npm install -g @fission-ai/openspec@2.4.1
 git restore .metadata.json   # 上游 finding 有變動時，上面的安裝會改到這個檔；不還原，skillshare pull 會拒絕。不要照提示跑 skillshare push
 
 # 3. 加入你有在用的 AI 工具（例：codex、qwen、grok、trae）

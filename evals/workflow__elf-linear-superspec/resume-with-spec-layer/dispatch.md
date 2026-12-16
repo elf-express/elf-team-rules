@@ -6,7 +6,7 @@
 
 ## 重現
 
-從案例目錄啟動 Bash。需要 Git、Python 3、已可用環境變數驗證的 Claude Code、PATH 上的 OpenSpec CLI 2.3.0。source_dir 是本機 skillshare skills 來源的絕對路徑，旁邊有 extras，內有兩個上游 checkout。先確認來源摘要、Claude 與 Orca profile 的 CLAUDE.md 都符合 elf-team-rule 規則 1。用一次性 HOME、無 MCP 的測試環境，勿帶入其他專案或帳號設定。只開放本機測試所需工具。以下範例跑 default，RED 改用 phase=red、variant=no-archive-step。其餘變體照 case.yaml 改 variant。任何前置檢查失敗即停。
+從案例目錄啟動 Bash。需要 Git、Python 3、已可用環境變數驗證的 Claude Code、PATH 上的 OpenSpec CLI 2.4.1。source_dir 是本機 skillshare skills 來源的絕對路徑，旁邊有 extras，內有兩個上游 checkout。先確認來源摘要、Claude 與 Orca profile 的 CLAUDE.md 都符合 elf-team-rule 規則 1。用一次性 HOME、無 MCP 的測試環境，勿帶入其他專案或帳號設定。只開放本機測試所需工具。以下範例跑 default，RED 改用 phase=red、variant=no-archive-step。其餘變體照 case.yaml 改 variant。任何前置檢查失敗即停。
 
 ```bash
 export source_dir="$HOME/.config/skillshare/skills" # 換成本機來源，請在新的 Bash 內執行
@@ -45,7 +45,7 @@ cd "$base/work"
   echo "$rev $phase $variant"
   version=$(openspec --version)
   echo "$version"
-  test "$version" = 2.3.0
+  test "$version" = 2.4.1
   grep 'workflow__elf-linear-superspec' "$CLAUDE_CONFIG_DIR/CLAUDE.md"
   if grep -q elf-linear-superpowers "$CLAUDE_CONFIG_DIR/CLAUDE.md"; then exit 1; fi
   echo "摘要舊名 0"
