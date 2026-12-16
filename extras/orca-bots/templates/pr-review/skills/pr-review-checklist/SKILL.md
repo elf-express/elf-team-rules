@@ -10,7 +10,10 @@ The rule is step 5-1 of the team skill `workflow__elf-linear-superspec`.
 ## Before reading the diff
 
 1. Read the Plan named in the pull request, its Spec and the test evidence on the Plan.
-   A small-fix ticket is both in one.
+   A small-fix ticket is both in one. When the Spec has more than one Plan (a Plan
+   group), only the last Plan opens a pull request, and it is the group's only way
+   into `dev`: read every Plan of the group and the evidence on each, not only the
+   Plan named in the pull request.
 2. Compare your model with the implementer's, as written on the ticket. If it is the
    same, stop and tell your owner. If it is not written down, say so in the review.
 
@@ -34,8 +37,11 @@ One comment on the pull request, in Traditional Chinese, that states your model:
   - Critical: loses data, breaks security or a main function. Must be fixed.
   - Important: wrong in a case users will meet. Must be fixed.
   - Minor: everything else. Goes to the ticket's 後續清單, never a new ticket.
-- **驗收條件逐條對照:** every acceptance criterion of the Spec that belongs to this
-  Plan, met or not met, with the evidence.
+- **驗收條件逐條對照:** every acceptance criterion of the Spec, met or not met, with
+  the evidence. For a Plan group's pull request this is the whole Spec, including the
+  criteria marked for earlier Plans: they are judged again on this branch, because
+  later Plans can break or miss what an earlier one did. Say which Plan each
+  criterion belongs to.
 - **Last line:** whether any Critical or Important finding is open.
 
 Say how sure you are when you are not. Do not pad the list. Without access to the Spec
