@@ -197,7 +197,7 @@ elf-team-rules/
 │   ├── elf-file-search/           ★ 找檔案：es、專案內 Glob／Grep／rg、禁止掃整顆磁碟
 │   └── agent-browser/  find-skills/  project-planner/  audit-website/   第三方工具；code-review-skill/ 是追蹤內容，不要手動改
 ├── agents/                        ★ 團隊 AI 助手（見下方與 agents/README.md）
-├── skillshare/                      skillshare 內建 skill（由 `skillshare upgrade --skill` 更新）
+├── skillshare/                      skillshare 內建 skill（由 `skillshare update skillshare` 更新）
 ├── _superpowers/                    追蹤 repo：obra/superpowers（開發流程 skill）
 ├── _openspec/                       追蹤 repo：Fission-AI/OpenSpec（規格 skill）
 ├── scripts/elf-search-guard.*       擋從根目錄或整顆磁碟遞迴搜尋的 hook（說明見 docs/search-guard.md）
