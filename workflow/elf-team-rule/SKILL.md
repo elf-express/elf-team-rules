@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.16.0
+  version: 1.16.1
   owner: Elf Express
 ---
 
@@ -182,7 +182,7 @@ metadata:
 
 25. 正式版要緊急修正、而 `dev` 上有未測完的內容時，MUST 走 hotfix（第 1、2、3 種皆同）：
     - 從 `origin/release` 開出 `hotfix/e-<編號>-<英文短名>`（`git switch -c hotfix/e-<編號>-<短名> origin/release`），在上面修改、測試、推送。
-    - 推送後 MUST 對 `release` 開一個 **draft PR**（`gh pr create --draft --base release --head hotfix/e-<編號>-<短名>`，標題註明「供 PR 審查與 CI，不要合併」），每一個 hotfix 都開，CI 已有 `hotfix/**` 觸發、或 repo 沒有任何 workflow 時也一樣（Eddie 2026-12-16 決定；原本只在 CI 沒有 `hotfix/**` 觸發時才開）。它有兩個用途：PR 審查在這個 PR 上做（`workflow__elf-linear-superspec` 步驟 5-1；PR 審查不可用時停下來告訴 Eddie，不自審、不派人代審），以及讓 `pull_request` 觸發的 CI 在該提交上執行。任何人 MUST NOT 用 GitHub 的合併功能合併這個 PR，也 MUST NOT 把它轉成正式 PR 來合併：`release` 仍只用下面的快轉更新，快轉後 GitHub 會自動把這個 PR 標成已合併；放棄發佈時關閉它。
+    - 推送後 MUST 對 `release` 開一個 **draft PR**（`gh pr create --draft --base release --head hotfix/e-<編號>-<短名>`，標題註明「供 PR 審查與 CI，不要合併」），每一個 hotfix 都開，CI 已有 `hotfix/**` 觸發、或 repo 沒有任何 workflow 時也一樣（Eddie 2026-12-16 決定；原本只在 CI 沒有 `hotfix/**` 觸發時才開）。它有兩個用途：PR 審查在這個 PR 上做（`workflow__elf-linear-superspec` 步驟 5-1；PR 審查不可用時停下來告訴 Eddie，不自審、不派人代審），以及讓 `pull_request` 觸發的 CI 在該提交上執行。PR 審查不審草稿 PR 的 repo（例：elf-team-rules 的 `claude-review.yml` 會跳過草稿 PR），負責這張 hotfix 的 session 可以把它轉成 ready（`gh pr ready`）讓 PR 審查跑（Eddie 2026-12-16 決定）；轉成 ready 只是為了審查，不代表可以合併。任何人 MUST NOT 用 GitHub 的合併功能合併這個 PR，草稿或 ready 都一樣：`release` 仍只用下面的快轉更新，快轉後 GitHub 會自動把這個 PR 標成已合併；放棄發佈時關閉它。
     - CI MUST 在該提交上執行：依 `elf-cicd-*`，CI 在 push `hotfix/**` 時就會觸發；還沒加這個觸發的 repo 靠上面的 draft PR 觸發。開了 draft PR 仍沒有任何 check run（例如 workflow 的 `pull_request` 只篩 `main`、`dev`）→ 視為 CI 不合規（規則 29）：回報並建議用 `chore/` 修正觸發條件；這次要發佈，比照「專案沒有 CI」需要使用者明確同意例外（規則 28）。
       為什麼：`release` 只能快轉到 CI 通過的提交（規則 28）；舊版 `elf-cicd-*` 的 CI 只在 push `dev`／`release` 與 `pull_request` 時觸發，hotfix 分支單純推送不會有任何 check run。
       為什麼（每個 hotfix 都開）：PR 審查是必經的一關，又不能自審或派人代審；hotfix 不開對 `dev` 的 PR，沒有這個 draft PR 就沒有東西可審。用 GitHub 合併會產生合併提交，`release` 就不再是快轉來的（規則 8、20）。
@@ -440,6 +440,6 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 4. **團隊標準容量**：已決議（2026-10-17）。規則 16 的「預估總工時超過團隊標準容量」原本沒有具體數字，改以估點分三級：13 以上 MUST 拆單；8 可以不拆，但 MUST 在 Plan 留言說明不拆的理由；5 以下照常進行。實際資料見規則 16。
 5. **XiHan.Framework fork 的例外**：已決議（2026-10-14，改為符合規範）。原記載「它是第 1 種，但只有 `main`、`dev`、`gh-pages`，沒有 `release`；工作分支用 `bug/` 而不是 `fix/`。要在它的 `BRANCHING.md` 記錄為例外，還是改成符合本規範，待決定。」證據：XiHan.Framework `BRANCHING.md` 第一行「# 分支規範：本 repo 為【第 1 種：貢獻型 fork】」，由 `1a32fcd7`（2026-10-14）新增；`git ls-remote --heads origin release` 回 `83047aa…`；同一提交 `1a32fcd7` 把 AGENTS.md 的分支前綴 `bug/` 改為 `fix/`。
 6. **Plan 群組由哪一位實作者清理**：已決議（Eddie 2026-12-16）。固定由疊加順序最後一張、開整合 PR 那張 Plan 的實作者清理整組，其他張的實作者不各自清，已寫進規則 19。原記載「未定；決定前由最後一張的實作者在該 Plan 留言問 Eddie，Eddie 指定後才清」。同日 Eddie 再決定清理統一由「工作區清理」機器人執行，整組由它一次清，這一項不再適用（規則 19「清理實作者」）。
-7. **PR 審查在 base 為 `release` 的 draft PR 上能不能運作**：未實測。規則 25 改成每個 hotfix 都對 `release` 開 draft PR 給 PR 審查用（Eddie 2026-12-16 決定），但還沒有任何 hotfix 照新規則走過。elf-team-rules 自己的 `claude-review.yml` 只審非草稿的 PR，在這個 repo 草稿 PR 不會自動被審。碰到 PR 審查沒有在這個 draft PR 上回應時，照規則 25 停下來告訴 Eddie；實測後把結果與日期寫回本項。能不能只為了讓 PR 審查跑而把這個 draft PR 轉成 ready（不合併）：未定，等 Eddie 決定；決定前 AI MUST NOT 自己轉，停下來告訴 Eddie。
+7. **PR 審查在 base 為 `release` 的 draft PR 上能不能運作**：未實測。規則 25 改成每個 hotfix 都對 `release` 開 draft PR 給 PR 審查用（Eddie 2026-12-16 決定），但還沒有任何 hotfix 照新規則走過。elf-team-rules 自己的 `claude-review.yml` 只審非草稿的 PR，在這個 repo 草稿 PR 不會自動被審。碰到 PR 審查沒有在這個 draft PR 上回應時，照規則 25 停下來告訴 Eddie；實測後把結果與日期寫回本項。能不能只為了讓 PR 審查跑而把這個 draft PR 轉成 ready（不合併）：已決議（Eddie 2026-12-16），可以轉，已寫進規則 25；原記載「未定；決定前 AI MUST NOT 自己轉，停下來告訴 Eddie」。轉成 ready 後 PR 審查會不會在 base 為 `release` 的 PR 上跑，同樣未實測。
 8. **沒有 `release` 的 repo 導入 dev／release 之後怎麼清舊單**：未定。Eddie 2026-12-16 只決定「暫時不清理，等有 `release` 並發版後才清，清理的人由他指定」（同日再決定清理統一由「工作區清理」機器人執行，不必再等他指定人選，見規則 19「清理實作者」）。還沒決定的有兩件：(a) 這些舊 Plan 上沒有發版證據，清理前要核對哪一份（例如導入後第一次發版的證據，加上舊 PR 的合併提交已在 `origin/release`）；(b) 主線用 squash 或 rebase 合併時，舊分支末端不是 `origin/release` 的祖先，`release-cleanup` 會一直跳過，這些分支最後怎麼處理。碰到時依規則 19 停下問 Eddie。
 9. **「工作區清理」機器人擔任清理實作者，還沒確認的事**：Eddie 2026-12-16 決定清理統一由它執行。(a) 未實測：它照規則 19 清理的實際表現。它目前只連了 GitHub，能不能讀 Linear 來核對 Plan／Spec 狀態與發版證據沒有確認；讀不到時依「先核對」MUST NOT 清理，停下回報 Eddie。(b) 未定：Eddie 怎麼叫它清才算數。規則 19 寫成「在 Orca 對它說，或在 Linear 留言」，Eddie 的原話只有「我統一讓他清理」。(c) 未定：機器人的設定只存在建立它的那台機器的 Orca 資料夾，其他隊友機器上的 worktree 由誰清。(d) 機器人自己的 `workspace-hygiene` skill 不在這個 repo，換機器或從範本重建會回到範本內容（`workflow__elf-linear-superspec` 的 `references/orca-roles.md`）。碰到 (b)(c) 時停下問 Eddie。
