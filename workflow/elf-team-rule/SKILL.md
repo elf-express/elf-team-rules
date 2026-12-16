@@ -437,3 +437,4 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 3. （已決議 2026-10-11）skillshare-source 的 `master` 已改名為 `main`，改由 `release` 快轉，並補上 `BRANCHING.md`。其他主線叫 `master` 的 repo，一律比照改名，不記為例外。
 4. **團隊標準容量**：已決議（2026-10-17）。規則 16 的「預估總工時超過團隊標準容量」原本沒有具體數字，改以估點分三級：13 以上 MUST 拆單；8 可以不拆，但 MUST 在 Plan 留言說明不拆的理由；5 以下照常進行。實際資料見規則 16。
 5. **XiHan.Framework fork 的例外**：已決議（2026-10-14，改為符合規範）。原記載「它是第 1 種，但只有 `main`、`dev`、`gh-pages`，沒有 `release`；工作分支用 `bug/` 而不是 `fix/`。要在它的 `BRANCHING.md` 記錄為例外，還是改成符合本規範，待決定。」證據：XiHan.Framework `BRANCHING.md` 第一行「# 分支規範：本 repo 為【第 1 種：貢獻型 fork】」，由 `1a32fcd7`（2026-10-14）新增；`git ls-remote --heads origin release` 回 `83047aa…`；同一提交 `1a32fcd7` 把 AGENTS.md 的分支前綴 `bug/` 改為 `fix/`。
+6. **Plan 群組由哪一位實作者清理**：未定。規則 19 的清理實作者改由本單的實作者擔任（2026-12-16），但 Plan 群組（規則 17）每張 Plan 各有 session，`release-cleanup` 要一次帶整組的單號，由哪一張的實作者清整組沒有規定。決定前：由疊加順序最後一張（開整合 PR 那張）的實作者在該 Plan 留言問 Eddie，Eddie 指定後才清，其他張的實作者不各自清。
