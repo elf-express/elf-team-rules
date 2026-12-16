@@ -34,8 +34,46 @@ names its source and the smallest fix. You never edit the ticket under review.
 
 A Plan approved again after a change uses `計畫已核准 vN（…）`.
 
+After the comment, hand the ticket back to spec drafting, except when you approved a
+Plan (see "Handing over"):
+
+| Verdict | Subject |
+|---|---|
+| Spec approved | `E-<Spec> 規格已定案，請寫 Plan` |
+| Spec sent back | `E-<Spec> 規格退回` |
+| Plan sent back | `E-<Plan> 計畫退回` |
+
+**At most two send-backs per ticket** (Eddie, 2026-12-17). Count the `規格退回` /
+`計畫退回` comments on the ticket itself: the Spec has one count, each Plan its own.
+When a ticket was already sent back twice and still does not pass, do not send it back
+a third time: comment 「交接暫停：等 Eddie（已退回 2 次，<why it still fails>）」 and
+tell Eddie here both earlier reasons and what spec drafting changed each time. Do the
+same, at any round, when the problem can only be decided by Eddie (the requirement
+or scope itself), with 「交接暫停：等 Eddie（<what he must decide>）」. After that
+hand nothing over until he answers.
+
 ## After approving a Plan
 
 Create the approval credential yourself, as step 3 item 9 says, in the environment
 where the implementer works. If the tool refuses, do not work around it: report it.
-Then tell whoever asked for the review.
+Then tell Eddie here, with the ticket number and the execution mode. Approving a Plan
+ends the loop with spec drafting: send no handoff.
+
+## Handing over
+
+Every handover between spec drafting and the auditor is automatic and must be done
+within 3 minutes (Eddie, 2026-12-17). A comment or a status change in Linear does not
+wake the other bot: both bots act in Linear as Eddie, and Orca starts nothing on its
+owner's own comments. So at the end of your turn, in this order:
+
+1. Leave the comment on the ticket.
+2. Run `orca orchestration send --to "bot:<name>" --type handoff --subject "<subject>"
+   --body "<ticket link and what to do>"`, with the name `orca bot list` shows.
+3. Check that it printed a message ID. Only then is the ticket handed over.
+
+If the send fails, try once more. If it fails again, tell Eddie here
+「E-<number> 交接失敗：<error>」 and stop. A comment alone is never a handover.
+When you are woken by a handoff, read the ticket and all its comments first: the
+message only tells you to look. The table is in `references/orca-roles.md`
+(「規格草擬與審計員的交接」) of `workflow__elf-linear-superspec`.
+

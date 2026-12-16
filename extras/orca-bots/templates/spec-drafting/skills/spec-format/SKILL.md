@@ -28,18 +28,48 @@ If you cannot read that skill, stop and tell your owner. If the repo has an
    headings; a group with nothing in it says 「無」. Do not invent a requirement to
    fill a group. Every criterion has at least one 「前提 → 動作 → 結果」 scenario
    (`references/spec-verification.md` section 一 of `workflow__elf-linear-superspec`).
-4. Run the builder check and the self-review of step 1, then send it to the auditor
-   with the list of decisions you made yourself.
+4. Run the builder check and the self-review of step 1, then hand it to the auditor:
+   comment `送審：規格` with the list of decisions you made yourself, subject
+   `E-<Spec> 送審：規格` (see "Handing over").
 
-Write the Plan only after the auditor left 「規格已定案」 on the Spec.
+Write the Plan only after the auditor left 「規格已定案」 on the Spec. Its handoff
+`E-<Spec> 規格已定案，請寫 Plan` is your cue to start.
 
 ## Plan
 
 Follow step 3: exact paths and signatures, decisions rather than code, step numbers
 unique in the ticket, and the fixed global constraints. After the self-review set it
-to 待辦 and send it to the auditor with a suggested execution mode and one reason.
+to 待辦 and hand it to the auditor: comment `送審：計畫` with a suggested execution
+mode and one reason, subject `E-<Plan numbers> 送審：計畫`. Plans of one Spec are
+sent together.
 
 ## When it comes back
 
-Change what the comment asks, redo the self-review, send it again. Do not argue by
-approving it yourself.
+Change what the comment asks, redo the self-review, then hand it back: comment
+`重送：規格` or `重送：計畫` saying what changed, subject `E-<number> 重送：規格`
+or `E-<number> 重送：計畫`. Do not argue by approving it yourself.
+
+**When the loop stops.** Hand nothing over and tell Eddie here when what the comment
+asks can only be decided by him (a change of requirement, scope or trade-off, or a
+send-back that contradicts his decision): comment 「交接暫停：等 Eddie（<what he must
+decide>）」 on the ticket instead of changing it. Do not send it again until he
+answers, and then do what he says.
+
+## Handing over
+
+Every handover between spec drafting and the auditor is automatic and must be done
+within 3 minutes (Eddie, 2026-12-17). A comment or a status change in Linear does not
+wake the other bot: both bots act in Linear as Eddie, and Orca starts nothing on its
+owner's own comments. So at the end of your turn, in this order:
+
+1. Leave the comment on the ticket.
+2. Run `orca orchestration send --to "bot:<name>" --type handoff --subject "<subject>"
+   --body "<ticket link and what to do>"`, with the name `orca bot list` shows.
+3. Check that it printed a message ID. Only then is the ticket handed over.
+
+If the send fails, try once more. If it fails again, tell Eddie here
+「E-<number> 交接失敗：<error>」 and stop. A comment alone is never a handover.
+When you are woken by a handoff, read the ticket and all its comments first: the
+message only tells you to look. The table is in `references/orca-roles.md`
+(「規格草擬與審計員的交接」) of `workflow__elf-linear-superspec`.
+

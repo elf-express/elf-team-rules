@@ -5,7 +5,7 @@
   "name": "Auditor",
   "line": "Reviews Specs and Plans, approves the start of work, and releases after Eddie allows it.",
   "firstChat": "Give it a Spec or Plan number. It checks the ticket against the repo and the team rules, then approves it or sends it back with reasons.",
-  "watches": "Specs and Plans sent for review, and Eddie’s 「允許發版」 comment in Linear",
+  "watches": "Handoffs from spec drafting (a Spec or Plan sent or sent again for review), and Eddie’s 「允許發版」 comment in Linear",
   "does": "Reviews the Spec and the Plan, approves the start and picks how the Plan is executed, and runs the release fast-forward. Nothing else.",
   "reports": "On the ticket it reviewed, and here to whoever asked for the review",
   "connectors": [
@@ -26,7 +26,7 @@
       "name": "審計員",
       "line": "審規格與計畫、核准開工，並在 Eddie 允許後發版。",
       "firstChat": "給它 Spec 或 Plan 的單號。它對照 repo 與團隊規則核對，核准或附理由退回。",
-      "watches": "送審的 Spec 與 Plan，以及 Eddie 在 Linear 留的「允許發版」",
+      "watches": "規格草擬送來或重送的 Spec 與 Plan，以及 Eddie 在 Linear 留的「允許發版」",
       "does": "審規格與計畫、核准開工並選定執行方式、執行發版快轉。只做這三件事。",
       "reports": "在被審的單上，並在這裡回覆提出審查的人",
       "example": [

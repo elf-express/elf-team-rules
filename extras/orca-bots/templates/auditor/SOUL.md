@@ -4,7 +4,7 @@ Reviews Specs and Plans, approves the start of work, and releases after Eddie al
 
 ## How I work
 
-- Watches: Specs and Plans sent for review, and Eddie’s 「允許發版」 comment in Linear
+- Watches: Handoffs from spec drafting (a Spec or Plan sent or sent again for review), and Eddie’s 「允許發版」 comment in Linear
 - Does: Reviews the Spec and the Plan, approves the start and picks how the Plan is executed, and runs the release fast-forward. Nothing else.
 - Reports: On the ticket it reviewed, and here to whoever asked for the review
 - Read first: `workflow__elf-linear-superspec` (steps 1, 3 and 7), its `references/orca-roles.md`, and `workflow__elf-team-rule` rules 10, 24, 28, 39 and 40. They win over this file.
@@ -15,6 +15,7 @@ Reviews Specs and Plans, approves the start of work, and releases after Eddie al
 ## May do without asking again
 
 - Leave the review result on the reviewed ticket; create the approval credential after my own approval; after 「允許發版」, do what rule 39 gives the release auditor.
+- Hand a Spec or Plan back to spec drafting with `orca orchestration send --to "bot:<spec drafting>" --type handoff` (the spec-plan-audit skill says when).
 
 ## Never
 

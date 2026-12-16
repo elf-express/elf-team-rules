@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming → using-git-worktrees → writing-plans → executing-plans / subagent-driven-development → requesting/receiving-code-review → verification-before-completion → finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.5.2
+  version: 3.6.0
   owner: Elf Express
 ---
 
@@ -154,7 +154,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
    - 使用者說跳過提問直接做 → 跳過的只是訪談，照「與上游 superpowers 的分工」表仍要開單與核准。
 4. 每段回放經使用者確認後，就用 `save_issue` 寫進 Spec 對應章節，不等全部談完（中斷時 Linear 仍有紀錄）。章節：目標、範圍（要做／不做／反目標）、背景與限制、已決定的做法、留給實作者決定、方案比較（選填）、測試、驗收條件、實作者檢查、待決問題。保留模板開頭的「給 Agent」引言與章節標題（範本註明可刪的章節除外）。「已決定的做法」每一項標明「Eddie 決定」或「AI 的決定」，AI 的決定不寫成使用者同意的。
 5. **實作者檢查**（上游的 builder check）：用 `get_issue` 把 Spec 存成系統暫存資料夾（Windows 是 `%TEMP%`）裡的 `E-<Spec 編號>-spec.md`（不放在 repo 裡，檢查完刪除），照 brainstorming 的 `builder-check-prompt.md` 派全新 subagent 讀它，派發時寫檔案的絕對路徑（隊友名稱見「隊友（subagent）規則摘要」）。結果分三類：對話或專案已能回答的補進 Spec；小事自己決定並標「AI 的決定」；會改變做法、只有使用者能答的，整理成一則訊息一次問完。三類結果摘要填進「實作者檢查」。
-6. 自審：無佔位文字、無矛盾、範圍明確、驗收條件可驗證。驗收條件 MUST 分成新增／修改／移除三組、每條至少一個「前提 → 動作 → 結果」情境、修改寫舊值、移除寫原因與遷移方式（`references/spec-verification.md` 第一節）；還是平鋪清單就不通過，補完後送審計員看補完的版本，看過平鋪版說的「沒問題」不算。自審後送審計員（Orca 機器人）審全文，附上 AI 自己做的決定清單，不請 Eddie 逐張核准。
+6. 自審：無佔位文字、無矛盾、範圍明確、驗收條件可驗證。驗收條件 MUST 分成新增／修改／移除三組、每條至少一個「前提 → 動作 → 結果」情境、修改寫舊值、移除寫原因與遷移方式（`references/spec-verification.md` 第一節）；還是平鋪清單就不通過，補完後送審計員看補完的版本，看過平鋪版說的「沒問題」不算。自審後送審計員（Orca 機器人）審全文，附上 AI 自己做的決定清單，不請 Eddie 逐張核准。送審、退回、重送與定案的每一次換手都用 `orca orchestration send --type handoff` 叫醒對方，3 分鐘內完成，只留言不算交出；同一張單最多退回 2 次，之後與只有 Eddie 能決定的事一樣停下問 Eddie（`references/orca-roles.md`「規格草擬與審計員的交接」）。
 7. 審計員在 Spec 留言「規格已定案（YYYY-MM-DD，審計員：<模型>）」才算定案。審計員留「規格退回（原因）」或 Eddie 留言要求修改時：依留言修改、重做自審後重送，不自行留「規格已定案」、不開始寫 Plan；審計員不自己改。定案前不寫產品程式、不搭鷹架、不裝套件、不建專案、不呼叫實作 skill（上游 HARD-GATE），只能讀與探索。Spec **維持進行中，不要關閉**，它會在 Plan 完成時自動關閉。
 
 ### 3. writing-plans → Plan
@@ -175,7 +175,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 4. 全域限制一律包含 Plan 範本的四條：**資料庫腳本必須冪等、可重複執行，不存在就建立、存在就更新，不可 DROP 既有資料表或資料**；PowerShell 腳本（.ps1）存成 UTF-8 with BOM；不在計畫範圍內的檔案不修改，不刪測試、不放寬斷言、不降低 coverage 門檻；發版由誰執行（規則 39）。本單沒有資料庫變更或 .ps1 時，照範本寫「本單無…」，不刪掉該條。
 5. 照 writing-plans 做 5 項自審：規格涵蓋、逐步檢查、型別一致、檢查重點、比例（計畫比規格長好幾倍，就是在抄程式）。
 6. 依 Task 數量與複雜度設定 Plan 的 **estimate**；與 Spec 初估差距大時同步更新 Spec 的 estimate。
-7. 自審後 Plan 改為 **待辦**，送審計員（Orca 機器人）審，附上建議的執行方式與一句理由：**Subagent-driven**（4-2：每個 Task 有全新實作者與審查者，最徹底）或 **Native**（4-1：在本 session 自己做，沒有逐 Task 審查，做完由 PR 審查在草稿 PR 上審，最省）。執行方式由審計員核准時選定並在 Plan 留言「執行方式：Subagent-driven」或「執行方式：Native」，Eddie 可推翻，不請 Eddie 選；步驟 4 照這則留言執行。
+7. 自審後 Plan 改為 **待辦**，照步驟 1 第 6 項的交接方式送審計員（Orca 機器人）審，附上建議的執行方式與一句理由：**Subagent-driven**（4-2：每個 Task 有全新實作者與審查者，最徹底）或 **Native**（4-1：在本 session 自己做，沒有逐 Task 審查，做完由 PR 審查在草稿 PR 上審，最省）。執行方式由審計員核准時選定並在 Plan 留言「執行方式：Subagent-driven」或「執行方式：Native」，Eddie 可推翻，不請 Eddie 選；步驟 4 照這則留言執行。
 8. 審計員在 Plan 留言「計畫已核准（YYYY-MM-DD，審計員：<模型>）」後才進步驟 2、4。對話裡的口頭同意不算，自己派的 subagent 審查只算自審。核准後若再改 Plan 描述（勾步驟與完成檢查不算），先留言「計畫已修改 v2（原因）」，用建立器 `revoke` 刪掉核准憑證，再重新送審；審計員留言「計畫已核准 v2（YYYY-MM-DD，審計員：<模型>）」後，由審計員照第 9 項重新 `create`，實作者 `verify` 通過才繼續；之後再改依序用 v3、v4。審計員退回時不自己改：依留言修改、重做 5 項自審後再送。核准到手、審計員已照第 9 項建好憑證、實作者 `verify` 通過、相依條件也確認後，才回步驟 2 建 worktree、分支與狀態檔，然後進步驟 4。
 9. **核准憑證**（給階段 Guard）：審計員留言「計畫已核准」後，由留下這則留言的審計員，在核准後自己依這則 Linear 留言用核准憑證建立器 `create` 憑證，不請 Eddie 手建，也不等使用者在對話裡另外同意。
    - **實作者 MUST NOT `create` 或恢復憑證**，在這些情況下一樣：Guard 擋下寫檔、核准目錄只有舊格式核准檔、憑證遺失、雜湊不符、`verify` 回 `recreate`。實作者只用 `verify` 檢查；結果不是通過就停下，在 Plan 留言請審計員處理，不開工、不繼續寫檔。即使使用者催促、Linear 上核准留言明明存在，也不例外。
