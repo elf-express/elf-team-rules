@@ -242,6 +242,10 @@ if command -v skillshare >/dev/null; then
     pass "skillshare audit found no blocking issues"
   else
     err "skillshare audit reported issues — run 'skillshare audit' to inspect"
+    # Print what blocked: in CI nobody can run the command by hand, and the installed
+    # skillshare version there can report findings a newer local version does not.
+    echo "  ── skillshare audit output (last 150 lines) ──"
+    skillshare audit --yes --no-tui 2>&1 | tail -n 150 | sed 's/^/  /' || true
   fi
 else
   warn "skillshare CLI not installed — skipping sync/audit checks"

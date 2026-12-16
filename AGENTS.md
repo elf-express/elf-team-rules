@@ -124,7 +124,8 @@ superpowers: `workflow/elf-superspec/`.
 on 2026-12-16 at Eddie's request (upstream commits `198f0cd`, `198f0cd` and `09282f2`); the install-time audit reported
 no findings. They are general Vue references: where one disagrees with an `elf-*` skill, the `elf-*` skill wins.
 `unit-test-vue-pinia` uses `createTestingPinia` from `@pinia/testing`, which is not in `stack/elf-stack`; adding that
-package to a project is a stack decision, not something this skill authorizes. `eva813/vue3-skills`' `vue-vite-testing`
+package to a project is a stack decision, not something this skill authorizes. Neither sentence reaches other repos
+from this file, so both are rules in the synced skills: `frontend/elf-vue` 2.11 and `testing/elf-unit` 2.7. `eva813/vue3-skills`' `vue-vite-testing`
 was asked for at the same time and not installed: upstream names its file `skill.md`, so skillshare discovers no skill
 in it (it offers the four Markdown files as agents instead).
 
@@ -408,7 +409,9 @@ A clone made before the rename still has a local `master`: `git branch -m master
 
 ## Gotchas
 
-- `.metadata.json` is skillshare-managed — do not hand-edit. It holds per-file hashes (~11 KB; it was
+- `.metadata.json` is skillshare-managed — do not hand-edit. It holds per-file hashes (about 86 KB on 2026-12-16,
+  42 KB before the three Vue skills were added: 165 more file hashes, plus about 16 KB for the list of
+  `github/awesome-copilot`'s 491 skills that the install records under `source_baselines`; it was
   ~900 KB while the oh-my-claudecode bundle was tracked); seeing it in a diff after any
   `skillshare update` / `upgrade` is normal.
 - `.skillignore.local` (not in git) holds per-machine overrides; `!/skillshare` must stay anchored with `/`, otherwise copies of `skillshare/` inside tool worktrees (e.g. `.kilo/worktrees/*`) get synced as skills.
