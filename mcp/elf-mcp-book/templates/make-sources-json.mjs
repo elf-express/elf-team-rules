@@ -46,7 +46,7 @@ function extractSource(content) {
 const sources = {};
 let missing = 0;
 for (const file of walk(root).sort()) {
-  const url = extractSource(readFileSync(file, "utf8").replace(/^﻿/, ""));
+  const url = extractSource(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
   const key = relative(root, file).split(sep).join("/");
   if (url) sources[key] = url;
   else missing++;

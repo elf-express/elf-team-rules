@@ -7,7 +7,7 @@ description: |
   當任務涉及 Playwright 設定、撰寫或重構 `e2e/*.spec.ts`、selector 選擇、POM、登入狀態重用、
   flaky 測試排查、CI 上跑 E2E、或 jsdom 測不到的焦點 / IME / 版面行為時觸發。
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   owner: Elf Express
   upstream:
     name: Playwright
@@ -34,7 +34,7 @@ metadata:
 
 ## 2. 固定規則
 
-0. **MUST** 開發測試依團隊 skill `testing__elf-unit` 的 `references/local-sandbox.md`（原始碼見 [測試位置與隔離流程](../elf-unit/references/local-sandbox.md)）先選執行位置，再用該處的 Docker Sandboxes（`sbx`），避免測試改動主機或使用個人憑證。
+0. **MUST** 開發測試依團隊 skill `testing__elf-unit` 的 `references/local-sandbox.md` 先選執行位置，再用該處的 Docker Sandboxes（`sbx`），避免測試改動主機或使用個人憑證。
    Orca 優先用該專案的 Orca 遠端，已在該專案授權的遠端就留在原處，僅確認無專案遠端才用開發機。非 Orca 維持本機。
    查詢失敗、遠端離線、權限不足、未登入或無法隔離就停下回報，不得回退。**MUST NOT** 直接在主機執行、改用普通容器或 `sbx --cloud`。CI 沿用原流程。
    Chrome、Playwright、Vite 與選用的測試 API 都在同一沙盒內執行。登入變體只用拋棄式測試身分，在沙盒內產生登入狀態，不帶入主機瀏覽器設定或匯出認證檔。

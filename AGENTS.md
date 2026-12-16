@@ -190,7 +190,14 @@ stored hashes are not the `fingerprint` values the JSON output prints.
 8. Back a 禁止簡化 rule with evidence where you can: the `mcp/elf-mcp-*` skills keep a
    `references/simplification-evidence.md` — a table whose every row cites a real commit or file plus a
    command that reproduces it. A row without evidence does not belong in the table; it belongs in 待確認.
-9. Run `bash scripts/validate.sh`, then `skillshare sync --dry-run` to confirm names.
+9. A Markdown link in a team skill MUST NOT point outside the skill's own folder (`../elf-other/SKILL.md`,
+   `../../scripts/…`). Name the target in plain text instead: the flattened skill name plus the file path
+   (`workflow__elf-superspec` 的 `references/openspec-spec-layer.md`), or a repo-root path in backticks for a
+   file that is not in any skill. Why: targets are flattened, so `../elf-other/` does not exist next to the
+   synced skill and the link never resolved there; and skillshare 0.38.6 reports it as HIGH
+   `reference-escapes-root`, which is at the default block threshold (17 such links were removed on 2026-12-16).
+   Links inside the skill's own folder (`references/…`, `../SKILL.md` from `references/`) are fine.
+10. Run `bash scripts/validate.sh`, then `skillshare sync --dry-run` to confirm names.
 
 Edits to existing files are live immediately (targets are symlinks). `skillshare sync` is only needed when adding,
 removing or renaming a skill folder, or changing `.skillignore`.

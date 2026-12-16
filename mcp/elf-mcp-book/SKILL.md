@@ -7,7 +7,7 @@ description: |
   書籍圖片（一般 git、-text -diff）、.gitattributes 的素材規則、語料的 sources.json、168小隊譯文審查，
   或排查「書上架後查不到 / CI 擋大檔」時觸發。
 metadata:
-  version: 1.1.0
+  version: 1.1.1
   owner: Elf Express
 ---
 
