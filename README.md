@@ -153,6 +153,8 @@ elf-team-rules/
 │   │   ├── frontend-design/         第三方
 │   │   └── web-design-guidelines/   第三方
 │   ├── vue/shadcn-vue/              第三方：shadcn-vue（追蹤內容，不要手動改）
+│   ├── vue/vue-best-practices/      第三方：Vue 3 通用做法（追蹤內容，不要手動改；與 elf-vue 衝突時以 elf-vue 為準）
+│   ├── vue/vue-debug-guides/        第三方：Vue 3 除錯與錯誤處理（追蹤內容，不要手動改）
 │   ├── vue/  react/  typescript-advanced-types/  i18n-localization/   第三方
 ├── api/
 │   ├── elf-api-design/            ★ REST、狀態碼、ProblemDetails、分頁、/api/health
@@ -178,7 +180,8 @@ elf-team-rules/
 │   ├── elf-unit/                  ★ 測試放哪、命名、AAA、覆蓋率 line 55%
 │   ├── elf-integration/           ★ WebApplicationFactory + Testcontainers PG 18
 │   ├── elf-e2e/                   ★ Playwright、POM、mock 模式
-│   └── elf-allure-report/         ★ Allure 3 報告
+│   ├── elf-allure-report/         ★ Allure 3 報告
+│   └── unit-test-vue-pinia/         第三方：Vue 3 + Vitest + Pinia 單元測試（追蹤內容，不要手動改；與 elf-unit 衝突時以 elf-unit 為準）
 ├── mcp/
 │   ├── elf-mcp-knowledge/         ★ 新增知識庫到 MCPJungle（主流程、命名 <書名>-<語言>）
 │   ├── elf-mcp-book/              ★ 書籍素材（mcpjungle/books/<書名>/source/）與「挑一份」用 import.ts 上架成語料

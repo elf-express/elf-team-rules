@@ -78,7 +78,7 @@ Agent `skills:` lists use the flattened name.
 
 ## Tracked content — do not hand-edit
 
-Six paths are **not ours**: skillshare pulls them from upstream and records their commit plus
+Nine paths are **not ours**: skillshare pulls them from upstream and records their commit plus
 per-file hashes in `.metadata.json` (`entries`). Local edits there are silently undone on the next
 update and make `skillshare status` report drift.
 
@@ -89,6 +89,9 @@ update and make `skillshare status` report drift.
 | `tools/code-review-skill/` | `awesome-skills/code-review-skill` (repo root) | `skillshare update tools/code-review-skill` |
 | `frontend/design/ui-ux-pro-max/` | `nextlevelbuilder/ui-ux-pro-max-skill`, subdir `.claude/skills/ui-ux-pro-max` | `skillshare update frontend/design/ui-ux-pro-max` |
 | `frontend/vue/shadcn-vue/` | `noartem/skills`, subdir `skills/shadcn-vue` | `skillshare update frontend/vue/shadcn-vue` |
+| `frontend/vue/vue-best-practices/` | `hyf0/vue-skills`, subdir `skills/vue-best-practices` | `skillshare update frontend/vue/vue-best-practices` |
+| `frontend/vue/vue-debug-guides/` | `hyf0/vue-skills`, subdir `skills/vue-debug-guides` | `skillshare update frontend/vue/vue-debug-guides` |
+| `testing/unit-test-vue-pinia/` | `github/awesome-copilot`, subdir `skills/unit-test-vue-pinia` | `skillshare update testing/unit-test-vue-pinia` |
 | `skillshare/` | `runkids/skillshare`, subdir `skills/skillshare` | `skillshare upgrade --skill` |
 
 `_superpowers` tracks `main` and upgrades with upstream on purpose: superpowers is tuned to current
@@ -116,6 +119,15 @@ if it is another false positive; `update --force` also discards local changes in
 
 This replaces the per-repo `openspec init` install in Linear E-373. Rules for using these skills next to
 superpowers: `workflow/elf-superspec/`.
+
+`frontend/vue/vue-best-practices/`, `frontend/vue/vue-debug-guides/` and `testing/unit-test-vue-pinia/` were installed
+on 2026-12-16 at Eddie's request (upstream commits `198f0cd`, `198f0cd` and `09282f2`); the install-time audit reported
+no findings. They are general Vue references: where one disagrees with an `elf-*` skill, the `elf-*` skill wins.
+`unit-test-vue-pinia` uses `createTestingPinia` from `@pinia/testing`, which is not in `stack/elf-stack`; adding that
+package to a project is a stack decision, not something this skill authorizes. Neither sentence reaches other repos
+from this file, so both are rules in the synced skills: `frontend/elf-vue` 2.11 and `testing/elf-unit` 2.7. `eva813/vue3-skills`' `vue-vite-testing`
+was asked for at the same time and not installed: upstream names its file `skill.md`, so skillshare discovers no skill
+in it (it offers the four Markdown files as agents instead).
 
 `frontend/vue/shadcn-vue/` was a hand copy of `noartem/skills@249519a` from 2026-05 until E-253 reinstalled
 it as a tracked subdir. Other third-party folders may still be hand copies — check `.metadata.json`
@@ -231,8 +243,8 @@ CI (`.github/workflows/validate.yml`) runs the same script on every push to `dev
 `hotfix/**` and on every PR, so the commit a release fast-forwards to has a check run (elf-team-rule
 rule 28). It installs skillshare at `SKILLSHARE_VERSION` (keep it at the team's version; the checksum is
 read from that release's `checksums.txt`) and points it at the checkout, so the sync/audit checks really
-run there. CI has no `_superpowers/` or `_openspec/` checkout and reports 51 folders; that is expected.
-That 51 is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
+run there. CI has no `_superpowers/` or `_openspec/` checkout and reports 54 folders; that is expected.
+That 54 is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
 caveats below never apply there.
 
 `.github/workflows/claude-review.yml` has Claude review every non-draft pull request that is not opened by a bot
@@ -296,13 +308,13 @@ Three caveats before you treat a red result as your own doing:
 
 - Its `find` excludes only `.git/`, `node_modules/` and `_openspec/bin`, so any extra copy of the tree that lands in the
   repo (Kilo Code's `.kilo/worktrees/` used to do this) is validated too. With no such copy present and
-  `_superpowers/` and `_openspec/` checked out it reports 79 folders. That is validate's count (both included,
+  `_superpowers/` and `_openspec/` checked out it reports 101 folders (measured 2026-12-16; it was 79 on 2026-11-25). That is validate's count (both included,
   with the 4 `_openspec/.agents/skills/` folders that never sync),
   not the number that syncs: with `.skillignore.local` exclusions in effect on the maintainer's machine
   (E-303, 2026-10-17: `/frontend/design/ui-ux-pro-max` and `/tools/agent-browser`), 73 actually sync.
   That 73 also counts `skillshare/`, which the same file re-includes with `!/skillshare`; without that line 72 sync.
-  Both 79 and 73 were measured with `_openspec` at its 2026-11-07 upstream commit and move whenever a tracked
-  checkout is updated (re-measured 2026-11-25).
+  The 73 and 72 were measured on 2026-11-25 with `_openspec` at its 2026-11-07 upstream commit, before the three skills
+  added on 2026-12-16, and have not been re-measured; all of these counts move whenever a tracked checkout is updated.
   CI does not read `.skillignore.local`, so its count is unaffected.
 - Its `skillshare sync --dry-run` and `skillshare audit` read your global skillshare config, so they check
   your configured **source** clone, not necessarily the tree you are validating. In a feature worktree,
@@ -389,6 +401,7 @@ A clone made before the rename still has a local `master`: `git branch -m master
 | Update OpenSpec skills | `skillshare update _openspec` |
 | Update code-review-skill | `skillshare update tools/code-review-skill` |
 | Update ui-ux-pro-max | `skillshare update frontend/design/ui-ux-pro-max` |
+| Update the Vue skills | `skillshare update frontend/vue/vue-best-practices` (same for `frontend/vue/vue-debug-guides`, `testing/unit-test-vue-pinia`) |
 | Security audit | `skillshare audit` |
 | Pull + resync | `skillshare pull` |
 
@@ -396,7 +409,9 @@ A clone made before the rename still has a local `master`: `git branch -m master
 
 ## Gotchas
 
-- `.metadata.json` is skillshare-managed — do not hand-edit. It holds per-file hashes (~11 KB; it was
+- `.metadata.json` is skillshare-managed — do not hand-edit. It holds per-file hashes (about 86 KB on 2026-12-16,
+  42 KB before the three Vue skills were added: 165 more file hashes, plus about 16 KB for the list of
+  `github/awesome-copilot`'s 491 skills that the install records under `source_baselines`; it was
   ~900 KB while the oh-my-claudecode bundle was tracked); seeing it in a diff after any
   `skillshare update` / `upgrade` is normal.
 - `.skillignore.local` (not in git) holds per-machine overrides; `!/skillshare` must stay anchored with `/`, otherwise copies of `skillshare/` inside tool worktrees (e.g. `.kilo/worktrees/*`) get synced as skills.

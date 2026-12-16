@@ -6,7 +6,7 @@ description: |
   `@/` 路徑別名、`apps/` 前端目錄、`VITE_*` 環境變數、ant-design-vue 元件註冊、eslint / prettier / vue-tsc 設定、
   前端 `*.test.ts`（Vitest + @vue/test-utils）或覆蓋率門檻時觸發。
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   owner: Elf Express
 ---
 
@@ -164,6 +164,15 @@ apps/
 47. **MUST** UI 函式庫使用 **ant-design-vue 4**（版本見 `elf-stack`），在 `src/plugins/antd.ts` 按需註冊（範本見 references/templates.md §1）。**MUST NOT** 自行引入第二套 UI 函式庫或改用其他函式庫。對話框、確認、載入、空狀態、錯誤結果等一律用對應 `a-*` 元件（對照表見 `elf-ui-pattern` 2.8）。
 48. SoybeanAdmin / NaiveUI 系既有 repo（例 `platform.client`：`@sa/*` 套件、kebab-case 檔名、`src/service/api/`、`declare namespace Api`）為**歷史例外**：在該 repo 內工作時**以該 repo 的 CLAUDE.md 為準**，不套用本檔的目錄結構與 UI 函式庫規則，也**MUST NOT** 把 ant-design-vue 帶進去。
 
+### 2.11 與第三方 Vue skill 的關係（MUST）
+
+49. `frontend__vue__vue-best-practices`、`frontend__vue__vue-debug-guides`（第三方，追蹤上游 `hyf0/vue-skills`）是 Vue 的通用參考，可以同時載入。它們的內容與本 skill 或其他 `elf-*` skill 衝突時，**MUST** 以 `elf-*` 為準；`vue-best-practices` 的描述寫「MUST be used for Vue.js tasks」，不代表它優先於本 skill。
+    WHY：第三方 skill 不知道本團隊的目錄結構、UI 函式庫與版本（`elf-stack`），而且隨上游更新、內容會變；本 skill 的規則是依實際專案訂的。
+50. **MUST NOT** 因為第三方 skill 的範例用到某個套件，就把它加進專案。專案要加的依賴一律以 `elf-stack` 為準；`elf-stack` 沒有的套件，先停下來問使用者。
+    WHY：版本與套件只在 `elf-stack` 一處決定，第三方範例用的套件沒有經過這個決定。
+51. 發現第三方 skill 與本 skill 有具體衝突時，照本 skill 做，並把衝突點（第三方檔案路徑與本 skill 的規則編號）回報使用者，由使用者決定要不要記進「待確認」。**MUST NOT** 修改第三方 skill 的檔案來消除衝突。
+    WHY：追蹤內容手改後，下次 `skillshare update` 會被覆蓋。
+
 ---
 
 ## 3. 標準範本
@@ -290,6 +299,7 @@ pnpm --filter ./apps add <pkg>        # 前端依賴加在 apps，不加在根�
 - [ ] 對話框 / 確認 / 載入 / 空狀態用 ant-design-vue `a-*` 元件，且已加入 `src/plugins/antd.ts`
 - [ ] `VITE_USE_MOCK` 判斷為 `!== 'false'`；`.env.example` 為 `true`
 - [ ] `pnpm verify` 全綠
+- [ ] 第三方 Vue skill（`vue-best-practices`、`vue-debug-guides`）與本 skill 衝突時照本 skill 做，沒有因為它的範例加入 `elf-stack` 以外的套件（2.11）
 
 ---
 

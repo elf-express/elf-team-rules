@@ -6,7 +6,7 @@ description: |
   當任務涉及撰寫或修改單元測試、新增 `*.test.ts` 或 `server/tests/<Project>.Tests/`、選擇 mock 方式、
   測試命名、覆蓋率設定或「這段該不該寫單元測試」的判斷時觸發。
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   owner: Elf Express
 ---
 
@@ -143,6 +143,17 @@ server/
 | 純 DTO / 自動屬性 / 產生的程式碼 / 第三方套件本身 | 不寫 |
 
 判斷原則：**如果要 mock 的東西比被測邏輯還多，就不是單元測試的對象。**
+
+### 2.7 與第三方測試 skill 的關係
+
+1. `testing__unit-test-vue-pinia`（第三方，追蹤上游 `github/awesome-copilot`）是 Vue 3 + Vitest + Pinia 測試的通用參考，可以同時載入。它的內容與本 skill 衝突時（測試檔放置位置、命名、Mock 取捨等），**MUST** 以本 skill 為準。
+   WHY：第三方 skill 不知道本團隊的放置與命名規則，而且隨上游更新、內容會變。
+2. `unit-test-vue-pinia` 的範例用 `@pinia/testing` 的 `createTestingPinia`。這個套件不在 `elf-stack`：專案的 `package.json` 沒有 `@pinia/testing` 時，**MUST NOT** 自行加入，store 測試照本 skill 用 `setActivePinia(createPinia())`（2.3 第 5 條）。認為需要 `createTestingPinia` 時，停下來問使用者；要不要把它列進 `elf-stack` 由使用者決定。
+   WHY：版本與套件只在 `elf-stack` 一處決定；照第三方範例寫，會把沒有決定過的套件裝進專案。
+3. 專案已經有 `@pinia/testing`（`package.json` 查得到）時，可以照 `unit-test-vue-pinia` 的用法寫，其餘規則仍以本 skill 為準。
+   WHY：套件已經在專案裡，代表加入它的決定已經做過，這條不再擋。
+4. 發現 `unit-test-vue-pinia` 與本 skill 有具體衝突時，照本 skill 做，並把衝突點（第三方檔案路徑與本 skill 的章節、條號）回報使用者，由使用者決定要不要記進「待確認」。**MUST NOT** 修改 `testing/unit-test-vue-pinia/` 的檔案來消除衝突。
+   WHY：追蹤內容手改後，下次 `skillshare update` 會被覆蓋，`skillshare status` 也會報 drift。
 
 ## 3. 標準範本
 
@@ -408,6 +419,7 @@ dotnet test server/<App>.slnx -p:CollectCoverage=true -p:Threshold=55 -p:Thresho
 - [ ] 沒有 mock `ISqlSugarClient`（改寫整合測試）
 - [ ] 修 bug 的測試：**把修正暫時改回去，確認測試會紅**，再改回來（參考專案曾兩次出現「測試綠但程式早已壞」）
 - [ ] `pnpm exec vitest run --coverage` 與 §覆蓋率目標 的 `dotnet test` 指令在選定主機的沙盒內皆通過，line ≥ 55%
+- [ ] 沒有因為 `unit-test-vue-pinia` 的範例而自行加入 `@pinia/testing`；與本 skill 衝突時照本 skill 做（2.7）
 
 ## 5. 常見錯誤
 

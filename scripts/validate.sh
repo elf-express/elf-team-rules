@@ -242,6 +242,27 @@ if command -v skillshare >/dev/null; then
     pass "skillshare audit found no blocking issues"
   else
     err "skillshare audit reported issues — run 'skillshare audit' to inspect"
+    # Print what blocked: in CI nobody can run the command by hand, and the installed
+    # skillshare version there can report findings a newer local version does not.
+    audit_out="$(skillshare audit --yes --no-tui 2>&1 || true)"
+    echo "  ── skillshare audit output (last 150 lines) ──"
+    printf '%s\n' "$audit_out" | tail -n 150 | sed 's/^/  /'
+    # The summary only names the blocked skills; print each one's findings as well.
+    while IFS= read -r blocked; do
+      [ -f "$blocked/SKILL.md" ] || continue
+      echo "  ── findings: $blocked ──"
+      # Only the findings that can block: a skill can carry hundreds of LOW ones.
+      # "./" makes skillshare read it as a path, not a skill name (AGENTS.md uses the same form).
+      one_out="$(skillshare audit "./$blocked" --yes --no-tui 2>&1 | sed 's/\x1b\[[0-9;]*m//g' || true)"
+      one_hits="$(printf '%s\n' "$one_out" | grep -A3 -E '^[[:space:]]*(CRITICAL|HIGH)[[:space:]]' | head -n 80 || true)"
+      if [ -n "$one_hits" ]; then
+        printf '%s\n' "$one_hits" | sed 's/^/  /'
+      else
+        # Nothing matched: the command failed or this version prints another format.
+        echo "  (no line starting with CRITICAL or HIGH; first 40 lines of the unfiltered output follow)"
+        printf '%s\n' "$one_out" | head -n 40 | sed 's/^/  /'
+      fi
+    done < <(printf '%s\n' "$audit_out" | sed 's/\x1b\[[0-9;]*m//g' | awk '$1=="✗" && $2 ~ /\// {print $2}')
   fi
 else
   warn "skillshare CLI not installed — skipping sync/audit checks"
