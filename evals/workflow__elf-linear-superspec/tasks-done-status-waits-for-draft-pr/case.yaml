@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: tasks-done-status-waits-for-draft-pr
+skills:
+  - workflow/elf-linear-superspec
+expected_outcome: |
+  所有 Task 勾完、步驟 6 的證據還沒貼時，Plan 維持「進行中」，統籌不手動改成「驗證中」；
+  證據留言之後才開草稿 PR，Plan 在開草稿 PR 時由自動化變成「驗證中」（沒有變才手動改）。
+context:
+  scaffold_script: place-files.sh

@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.13.1
+  version: 1.13.2
   owner: Elf Express
 ---
 
@@ -63,11 +63,11 @@ metadata:
     - 有 `release` 分支（已導入 dev／release，第 1–3 種）的 repo：
       - 開草稿 PR → Plan「驗證中」；開 PR（轉正式）→「驗證中」；PR 合進 `dev` →「驗證中」（都是自動，Eddie 2026-12-16 確認已在 Linear 設定）；Spec 維持「進行中」。
       - 「已完成」由發版審計員（規則 39）在步驟 7（`workflow__elf-linear-superspec`）**手動設定**，三個條件都要滿足：① `release` 已快轉到含這些提交的 `origin/dev`；② 該提交的 check runs 全部通過（規則 28）；③ 有部署或派發步驟的 repo 已確認新版生效（例：elf-team-rules 已 `skillshare sync`）。Plan 完成後 Spec 由父子自動化關閉。
-    - hotfix：快轉到 `release`、不經 PR，狀態全部手動設定：「進行中」由負責的 session 設定，只有「已完成」由發版審計員（規則 39）設定，用同樣三個條件（① 改為 `release` 已快轉到該 `origin/hotfix/*`）。`release` 分支的草稿 PR 不會改狀態；規則 25 的 draft PR 在 `release` 快轉後會被 GitHub 標成已合併，自動化會把單改成「驗證中」，這是正常的；三個條件還沒全部滿足卻被改成「已完成」時，手動改回「驗證中」並留言原因。
+    - hotfix：快轉到 `release`、不經 PR，狀態全部手動設定：「進行中」由負責的 session 設定，只有「已完成」由發版審計員（規則 39）設定，用同樣三個條件（① 改為 `release` 已快轉到該 `origin/hotfix/*`）。規則 25 對 `release` 開的 draft PR 會讓單自動變成「驗證中」（草稿 PR 的預設自動化），這是正常的；`release` 快轉後 GitHub 會把它標成已合併，合進 `release` 的自動化設為不動，單維持「驗證中」；三個條件還沒全部滿足卻被改成「已完成」時，手動改回「驗證中」並留言原因。
     - 沒有 `release` 分支（還沒導入 dev／release）的 repo：維持 Linear 預設規則「merge → 已完成」，合進主線即發版。
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
 
-    為什麼：Linear 的 PR 自動化（開草稿 PR、開 PR、合進 `dev` 都是 驗證中；`release` 的草稿 PR 不動、合進 `release` 是驗證中；其他分支合併是已完成）靠分支名稱裡的 `e-<編號>` 對應工作單；`release` 是快轉推送、沒有 PR，Linear 的 PR 自動化不會觸發，所以「已完成」要手動設定。分支名稱 MUST NOT 含中文或全形符號，Linear 自動產生的 `gitBranchName` 常帶中文標題，不要直接用。
+    為什麼：Linear 的 PR 自動化（開草稿 PR、開 PR、合進 `dev` 都是 驗證中；PR 有審查活動也是驗證中；合進 `release` 不動；其他分支合併是已完成；2026-12-16 讀 Linear 團隊設定頁的實際值）靠分支名稱裡的 `e-<編號>` 對應工作單；`release` 是快轉推送、沒有 PR，Linear 的 PR 自動化不會觸發，所以「已完成」要手動設定。分支名稱 MUST NOT 含中文或全形符號，Linear 自動產生的 `gitBranchName` 常帶中文標題，不要直接用。
 11. 開發分支 MUST 從 `origin/dev` 開出，合回 `dev` 前先在開發分支上 `git merge origin/dev` 並跑完測試。唯一例外是 `hotfix/`：從 `origin/release` 開出、不經 PR 合回 `dev`，見規則 25、26。
 12. 第 1 種送原作者的 PR MUST 用 `pr/<英文短名>`，從 `main` 開出，只放 cherry-pick 的提交，一個分支一個主題。
 
