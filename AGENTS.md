@@ -94,7 +94,11 @@ update and make `skillshare status` report drift.
 | `frontend/vue/vue-best-practices/` | `hyf0/vue-skills`, subdir `skills/vue-best-practices` | `skillshare update frontend/vue/vue-best-practices` |
 | `frontend/vue/vue-debug-guides/` | `hyf0/vue-skills`, subdir `skills/vue-debug-guides` | `skillshare update frontend/vue/vue-debug-guides` |
 | `testing/unit-test-vue-pinia/` | `github/awesome-copilot`, subdir `skills/unit-test-vue-pinia` | `skillshare update testing/unit-test-vue-pinia` |
-| `skillshare/` | `runkids/skillshare`, subdir `skills/skillshare` | `skillshare upgrade --skill` |
+| `skillshare/` | `runkids/skillshare`, subdir `skills/skillshare` | `skillshare update skillshare` |
+
+Use `skillshare update skillshare` for the built-in skill, not `skillshare upgrade --skill`: the latter only compares
+the version number and answers "already up to date" when upstream changed the skill without a new release (tested
+2026-12-16 on v0.38.6, `bb27ffd` → `0e6ea0e`).
 
 `_superpowers` tracks `main` and upgrades with upstream on purpose: superpowers is tuned to current
 models, and skills and models move together, so we do not pin a tag (E-369, decided 2026-10-21;
@@ -404,6 +408,7 @@ A clone made before the rename still has a local `master`: `git branch -m master
 | Update OpenSpec skills | `skillshare update _openspec` |
 | Update code-review-skill | `skillshare update tools/code-review-skill` |
 | Update ui-ux-pro-max | `skillshare update frontend/design/ui-ux-pro-max` |
+| Update the built-in skillshare skill | `skillshare update skillshare` |
 | Update the Vue skills | `skillshare update frontend/vue/vue-best-practices` (same for `frontend/vue/vue-debug-guides`, `testing/unit-test-vue-pinia`) |
 | Security audit | `skillshare audit` |
 | Pull + resync | `skillshare pull` |
