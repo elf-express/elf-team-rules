@@ -244,7 +244,7 @@ other three feed `elf-guard.hooks.yaml`). `node scripts/make-hooks-yaml.cjs --ch
 
 `evals/<flattened-skill-name>/<case>/` holds the pressure scenarios that `workflow/elf-linear-superspec`
 step S4 requires for a ticket that adds or changes a skill: run the scenario before the change (RED) and
-again after it (GREEN). 34 cases cover 10 skills. A case is:
+again after it (GREEN). 39 cases cover 10 skills. A case is:
 
 - `case.yaml` — `name`, the `skills` under test (source paths) and `expected_outcome`; `context.scaffold_script`
   names `place-files.sh` when the case has a `files/` fixture to copy into the working directory

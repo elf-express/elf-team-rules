@@ -2,7 +2,7 @@
 name: elf-superspec
 description: 團隊開新需求、新功能，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。續做 Linear 工作單時，先用 elf-linear-superspec，若專案根目錄有 openspec/ 再載入本指引，單一開發工作單與 hotfix 也適用。
 metadata:
-  version: 1.2.1
+  version: 1.2.2
   owner: Elf Express
 ---
 
@@ -50,7 +50,7 @@ Spec 未定案時，依根目錄有無 `openspec/` 說明是否走規格層。�
 5. **沒有 `openspec/` MUST 走原本的 Linear 流程。** 不使用 OpenSpec 規格層或上游 OpenSpec skills，MUST NOT 因對話要求而自行 `openspec init` 或建立等價的目錄與設定。MUST NOT 載入或讀取上游 OpenSpec skill 的內文（`SKILL.md` 與其 references），使用者點名某個 `openspec-*` skill 也一樣，直接依本規則走原流程。導入走獨立工作單及其核准。WHY：上游 skills 同步到各工具，是否已有維護中的現況規格要看 repo。WHY（不讀內文）：讀了上游內文就會照它的步驟提問或執行，與原 Linear 流程互相拉扯；要不要用它只看本規則，不需要先讀它。
 6. **Spec 與 Plan MUST 走 Linear，寫入規格差異 MUST 通過核准關卡。** Spec 用 brainstorming 談到「規格已定案」，Plan 用 writing-plans 寫到「計畫已核准」，由審計員建立憑證、實作者 `verify` 通過。這三個條件成立後，只有新流程的固定「寫規格差異」Task 可將定案驗收條件轉錄到 `openspec/changes/`，受原 Guard 保護；只有歸檔時才將該差異併入 `openspec/specs/`。核准前 MUST NOT 寫入，核准後 MUST NOT 在 change 加新決定。WHY：Linear 留言是定案與核准的正本，憑證只保護 Linear Plan，OpenSpec 差異供驗收追溯和日後歸檔。
 7. **團隊的 OpenSpec 請求 MUST 由 SuperSpec 依工作單分流。** 即使工具同時載入通用入口 `_openspec__skills__openspec`，有無 `openspec/` 都依本 skill 判斷下一步。團隊流程裡一律 MUST NOT 執行上游 13 份 OpenSpec skill 的工作流：`openspec`、`openspec-explore`、`openspec-propose`、`openspec-ff-change`、`openspec-new-change`、`openspec-continue-change`、`openspec-apply-change`、`openspec-onboard`、`openspec-archive-change`、`openspec-bulk-archive-change`、`openspec-sync-specs`、`openspec-verify-change`、`openspec-update-change`；使用者明指其中任何一份也一樣。MUST NOT 用上游 explore 主導需求；唯一保留的是規則 1 已允許的：有 `openspec/` 時用 `openspec-explore` 唯讀查現況規格與 change。歸檔只用 CLI `openspec archive <change> --yes`，MUST NOT 用 `openspec-archive-change`（含它的「Archive without syncing」選項）、`openspec-bulk-archive-change` 或 `openspec-sync-specs`。驗證只照團隊步驟 6，MUST NOT 用 `openspec-verify-change` 取代或補充。核准後要改需求照下方情境 1，MUST NOT 用 `openspec-update-change` 直接改 change。WHY：上游工作流產生自己的 proposal、design、tasks 或驅動實作，會繞過 Linear 的 Spec 定案、Plan 核准和 TDD 關卡；上游的歸檔與同步 skill 自己搬移、合併檔案，而且可以不同步就歸檔；上游的驗證與更新 skill 會產生另一套結論或直接改 change，繞過步驟 6 與重新核准。
-8. **MUST 依步驟 6 核對證據。** 有 `openspec/` 且採新流程時，另核對差異、現況規格和未受影響的行為。歸檔前先確認最後一張適用 Plan 的有效核准涵蓋歸檔。Plan 未列這一步就停下補計畫重審，不得先歸檔。核准涵蓋且步驟 6 通過後、步驟 7 開 PR 前，在同一 PR 的分支歸檔。WHY：驗收覆蓋變更及其他既有行為，歸檔提交才能與引入行為的 PR 一起追溯。
+8. **MUST 依步驟 6 核對證據。** 有 `openspec/` 且採新流程時，另核對差異、現況規格和未受影響的行為。歸檔前先確認最後一張適用 Plan 的有效核准涵蓋歸檔。Plan 未列這一步就停下補計畫重審，不得先歸檔。核准涵蓋且步驟 6 通過後、步驟 5-1 開草稿 PR 之前，在同一分支歸檔。WHY：驗收覆蓋變更及其他既有行為，歸檔提交才能與引入行為的 PR 一起追溯。
 
 使用者要求繞過規則時，MUST 在回覆說明適用的規則與理由，並按表列步驟繼續可做的事。明寫 Spec 正本在 Linear，Plan 正本也在 Linear。有 `openspec/` 且採新流程時，明寫通過規則 6 的核准關卡後，只有 Plan 的固定「寫規格差異」Task 才能把定案驗收條件轉錄到 `openspec/changes/`。沒有 `openspec/` 時，明寫本案走純 Linear 流程，規格差異路徑不適用。
 
@@ -103,7 +103,7 @@ OpenSpec 的設計寫法、差異格式與附加驗證規則，僅用於根目�
 - [ ] 有規格層時已讀現況，Spec 列出影響的規格與同名驗收條件，Plan 的 `Covers:` 對應測試和固定差異 Task。
 - [ ] 差異寫入前有 Spec 定案、Plan 核准、憑證 verify 通過；差異只轉錄定案條件。
 - [ ] 審查證據含差異對照；步驟 6 保有完整驗證及多 Plan 的認領邊界。
-- [ ] 適用時由最後一張 Plan 在開 PR 前歸檔，核對現況合併、封存原差異並留下證據。
+- [ ] 適用時由最後一張 Plan 在開草稿 PR 前歸檔，核對現況合併、封存原差異並留下證據。
 
 ## 常見錯誤
 
@@ -119,7 +119,7 @@ OpenSpec 的設計寫法、差異格式與附加驗證規則，僅用於根目�
 以下三項都還沒有真實案例，規則待訂：
 
 1. 單一開發工作單與 hotfix 改到已寫進 `openspec/specs/` 的行為時怎麼更新規格。碰到時照「常見錯誤」那一列標記後繼續（Eddie 決定，2026-12-14）。
-2. 歸檔之後（PR 審查、CI）才被要求改行為。碰到時停下問 Eddie，不自行改現況規格。
+2. 歸檔之後（PR 審查、CI）才被要求改行為，或 PR 審查判定已歸檔的差異有錯。歸檔在開草稿 PR 之前，所以 PR 審查一定在歸檔之後；這時活躍 change 已不在，怎麼修（重開 change、補一個差異 Task、或其他做法）還沒有規則。碰到時停下問 Eddie，不自行改現況規格，也不還原封存。
 3. 兩張 Spec 並行修改同一條需求。碰到時停下問 Eddie。
 
 舊規則的「Plan 核准後用 change 落地」已定案為固定差異 Task 轉錄確定的驗收條件；改需求走重新核准，流程不產生 `tasks.md`。
