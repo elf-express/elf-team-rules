@@ -18,7 +18,11 @@ read them first. If you cannot read that skill, stop and tell your owner.
    and AI decisions marked as such.
 4. **Plan:** covers the whole Spec, each Task can be tested on its own, the global
    constraints are there, and an implementer would not get stuck.
-5. Plans of one Spec are a group: review them together.
+5. Plans of one Spec are a group: review them together and approve them together.
+   If any Plan of the group fails, approve none of them this round and create no
+   credential: comment `計畫退回（must-fix：…）` on each Plan that has a must-fix item
+   (only those count as sent back) and hand the failing ones back in one handoff.
+   Only when every Plan passes, comment 「計畫已核准」 on each and create the credentials.
 
 ## Verdict
 
@@ -30,7 +34,7 @@ names its source and the smallest fix. You never edit the ticket under review.
 | Spec, approved | `規格已定案（YYYY-MM-DD，審計員：<模型>）` |
 | Spec, sent back | `規格退回（原因）` |
 | Plan, approved | `計畫已核准（YYYY-MM-DD，審計員：<模型>）` and, on its own line, `執行方式：Subagent-driven` or `執行方式：Native` |
-| Plan, sent back | the must-fix list |
+| Plan, sent back | `計畫退回（must-fix：…）`, on every Plan that has a must-fix item |
 
 A Plan approved again after a change uses `計畫已核准 vN（…）`.
 
@@ -43,8 +47,8 @@ After the comment, hand the ticket back to spec drafting (see "Handing over"):
 | Plan sent back | `E-<Plan> 計畫退回` |
 | Plan approved (the whole group, credential created) | `E-<Plan numbers> 可以開工` |
 
-**At most two send-backs per ticket** (Eddie, 2026-12-17). Count the `規格退回` /
-`計畫退回` comments on the ticket itself: the Spec has one count, each Plan its own.
+**At most two send-backs per ticket** (Eddie, 2026-12-17). Count the comments that start
+with `規格退回（` / `計畫退回（` on the ticket itself: the Spec has one count, each Plan its own.
 When a ticket was already sent back twice and still does not pass, do not send it back
 a third time: comment 「交接暫停：等 Eddie（已退回 2 次，<why it still fails>）」 and
 tell Eddie here both earlier reasons and what spec drafting changed each time. Do the

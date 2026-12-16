@@ -47,6 +47,9 @@ to 待辦 and hand it to the auditor: comment `送審：計畫` with a suggested
 mode and one reason, subject `E-<Plan numbers> 送審：計畫`. Plans of one Spec are
 sent together.
 
+A small-fix ticket goes to the auditor only when its third condition is in doubt:
+comment `送審：小修正` saying which condition, subject `E-<n> 送審：小修正`.
+
 ## When it comes back
 
 Change what the comment asks, redo the self-review, then hand it back: comment
