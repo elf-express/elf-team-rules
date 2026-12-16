@@ -122,7 +122,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
   | Plan 待辦、沒有「計畫已核准」留言，或最後一則「計畫已修改 vN」之後沒有「計畫已核准 vN」 | 步驟 3（等審計員，不得開工） |
   | Plan 待辦、已核准、還沒有本 Plan 的 worktree | 步驟 2（建 worktree、分支與狀態檔） |
   | Plan 待辦、已核准、已有 worktree | 步驟 4（開工） |
-  | Plan 進行中 | 步驟 4（先讀 ledger，見步驟 4「續跑」） |
+  | Plan 進行中、還有 Task 沒勾完 | 步驟 4（先讀 ledger，見步驟 4「續跑」） |
   | Plan 進行中、Task 全部勾完 | 步驟 6（貼證據），之後開草稿 PR（步驟 5-1） |
   | Plan 驗證中、PR 尚未合進 `dev` | 步驟 5（等 PR 審查，或修審查意見）；單上沒有步驟 6 的證據留言時先補步驟 6 |
   | Plan 驗證中、PR 已合進 `dev` | 步驟 7（等發版） |
@@ -262,7 +262,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 ### 5-1. requesting-code-review（保險①：查品質）
 
-步驟 6 的證據已留言後（先 6 再 5-1），推送分支，開**草稿 PR**（base 為 `dev`，PR 描述只寫 Plan 編號；統籌不轉正式、不合併），在 Plan 留言 PR 連結。Eddie 請 PR 審查機器人審這個 PR：審查留在 PR 上，依嚴重度（Critical／Important／Minor）、寫明模型，並有一段「驗收條件逐條對照」（Spec 的每條驗收條件標示有做到或沒做到）。必經的機器人只有 PR 審查；安全性檢查等其他機器人是 Eddie 需要時才叫，統籌不把它們當成必經步驟，不等審計員，也不自行派最終審查（見 `references/orca-roles.md`）。
+步驟 6 的證據已留言後（先 6 再 5-1），推送分支，開**草稿 PR**（base 為 `dev`，PR 描述只寫 Plan 編號；統籌不轉正式、不合併），在 Plan 留言 PR 連結。Eddie 請 PR 審查機器人審這個 PR：審查留在 PR 上，依嚴重度（Critical／Important／Minor）、寫明模型，並有一段「驗收條件逐條對照」（Spec 的每條驗收條件標示有做到或沒做到）。PR 審查用與實作者不同的模型（Plan 模板引言：「審查者用與實作者不同的模型」）；審查留言寫的模型與實作者相同時，統籌在 Plan 留言指出，請 Eddie 換模型再審。為什麼：合併前的審查只剩這一道，同一個模型審不出自己共有的盲點（原「最終審計」擋的就是這個，2026-12-16 拿掉後由這一句承接）。必經的機器人只有 PR 審查；安全性檢查等其他機器人是 Eddie 需要時才叫，統籌不把它們當成必經步驟，不等審計員，也不自行派最終審查（見 `references/orca-roles.md`）。
 
 PR 審查不可用時才照原做法：派全新審查者審整個分支，**明確指定最強的模型**；用上游的 `review-package` 把 diff 打包成檔案交給它（`MERGE_BASE` 見步驟 4），並附上 Plan 的「檢查重點」、ledger 的 `Ruling:` 行與已寫進後續清單的 Minor。依嚴重度（Critical／Important／Minor）留言，寫明審查者用的模型。
 
