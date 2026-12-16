@@ -162,8 +162,20 @@ own subagents. `.hive/memory.md` also reports misclassification bugs in `scripts
 its output as evidence.
 
 `.metadata.json` can also hold `audit_accepted` — hashes of `skillshare audit` findings already reviewed
-and accepted. It currently holds `frontend/vue/shadcn-vue` and `_openspec`, so a finding in any other path is
-genuinely new.
+and accepted. It currently holds four paths, so a finding in any other path is genuinely new:
+
+- `_openspec` (54): see above.
+- `frontend/vue/shadcn-vue` (57): one from E-253, plus 56 added on 2026-12-16. skillshare 0.38.6 reports 56 HIGH
+  `reference-escapes-root`, a rule 0.25.x did not have: Markdown links to upstream's docs site such as
+  `/docs/components/button` in `components/*.md` and `references/mcp.md`. They are links, not file reads.
+- `frontend/design/ui-ux-pro-max` (14, added 2026-12-16): 14 HIGH `shell-execution-0`, all `subprocess.run` /
+  `check_output` / `Popen` calls in `scripts/tests/test_*.py` that run the skill's own CLI.
+- `tools/code-review-skill` (2, added 2026-12-16): the 2 HIGH described above (E-99).
+
+The 2026-12-16 hashes were written by the skillshare UI when Eddie updated from it, not by a reviewed
+`--force`. The findings were read afterwards (`skillshare audit ./<path> --format json`, PR #120) and are false
+positives. That each group's hashes are exactly its HIGH findings is inferred from the matching counts: the
+stored hashes are not the `fingerprint` values the JSON output prints.
 
 ## Writing or editing a team skill
 
