@@ -10,6 +10,7 @@
 //   node scripts/elf-auto-update.cjs --clear-token 刪掉存的 token
 // 只在來源 clone 簽出 release 時動作；只快轉（--ff-only），不 reset、不 force、不 push。
 // 不更新 _superpowers、_openspec、_vuejs-ai-skills、_addyosmani-agent-skills、skillshare CLI、git-guard 與 hooks：這些仍由人決定後手動更新。
+// .metadata.json 登記了、這台電腦卻還沒裝的追蹤倉庫，每次檢查都列為「另需手動」（快轉不會幫你裝）。
 
 const fs = require('node:fs');
 const os = require('node:os');
@@ -98,6 +99,9 @@ function finish(result) {
   // 失敗只在「剛變成失敗」時通知一次，不每 30 分鐘吵一次。
   if (full.status === 'failed' && (!previous || previous.status !== 'failed')) notify(`自動更新失敗：${full.message}`);
   if (full.status === 'updated' && full.manual && full.manual.length) notify(`已更新，另需手動：${full.manual.join('、')}`);
+  // 已是最新時，手動清單和上次不同才通知，不每 30 分鐘吵一次。
+  const manualText = (r) => (r && r.manual ? r.manual.join('、') : '');
+  if (full.status === 'current' && manualText(full) && manualText(full) !== manualText(previous)) notify(`另需手動：${manualText(full)}`);
   return full;
 }
 
@@ -121,6 +125,18 @@ function copyAgents() {
   return copied;
 }
 
+// 追蹤倉庫（.metadata.json 裡 tracked: true，例 _superpowers）由 .gitignore 排除，每台電腦要自己裝（README 第 2 步）。
+// 新版本新增一個追蹤倉庫時，快轉只帶來它的登記，不會裝它；所以列出登記了、磁碟上卻沒有的，提醒手動安裝。
+function missingTrackedRepos() {
+  let entries;
+  try { entries = JSON.parse(fs.readFileSync(path.join(SOURCE, '.metadata.json'), 'utf8')).entries; } catch { return []; }
+  if (!entries || typeof entries !== 'object') return [];
+  return Object.keys(entries)
+    .filter((name) => entries[name] && entries[name].tracked === true && !fs.existsSync(path.join(SOURCE, name)))
+    .sort()
+    .map((name) => `安裝 ${name}（README「新同事：第一次安裝」第 2 步）`);
+}
+
 function update() {
   if (!fs.existsSync(path.join(SOURCE, '.git'))) return finish({ status: 'skipped', message: `${SOURCE} 不是 git clone` });
   const branch = git('rev-parse', '--abbrev-ref', 'HEAD').out;
@@ -136,7 +152,7 @@ function update() {
   const label = version || target.slice(0, 7);
   // 本機已經在目標版本，或比它新（例如剛開始打 tag 時，本機先前跟的是 release 的最新提交）。
   if (before === target || git('merge-base', '--is-ancestor', target, before).code === 0) {
-    return finish({ status: 'current', message: `已是最新（${label}）`, head: before, version });
+    return finish({ status: 'current', message: `已是最新（${label}）`, head: before, version, manual: missingTrackedRepos() });
   }
 
   // 新電腦安裝 _openspec 時會改到 .metadata.json（README 第 2-2 步）；只有它被改動時照 README 還原，其他改動一律不碰。
@@ -175,6 +191,7 @@ function update() {
   }
   if (paths.some((p) => p.startsWith('scripts/git-guard/'))) manual.push('重跑 sh scripts/git-guard/install.sh');
   if (paths.some((p) => p.endsWith('.hooks.yaml'))) manual.push('重裝團隊 hook（README 第 7 步）');
+  manual.push(...missingTrackedRepos());
 
   const status = warnings.length ? 'failed' : 'updated';
   const message = `${before.slice(0, 7)} → ${label}（${changes.length} 個檔案）` + (steps.length ? `；${steps.join('、')}` : '') + (warnings.length ? `；${warnings.join('；')}` : '');

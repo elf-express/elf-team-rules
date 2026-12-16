@@ -128,6 +128,8 @@ node scripts/elf-auto-update.cjs --set-token
   （第 2-2 步的已知情況），會先照第 2-2 步還原再快轉。
 - 既有 skill 的修改透過連結立即生效；有 skill 資料夾新增、移除或 `.skillignore` 變動時才跑 `skillshare sync`；
   `extras/` 有變動跑 `skillshare sync extras`；`agents/` 有變動就複製到 Claude Code。
+- `.metadata.json` 登記了、這台電腦卻還沒裝的追蹤倉庫（例如新版本新增的 `_vuejs-ai-skills`），列為「另需手動」：
+  `--status` 會列出，macOS 會在清單出現或改變時通知一次。照第 2 步的指令安裝後，下次檢查就不再列出。
 
 私有 repo 的 token：排程在背景執行，沒有人可以回答帳密提示，所以抓取時一律不提示。電腦上的 git 已經存有
 讀得到這個 repo 的憑證（macOS 鑰匙圈、Windows 認證管理員）就不需要 token；沒有的話用 `--set-token` 存一個
@@ -139,6 +141,7 @@ fine-grained personal access token，只選這個 repo、權限只給 **Contents
 
 - `_superpowers`、`_openspec`、`_vuejs-ai-skills`、`_addyosmani-agent-skills`（`skillshare update …`，更新前要先讀上游的變更說明）與 skillshare CLI。
 - git-guard 與團隊 hook：`release` 上這兩者有變動時，`--status` 會列出要重跑哪一步（第 6、7 步）。
+- 新增的追蹤倉庫：自動更新只提醒、不安裝（見上面「每次檢查做的事」）。
 
 狀態與 log 在 `~/.cache/elf-skillshare-auto-update/`。更新會在其他 AI session 工作到一半時換掉 skill 內容，
 這是自動更新的代價。還沒有實機驗證的部分：三個平台的排程註冊（`--install`）、用 token 抓取私有 repo。

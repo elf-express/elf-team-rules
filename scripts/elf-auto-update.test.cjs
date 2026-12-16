@@ -227,6 +227,32 @@ const tests = {
     launch();
     assert.deepStrictEqual(marks(), ['released']);
   },
+  'T17 新版本登記了還沒裝的追蹤倉庫：快轉後列為需手動，已裝的不列'() {
+    const c = setup();
+    fs.mkdirSync(path.join(c.clone, '_present'));
+    const meta = { entries: { _present: { tracked: true }, _missing: { tracked: true }, 'tools/copied': { source: 'x' } } };
+    publish(c, { '.metadata.json': JSON.stringify(meta) + '\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'updated');
+    assert.deepStrictEqual(r.manual, ['安裝 _missing（README「新同事：第一次安裝」第 2 步）']);
+  },
+  'T18 已是最新但追蹤倉庫還沒裝：仍列為需手動；裝好後清單清空'() {
+    const c = setup();
+    publish(c, { '.metadata.json': JSON.stringify({ entries: { _missing: { tracked: true } } }) + '\n' });
+    runUpdate(c);
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'current');
+    assert.strictEqual(r.manual.length, 1);
+    fs.mkdirSync(path.join(c.clone, '_missing'));
+    assert.deepStrictEqual(runUpdate(c).manual, []);
+  },
+  'T19 .metadata.json 不是 JSON：不列追蹤倉庫，更新照常'() {
+    const c = setup();
+    publish(c, { '.metadata.json': 'not json\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'updated');
+    assert.deepStrictEqual(r.manual, []);
+  },
   'T11 git-guard 與 hooks 變動：列為需手動'() {
     const c = setup();
     publish(c, { 'scripts/git-guard/pre-push': 'p\n', 'scripts/elf-guard.hooks.yaml': 'h\n' });
