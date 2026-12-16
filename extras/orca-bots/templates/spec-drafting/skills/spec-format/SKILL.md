@@ -24,8 +24,10 @@ If you cannot read that skill, stop and tell your owner. If the repo has an
    be answered from the project.
 2. Fill every section of the template. Under 已決定的做法, mark each item
    「Eddie 決定」 or 「AI 的決定」. Never present your own decision as his.
-3. Acceptance criteria come in three groups (新增／修改／移除). Each has at least one
-   「前提 → 動作 → 結果」 scenario.
+3. Acceptance criteria come in three groups (新增／修改／移除). Keep all three
+   headings; a group with nothing in it says 「無」. Do not invent a requirement to
+   fill a group. Every criterion has at least one 「前提 → 動作 → 結果」 scenario
+   (`references/spec-verification.md` section 一 of `workflow__elf-linear-superspec`).
 4. Run the builder check and the self-review of step 1, then send it to the auditor
    with the list of decisions you made yourself.
 

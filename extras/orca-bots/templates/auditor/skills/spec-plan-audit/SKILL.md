@@ -13,8 +13,9 @@ read them first. If you cannot read that skill, stop and tell your owner.
 1. Read the ticket, its parent and all comments. Do not reuse an earlier verdict.
 2. Check every stated fact read-only against the repo: files, lines, signatures,
    versions, commands. Do not take the ticket's word for it.
-3. **Spec:** no contradictions, clear scope, acceptance criteria in three groups with
-   scenarios, and AI decisions marked as such.
+3. **Spec:** no contradictions, clear scope, acceptance criteria in three groups (an
+   empty group says 「無」, never an invented item) with a scenario for every criterion,
+   and AI decisions marked as such.
 4. **Plan:** covers the whole Spec, each Task can be tested on its own, the global
    constraints are there, and an implementer would not get stuck.
 5. Plans of one Spec are a group: review them together.
