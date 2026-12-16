@@ -251,7 +251,9 @@ if command -v skillshare >/dev/null; then
     while IFS= read -r blocked; do
       [ -f "$blocked/SKILL.md" ] || continue
       echo "  ── findings: $blocked ──"
-      skillshare audit "$blocked" --yes --no-tui 2>&1 | tail -n 80 | sed 's/^/  /' || true
+      # Only the findings that can block: a skill can carry hundreds of LOW ones.
+      skillshare audit "$blocked" --yes --no-tui 2>&1 | sed 's/\x1b\[[0-9;]*m//g' \
+        | grep -A3 -E '^[[:space:]]*(CRITICAL|HIGH)[[:space:]]' | head -n 80 | sed 's/^/  /' || true
     done < <(printf '%s\n' "$audit_out" | sed 's/\x1b\[[0-9;]*m//g' | awk '$1=="✗" && $2 ~ /\// {print $2}')
   fi
 else
