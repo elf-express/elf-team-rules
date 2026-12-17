@@ -1,6 +1,6 @@
 # 規則 25、26：hotfix 與合回 dev
 
-（原文自 `SKILL.md` 搬出，規則編號不變；文中提到的其他規則與「待確認」，對照 `SKILL.md` 同編號、同名標題。）
+（原文自 `SKILL.md` 搬出，規則編號不變；文中提到的其他規則對照 `SKILL.md` 同編號、同名標題，「待確認」對照 `references/open-items.md` 同編號。）
 
 25. 正式版要緊急修正、而 `dev` 上有未測完的內容時，MUST 走 hotfix（第 1、2、3 種皆同）：
     - 誰做（Eddie 2026-12-17 決定，Linear《流程：暗線》）：「錯誤調查」機器人開單，「修復審計員」審，修復組的「實作者」修；PR 審查由「修復 PR 審查」做。這些機器人還沒建立時，照 `workflow__elf-linear-superspec` 的 `references/orca-roles.md` 的替代路線。

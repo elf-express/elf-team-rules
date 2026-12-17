@@ -1,6 +1,6 @@
 # 待確認
 
-（原文自 `SKILL.md` 搬出，規則編號不變；文中提到的其他規則與「待確認」，對照 `SKILL.md` 同編號、同名標題。）
+（第 1–10 項原文自 `SKILL.md` 搬出，編號不變；第 11 項是搬出後新增的。文中提到的規則對照 `SKILL.md` 同編號。）
 
 1. （已決議 2026-10-11，E-235）既有 CI skill 改以本規範為準：`elf-cicd-versioning` 改為版號 PR 進 `dev`、在 `release` 上打 tag 發版；`elf-cicd-frontend` CI 觸發改 `dev`、`release`；`elf-cicd-review` 的 required check 改設在 `dev`。mcp-library 已有 `dev`、`main`、`release` 三條分支，`BRANCHING.md` 為第 3 種（2026-10-17 `gh api` 查詢）；原先記載的「mcp-library 仍只有 `main`，導入 `dev` / `release` 前維持現況，見 `elf-mcp-knowledge` 待確認 8」已過時。
 2. （已決議 2026-10-13，E-244 沙盒實測）**status checks 對直接 push 的效果**：「Require status checks to pass」對直接 push 也生效：沒有 check 的新提交推不上去；已通過 CI 的提交快轉放行；合併提交依被併進來那個提交的 check 判斷，所以擋不住「用合併代替快轉」，這部分由 git-guard 擋（規則 30）。`dev` 的維護者 MUST 列入 bypass（規則 21）。

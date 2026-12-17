@@ -1,6 +1,6 @@
 # 規則 19：發版後清理分支與 worktree
 
-（原文自 `SKILL.md` 搬出，規則編號不變；文中提到的其他規則與「待確認」，對照 `SKILL.md` 同編號、同名標題。）
+（原文自 `SKILL.md` 搬出，規則編號不變；文中提到的其他規則對照 `SKILL.md` 同編號、同名標題，「待確認」對照 `references/open-items.md` 同編號。）
 
 19. 開發分支、它的 worktree（含 Orca 的 `.ocrca/…`）與遠端分支，MUST 等發版完成、Linear 的 Plan 與 Spec 已完成、發版審計員（「發版審查」機器人）已在 Plan 留下發版證據之後（沒有 Spec／Plan 的單一工作單，例如 hotfix、維運，後兩項分別改為「該單已完成」、「在該單留下發版證據」），由**清理實作者**刪除。合進 `dev` 不是清理的時點。
     - **清理實作者**：統一由 Orca 的「工作區清理」機器人擔任（Eddie 2026-12-16 決定；角色名稱沿用）。Eddie 要它清（在 Orca 對它說，或在 Linear 留言）時才清，它 MUST NOT 自己判斷後主動清理。本單的實作者（含 Plan 群組的每一張）與其他 session MUST NOT 清理本單的開發分支與 worktree。在主 worktree 執行；MUST NOT 在要刪的 worktree 裡執行。Plan 群組（規則 17）由它一次帶整組的單號清理。為什麼：`release-cleanup` 要一次帶整組的單號，分開清會讓一組只清掉一半；清理只留一個執行者，才不會有兩個 session 各清一半（實作者不自己清的理由，Eddie 沒有另外說明，這一句沿用原條文的理由）。它的範本自帶的判斷與刪除方式（PR 已合併就算完成、`orca worktree rm`）不適用，一律照本規則，見 `workflow__elf-linear-superspec` 的 `references/orca-roles.md`「工作區清理機器人」。歷程：E-391 原本要求「全新 session、與發版審計員不同模型」；Eddie 2026-12-16 先改為原實作者清理、Plan 群組由疊加順序最後一張的實作者清整組，同日再改為統一由這個機器人清理。下面的時點、核對、`--dry-run` 與自己輸入 `yes` 都不變。尚未確認的事見待確認 9。

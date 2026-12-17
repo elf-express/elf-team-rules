@@ -145,6 +145,7 @@ metadata:
     - 從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；先開單、由該組的審計員審過才修。
     - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
     - 該提交 MUST 有 CI 結果；發佈照規則 28、39。
+    - PR 審查不可用或沒有回應時，停下來告訴 Eddie，不自審、不派人代審、不當成通過；快轉失敗依規則 13 停下回報。
 26. hotfix 發佈後 MUST 立刻把 `release` 合回 `dev`（做法在 `references/08-hotfix.md`）：由發版審計員在「允許發版」後推送（repo 的 AGENTS.md 規定 AI 不推 `dev` 時由 Eddie 推）；有衝突就 `git merge --abort`、依規則 13 停下回報。
 27. MUST NOT 在 `release`、`main` 上直接修改或提交，即使是緊急修正。使用者要求「直接改 release」時，依規則 13 說明違反規則 8、27，並引導改走規則 25。
 28. 快轉 `release`（來源是 `origin/dev` 或 `origin/hotfix/*`）前，MUST 查要發佈那個提交的 check runs，**每個 check 只看最新一次結果**（`check-runs?filter=latest&per_page=100`；規則 22 的 `filter=all` 只用在排查），步驟見 `references/04-release-ci-check.md` 第 0 節：
