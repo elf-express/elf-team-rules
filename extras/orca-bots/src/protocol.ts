@@ -19,6 +19,8 @@ export type Template = TemplateText & {
   connectors: string[]
   schedules: { id: string; when: string; what: string; rrule: string }[]
   skills: string[]
+  /** Names this role had before, so a bot that still has one is found. */
+  formerNames?: string[]
   /** The link Orca made when the owner shared the bot; null until then. */
   shareUrl: string | null
   translations: {
@@ -26,7 +28,8 @@ export type Template = TemplateText & {
   }
 }
 
-export type Bot = { folder: string; name: string }
+export type Bot = { id: string; folder: string; name: string }
+export type RoleBot = Bot & { upToDate: boolean }
 export type PlannedFile = {
   path: string
   status: 'add' | 'same' | 'replace'
@@ -38,8 +41,14 @@ type Choice = { template: string; bot: string }
 
 declare module 'orca' {
   interface PluginRequests {
-    'templates.list': { input: Record<string, never>; output: { templates: Template[]; bots: Bot[] } }
+    'templates.list': {
+      input: Record<string, never>
+      output: { version: string; templates: Template[]; bots: Bot[]; roles: Record<string, RoleBot[]> }
+    }
     'templates.plan': { input: Choice; output: { files: PlannedFile[] } }
+    /** Asks `bot` to show Orca's card for a new bot of this role. */
+    'templates.create': { input: Choice; output: { asked: string } }
+    'templates.picture': { input: { template: string }; output: { path: string } }
     'templates.install': { input: Choice; output: { changed: string[]; backup: string | null } }
   }
 }

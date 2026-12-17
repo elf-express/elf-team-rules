@@ -2,7 +2,7 @@
 
 團隊角色的 Orca bot 範本，做成 Orca 側欄面板：有分區、搜尋與詳細說明，按「使用範本…」預覽後安裝。
 Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範本不會出現在 Orca 內建的 **Browse templates**，只在這個面板裡
-（提案中：`stablyai/orca` issue 54535，2026-12-16 查）。
+（提案中：`stablyai/orca` issue 54535；2026-12-18 查最新的插件格式仍沒有）。
 
 | 範本 | 角色 | 分區 | 以 Orca 哪個內建範本建立 |
 |---|---|---|---|
@@ -25,21 +25,32 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 | `fix-pr-review` | 修復 PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | 無 |
 
 上表依主線、試車組（`test-*`）、暗線修復組（安全性檢查、錯誤調查、`fix-*`）排列。內建範本寫「無」的，
-在 Orca 先用英文名建立（例如 `Fix auditor`，資料夾就是 `fix-auditor`），建好再改中文名；直接用中文名建立，
-資料夾會變成 `bot-4` 這類名稱。機器人名稱不能重複，交棒是照名稱找人。寫程式的和審 PR 的要用不同模型。
+建立時不帶內建範本。機器人名稱不能重複，交棒是照名稱找人，面板也是照名稱對應角色：名稱後面可以加括號註解
+（`PR 審查(code review)`），範本的 `formerNames` 放改名前的名稱。資料夾叫什麼（`bot-4`）沒有關係。寫程式的和審 PR 的要用不同模型。
 
 角色的規則以 `workflow__elf-linear-superspec` 的 `references/orca-roles.md` 與 `workflow__elf-team-rule` 為準；範本與它們不同時，改範本。
 
 ## 使用
 
-**面板**：載入插件後開啟。它用自己的 Node 程式讀寫 `~/.orca/bots/`，權限等同你的帳號，所以 Orca 會先列出權限並要求核准。
+**面板**：載入插件後開啟。它用自己的 Node 程式讀寫 `~/.orca/bots/` 並執行 `orca` 指令，權限等同你的帳號，所以 Orca 會先列出權限並要求核准。
+
+正式安裝（在 repo 根目錄執行；會先列出權限並印出含 `--approve` 的指令）：
 
 ```bash
-orca plugin dev load extras/orca-bots
+orca plugin install extras/orca-bots
 ```
 
-1. 還沒有 bot：面板有一行 `orca bot create --offer …`，請任一個 bot 執行，再按它顯示的卡片建立。也可以在 Orca 用上表的內建範本建立。
-2. 選範本 → 選 bot → **使用範本…** → 看會變更的檔案 → **安裝**。
+這種裝法是複製一份，之後切換分支不影響它；範本更新後要重新安裝。`orca plugin dev load extras/orca-bots` 只給改插件的人用：
+它直接讀工作目錄，切到沒有插件的分支，面板就會消失，而且會蓋過已安裝的同名插件。
+
+每個角色會顯示「尚未建立」「可更新」或「已建立」：
+
+1. **尚未建立**：選一個機器人出卡 → **建立機器人** → 到它最新的對話，在 Orca 的卡片上按建立 → 回面板按 **重新整理**。
+   Orca 只讓主人從自己的視窗或這張卡建立機器人，插件不能代勞。
+2. **可更新**：**套用範本…** → 看會變更的檔案 → **安裝**。面板只會裝進同角色的機器人，不會裝到別的角色上。
+3. 頭像：插件不能設定機器人的頭像。按 **顯示頭像檔案**，把它拖到機器人設定的頭像上。
+
+只認 Orca 側欄看得到的機器人；移除機器人後留在 `~/.orca/bots/` 的資料夾不算。
 
 **命令列**（內容與面板相同，不用載入插件）：
 
@@ -48,7 +59,7 @@ node extras/orca-bots/cli.mjs
 node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-run
 ```
 
-第一行列出範本與這台的 bot 資料夾；第二行最後一個名稱是 bot 資料夾，拿掉 `--dry-run` 才會寫入。
+第一行列出範本與這台的 bot 資料夾（含已移除的機器人留下的）；命令列不檢查角色是否相符，先用 `--dry-run` 看；第二行最後一個名稱是 bot 資料夾，拿掉 `--dry-run` 才會寫入。
 
 只寫 `SOUL.md` 與範本的 `skills/<名稱>/SKILL.md`；`bot.json`、`AGENTS.md`、`CLAUDE.md`（Orca 管理）、`MEMORY.md`、`memory/` 與 bot 的其他能力不動。
 被取代的檔案先備份到 `~/.orca/elf-bot-backups/<bot>/`。bot 自己改過的 `SOUL.md` 會被蓋掉，安裝前先看預覽。
@@ -61,6 +72,7 @@ templates/<範本>/
 ├── template.json            面板顯示的內容：英文原文 + translations.zh-Hant
 ├── SOUL.md                  bot 讀的內容（英文）
 └── skills/<名稱>/SKILL.md   選用：bot 的能力（英文）
+assets/bots/<範本>.jpg       角色圖，512×512（面板與機器人頭像用同一張）
 ```
 
 - 英文是原文，`zh-Hant` 只影響面板顯示；Orca 介面是中文時顯示繁中，其他語言顯示英文。`SOUL.md` 有寫明用繁中回答。
@@ -70,7 +82,7 @@ templates/<範本>/
 - 不用 skillshare extras 同步到 `~/.orca/bots`（2026-12-16 以 0.38.6 實測）：`merge` 建的是 symlink，Orca 不載入本身是 symlink 的 `SKILL.md`（依原始碼）；`copy` 遇到內容不同的既有檔會略過，`--force` 會覆寫但不備份。
 - `.skillignore` 的 `/extras` 讓這裡的 `SKILL.md` 不會變成團隊 skill，MUST NOT 移除。
 
-改完執行：
+改完把 `orca-plugin.json` 的 `version` 加一號（面板右上角會顯示），再執行：
 
 ```bash
 orca plugin test extras/orca-bots
@@ -78,4 +90,10 @@ orca plugin test extras/orca-bots
 
 ```bash
 orca plugin check extras/orca-bots
+```
+
+Orca 1.4.311 的這兩個指令找不到自己的測試檔（路徑寫死成打包機的位置），macOS 先用這行代替 `orca plugin test`，在 `extras/orca-bots` 執行：
+
+```bash
+node --import file:///Applications/Orca.app/Contents/Resources/app.asar.unpacked/resources/plugins/declarative/orca-test-register.mjs --test src/panel.test.tsx
 ```

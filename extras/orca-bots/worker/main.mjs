@@ -1,9 +1,70 @@
-// The plugin's worker: the panel cannot read or write files, so it asks here.
-import { install, listBots, loadTemplates, planInstall } from './templates.mjs'
+// The plugin's worker: the panel cannot read or write files or run commands, so it asks here.
+import { askForCard, revealPicture, shownBots } from './orca.mjs'
+import { botsForTemplate, install, loadTemplates, picturePath, planInstall, pluginVersion } from './templates.mjs'
+
+const templateOf = (id) => {
+  const template = loadTemplates().find((entry) => entry.id === id)
+  if (!template) {
+    throw new Error(`no such template: ${id}`)
+  }
+  return template
+}
+
+/** `call` runs an `orca` command; tests pass their own. */
+export function handlers(call) {
+  /** Only a bot of the same role: one role's template in another's bot breaks both. */
+  const checked = async (template, folder) => {
+    if (!botsForTemplate(templateOf(template), await shownBots(call)).some((bot) => bot.folder === folder)) {
+      throw new Error(`${folder} is not a bot for ${template}`)
+    }
+  }
+  return {
+    'templates.list': async () => {
+      const bots = await shownBots(call)
+      const templates = loadTemplates()
+      const roles = Object.fromEntries(
+        templates.map((template) => [
+          template.id,
+          botsForTemplate(template, bots).map((bot) => ({
+            ...bot,
+            upToDate: planInstall(template.id, bot.folder).files.every((file) => file.status === 'same')
+          }))
+        ])
+      )
+      return { version: pluginVersion(), templates, bots, roles }
+    },
+    'templates.plan': async ({ template, bot }) => {
+      await checked(template, bot)
+      return planInstall(template, bot)
+    },
+    'templates.install': async ({ template, bot }) => {
+      await checked(template, bot)
+      return install(template, bot)
+    },
+    'templates.create': async ({ template, bot }) => {
+      const bots = await shownBots(call)
+      const wanted = templateOf(template)
+      if (botsForTemplate(wanted, bots).length > 0) {
+        throw new Error(`there is already a bot for ${template}`)
+      }
+      const asked = bots.find((entry) => entry.folder === bot)
+      if (!asked) {
+        throw new Error(`no such bot: ${bot}`)
+      }
+      await askForCard(wanted, asked, call)
+      return { asked: asked.name }
+    },
+    'templates.picture': async ({ template }) => {
+      const path = picturePath(templateOf(template).id)
+      await revealPicture(path)
+      return { path }
+    }
+  }
+}
 
 /** @type {import('orca/worker').Activate} */
 export default function activate(orca) {
-  orca.panels.handle('templates.list', () => ({ templates: loadTemplates(), bots: listBots() }))
-  orca.panels.handle('templates.plan', ({ template, bot }) => planInstall(template, bot))
-  orca.panels.handle('templates.install', ({ template, bot }) => install(template, bot))
+  for (const [name, handle] of Object.entries(handlers())) {
+    orca.panels.handle(name, handle)
+  }
 }
