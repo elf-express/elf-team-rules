@@ -400,7 +400,7 @@ git tag -a vX.Y.Z -m "vX.Y.Z" origin/release && git push origin vX.Y.Z     # ver
 `scripts/release-ff.sh` (Git Bash) and `scripts/release-ff.ps1` (Windows PowerShell 5.1 / PowerShell 7) run the
 fast-forward steps (not the tag, which is still made by hand after them) with the rule 24 and 28 checks (commit list, check runs on `origin/dev`) and ask for the first 8 characters
 of the SHA before each push; `--dry-run` / `-DryRun` only checks. The release auditor runs them, and only after
-Eddie picks 「發版」 on the release review bot's release card and that bot records it as the 「允許發版」 comment on the ticket
+Eddie picks 「發版」 on the release review bot's release card, or says 「允許發版」 in that bot's own chat, and that bot records it as the 「允許發版」 comment on the ticket
 (rule 39 since 2026-12-17; before that only Eddie's own Linear comment counted; no other AI may record or relay it). Transition, for the E-392/E-425 group only:
 in the release that ships these rules, Eddie runs the fast-forward and `skillshare sync`, and the auditor only checks and
 records evidence (elf-team-rule rule 39 transition clause). From the next release the release auditor runs the fast-forward
