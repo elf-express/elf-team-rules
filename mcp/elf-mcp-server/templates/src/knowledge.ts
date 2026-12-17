@@ -71,7 +71,9 @@ export function readContent(file: DataFile): string {
   try {
     fd = fs.openSync(file.fullPath, "r");
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") return ""; // deleted after the listing
+    // Deleted after the listing, or a symlink loop: skip it. An unreadable file (EACCES) is a setup error, so it is thrown.
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ELOOP") return "";
     throw err;
   }
   try {

@@ -89,6 +89,17 @@ describe("readContent", () => {
     expect(readContent(file)).toBe("new");
     fs.rmSync(file.fullPath);
   });
+  it("serves the cached content while the mtime is unchanged", () => {
+    const when = new Date(1_700_000_000_000);
+    write("cached.md", "first");
+    const file = findFiles("cached")[0];
+    fs.utimesSync(file.fullPath, when, when);
+    expect(readContent(file)).toBe("first");
+    write("cached.md", "second");
+    fs.utimesSync(file.fullPath, when, when);
+    expect(readContent(file)).toBe("first");
+    fs.rmSync(file.fullPath);
+  });
   it("returns empty text for a file deleted after the listing", () => {
     write("gone.md", "x");
     const file = findFiles("gone")[0];
