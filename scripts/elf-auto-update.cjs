@@ -129,7 +129,7 @@ function copyAgents() {
 }
 
 // 追蹤倉庫（.metadata.json 裡 tracked: true，例 _superpowers）由 .gitignore 排除，每台電腦要自己裝（README 第 2-1～2-3 步）。
-// 裝好的新 skill 資料夾要 skillshare sync 才會進到 AI 工具，之後的快轉也不會替它觸發 sync，所以提醒裡一併寫出。
+// 裝好的新 skill 資料夾要 skillshare sync 才會進到 AI 工具，之後的快轉不一定會觸發 sync（只有 skill 資料夾或 .skillignore 有變動時才會），所以提醒裡一併寫出。
 // 新版本新增一個追蹤倉庫時，快轉只帶來它的登記，不會裝它；所以列出登記了、磁碟上卻沒有的，提醒手動安裝。
 function missingTrackedRepos() {
   let entries;
@@ -138,7 +138,7 @@ function missingTrackedRepos() {
   return Object.keys(entries)
     .filter((name) => entries[name] && entries[name].tracked === true && !fs.existsSync(path.join(SOURCE, name)))
     .sort()
-    .map((name) => `安裝 ${name}（README「新同事：第一次安裝」第 2-1～2-3 步裡對應的那行），再跑 skillshare sync`);
+    .map((name) => `安裝 ${name}（README「新同事：第一次安裝」第 2-1～2-3 步裡對應那一小步的全部指令），再跑 skillshare sync`);
 }
 
 function update() {

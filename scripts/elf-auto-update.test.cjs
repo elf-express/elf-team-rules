@@ -235,7 +235,7 @@ const tests = {
     publish(c, { '.metadata.json': JSON.stringify(meta) + '\n' });
     const r = runUpdate(c);
     assert.strictEqual(r.status, 'updated');
-    assert.deepStrictEqual(r.manual, ['安裝 _missing（README「新同事：第一次安裝」第 2-1～2-3 步裡對應的那行），再跑 skillshare sync']);
+    assert.deepStrictEqual(r.manual, ['安裝 _missing（README「新同事：第一次安裝」第 2-1～2-3 步裡對應那一小步的全部指令），再跑 skillshare sync']);
   },
   'T18 已是最新但追蹤倉庫還沒裝：仍列為需手動；裝好後清單清空'() {
     const c = setup();
