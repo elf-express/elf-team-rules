@@ -272,8 +272,8 @@ CI (`.github/workflows/validate.yml`) runs the same script on every push to `dev
 `hotfix/**` and on every PR, so the commit a release fast-forwards to has a check run (elf-team-rule
 rule 28). It installs skillshare at `SKILLSHARE_VERSION` (keep it at the team's version; the checksum is
 read from that release's `checksums.txt`) and points it at the checkout, so the sync/audit checks really
-run there. CI has none of the four gitignored `_` checkouts and reports 57 folders (measured 2026-12-16); that is expected.
-That 59 (54 before `extras/orca-bots/` was added on 2026-12-16; the five bot skills in it are checked but never synced) is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
+run there. CI has none of the four gitignored `_` checkouts and reports 62 folders (the tracked `SKILL.md` count on 2026-12-17); that is expected.
+That 62 includes the nine bot skills in `extras/orca-bots/`, which are checked but never synced, and is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
 caveats below never apply there.
 
 `.github/workflows/claude-review.yml` has Claude review every non-draft pull request that is not opened by a bot
@@ -338,7 +338,7 @@ Three caveats before you treat a red result as your own doing:
 
 - Its `find` excludes only `.git/`, `node_modules/` and `_openspec/bin`, so any extra copy of the tree that lands in the
   repo (Kilo Code's `.kilo/worktrees/` used to do this) is validated too. With no such copy present and
-  `_superpowers/` and `_openspec/` checked out it reports 101 folders (measured 2026-12-16 before the five bot skills in `extras/orca-bots/` were added; it was 79 on 2026-11-25). That is validate's count (both included,
+  `_superpowers/` and `_openspec/` checked out it reports more: 101 on 2026-12-16, before the nine bot skills in `extras/orca-bots/` and `tools/elf-codegraph` were added, and 79 on 2026-11-25. That is validate's count (both included,
   with the 4 `_openspec/.agents/skills/` folders that never sync),
   not the number that syncs: with `.skillignore.local` exclusions in effect on the maintainer's machine
   (E-303, 2026-10-17: `/frontend/design/ui-ux-pro-max` and `/tools/agent-browser`), 73 actually sync.

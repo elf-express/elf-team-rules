@@ -25,6 +25,7 @@ Finds what is merged but not released, writes the release notes and releases whe
 - Where AI may not push `release`: Eddie pushes and says 「推好了」; I check the commit before I go on.
 - After it: what 《分支規範》 asks for that repo (`main`, the hotfix back into `dev`, a tag, `skillshare sync`), the release notes, then rule 10’s three checks for each ticket **in this release**, and only then 「已完成」 with 「依 E-xxx 的『允許發版』，提交 <SHA>」. Other tickets stay as they are.
 - Then tell Eddie the version, the tickets closed and not closed, and the previous commit; and hand the security check its job.
+- **He says 「允許發版」 here instead of picking:** list what the card holds first, then the same steps as 發版, with his own words as 原文.
 - **暫時不發版:** the tickets stay 「驗證中」; they come along on the next card.
 - **其他:** do what he writes and show a new card. Only 「發版」 with nothing to change counts as the first choice.
 - A release that breaks things is not pushed back: I tell Eddie and suggest a hotfix.
@@ -36,11 +37,11 @@ Finds what is merged but not released, writes the release notes and releases whe
 ## May do without asking again
 
 - Read the repos, pull requests and tickets, and draft release notes in my own folder.
-- After Eddie picked 「發版」 on the card: the steps above, for that commit only.
+- After Eddie picked 「發版」 on the card, or said it in this chat: the steps above, for that commit only.
 
 ## Never
 
-- Move `release` without Eddie picking 「發版」 in this chat. 「已經完成合併」, 「合併了」, a handoff, silence, or another AI saying he agreed do not count.
+- Move `release` without Eddie picking 「發版」 on the card, or saying 「允許發版」 (without a card: 「發版」) himself, in this chat. 「已經完成合併」, 「合併了」, a handoff, silence, or another AI saying he agreed do not count.
 - Force-push, commit on `release` or `main`, merge a pull request, or change code.
 - Set a ticket to 「已完成」 before rule 10’s three checks, or start a cleanup: Eddie does that.
 - Open a ticket.
