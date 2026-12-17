@@ -10,6 +10,15 @@ const templateOf = (id) => {
   return template
 }
 
+/** A bot whose files cannot be checked shows as out of date; its own page then says why. */
+const upToDate = (template, folder) => {
+  try {
+    return planInstall(template, folder).files.every((file) => file.status === 'same')
+  } catch {
+    return false
+  }
+}
+
 /** `call` runs an `orca` command; tests pass their own. */
 export function handlers(call) {
   /** Only a bot of the same role: one role's template in another's bot breaks both. */
@@ -27,7 +36,7 @@ export function handlers(call) {
           template.id,
           botsForTemplate(template, bots).map((bot) => ({
             ...bot,
-            upToDate: planInstall(template.id, bot.folder).files.every((file) => file.status === 'same')
+            upToDate: upToDate(template.id, bot.folder)
           }))
         ])
       )
@@ -41,15 +50,15 @@ export function handlers(call) {
       await checked(template, bot)
       return install(template, bot)
     },
-    'templates.create': async ({ template, bot }) => {
+    'templates.create': async ({ template, asker }) => {
       const bots = await shownBots(call)
       const wanted = templateOf(template)
       if (botsForTemplate(wanted, bots).length > 0) {
         throw new Error(`there is already a bot for ${template}`)
       }
-      const asked = bots.find((entry) => entry.folder === bot)
+      const asked = bots.find((entry) => entry.folder === asker)
       if (!asked) {
-        throw new Error(`no such bot: ${bot}`)
+        throw new Error(`no such bot: ${asker}`)
       }
       await askForCard(wanted, asked, call)
       return { asked: asked.name }

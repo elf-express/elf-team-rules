@@ -4,8 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterEach, assert, beforeEach, mockHost, mount, test } from 'orca/testing'
-import { handlers } from '../worker/main.mjs'
+import { afterEach, assert, beforeEach, mockHost, mount, mountWorker, test } from 'orca/testing'
+import * as worker from '../worker/main.mjs'
 import * as panel from './panel'
 
 let root: string
@@ -18,12 +18,14 @@ const CHOICE = { template: 'workspace-cleanup', bot: 'workspace-cleanup' }
 /** Bots Orca shows; a folder that is not here belongs to a removed bot. */
 let shown: string[]
 let calls: string[][]
+let sendFails: boolean
 const orca = async (...args: string[]) => {
   calls.push(args)
+  if (args[1] === 'send' && sendFails) throw new Error('not sent')
   if (args[0] === 'bot') return { bots: shown.map((id) => ({ id })) }
   return args[1] === 'create' ? { terminal: { handle: 'term_test' } } : {}
 }
-const run = { request: (name: string, input: unknown) => (handlers(orca) as never)[name](input) as Promise<any> }
+const run = { request: (name: string, input: unknown) => (worker.handlers(orca) as never)[name](input) as Promise<any> }
 const addBot = (folder: string, name: string) => {
   mkdirSync(join(root, 'bots', folder), { recursive: true })
   writeFileSync(join(root, 'bots', folder, 'bot.json'), JSON.stringify({ id: folder, name }))
@@ -42,6 +44,7 @@ beforeEach(() => {
   writeFileSync(join(home, 'SOUL.md'), 'old soul')
   shown = ['workspace-cleanup']
   calls = []
+  sendFails = false
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
@@ -189,6 +192,43 @@ test('only bots Orca shows count, matched by name with or without a suffix or an
 
 test("one role's template never goes into another role's bot", async () => {
   await assert.rejects(run.request('templates.install', { ...CHOICE, template: 'dispatcher' }))
-  await assert.rejects(run.request('templates.create', CHOICE))
+  await assert.rejects(run.request('templates.create', { template: CHOICE.template, asker: CHOICE.bot }))
   assert.equal(read('SOUL.md'), 'old soul')
+})
+
+test('the worker answers every request the panel makes', async () => {
+  const mounted = await mountWorker(worker)
+  // An unknown template is refused by our handler before it runs anything; a missing handler says unknown_method.
+  for (const name of Object.keys(worker.handlers(orca)).filter((entry) => entry !== 'templates.list')) {
+    await assert.rejects(mounted.request(name as never, { template: 'none', bot: 'none' } as never), (error: Error) => {
+      assert.ok(!`${(error as { code?: string }).code} ${error.message}`.includes('unknown_method'), name)
+      return true
+    })
+  }
+})
+
+test('one bot that cannot be checked does not hide the others', async () => {
+  try {
+    rmSync(join(home, 'SOUL.md'))
+    symlinkSync(join(root, 'outside'), join(home, 'SOUL.md'))
+  } catch {
+    return // Windows without the right to make links.
+  }
+  const { templates, roles } = await run.request('templates.list', {})
+  assert.equal(templates.length, 17)
+  assert.equal(roles['workspace-cleanup'][0].upToDate, false)
+})
+
+test('the sending terminal is closed even when the mail fails', async () => {
+  sendFails = true
+  await assert.rejects(run.request('templates.create', { template: 'dispatcher', asker: CHOICE.bot }), /not sent/)
+  assert.deepEqual(calls.at(-1), ['terminal', 'close', '--terminal', 'term_test'])
+})
+
+test('the command line refuses another role unless forced', () => {
+  const cli = (...args: string[]) =>
+    spawnSync(process.execPath, [CLI, 'install', 'dispatcher', CHOICE.bot, ...args], { encoding: 'utf8', env: process.env })
+  assert.equal(cli().status, 1)
+  assert.equal(read('SOUL.md'), 'old soul')
+  assert.equal(cli('--force').status, 0)
 })

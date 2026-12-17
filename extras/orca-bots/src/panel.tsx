@@ -112,13 +112,13 @@ const install = (template: Template, bot: RoleBot): Promise<void> =>
     await fetchAll()
   })
 
-/** The bot that shows the card: the picked one, else Docs upkeep, else the first. */
+/** The bot that shows the card: the picked one, else the first. */
 const cardBot = (): string =>
-  read(asker) || (read(bots).find((bot) => bot.folder === 'docs-upkeep') ?? read(bots)[0])?.folder || ''
+  read(asker) || read(bots)[0]?.folder || ''
 
 const create = (template: Template): Promise<void> =>
   run(async () => {
-    await plugin.request('templates.create', { template: template.id, bot: cardBot() })
+    await plugin.request('templates.create', { template: template.id, asker: cardBot() })
     set(asked, true)
   })
 

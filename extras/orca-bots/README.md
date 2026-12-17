@@ -48,7 +48,7 @@ orca plugin install extras/orca-bots
 1. **尚未建立**：選一個機器人出卡 → **建立機器人** → 到它最新的對話，在 Orca 的卡片上按建立 → 回面板按 **重新整理**。
    Orca 只讓主人從自己的視窗或這張卡建立機器人，插件不能代勞。
 2. **可更新**：**套用範本…** → 看會變更的檔案 → **安裝**。面板只會裝進同角色的機器人，不會裝到別的角色上。
-3. 頭像：插件不能設定機器人的頭像。按 **顯示頭像檔案**，把它拖到機器人設定的頭像上。
+3. 頭像：插件不能設定機器人的頭像。按 **顯示頭像檔案**，把它拖到機器人設定的頭像上（macOS 會在 Finder 顯示；其他系統只顯示路徑）。
 
 只認 Orca 側欄看得到的機器人；移除機器人後留在 `~/.orca/bots/` 的資料夾不算。
 
@@ -59,7 +59,7 @@ node extras/orca-bots/cli.mjs
 node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-run
 ```
 
-第一行列出範本與這台的 bot 資料夾（含已移除的機器人留下的）；命令列不檢查角色是否相符，先用 `--dry-run` 看；第二行最後一個名稱是 bot 資料夾，拿掉 `--dry-run` 才會寫入。
+第一行列出範本與這台的 bot 資料夾（含已移除的機器人留下的）；第二行最後一個名稱是 bot 資料夾，拿掉 `--dry-run` 才會寫入。角色與機器人名稱不符時會拒絕，確定要裝才加 `--force`。
 
 只寫 `SOUL.md` 與範本的 `skills/<名稱>/SKILL.md`；`bot.json`、`AGENTS.md`、`CLAUDE.md`（Orca 管理）、`MEMORY.md`、`memory/` 與 bot 的其他能力不動。
 被取代的檔案先備份到 `~/.orca/elf-bot-backups/<bot>/`。bot 自己改過的 `SOUL.md` 會被蓋掉，安裝前先看預覽。
@@ -92,7 +92,7 @@ orca plugin test extras/orca-bots
 orca plugin check extras/orca-bots
 ```
 
-Orca 1.4.311 的這兩個指令找不到自己的測試檔（路徑寫死成打包機的位置），macOS 先用這行代替 `orca plugin test`，在 `extras/orca-bots` 執行：
+Orca 1.4.311 的這兩個指令找不到自己的測試檔（路徑寫死成打包機的位置），macOS 先用這行代替 `orca plugin test`（Windows、Linux 的安裝路徑待確認），在 `extras/orca-bots` 執行：
 
 ```bash
 node --import file:///Applications/Orca.app/Contents/Resources/app.asar.unpacked/resources/plugins/declarative/orca-test-register.mjs --test src/panel.test.tsx
