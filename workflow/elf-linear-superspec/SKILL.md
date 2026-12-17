@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming → using-git-worktrees → writing-plans → executing-plans / subagent-driven-development → requesting/receiving-code-review → verification-before-completion → finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.7.0
+  version: 3.7.1
   owner: Elf Express
 ---
 
@@ -310,7 +310,7 @@ PR 審查與修正完成後，在 Plan 留言一則「Rulings I made」總表（
 | 開 PR 合進 `dev`（base 為 `dev`） | PR 自動連到 Plan；開草稿 PR、轉正式、合進 `dev` 都是 驗證中（自動）。PR 描述**只寫 Plan 編號**，不寫 Spec 編號，避免 PR 自動化連帶改動 Spec 狀態 | 維持進行中（多張 Plan 時，最後一張完成才自動關閉） |
 | 發版完成 | 發版審計員（規則 39）在 elf-team-rule 規則 10 的三個條件都滿足後，把群組內每一張 Plan 改為 已完成並在 Plan 留證據（首次導入的這一次照規則 39「過渡：」）：① `release` 已快轉到含這些提交的 `origin/dev`；② 該提交的 check runs 全部通過（規則 28）；③ 有部署或派發步驟的 repo 已確認新版生效（例：elf-team-rules 已 `skillshare sync`，且規則 40 的 `vX.Y.Z` tag 已推送）。實作者與清理實作者不改已完成 | 自動關閉（多張 Plan 時，最後一張完成才關閉）；沒關由發版審計員手動設定並留言 |
 | hotfix | 不經 PR 合回 `dev`（elf-team-rule 規則 11）：依規則 25 對 `release` 開 draft PR（每個 hotfix 都開，給 PR 審查與 CI 用；任何人不用 GitHub 合併它），PR 審查複審通過後直接通知發版審查出發版卡（沒有合併卡），Eddie 選「發版」後快轉 `release`；依規則 26 由發版審計員在「允許發版」後把 `release` 合回 `dev` 並直接推送（規則 9 的例外；AI 角色推 `dev` 只有這一種與規則 18 的上游同步），有衝突時經 `merge/conflict-*` 的 PR 合回、用 merge commit（規則 18、37）。規則 10 的三個條件都滿足後，由發版審計員（規則 39）手動改為 已完成（條件 ① 改為 `release` 已快轉到該 `origin/hotfix/*`） | —（hotfix 是單一工作單，沒有 Spec） |
-| Plan 群組（規則 17） | 只有疊加順序最後一張的分支開 PR，PR 描述只寫它的 Plan 編號；不替前面的 Plan 個別開 PR，使用者要求也一樣，先說明規則 17。前面的 Plan 在自己的單上留言附 PR 連結。前面的 Plan 不會被 PR 自動化改狀態：每一張做完就手動改為驗證中（Linear《流程步驟 2》2026-12-17）；發版後由發版審計員（規則 39）依規則 10 的三個條件逐張手動改為已完成並留言證據（含 PR 連結）；條件看的是整合 PR 的提交，前面的 Plan 還停在進行中或驗證中也照樣改，不等它們自己變；群組內每一張都改完，清理實作者才可開始（規則 19）。「保留分支」與「捨棄」用在群組時先問 Eddie | 最後一張完成時應自動關閉；沒關就由發版審計員手動設為已完成並留言 |
+| Plan 群組（規則 17） | 只有疊加順序最後一張的分支開 PR，PR 描述只寫它的 Plan 編號；不替前面的 Plan 個別開 PR，使用者要求也一樣，先說明規則 17。前面的 Plan 在自己的單上留言附 PR 連結。前面的 Plan 不會被 PR 自動化改狀態：每一張做完就由那張的實作者手動改為驗證中，留言「等 E-<最後一張> 開 PR」（Linear《流程步驟 2》2026-12-17）；發版後由發版審計員（規則 39）依規則 10 的三個條件逐張手動改為已完成並留言證據（含 PR 連結）；條件看的是整合 PR 的提交，前面的 Plan 還停在進行中或驗證中也照樣改，不等它們自己變；群組內每一張都改完，清理實作者才可開始（規則 19）。「保留分支」與「捨棄」用在群組時先問 Eddie | 最後一張完成時應自動關閉；沒關就由發版審計員手動設為已完成並留言 |
 | 未導入 dev／release 的 repo | PR 合併 → 已完成（預設自動化） | 自動關閉 |
 | 本地 merge | 只用於第 1、2 種 `main` → `dev` 同步合併（elf-team-rule 規則 18）與 hotfix 的 `release` → `dev` 合回（規則 26），開發分支不適用 | — |
 | 保留分支 | 維持 驗證中，留言原因；保留工作區，不走清理 | 維持進行中 |
