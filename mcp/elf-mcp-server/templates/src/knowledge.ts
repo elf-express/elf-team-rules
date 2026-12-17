@@ -66,18 +66,25 @@ export function listFiles(root = resolveDataDir()): DataFile[] {
 }
 
 export function readContent(file: DataFile): string {
-  let mtimeMs = 0;
+  // Open once, then stat and read the same descriptor: a path checked first and read later can be swapped in between.
+  let fd: number;
   try {
-    mtimeMs = fs.statSync(file.fullPath).mtimeMs;
-  } catch {
-    return "";
+    fd = fs.openSync(file.fullPath, "r");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return ""; // deleted after the listing
+    throw err;
   }
-  const cached = contentCache.get(file.fullPath);
-  if (cached && cached.mtimeMs === mtimeMs) return cached.content;
-  let content = fs.readFileSync(file.fullPath, "utf-8");
-  if (content.charCodeAt(0) === 0xfeff) content = content.slice(1); // strip BOM
-  contentCache.set(file.fullPath, { content, mtimeMs });
-  return content;
+  try {
+    const { mtimeMs } = fs.fstatSync(fd);
+    const cached = contentCache.get(file.fullPath);
+    if (cached && cached.mtimeMs === mtimeMs) return cached.content;
+    let content = fs.readFileSync(fd, "utf-8");
+    if (content.charCodeAt(0) === 0xfeff) content = content.slice(1); // strip BOM
+    contentCache.set(file.fullPath, { content, mtimeMs });
+    return content;
+  } finally {
+    fs.closeSync(fd);
+  }
 }
 
 /** Match order: exact relative path → path ending (filename only) → substring. Only within listFiles(). */
