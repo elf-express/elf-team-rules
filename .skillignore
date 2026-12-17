@@ -4,3 +4,8 @@ _openspec/test
 /extras
 # 2026-12-18 移除（見 AGENTS.md）：先前裝過的電腦資料夾還在，這行讓它不再同步
 /_addyosmani-agent-skills
+# 2026-12-18 Eddie 決定停用（見 AGENTS.md）：檔案保留，刪掉對應那行再同步就恢復
+/frontend/react/shadcn
+/frontend/react/vercel-composition-patterns
+/tools/find-skills
+/tools/project-planner

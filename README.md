@@ -170,7 +170,7 @@ elf-team-rules/
 │   │   ├── frontend-design/         第三方
 │   │   └── web-design-guidelines/   第三方
 │   ├── vue/shadcn-vue/              第三方：shadcn-vue（追蹤內容，不要手動改）
-│   ├── vue/  react/  typescript-advanced-types/  i18n-localization/   第三方
+│   ├── vue/  react/（已停用，不同步）  typescript-advanced-types/  i18n-localization/   第三方
 ├── api/
 │   ├── elf-api-design/            ★ REST、狀態碼、ProblemDetails、分頁、/api/health
 │   └── elf-api-contract/          ★ 前後端契約：api-contract.md ↔ types.ts ↔ C# DTO
@@ -211,7 +211,7 @@ elf-team-rules/
 ├── tools/
 │   ├── elf-file-search/           ★ 找檔案：es、專案內 Glob／Grep／rg、禁止掃整顆磁碟
 │   ├── elf-codegraph/             ★ 讀程式碼：有索引先用 codegraph、改動前查影響範圍、worktree 建索引
-│   └── agent-browser/  find-skills/  project-planner/  audit-website/   第三方工具；code-review-skill/ 是追蹤內容，不要手動改
+│   └── agent-browser/  find-skills/  project-planner/  audit-website/   第三方工具（find-skills、project-planner 已停用，不同步）；code-review-skill/ 是追蹤內容，不要手動改
 ├── agents/                        ★ 團隊 AI 助手（見下方與 agents/README.md）
 ├── skillshare/                      skillshare 內建 skill（由 `skillshare update skillshare` 更新）
 ├── _superpowers/                    追蹤 repo：obra/superpowers（開發流程 skill）
@@ -300,7 +300,7 @@ elf-team-rules/
 
 | 檔案 | 用途 | 進 git？ |
 |---|---|---|
-| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前排除 `_openspec/test` 下的 OpenSpec 測試資料，以及 `extras/`，裡面有 Orca bot 的 `SKILL.md`；`docs/`、`scripts/`、`agents/`、`evals/` 沒有 `SKILL.md`，不用列） | 是 |
+| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前排除 `_openspec/test` 下的 OpenSpec 測試資料，`extras/`，裡面有 Orca bot 的 `SKILL.md`，已移除的 `_addyosmani-agent-skills`，以及 2026-12-18 停用的四個第三方 skill，見 AGENTS.md；`docs/`、`scripts/`、`agents/`、`evals/` 沒有 `SKILL.md`，不用列） | 是 |
 | `.skillignore.local` | 本機覆寫（例：`!/skillshare`、`.kilo/`，或排除吃常駐預算的大型第三方包） | 否 |
 
 > VS Code 的 Kilo Code 擴充會在 repo 裡建 `.kilo/worktrees/`，已被忽略；不用 Kilo 可直接解除安裝。
