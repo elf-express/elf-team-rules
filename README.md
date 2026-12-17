@@ -300,7 +300,7 @@ elf-team-rules/
 
 | 檔案 | 用途 | 進 git？ |
 |---|---|---|
-| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前排除 `_openspec/test` 下的 OpenSpec 測試資料，以及 `extras/`，裡面有 Orca bot 的 `SKILL.md`；`docs/`、`scripts/`、`agents/`、`evals/` 沒有 `SKILL.md`，不用列） | 是 |
+| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前排除 `_openspec/test` 下的 OpenSpec 測試資料，`extras/`，裡面有 Orca bot 的 `SKILL.md`，已移除的 `_addyosmani-agent-skills`，以及 2026-12-18 停用的四個第三方 skill，見 AGENTS.md；`docs/`、`scripts/`、`agents/`、`evals/` 沒有 `SKILL.md`，不用列） | 是 |
 | `.skillignore.local` | 本機覆寫（例：`!/skillshare`、`.kilo/`，或排除吃常駐預算的大型第三方包） | 否 |
 
 > VS Code 的 Kilo Code 擴充會在 repo 裡建 `.kilo/worktrees/`，已被忽略；不用 Kilo 可直接解除安裝。
