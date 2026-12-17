@@ -4,8 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterEach, assert, beforeEach, mockHost, mount, mountWorker, test } from 'orca/testing'
-import * as worker from '../worker/main.mjs'
+import { afterEach, assert, beforeEach, mockHost, mount, test } from 'orca/testing'
+import { handlers } from '../worker/main.mjs'
 import * as panel from './panel'
 
 let root: string
@@ -13,7 +13,21 @@ let home: string
 const read = (path: string): string => readFileSync(join(home, path), 'utf8')
 const KEPT = ['AGENTS.md', 'CLAUDE.md', 'MEMORY.md', 'memory/a.md', 'skills/own/SKILL.md']
 const CLI = fileURLToPath(new URL('../cli.mjs', import.meta.url))
+const BOT = '{"id":"workspace-cleanup","name":"工作區清理"}'
 const CHOICE = { template: 'workspace-cleanup', bot: 'workspace-cleanup' }
+/** Bots Orca shows; a folder that is not here belongs to a removed bot. */
+let shown: string[]
+let calls: string[][]
+const orca = async (...args: string[]) => {
+  calls.push(args)
+  if (args[0] === 'bot') return { bots: shown.map((id) => ({ id })) }
+  return args[1] === 'create' ? { terminal: { handle: 'term_test' } } : {}
+}
+const run = { request: (name: string, input: unknown) => (handlers(orca) as never)[name](input) as Promise<any> }
+const addBot = (folder: string, name: string) => {
+  mkdirSync(join(root, 'bots', folder), { recursive: true })
+  writeFileSync(join(root, 'bots', folder, 'bot.json'), JSON.stringify({ id: folder, name }))
+}
 const SKILL = 'skills/workspace-hygiene/SKILL.md'
 
 beforeEach(() => {
@@ -24,13 +38,15 @@ beforeEach(() => {
   mkdirSync(join(home, 'memory'), { recursive: true })
   mkdirSync(join(home, 'skills', 'own'), { recursive: true })
   for (const path of KEPT) writeFileSync(join(home, path), 'keep')
-  writeFileSync(join(home, 'bot.json'), '{"name":"工作區清理"}')
+  writeFileSync(join(home, 'bot.json'), BOT)
   writeFileSync(join(home, 'SOUL.md'), 'old soul')
+  shown = ['workspace-cleanup']
+  calls = []
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
 test('every template is valid and has the team roles', async () => {
-  const { templates } = await (await mountWorker(worker)).request('templates.list', {})
+  const { templates } = await run.request('templates.list', {})
   assert.deepEqual(
     templates.map((template) => template.id),
     [
@@ -42,7 +58,6 @@ test('every template is valid and has the team roles', async () => {
 })
 
 test('a plan writes nothing; an install writes only its own files and backs up', async () => {
-  const run = await mountWorker(worker)
   const { files } = await run.request('templates.plan', CHOICE)
   assert.deepEqual(files.map((file) => [file.path, file.status]), [['SOUL.md', 'replace'], [SKILL, 'add']])
   assert.equal(read('SOUL.md'), 'old soul')
@@ -54,14 +69,13 @@ test('a plan writes nothing; an install writes only its own files and backs up',
   assert.equal(read(SKILL), files[1].next)
   assert.equal(readFileSync(join(backup ?? '', 'SOUL.md'), 'utf8'), 'old soul')
   for (const path of KEPT) assert.equal(read(path), 'keep')
-  assert.equal(read('bot.json'), '{"name":"工作區清理"}')
+  assert.equal(read('bot.json'), BOT)
 
   assert.deepEqual(await run.request('templates.install', CHOICE), { changed: [], backup: null })
   assert.equal(readdirSync(join(root, 'backups', 'workspace-cleanup')).length, 1)
 })
 
 test('an unknown bot, a path and an unknown template are refused', async () => {
-  const run = await mountWorker(worker)
   for (const choice of [
     { ...CHOICE, bot: 'missing' },
     { ...CHOICE, bot: '../bots/workspace-cleanup' },
@@ -80,7 +94,7 @@ test('a link in the way is refused before anything is written', async () => {
   } catch {
     return // Windows without the right to make links.
   }
-  await assert.rejects((await mountWorker(worker)).request('templates.install', CHOICE))
+  await assert.rejects(run.request('templates.install', CHOICE))
   assert.equal(readFileSync(join(root, 'outside'), 'utf8'), 'outside')
   assert.equal(read('SOUL.md'), 'old soul')
 })
@@ -104,13 +118,13 @@ test('the command line lists, previews without writing, installs, and fails on b
 })
 
 async function mountPanel(locale: string) {
-  const run = await mountWorker(worker)
-  const ask = (name: string) => (input: unknown) => run.request(name as 'templates.plan', input as typeof CHOICE)
+  const ask = (name: string) => (input: unknown) => run.request(name, input)
   const host = mockHost({
     requests: {
       'templates.list': ask('templates.list'),
       'templates.plan': ask('templates.plan'),
-      'templates.install': ask('templates.install')
+      'templates.install': ask('templates.install'),
+      'templates.create': ask('templates.create')
     } as never
   })
   return mount(panel, { host, locale })
@@ -122,14 +136,13 @@ test('the panel shows sections, filters, and installs after a preview', async ()
   await view.press({ type: 'Button', text: '維運' })
   assert.equal(view.find({ type: 'List', label: '程式設計' }), null)
   await view.press({ type: 'Button', text: '全部' })
-  await view.type({ type: 'Input', label: '搜尋範本' }, '審計')
+  await view.type({ type: 'Input', label: '搜尋範本' }, '規格審計')
   assert.equal(view.findAll({ type: 'ListItem' }).length, 1)
   await view.type({ type: 'Input', label: '搜尋範本' }, '', { replace: true })
 
-  await view.press({ type: 'ListItem', label: '工作區清理' })
-  assert.ok(view.find({ text: '每週五下午 4 點' }) ?? view.find({ type: 'ListItem', label: '每週五下午 4 點' }))
-  assert.equal(view.valueOf({ type: 'Select', label: '要安裝到哪個機器人' }), 'workspace-cleanup')
-  await view.press({ type: 'Button', text: '使用範本…' })
+  await view.press({ type: 'ListItem', testId: 'workspace-cleanup' })
+  assert.equal(view.find({ type: 'Select' }), null)
+  await view.press({ type: 'Button', text: '套用範本…' })
   assert.equal(read('SOUL.md'), 'old soul')
   await view.press({ type: 'Button', text: '安裝' })
   assert.notEqual(read('SOUL.md'), 'old soul')
@@ -138,9 +151,44 @@ test('the panel shows sections, filters, and installs after a preview', async ()
   assert.deepEqual(view.warnings, [])
 })
 
-test('the panel is in English elsewhere, and does not guess a bot for another role', async () => {
-  const view = await mountPanel('en')
-  await view.press({ type: 'ListItem', label: 'Auditor' })
-  assert.equal(view.valueOf({ type: 'Select', label: 'Bot to install into' }) || '', '')
+test('a role without a bot offers to create one, never to overwrite another', async () => {
+  const view = await mountPanel('zh-Hant')
+  await view.press({ type: 'ListItem', testId: 'dispatcher' })
+  assert.equal(view.find({ type: 'Button', text: '套用範本…' }), null)
+  await view.press({ type: 'Button', text: '建立機器人' })
+  const sent = calls.find((args) => args[1] === 'send') ?? []
+  assert.ok(sent.includes('bot:工作區清理'))
+  assert.ok(sent.at(-1)?.includes("orca bot create --offer --name '統籌'"))
+  assert.deepEqual(calls.at(-1), ['terminal', 'close', '--terminal', 'term_test'])
+  assert.equal(read('SOUL.md'), 'old soul')
   assert.deepEqual(view.errors, [])
+})
+
+test('the panel is in English elsewhere', async () => {
+  const view = await mountPanel('en')
+  await view.press({ type: 'ListItem', testId: 'dispatcher' })
+  assert.ok(view.find({ type: 'Button', text: 'Create bot' }))
+  assert.deepEqual(view.errors, [])
+})
+
+test('only bots Orca shows count, matched by name with or without a suffix or an old name', async () => {
+  addBot('removed', '審計員')
+  addBot('bot-3', '審計員')
+  addBot('pull-request-review', 'PR 審查(code review)')
+  addBot('release-notes', '發版審查[realease]')
+  shown = ['workspace-cleanup', 'bot-3', 'pull-request-review', 'release-notes']
+  const { version, bots, roles } = await run.request('templates.list', {})
+  const folders = (id: string) => roles[id].map((bot: { folder: string }) => bot.folder)
+  assert.match(version, /^\d+\.\d+\.\d+$/)
+  assert.equal(bots.length, 4)
+  assert.deepEqual(folders('auditor'), ['bot-3'])
+  assert.deepEqual(folders('pr-review'), ['pull-request-review'])
+  assert.deepEqual(folders('release-review'), ['release-notes'])
+  assert.deepEqual(folders('fix-pr-review'), [])
+})
+
+test("one role's template never goes into another role's bot", async () => {
+  await assert.rejects(run.request('templates.install', { ...CHOICE, template: 'dispatcher' }))
+  await assert.rejects(run.request('templates.create', CHOICE))
+  assert.equal(read('SOUL.md'), 'old soul')
 })

@@ -9,6 +9,7 @@ import {
   Collapsible,
   EmptyState,
   Heading,
+  Image,
   Input,
   KeyValue,
   List,
@@ -24,27 +25,23 @@ import {
   Stack,
   Text
 } from 'orca'
-import type { IconName } from 'orca'
-import type { Bot, Category, PlannedFile, Template } from './protocol'
+import type { Bot, Category, PlannedFile, RoleBot, Template } from './protocol'
 import { categoryName, shown, words } from './text'
 
-const ICONS: Record<Category, IconName> = {
-  coding: 'code',
-  releases: 'rocket',
-  support: 'flag',
-  planning: 'file-text',
-  ops: 'wrench',
-  personal: 'agent'
-}
-const CATEGORIES = Object.keys(ICONS) as Category[]
+const CATEGORIES: Category[] = ['coding', 'releases', 'support', 'planning', 'ops', 'personal']
 const CONNECTORS: Record<string, string> = { github: 'GitHub', linear: 'Linear', slack: 'Slack', google: 'Google' }
 
 const templates = atom<Template[] | null>(null)
+const version = atom('')
 const bots = atom<Bot[]>([])
+const roles = atom<Record<string, RoleBot[]>>({})
 const query = atom('query', '')
 const category = atom<Category | 'all'>('category', 'all')
 const openId = atom<string | null>('open', null)
 const chosenBot = atom<string>('')
+const asker = atom<string>('')
+const asked = atom(false)
+const picture = atom<string>('')
 const plan = atom<PlannedFile[] | null>(null)
 const result = atom<{ backup: string | null } | null>(null)
 const problem = atom<string | null>(null)
@@ -65,55 +62,82 @@ async function run(work: () => Promise<void>): Promise<void> {
   }
 }
 
-const load = (): Promise<void> =>
-  run(async () => {
-    const found = await plugin.request('templates.list', {})
-    set(templates, found.templates)
-    set(bots, found.bots)
-  })
-
-/** The bot that looks like this role, when exactly one does; never a guess between two. */
-function likelyBot(template: Template): string {
-  const names = [template.name, template.translations['zh-Hant'].name]
-  const matches = read(bots).filter((bot) => bot.folder === template.id || names.includes(bot.name))
-  return matches.length === 1 ? matches[0].folder : ''
+async function fetchAll(): Promise<void> {
+  const found = await plugin.request('templates.list', {})
+  set(version, found.version)
+  set(templates, found.templates)
+  set(bots, found.bots)
+  set(roles, found.roles)
 }
+
+const pictureOf = (template: Template): string => `assets/bots/${template.id}.jpg`
+const roleBots = (template: Template): RoleBot[] => read(roles)[template.id] ?? []
+/** The one bot of this role, else the one picked among several. */
+const target = (template: Template): RoleBot | undefined => {
+  const found = roleBots(template)
+  return found.length === 1 ? found[0] : found.find((bot) => bot.folder === read(chosenBot))
+}
+
+const load = (): Promise<void> => run(fetchAll)
+
+const refresh = (): Promise<void> =>
+  run(async () => {
+    set(plan, null)
+    set(asked, false)
+    await fetchAll()
+  })
 
 function open(template: Template | null): void {
   set(openId, template?.id ?? null)
-  set(chosenBot, template ? likelyBot(template) : '')
+  set(chosenBot, '')
+  set(asked, false)
+  set(picture, '')
   set(plan, null)
   set(result, null)
   set(problem, null)
 }
 
-const preview = (template: Template): Promise<void> =>
+const preview = (template: Template, bot: RoleBot): Promise<void> =>
   run(async () => {
     set(result, null)
-    const { files } = await plugin.request('templates.plan', { template: template.id, bot: read(chosenBot) })
+    const { files } = await plugin.request('templates.plan', { template: template.id, bot: bot.folder })
     set(plan, files)
   })
 
-const install = (template: Template): Promise<void> =>
+const install = (template: Template, bot: RoleBot): Promise<void> =>
   run(async () => {
-    const { backup } = await plugin.request('templates.install', { template: template.id, bot: read(chosenBot) })
+    const { backup } = await plugin.request('templates.install', { template: template.id, bot: bot.folder })
     set(plan, null)
     set(result, { backup })
+    await fetchAll()
   })
 
-const quote = (value: string): string => `'${value.replaceAll("'", `'\\''`)}'`
+/** The bot that shows the card: the picked one, else Docs upkeep, else the first. */
+const cardBot = (): string =>
+  read(asker) || (read(bots).find((bot) => bot.folder === 'docs-upkeep') ?? read(bots)[0])?.folder || ''
 
-/** Orca makes a bot only from its own dialog or from this card, so the panel offers the command. */
-function createCommand(template: Template): string {
-  return [
-    'orca bot create --offer',
-    `--name ${quote(shown(template).name)}`,
-    `--purpose ${quote(template.line)}`,
-    ...(template.basedOn ? [`--template ${template.basedOn}`] : []),
-    `--watches ${quote(template.watches)}`,
-    `--does ${quote(template.does)}`,
-    `--reports ${quote(template.reports)}`
-  ].join(' ')
+const create = (template: Template): Promise<void> =>
+  run(async () => {
+    await plugin.request('templates.create', { template: template.id, bot: cardBot() })
+    set(asked, true)
+  })
+
+const showPicture = (template: Template): Promise<void> =>
+  run(async () => {
+    set(picture, (await plugin.request('templates.picture', { template: template.id })).path)
+  })
+
+function Status({ template }: { template: Template }) {
+  const t = words()
+  const found = roleBots(template)
+  if (found.length === 0) {
+    return <Badge>{t.missing}</Badge>
+  }
+  return found.every((bot) => bot.upToDate) ? (
+    <Badge tone="success">{t.ready}</Badge>
+  ) : (
+    <Badge tone="warning">{t.outdated}</Badge>
+  )
 }
 
 function Problem() {
@@ -137,7 +161,10 @@ function Catalog({ all }: { all: Template[] }) {
   })
   return (
     <Stack gap="md">
-      <Heading level={2}>{t.title}</Heading>
+      <Row justify="between">
+        <Heading level={2}>{t.title}</Heading>
+        <Text muted size="xs">{`v${read(version)}`}</Text>
+      </Row>
       <Input
         label={t.search}
         labelHidden
@@ -166,13 +193,18 @@ function Catalog({ all }: { all: Template[] }) {
             <Heading level={3}>{categoryName(entry)}</Heading>
             <List label={categoryName(entry)}>
               {inside.map((template) => (
-                <ListItem
-                  key={template.id}
-                  title={shown(template).name}
-                  description={shown(template).line}
-                  icon={ICONS[entry]}
-                  onPress={() => open(template)}
-                />
+                <ListItem key={template.id} onPress={() => open(template)}>
+                  <Row gap="sm" align="center">
+                    <Image src={pictureOf(template)} alt="" size="xs" rounded />
+                    <Stack gap="xs">
+                      <Row gap="xs" align="center">
+                        <Text weight="medium">{shown(template).name}</Text>
+                        <Status template={template} />
+                      </Row>
+                      <Text muted size="xs">{shown(template).line}</Text>
+                    </Stack>
+                  </Row>
+                </ListItem>
               ))}
             </List>
           </Stack>
@@ -182,7 +214,7 @@ function Catalog({ all }: { all: Template[] }) {
   )
 }
 
-function Plan({ template, files }: { template: Template; files: PlannedFile[] }) {
+function Plan({ template, bot, files }: { template: Template; bot: RoleBot; files: PlannedFile[] }) {
   const t = words()
   if (files.every((file) => file.status === 'same')) {
     return <Text tone="success">{t.upToDate}</Text>
@@ -203,7 +235,7 @@ function Plan({ template, files }: { template: Template; files: PlannedFile[] })
         </Collapsible>
       ) : null}
       <Row gap="xs">
-        <Button disabled={read(busy)} onPress={() => install(template)}>
+        <Button disabled={read(busy)} onPress={() => install(template, bot)}>
           {t.install}
         </Button>
         <Button variant="ghost" onPress={() => set(plan, null)}>
@@ -214,11 +246,85 @@ function Plan({ template, files }: { template: Template; files: PlannedFile[] })
   )
 }
 
+/** No bot of this role yet: ask for Orca's own card. */
+function Create({ template }: { template: Template }) {
+  const t = words()
+  if (read(bots).length === 0) {
+    return <Text muted>{t.noBot}</Text>
+  }
+  return (
+    <Stack gap="sm">
+      <Text>{t.noneYet}</Text>
+      <Text muted size="xs">{t.createHelp}</Text>
+      <Select
+        label={t.asker}
+        value={cardBot()}
+        options={read(bots).map((bot) => ({ value: bot.folder, label: bot.name }))}
+        onChange={(value) => set(asker, value)}
+      />
+      {read(asked) ? (
+        <Callout tone="success">
+          <Text>{t.asked}</Text>
+        </Callout>
+      ) : (
+        <Button disabled={read(busy)} onPress={() => create(template)}>
+          {t.create}
+        </Button>
+      )}
+    </Stack>
+  )
+}
+
+/** A bot of this role exists: put the template in that one, and no other. */
+function Use({ template }: { template: Template }) {
+  const t = words()
+  const found = roleBots(template)
+  const bot = target(template)
+  const files = read(plan)
+  const done = read(result)
+  return (
+    <Stack gap="sm">
+      {found.length > 1 ? (
+        <Select
+          label={t.several}
+          value={read(chosenBot)}
+          options={found.map((entry) => ({ value: entry.folder, label: `${entry.name} (${entry.folder})` }))}
+          onChange={(value) => {
+            set(chosenBot, value)
+            set(plan, null)
+            set(result, null)
+          }}
+        />
+      ) : (
+        <Text>{found[0].name}</Text>
+      )}
+      {bot && files ? (
+        <Plan template={template} bot={bot} files={files} />
+      ) : bot?.upToDate ? (
+        <Text tone="success">{t.upToDate}</Text>
+      ) : (
+        <Button disabled={!bot || read(busy)} onPress={() => bot && preview(template, bot)}>
+          {t.preview}
+        </Button>
+      )}
+      {done ? <Badge tone="success">{t.installed}</Badge> : null}
+      {done?.backup ? <Text muted size="xs">{`${t.backup} ${done.backup}`}</Text> : null}
+      <Stack gap="xs">
+        <Text muted size="xs">{t.pictureHelp}</Text>
+        <Row>
+          <Button variant="outline" size="xs" disabled={read(busy)} onPress={() => showPicture(template)}>
+            {t.picture}
+          </Button>
+        </Row>
+        {read(picture) ? <Text muted size="xs">{read(picture)}</Text> : null}
+      </Stack>
+    </Stack>
+  )
+}
+
 function Detail({ template }: { template: Template }) {
   const t = words()
   const text = shown(template)
-  const files = read(plan)
-  const done = read(result)
   const { shareUrl } = template
   return (
     <Stack gap="md">
@@ -227,11 +333,17 @@ function Detail({ template }: { template: Template }) {
           {t.back}
         </Button>
       </Row>
-      <Stack gap="xs">
-        <Heading level={2}>{text.name}</Heading>
-        <Text muted size="xs">{`${categoryName(template.category)} · ${t.team}`}</Text>
-        <Text>{text.line}</Text>
-      </Stack>
+      <Row gap="md" align="center">
+        <Image src={pictureOf(template)} alt={text.name} size="sm" rounded />
+        <Stack gap="xs">
+          <Row gap="xs" align="center">
+            <Heading level={2}>{text.name}</Heading>
+            <Status template={template} />
+          </Row>
+          <Text muted size="xs">{`${categoryName(template.category)} · ${t.team} · v${read(version)}`}</Text>
+        </Stack>
+      </Row>
+      <Text>{text.line}</Text>
       {shareUrl ? (
         <Button variant="outline" icon="link" onPress={() => shell.openExternal(shareUrl)}>
           {t.openLink}
@@ -275,43 +387,13 @@ function Detail({ template }: { template: Template }) {
         </List>
       </Stack>
       <Separator />
-      <Collapsible title={t.create} defaultOpen={read(bots).length === 0}>
-        <Stack gap="xs">
-          <Text muted size="xs">
-            {t.createHelp}
-          </Text>
-          <CodeView code={createCommand(template)} language="bash" label={t.create} wrap />
-        </Stack>
-      </Collapsible>
-      <Stack gap="sm">
-        <Row justify="between">
-          <Heading level={3}>{t.use}</Heading>
-          <Button variant="ghost" size="xs" icon="refresh" onPress={load}>
-            {t.refresh}
-          </Button>
-        </Row>
-        {read(bots).length === 0 ? <Text muted>{t.noBot}</Text> : null}
-        <Select
-          label={t.bot}
-          placeholder={t.bot}
-          value={read(chosenBot)}
-          options={read(bots).map((bot) => ({ value: bot.folder, label: `${bot.name} (${bot.folder})` }))}
-          onChange={(value) => {
-            set(chosenBot, value)
-            set(plan, null)
-            set(result, null)
-          }}
-        />
-        {files ? (
-          <Plan template={template} files={files} />
-        ) : (
-          <Button disabled={!read(chosenBot) || read(busy)} onPress={() => preview(template)}>
-            {t.preview}
-          </Button>
-        )}
-        {done ? <Badge tone="success">{t.installed}</Badge> : null}
-        {done?.backup ? <Text muted size="xs">{`${t.backup} ${done.backup}`}</Text> : null}
-      </Stack>
+      <Row justify="between">
+        <Heading level={3}>{t.yourBot}</Heading>
+        <Button variant="ghost" size="xs" icon="refresh" disabled={read(busy)} onPress={refresh}>
+          {t.refresh}
+        </Button>
+      </Row>
+      {roleBots(template).length === 0 ? <Create template={template} /> : <Use template={template} />}
     </Stack>
   )
 }
