@@ -1,11 +1,6 @@
 {
   "version": 1,
   "entries": {
-    "_addyosmani-agent-skills": {
-      "source": "https://github.com/addyosmani/agent-skills.git",
-      "tracked": true,
-      "branch": "main"
-    },
     "_openspec": {
       "source": "https://github.com/Fission-AI/OpenSpec.git",
       "tracked": true,
@@ -336,15 +331,6 @@
     }
   },
   "audit_accepted": {
-    "_addyosmani-agent-skills": [
-      "52e69f34b58d13c5c543ab004ceb2875ce608a8889e5414f82dce7a0a0d08946",
-      "62ac9d1bb483bb647a3e4d4e6ad2c8ffa571568a1f2edcdce2805cb7b0f88188",
-      "93d0002413c0b8dfb2edee7d4df401b19f520b9ebc9033b9f5cf7e37640854d9",
-      "bf818ab07a0adcc78ed1c70652092586218de97dca26961c97ab1ea9b674dbd6",
-      "d8cd67f77b277eca96d92e04b8c7c5b6b2bf5f21e5519356d3ca6a530bbf08e6",
-      "e75d9490fc7d2c6c86b7cfdb0ee0f149e62554f65fdac568457440168dbc6d3e",
-      "fc9200ca58ef112c3b9a55f3a2326a308483d49642eecfc3a0a2546032c64cb8"
-    ],
     "_openspec": [
       "01adbfa4eba62baa6c7b150ae4daeb9ba2750eba92e3fe7310f15d9d4e990c92",
       "07b5e18aca02a98e5b7379eabb9906f60b64bb2506d8eef908786a80f5db0188",

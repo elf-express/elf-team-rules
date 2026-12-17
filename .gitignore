@@ -4,8 +4,9 @@
 _superpowers/
 _openspec/
 _vuejs-ai-skills/
-_addyosmani-agent-skills/
 # END SKILLSHARE MANAGED
+# Removed 2026-12-18 (see AGENTS.md); machines that installed it earlier still have the folder
+_addyosmani-agent-skills/
 
 .playwright-mcp
 .claude/settings.local.json
