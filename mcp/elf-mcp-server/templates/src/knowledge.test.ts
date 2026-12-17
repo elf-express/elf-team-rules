@@ -7,7 +7,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { doSearch, doRead, doList, findFiles, truncateIfNeeded, CHARACTER_LIMIT, _clearCaches } from "./knowledge.js";
+import { doSearch, doRead, doList, findFiles, readContent, truncateIfNeeded, CHARACTER_LIMIT, _clearCaches } from "./knowledge.js";
 
 let root: string;
 const ENV = "<ENV_DATA_DIR>";
@@ -76,5 +76,34 @@ describe("truncateIfNeeded", () => {
     const out = truncateIfNeeded("x".repeat(CHARACTER_LIMIT + 10));
     expect(out.length).toBeGreaterThan(CHARACTER_LIMIT);
     expect(out).toMatch(/已截斷/);
+  });
+});
+
+describe("readContent", () => {
+  it("picks up an edited file without a restart, and strips the BOM", () => {
+    write("edit.md", "old");
+    const file = findFiles("edit")[0];
+    expect(readContent(file)).toBe("old");
+    write("edit.md", "\uFEFFnew");
+    fs.utimesSync(file.fullPath, new Date(), new Date(Date.now() + 5000));
+    expect(readContent(file)).toBe("new");
+    fs.rmSync(file.fullPath);
+  });
+  it("serves the cached content while the mtime is unchanged", () => {
+    const when = new Date(1_700_000_000_000);
+    write("cached.md", "first");
+    const file = findFiles("cached")[0];
+    fs.utimesSync(file.fullPath, when, when);
+    expect(readContent(file)).toBe("first");
+    write("cached.md", "second");
+    fs.utimesSync(file.fullPath, when, when);
+    expect(readContent(file)).toBe("first");
+    fs.rmSync(file.fullPath);
+  });
+  it("returns empty text for a file deleted after the listing", () => {
+    write("gone.md", "x");
+    const file = findFiles("gone")[0];
+    fs.rmSync(file.fullPath);
+    expect(readContent(file)).toBe("");
   });
 });
