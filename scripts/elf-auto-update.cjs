@@ -9,7 +9,7 @@
 //   node scripts/elf-auto-update.cjs --set-token 存一個唯讀 token，repo 改成私有後排程用它抓取（從鍵盤輸入，不顯示、不進指令列）
 //   node scripts/elf-auto-update.cjs --clear-token 刪掉存的 token
 // 只在來源 clone 簽出 release 時動作；只快轉（--ff-only），不 reset、不 force、不 push。
-// 不更新 _superpowers、_openspec、_vuejs-ai-skills、_addyosmani-agent-skills、skillshare CLI、git-guard 與 hooks：這些仍由人決定後手動更新。
+// 不更新 _superpowers、_openspec、_vuejs-ai-skills、skillshare CLI、git-guard 與 hooks：這些仍由人決定後手動更新。
 // .metadata.json 登記了、這台電腦卻還沒裝的追蹤倉庫，每次檢查都列為「另需手動」（快轉不會幫你裝）。
 
 const fs = require('node:fs');

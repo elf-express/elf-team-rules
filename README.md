@@ -44,11 +44,9 @@ skillshare install https://github.com/Fission-AI/OpenSpec.git --track --branch m
 npm install -g @fission-ai/openspec@2.4.1
 git restore .metadata.json   # 上游 finding 有變動時，上面的安裝會改到這個檔；不還原，skillshare pull 會拒絕。不要照提示跑 skillshare push
 
-# 2-3. 安裝 Vue 官方 skill 與 addyosmani agent-skills（一樣由 .gitignore 排除，每台電腦要自己裝）
-#      --name 要照寫，skill 名稱才會和團隊規範一致；agent-skills 同時含 agent，一定要加 --kind skill
-#      agent-skills 已審查的 finding 記在 audit_accepted，會顯示 accepted earlier；新的 CRITICAL 才會被擋，處理方式同 2-2
+# 2-3. 安裝 Vue 官方 skill（一樣由 .gitignore 排除，每台電腦要自己裝）
+#      --name 要照寫，skill 名稱才會和團隊規範一致
 skillshare install https://github.com/vuejs-ai/skills.git --track --branch main --name _vuejs-ai-skills
-skillshare install https://github.com/addyosmani/agent-skills.git --track --branch main --name _addyosmani-agent-skills --kind skill
 git restore .metadata.json   # 理由同上
 
 # 3. 加入你有在用的 AI 工具（例：codex、qwen、grok、trae）
@@ -148,7 +146,7 @@ fine-grained personal access token，只選這個 repo、權限只給 **Contents
 
 不會自動更新、仍要手動的：
 
-- `_superpowers`、`_openspec`、`_vuejs-ai-skills`、`_addyosmani-agent-skills`（`skillshare update …`，更新前要先讀上游的變更說明）與 skillshare CLI。
+- `_superpowers`、`_openspec`、`_vuejs-ai-skills`（`skillshare update …`，更新前要先讀上游的變更說明）與 skillshare CLI。
 - git-guard 與團隊 hook：`release` 上這兩者有變動時，`--status` 會列出要重跑哪一步（第 6、7 步）。
 - 新增的追蹤倉庫：自動更新只提醒、不安裝（見上面「每次檢查做的事」）。
 
@@ -219,7 +217,6 @@ elf-team-rules/
 ├── _superpowers/                    追蹤 repo：obra/superpowers（開發流程 skill）
 ├── _openspec/                       追蹤 repo：Fission-AI/OpenSpec（規格 skill）
 ├── _vuejs-ai-skills/                追蹤 repo：vuejs-ai/skills（Vue 官方 skill；與 elf-vue 衝突時以 elf-vue 為準）
-├── _addyosmani-agent-skills/        追蹤 repo：addyosmani/agent-skills（通用工程 skill，只裝 skill）
 ├── scripts/elf-search-guard.*       擋從根目錄或整顆磁碟遞迴搜尋的 hook（說明見 docs/search-guard.md）
 ├── scripts/validate.sh              提交前檢查
 ├── scripts/sync-agents.sh           把 agents 裝進 Claude Code（複製到 ~/.claude/agents）
@@ -321,7 +318,7 @@ elf-team-rules/
 | `node scripts/elf-auto-update.cjs --status` | 看自動更新的排程與上次結果（見「自動更新」） |
 | `skillshare update _superpowers` | 更新 superpowers（首次安裝見上方第 2-1 步） |
 | `skillshare update tools/code-review-skill` | 更新 code-review-skill（Windows 要關 `core.autocrlf`，見 AGENTS.md 的 Gotchas） |
-| `skillshare update _vuejs-ai-skills`、`skillshare update _addyosmani-agent-skills` | 更新 Vue 官方 skill 與 agent-skills（首次安裝見上方第 2-3 步） |
+| `skillshare update _vuejs-ai-skills` | 更新 Vue 官方 skill（首次安裝見上方第 2-3 步） |
 | `skillshare update _openspec` | 更新 OpenSpec skill（首次安裝見上方第 2-2 步；被 audit 擋下時先讀 finding，確認是誤報才加 `--force`） |
 | `skillshare upgrade --cli` | 只升級 skillshare CLI。內建 skill（`skillshare/`）由團隊在開發分支用 PR 升級；不要在 source 目錄跑 `skillshare upgrade` 或 `--skill`，會改到團隊檔案 |
 | `skillshare audit` | 安全稽核（prompt injection、外洩） |
