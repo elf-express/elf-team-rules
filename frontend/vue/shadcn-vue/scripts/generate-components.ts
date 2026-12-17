@@ -132,7 +132,10 @@ async function fetchComponent(file: GitHubFile): Promise<ComponentMeta | null> {
 }
 
 function escapeMarkdown(str: string): string {
-  return str.replace(/\|/g, '\\|').replace(/\n/g, ' ')
+  return str
+    .replace(/\\/g, '\\\\')
+    .replace(/\|/g, '\\|')
+    .replace(/\r?\n/g, ' ')
 }
 
 async function main() {

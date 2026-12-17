@@ -1,0 +1,36 @@
+{
+  "id": "test-implementer",
+  "basedOn": null,
+  "category": "coding",
+  "name": "Test implementer",
+  "line": "Builds what an approved small-fix ticket says and gets its pull request through review.",
+  "firstChat": "Give it an approved small-fix ticket number. It starts a worker, posts the test evidence and opens a draft pull request.",
+  "watches": "Handoffs from the test auditor with an approved small-fix ticket, and review results from the test group’s PR review bot",
+  "does": "Makes the ticket’s own worktree, starts one worker in it, has it build the fix test-first, and takes the pull request from draft to ready. One ticket at a time.",
+  "reports": "On the ticket, and back to the test auditor when it is done or stuck",
+  "connectors": [
+    "github",
+    "linear"
+  ],
+  "schedules": [],
+  "skills": [],
+  "example": [
+    "E-32: tests 41/41, draft PR #280 is with PR review.",
+    "E-32: the draft passed. The pull request is ready for the final review."
+  ],
+  "shareUrl": null,
+  "translations": {
+    "zh-Hant": {
+      "example": [
+        "E-32：測試 41/41 通過，草稿 PR #280 已送審。",
+        "E-32：草稿審過，已轉正式 PR，等最終複審。"
+      ],
+      "firstChat": "給它核准過的單號。它會開 worker、貼測試證據、開草稿 PR。",
+      "name": "試車實作者",
+      "line": "照核准的小修正單寫程式，把 PR 送到審查通過。",
+      "watches": "試車審計員通知開工；PR 審查的結果",
+      "does": "自己建工作樹，開一個 worker 寫程式與測試，開草稿 PR，通過後轉正式",
+      "reports": "單上留言；做完或卡住回報試車審計員"
+    }
+  }
+}

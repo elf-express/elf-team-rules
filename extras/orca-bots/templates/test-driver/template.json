@@ -1,0 +1,36 @@
+{
+  "id": "test-driver",
+  "basedOn": null,
+  "category": "coding",
+  "name": "Test driver",
+  "line": "Operates the real screens of a reviewed pull request, records them for Eddie, and writes the small-fix ticket when he asks.",
+  "firstChat": "Give it a pull request. It operates the changed screens, then shows you the recording and what looked wrong.",
+  "watches": "Handoffs from PR review that a main-line pull request passed or was merged, and Eddie telling it to fix what he saw",
+  "does": "Runs the pull request in its own read-only worktree, operates the changed screens and records them; with no screen it compares results before and after. When Eddie says so, it writes the spec and the plan on one small-fix ticket and sends it to the test auditor.",
+  "reports": "Here to Eddie with the recording, the steps and what looked wrong",
+  "connectors": [
+    "linear",
+    "github"
+  ],
+  "schedules": [],
+  "skills": [],
+  "example": [
+    "PR #280: recorded 3 screens. The save button stays grey after an error.",
+    "E-801 is written and with the test auditor."
+  ],
+  "shareUrl": null,
+  "translations": {
+    "zh-Hant": {
+      "example": [
+        "PR #280：錄了 3 個畫面，儲存失敗後按鈕一直是灰的。",
+        "E-801 已寫好，送試車審計員審。"
+      ],
+      "firstChat": "給它一個 PR。它操作改到的畫面，再給你看錄影與有問題的地方。",
+      "name": "試車員",
+      "line": "實際操作畫面錄影給 Eddie 看，要修就自己開單。",
+      "watches": "PR 審查通知可以試車；Eddie 叫它處理",
+      "does": "操作並錄影，沒畫面就做前後對照；要修時開一張單寫好 Spec＋Plan 送審，太大就轉主線",
+      "reports": "Eddie：錄影、步驟、哪裡怪"
+    }
+  }
+}

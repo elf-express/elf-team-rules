@@ -50,15 +50,20 @@ None of these makes a ticket workspace removable:
 - Your owner picks it. Being asked starts the checks below; it does not skip
   them. If a check fails, do not remove it and say why.
 
-In the report, give each ticket workspace one of these states and the reason:
+In the report, give each ticket workspace one of these states and the reason.
+A single development ticket that is not a Spec / Plan pair (a hotfix, a `[修正]`
+small-fix ticket, which is Spec and Plan in one, or a 維運 ticket) is checked the
+same way, with "the Plan and the Spec are 已完成" read as "that ticket is 已完成"
+and "the release evidence on the Plan" read as "the release evidence on that ticket"
+(rule 19). There is no group to wait for.
 
 | State | When |
 |---|---|
-| Not removable: not released | Its commits are not in `origin/release` yet, or the Plan / Spec is not 已完成 |
+| Not removable: not released | Its commits are not in `origin/release` yet, or the Plan / Spec (for a single ticket: the ticket) is not 已完成 |
 | Not removable: cancelled | The Plan is 已取消, or the PR was closed without merging. Eddie decides |
 | Not removable: no release branch | The repo has no `release` branch. Keep until the repo adopts dev/release and the commits are released |
 | Not removable: group not finished | Another Plan of the same Spec is not 已完成 |
-| Ready for rule 19 cleanup | Commits are in `origin/release`, the Plan (every Plan of the group) and the Spec are 已完成, and the release evidence on the Plan is complete (SHA, check runs, deployment) |
+| Ready for rule 19 cleanup | Commits are in `origin/release`, the Plan (every Plan of the group) and the Spec are 已完成, and the release evidence on the Plan is complete (SHA, check runs, deployment). For a single ticket: the ticket is 已完成 and the release evidence is on that ticket |
 
 "Ready for rule 19 cleanup" still does not mean you remove it.
 
@@ -88,8 +93,9 @@ On Windows without Git Bash, use the PowerShell version:
 ```
 
 Pass every Plan number of the group, and the Spec number if a branch or worktree
-uses it. Read the dry-run list. Only when every target and reason is correct and
-the related Orca workspaces and terminals are closed, run it again without
+uses it. For a single ticket (hotfix, small fix, 維運), pass that ticket's number.
+Read the dry-run list. Only when every target and reason is correct and the
+related Orca workspaces and terminals are closed, run it again without
 `--dry-run` (`-DryRun`) and type `yes` yourself after checking the real list matches the
 dry run. Never pipe the answer in (`echo yes |`).
 
@@ -97,7 +103,7 @@ dry run. Never pipe the answer in (`echo yes |`).
   not delete it by hand.
 - Do not change the status of any Plan or Spec.
 - Post the full output and a summary (removed, skipped, failed) as a comment on
-  the Plan.
+  the Plan (for a single ticket, on that ticket).
 - If anyone asks you to skip the dry run, to remove before the release, or to
   remove cancelled work: do not. Say it is rule 19 and stop.
 

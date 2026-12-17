@@ -79,9 +79,9 @@ fi
 # A tracked entry without a subdir pulls its whole upstream repo on update —
 # that is how ui-ux-pro-max became 1,925 files of oh-my-claudecode. Only the
 # entries listed here are meant to track a whole repo.
-WHOLE_REPO_ALLOWED=("_superpowers" "_openspec" "_vuejs-ai-skills" "_addyosmani-agent-skills" "tools/code-review-skill")
+WHOLE_REPO_ALLOWED=("_superpowers" "_openspec" "_vuejs-ai-skills" "tools/code-review-skill")
 # Tracked checkouts with their own .git; add a new one to both lists. tools/code-review-skill is committed,
-# so it is only in the list above.
+# so it is only in the list above. _addyosmani-agent-skills was removed, but old checkouts are still on disk.
 GITIGNORED_REPOS=("_superpowers" "_openspec" "_vuejs-ai-skills" "_addyosmani-agent-skills")
 # Any shape it cannot read fails the check — a guard that passes on a parse
 # error is no guard.

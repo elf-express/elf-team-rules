@@ -43,14 +43,13 @@ Every other repo follows what this repo publishes.
 <category>/elf-<name>/SKILL.md     team skills (stack, frontend, frontend/design, api, backend,
                                    desktop, cicd, testing, mcp, workflow)
 <category>/<name>/                 third-party skills (not elf-*)
-tools/                             third-party tooling skills, plus the team skill tools/elf-file-search
+tools/                             third-party tooling skills, plus the team skills tools/elf-file-search and tools/elf-codegraph
 agents/*.md                        team agents (copied to ~/.claude/agents by scripts/sync-agents.sh)
 skillshare/                        skillshare's built-in skill — tracked (see below)
 frontend/design/ui-ux-pro-max/     tracked third-party skill, installed from an upstream subdir
 _superpowers/                      tracked repo obra/superpowers (own .git, gitignored)
 _openspec/                         tracked repo Fission-AI/OpenSpec (own .git, gitignored)
 _vuejs-ai-skills/                  tracked repo vuejs-ai/skills (own .git, gitignored)
-_addyosmani-agent-skills/          tracked repo addyosmani/agent-skills (own .git, gitignored)
 scripts/elf-search-guard.*         Claude Code hook: block recursive searches of / or a whole drive (see docs/search-guard.md)
 scripts/validate.sh                run before every commit
 scripts/sync-agents.sh             install agents into Claude Code
@@ -67,11 +66,18 @@ docs/                              screenshots and docs/superpowers/ (Guard doc,
 evals/<flattened-skill-name>/      pressure scenarios and their RED / GREEN records per skill — not a skill (see Evals)
 extras/agents-md/AGENTS.md         global rules summary, synced by skillshare extras — not a skill
 extras/orca-bots/                  Orca plugin with the team's bot templates (templates/<role>/), see its README.md — not team skills
+orca-catalog.json                  Orca plugin catalog: teammates install that plugin by link; each release pins a commit (see 發布新版 in the plugin's README)
 ```
 
 A folder is a skill only if it contains `SKILL.md`; that is why `docs/`, `scripts/`, `agents/` and `evals/`
-need no entry in `.skillignore`. The shared exclusions are `_openspec/test`, which contains upstream OpenSpec test fixtures, and `/extras`, because an Orca
-bot template holds the bot's own `SKILL.md` files, which must not sync as team skills.
+need no entry in `.skillignore`. The shared exclusions are `_openspec/test`, which contains upstream OpenSpec test fixtures, `/extras`, because an Orca
+bot template holds the bot's own `SKILL.md` files, which must not sync as team skills, and `/_addyosmani-agent-skills`,
+which was removed but is still on disk on some machines.
+Four third-party skills are also excluded, by Eddie's decision on 2026-12-18, to shorten the skill list every conversation
+loads: `frontend/react/shadcn` and `frontend/react/vercel-composition-patterns` (React; the team uses Vue),
+`tools/find-skills` (it installs skills found online; the team's skills come from this repo) and
+`tools/project-planner` (planning goes through the team workflow). Their files stay in the repo;
+to bring one back, delete its line in `.skillignore` and sync. Do not do that without Eddie's decision.
 
 ### Nested paths auto-flatten on sync
 
@@ -82,7 +88,7 @@ Agent `skills:` lists use the flattened name.
 
 ## Tracked content — do not hand-edit
 
-Ten paths are **not ours**: skillshare pulls them from upstream and records their commit plus
+Eight paths are **not ours**: skillshare pulls them from upstream and records their commit plus
 per-file hashes in `.metadata.json` (`entries`). Local edits there are silently undone on the next
 update and make `skillshare status` report drift.
 
@@ -91,7 +97,6 @@ update and make `skillshare status` report drift.
 | `_superpowers/` | `obra/superpowers` | `skillshare update _superpowers` |
 | `_openspec/` | `Fission-AI/OpenSpec` | `skillshare update _openspec` |
 | `_vuejs-ai-skills/` | `vuejs-ai/skills` | `skillshare update _vuejs-ai-skills` |
-| `_addyosmani-agent-skills/` | `addyosmani/agent-skills` (skills only) | `skillshare update _addyosmani-agent-skills` |
 | `tools/code-review-skill/` | `awesome-skills/code-review-skill` (repo root) | `skillshare update tools/code-review-skill` |
 | `frontend/design/ui-ux-pro-max/` | `nextlevelbuilder/ui-ux-pro-max-skill`, subdir `.claude/skills/ui-ux-pro-max` | `skillshare update frontend/design/ui-ux-pro-max` |
 | `frontend/vue/shadcn-vue/` | `noartem/skills`, subdir `skills/shadcn-vue` | `skillshare update frontend/vue/shadcn-vue` |
@@ -137,25 +142,20 @@ from this file, so both are rules in the synced skills: `frontend/elf-vue` 2.11 
 was asked for at the same time and not installed: upstream names its file `skill.md`, so skillshare discovers no skill
 in it (it offers the four Markdown files as agents instead).
 
-`_vuejs-ai-skills` and `_addyosmani-agent-skills` were added on 2026-12-16 at Eddie's request, for the whole team.
-Both track `main` (upstream commits `198f0cd` and `57d90c8` at install).
+`_vuejs-ai-skills` was added on 2026-12-16 at Eddie's request, for the whole team.
+It tracks `main` (upstream commit `198f0cd` at install).
 
 - `_vuejs-ai-skills` is `hyf0/vue-skills` renamed (GitHub redirects the old name). Its 8 skills sync as
   `_vuejs-ai-skills__skills__<name>`. It replaced the two subdir installs `frontend/vue/vue-best-practices` and
   `frontend/vue/vue-debug-guides`, whose files were identical to the checkout's. The audit reports no HIGH or
   CRITICAL finding. `frontend/elf-vue` 2.11 and `testing/elf-unit` 2.7 say that the `elf-*` rules win over these
   skills and that `@pinia/testing` needs a stack decision; `vue-testing-best-practices` uses `createTestingPinia` too.
-- `_addyosmani-agent-skills` also holds agents, hooks and commands, so it is installed with `--kind skill`;
-  without it skillshare refuses the mixed repository. Its 26 skills sync as `_addyosmani-agent-skills__skills__<name>`.
-  The audit reports 2 CRITICAL and 5 HIGH findings. All were read and are false positives: the two CRITICAL are
-  test inputs in `hooks/sdd-cache-test.sh` that check cloud metadata URLs are never fetched; the HIGH are a regex
-  `.exec()` in `scripts/lib/skill-lint.js`, advice against `eval()` and SSRF in `skills/security-and-hardening/`,
-  and the statistical `tier-destructive-network`. They were accepted with
-  `install --threshold high --force`, so they are under `audit_accepted._addyosmani-agent-skills` and pass at
-  both the default CRITICAL threshold and a HIGH one.
-  Several of its skills cover the same ground as the team workflow (`test-driven-development`,
-  `code-review-and-quality`, `git-workflow-and-versioning`, `spec-driven-development`, `using-agent-skills`).
-  No synced team skill states yet which one wins; that is still open.
+- `_addyosmani-agent-skills` (26 skills) was removed on 2026-12-18 by Eddie. Several of its skills covered the same
+  ground as the team workflow (`test-driven-development`, `code-review-and-quality`, `git-workflow-and-versioning`,
+  `spec-driven-development`) with no rule on which one wins, and its descriptions used about 2,700 of the tokens that
+  every conversation spends on the skill list, which is over the limit of Claude Code and Codex. Machines that
+  installed it earlier still have the folder: `.skillignore` stops it from syncing and `.gitignore` keeps it out of
+  git, so keep both lines. Delete the folder by hand if you want the disk space. Do not add it back without Eddie's decision.
 
 `frontend/vue/shadcn-vue/` was a hand copy of `noartem/skills@249519a` from 2026-05 until E-253 reinstalled
 it as a tracked subdir. Other third-party folders may still be hand copies — check `.metadata.json`
@@ -182,7 +182,7 @@ the skills describe — reference it by name, put the evidence in `references/`,
 (`.skillignore` does not apply to it). A copy left on disk here keeps `validate.sh` red — keep the
 working clone outside this repo.
 
-Only `_superpowers`, `_openspec`, `_vuejs-ai-skills`, `_addyosmani-agent-skills` and `tools/code-review-skill` track a whole repo. Everything else is installed from the skill's own subdirectory
+Only `_superpowers`, `_openspec`, `_vuejs-ai-skills` and `tools/code-review-skill` track a whole repo. Everything else is installed from the skill's own subdirectory
 (`entries.<path>.subdir`), so an update can never pull more than that one folder. `validate.sh` fails
 on an entry with no `subdir` that is not in its `WHOLE_REPO_ALLOWED` list. `ui-ux-pro-max` was recorded
 as the whole `Yeachan-Heo/oh-my-claudecode` repo from the start; the 2026-10-01 update then replaced it
@@ -202,10 +202,9 @@ own subagents. `.hive/memory.md` also reports misclassification bugs in `scripts
 its output as evidence.
 
 `.metadata.json` can also hold `audit_accepted` — hashes of `skillshare audit` findings already reviewed
-and accepted. It currently holds five paths, so a finding in any other path is genuinely new:
+and accepted. It currently holds four paths, so a finding in any other path is genuinely new:
 
 - `_openspec` (54): see above.
-- `_addyosmani-agent-skills` (7, added 2026-12-16 with a reviewed `--force`): see above.
 - `frontend/vue/shadcn-vue` (57): one from E-253, plus 56 added on 2026-12-16. skillshare 0.38.6 reports 56 HIGH
   `reference-escapes-root`, a rule 0.25.x did not have: Markdown links to upstream's docs site such as
   `/docs/components/button` in `components/*.md` and `references/mcp.md`. They are links, not file reads.
@@ -256,7 +255,7 @@ included:
 - no folder name contains `__`
 - `.metadata.json` parses as JSON
 - every `.metadata.json` entry has a `subdir` or is in `WHOLE_REPO_ALLOWED`
-- `_superpowers/`, `_openspec/`, `_vuejs-ai-skills/` and `_addyosmani-agent-skills/` have no tracked files (a gitignored repo must never get committed)
+- `_superpowers/`, `_openspec/` and `_vuejs-ai-skills/` (and the removed `_addyosmani-agent-skills/`) have no tracked files (a gitignored repo must never get committed)
 - no `bin/` or `obj/` directory exists anywhere in the tree, except `_openspec/bin` (upstream's CLI entry
   point, outside any skill folder). `.gitignore` keeps them out of commits,
   but `skillshare sync` copies a skill folder whole, so a `dotnet restore` run inside a `templates/`
@@ -272,8 +271,8 @@ CI (`.github/workflows/validate.yml`) runs the same script on every push to `dev
 `hotfix/**` and on every PR, so the commit a release fast-forwards to has a check run (elf-team-rule
 rule 28). It installs skillshare at `SKILLSHARE_VERSION` (keep it at the team's version; the checksum is
 read from that release's `checksums.txt`) and points it at the checkout, so the sync/audit checks really
-run there. CI has none of the four gitignored `_` checkouts and reports 57 folders (measured 2026-12-16); that is expected.
-That 59 (54 before `extras/orca-bots/` was added on 2026-12-16; the five bot skills in it are checked but never synced) is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
+run there. CI has none of the three gitignored `_` checkouts and reports 62 folders (the tracked `SKILL.md` count on 2026-12-17); that is expected.
+That 62 includes the nine bot skills in `extras/orca-bots/`, which are checked but never synced, and is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
 caveats below never apply there.
 
 `.github/workflows/claude-review.yml` has Claude review every non-draft pull request that is not opened by a bot
@@ -293,7 +292,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs` |
 | `elf-auto-update.cjs` | `node scripts/elf-auto-update.test.cjs` (covers the update run only; the scheduler registration in `--install` and fetching a private repo with the token are not tested) |
 | `release-cleanup.{sh,ps1}` | `bash scripts/release-cleanup.test.sh` (`IMPL=sh` / `IMPL=ps1`, or case IDs such as `C01`, to narrow) |
-| `extras/orca-bots/` | `orca plugin test extras/orca-bots` and `orca plugin check extras/orca-bots` (needs Orca 1.4.246 or newer) |
+| `extras/orca-bots/` | `orca plugin test extras/orca-bots` and `orca plugin check extras/orca-bots` (needs Orca 1.4.248 or newer; both fail on 1.4.311, see the README there for the command to use instead) |
 | `scripts/git-guard/` | `sh scripts/git-guard/tests/run.sh` |
 
 `elf-guard.hooks.yaml` and `elf-search-guard.hooks.yaml` embed the `.cjs` sources verbatim and are
@@ -338,7 +337,7 @@ Three caveats before you treat a red result as your own doing:
 
 - Its `find` excludes only `.git/`, `node_modules/` and `_openspec/bin`, so any extra copy of the tree that lands in the
   repo (Kilo Code's `.kilo/worktrees/` used to do this) is validated too. With no such copy present and
-  `_superpowers/` and `_openspec/` checked out it reports 101 folders (measured 2026-12-16 before the five bot skills in `extras/orca-bots/` were added; it was 79 on 2026-11-25). That is validate's count (both included,
+  `_superpowers/` and `_openspec/` checked out it reports more: 101 on 2026-12-16, before the nine bot skills in `extras/orca-bots/` and `tools/elf-codegraph` were added, and 79 on 2026-11-25. That is validate's count (both included,
   with the 4 `_openspec/.agents/skills/` folders that never sync),
   not the number that syncs: with `.skillignore.local` exclusions in effect on the maintainer's machine
   (E-303, 2026-10-17: `/frontend/design/ui-ux-pro-max` and `/tools/agent-browser`), 73 actually sync.
@@ -400,7 +399,8 @@ git tag -a vX.Y.Z -m "vX.Y.Z" origin/release && git push origin vX.Y.Z     # ver
 `scripts/release-ff.sh` (Git Bash) and `scripts/release-ff.ps1` (Windows PowerShell 5.1 / PowerShell 7) run the
 fast-forward steps (not the tag, which is still made by hand after them) with the rule 24 and 28 checks (commit list, check runs on `origin/dev`) and ask for the first 8 characters
 of the SHA before each push; `--dry-run` / `-DryRun` only checks. The release auditor runs them, and only after
-Eddie leaves 「允許發版」 on the Linear ticket himself (an AI MUST NOT post it on his behalf). Transition, for the E-392/E-425 group only:
+Eddie picks 「發版」 on the release review bot's release card, or says 「允許發版」 in that bot's own chat, and that bot records it as the 「允許發版」 comment on the ticket
+(rule 39 since 2026-12-17; before that only Eddie's own Linear comment counted; no other AI may record or relay it). Transition, for the E-392/E-425 group only:
 in the release that ships these rules, Eddie runs the fast-forward and `skillshare sync`, and the auditor only checks and
 records evidence (elf-team-rule rule 39 transition clause). From the next release the release auditor runs the fast-forward
 and `skillshare sync`.
@@ -412,7 +412,7 @@ a cleanup in this repo is whoever Eddie asks in that session.
 Do **not** commit on `main` or `release` — it breaks the FF chain. Three roles touch branches (elf-team-rule rules 19 and 39):
 
 - No AI role pushes `dev`, with the exception below (rule 18's upstream sync pushes `dev` too, but it applies only to type 1/2 forks, not to this type 3 repo). Implementers open a feature branch and a PR. They MUST NOT push to `dev`, `release` or `main`, and MUST NOT delete the ticket's development branch or its worktree at any point: cleanup belongs to the cleanup implementer below, after rule 19's conditions are met (release complete, every Plan in the group and the Spec 已完成, release evidence posted on the Plan) (rule 19's `pr/` and `merge/conflict-*` cleanup by the owning session is separate).
-- The release auditor (fresh session, a different model from every implementer) fast-forwards `release` and `main` and runs `skillshare sync` after Eddie's 「允許發版」. Its only `dev` push is rule 26's hotfix merge-back, after that same 「允許發版」. "Every implementer" means each session or subagent that wrote code, committed, or controlled or dispatched work for the Plan group, including a subagent-driven controller.
+- The release auditor (Orca's 發版審查 (release review) bot since 2026-12-17; a new chat per release, a different model from every implementer) fast-forwards `release` and `main` and runs `skillshare sync` after Eddie's 「允許發版」. Its only `dev` push is rule 26's hotfix merge-back, after that same 「允許發版」. "Every implementer" means each session or subagent that wrote code, committed, or controlled or dispatched work for the Plan group, including a subagent-driven controller.
 - The cleanup implementer is Orca's 工作區清理 (workspace-cleanup) robot, for every ticket, when Eddie asks it to clean (Eddie, 2026-12-16; it was a fresh session on a different model from the release auditor, then for part of that day the ticket's own implementer). Run from the main worktree, it deletes released branches and worktrees with `release-cleanup`, only after every Plan in the group is 已完成. The release auditor does not clean up.
 
 When `--ff-only` refuses, the target carries commits the source never saw — report that instead of forcing anything.
@@ -433,7 +433,6 @@ A clone made before the rename still has a local `master`: `git branch -m master
 | Update ui-ux-pro-max | `skillshare update frontend/design/ui-ux-pro-max` |
 | Update the built-in skillshare skill | `skillshare update skillshare` |
 | Update the Vue skills | `skillshare update _vuejs-ai-skills` and `skillshare update testing/unit-test-vue-pinia` |
-| Update addyosmani agent-skills | `skillshare update _addyosmani-agent-skills` |
 | Security audit | `skillshare audit` |
 | Pull + resync | `skillshare pull` |
 
@@ -470,7 +469,7 @@ A clone made before the rename still has a local `master`: `git branch -m master
   printf 'sources:\n  skills: %s\nmode: merge\ntargets: {}\n' "$PWD" > $WT_CFG/skillshare/config.yaml
   XDG_CONFIG_HOME=$WT_CFG skillshare uninstall <path> --dry-run
   ```
-  Check out `_superpowers/`, `_openspec/`, `_vuejs-ai-skills/` and `_addyosmani-agent-skills/` in that worktree first (they are gitignored, so a fresh worktree
+  Check out `_superpowers/`, `_openspec/` and `_vuejs-ai-skills/` in that worktree first (they are gitignored, so a fresh worktree
   lacks them): without them skillshare silently drops their entries from `.metadata.json`.
 - A new machine's `skillshare install ... --name _openspec --force` rewrites `audit_accepted._openspec` in
   `.metadata.json` whenever upstream's findings differ from the committed list, leaving the `release` clone dirty.
@@ -488,16 +487,11 @@ A clone made before the rename still has a local `master`: `git branch -m master
   (tested 2026-11-07, E-99). Prefix the install with
   `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false`. Use the same prefix for
   `skillshare update` on a committed entry (it clones the same way; not tested).
-- CodeQL runs here as code scanning default setup, with no workflow file. A template file that keeps a
+- CodeQL runs here as code scanning default setup, with no workflow or config file. A template file that keeps a
   `<PLACEHOLDER>` in code position is not valid code, so CodeQL reports a parse error for it on the tool
-  status page (seen 2026-12-16 on two `mcp/elf-mcp-*` templates). Fix it in the template first: put the
-  placeholder inside a string, e.g. `process.env["<ENV_DATA_DIR>"]`, which parses and keeps the file
-  scanned. Only when that is not possible (a bare value such as `.toBe(<DOC_COUNT>)` in a test template),
-  add the file to `paths-ignore` in `.github/codeql/codeql-config.yml`; an excluded file is not scanned at all.
-  That config file is meant to reach default setup through the repository property
-  `github-codeql-config-file` (value `./.github/codeql/codeql-config.yml`). Not yet verified: a repo admin
-  has to set the property, and nobody has confirmed that the parse error for the excluded file is gone
-  after the next scan. Confirm it, then replace this sentence with the test date.
+  status page (seen 2026-12-16 on two `mcp/elf-mcp-*` templates). Put the placeholder inside a string so the file
+  parses and stays scanned: `process.env["<ENV_DATA_DIR>"]`, or `Number("<DOC_COUNT>")` for a number (left
+  unreplaced it is `NaN`, so the test fails instead of passing by accident).
 - VS Code's C# Dev Kit would otherwise build a solution from `cicd/elf-cicd-backend/templates/*.csproj`
   and restore it: the restore fails (the template has no `TargetFramework` on purpose) and leaves an
   `obj/` that fails `validate.sh`. `.vscode/settings.json` turns that off; keep it.

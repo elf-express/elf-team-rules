@@ -6,7 +6,7 @@ description: |
   /health、stderr 日誌、測試、Dockerfile，以及「禁止簡化」清單。當任務涉及新建 MCP server、修改 src/index.ts 的 registerTool、
   tool description / inputSchema、http.ts transport、MCP 相關測試或 Dockerfile，或重構 / 精簡既有 MCP server 程式碼時觸發。
 metadata:
-  version: 1.4.2
+  version: 1.4.3
   owner: Elf Express
 ---
 

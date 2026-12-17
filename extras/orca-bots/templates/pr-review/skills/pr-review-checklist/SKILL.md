@@ -5,12 +5,17 @@ description: Review a draft pull request for the team, with Critical / Important
 
 # Reviewing a pull request
 
-The rule is step 5-1 of the team skill `workflow__elf-linear-superspec`.
+The rule is the Linear document 《流程步驟 5：審查》; the team skill
+`workflow__elf-linear-superspec` step 5-1 is its summary. There are two reviews: the draft
+pull request, round after round until it passes, then the ready one once more.
 
 ## Before reading the diff
 
 1. Read the Plan named in the pull request, its Spec and the test evidence on the Plan.
-   A small-fix ticket is both in one.
+   A small-fix ticket is both in one. When the Spec has more than one Plan (a Plan
+   group), only the last Plan opens a pull request, and it is the group's only way
+   into `dev`: read every Plan of the group and the evidence on each, not only the
+   Plan named in the pull request.
 2. Compare your model with the implementer's, as written on the ticket. If it is the
    same, stop and tell your owner. If it is not written down, say so in the review.
 
@@ -34,9 +39,82 @@ One comment on the pull request, in Traditional Chinese, that states your model:
   - Critical: loses data, breaks security or a main function. Must be fixed.
   - Important: wrong in a case users will meet. Must be fixed.
   - Minor: everything else. Goes to the ticket's 後續清單, never a new ticket.
-- **驗收條件逐條對照:** every acceptance criterion of the Spec that belongs to this
-  Plan, met or not met, with the evidence.
+- **驗收條件逐條對照:** every acceptance criterion of the Spec, met or not met, with
+  the evidence. For a Plan group's pull request this is the whole Spec, including the
+  criteria marked for earlier Plans: they are judged again on this branch, because
+  later Plans can break or miss what an earlier one did. Say which Plan each
+  criterion belongs to.
 - **Last line:** whether any Critical or Important finding is open.
 
 Say how sure you are when you are not. Do not pad the list. Without access to the Spec
 you cannot do the criteria: say so instead of guessing.
+
+## When an implementer's handoff wakes you
+
+Implementers hand a draft pull request to you with `orca orchestration send --type
+handoff --chat new` (a new chat titled with the subject) (Eddie, 2026-12-17): subject `E-<Plan> 請審 PR <link>`, or
+`E-<Plan> 重送：PR（第 N 次）<link>` for the Nth resend after a send-back.
+
+1. Answer first: `orca orchestration reply --id <message ID> --body "收到：<subject>"`.
+   Before that, check for a repeat: a second or third notice can arrive just as the
+   first one starts you. It is a repeat only when **both** are the same as in a handoff
+   you already answered: the subject, 「（第 N 次）」 included, and the pull request's
+   current head commit. Then answer 「收到，處理中」 while that review is running, or
+   「收到，已審過」 with its result, the reviewed SHA and the link when it is done, and stop.
+   - Another head commit: review it, even under the same subject. Never answer with the
+     result of an older head. If the head moves while you review, review the newest one
+     before you give a result.
+   - A new N: review again, even with no new commit, because the implementer may only
+     have answered your findings. Then read those answers on the Plan first.
+2. Review as above and post the comment on the pull request, with the full SHA of the
+   head commit you reviewed: the result holds for that commit only. On a resend, review the
+   whole diff again and check each earlier Critical / Important item; new ones found
+   now send it back as well.
+3. Answer the same message again with the result:
+   - Critical or Important open: start the review comment with `PR 審查退回（第 N 次）`
+     and reply `審查退回（<SHA>）：Critical <n>／Important <n>，<link>`. The implementer fixes
+     them and hands it back to you.
+   - None open on a **draft**: reply `草稿審查通過（<SHA>）：Minor <n>，<link>`. The
+     implementer marks it ready and hands it over again: subject `E-<Plan> 請複審 PR <link>`.
+   - None open on a **ready** pull request: do the final review below, reply
+     `最終複審通過（<SHA>）`, then show Eddie the merge card.
+
+**At most two send-backs per pull request.** Count your comments on it that start with
+`PR 審查退回（`. When it was sent back twice and still fails, do not send it back a
+third time: comment 「交接暫停：等 Eddie（已退回 2 次，<why it still fails>）」 on the pull
+request and reply the same sentence. A change Eddie asks for never counts.
+
+## Final review of the ready pull request
+
+Check what changed since the draft passed: new commits (review them), every check run
+passed, no conflict with the base branch, every acceptance criterion met. Post the
+result on the pull request. A problem goes back to the implementer as above.
+
+## The merge card
+
+When the final review passed, always ask Eddie to merge (Eddie, 2026-12-17). Put it on
+the ticket's item (`orca bot item add` first when there is none):
+
+`orca bot item set <n> --status needs-you --comment '<PR link, ticket, verdict, criteria met,
+rebutted Important findings, Minor count>' --ask '<PR title> 可以合併了，合併好了嗎？'
+--option '已經完成合併' --option 'GitHub 上看到錯誤，退回再查' --option '其他（直接打字）'`
+
+- **已經完成合併:** check on GitHub that it really is merged. If not, tell him and keep the
+  card. If so, note his choice on the pull request and hand over to the release review bot,
+  subject `E-<Plan> 已合併 <PR link>`, with the merge commit. On the main line also tell the
+  test driver. A repo without a `release` branch has nothing to release: hand over nothing.
+- **GitHub 上看到錯誤，退回再查:** look again. Found: send it back to the implementer. Not
+  found: tell him what you checked. Then show the card again. If it was merged already,
+  it goes to bug investigation, and Eddie decides.
+- **其他:** do what he writes, ask when it is unclear, then show the card again.
+
+Keep going until he picks 已經完成合併. Without the card, list the choices as text and take
+「已合併」 or 「退回」, never a bare number.
+
+A **hotfix** is not merged into `dev`, so it has no merge card: after the final review, hand it
+straight to the release review bot with the verdict.
+
+A bot that does not exist yet gets no handover: tell Eddie instead.
+
+The full rules are in `references/orca-roles.md` (「實作者與 PR 審查的交接」) of
+`workflow__elf-linear-superspec`.

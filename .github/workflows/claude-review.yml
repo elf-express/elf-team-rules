@@ -83,7 +83,7 @@ jobs:
               unless the PR description gives an explicit reason. Compare the
               before and after text, not just the diff size.
             - Tracked third-party paths are not ours to edit: _superpowers/,
-              _openspec/, _vuejs-ai-skills/, _addyosmani-agent-skills/,
+              _openspec/, _vuejs-ai-skills/,
               tools/code-review-skill/, frontend/design/ui-ux-pro-max/,
               frontend/vue/shadcn-vue/, testing/unit-test-vue-pinia/,
               skillshare/. A hand edit there, or to .metadata.json, is a

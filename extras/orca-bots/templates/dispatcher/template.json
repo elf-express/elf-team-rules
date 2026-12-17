@@ -1,0 +1,36 @@
+{
+  "id": "dispatcher",
+  "basedOn": null,
+  "category": "coding",
+  "name": "Dispatcher",
+  "line": "Takes approved Plans, prepares their worktrees and gives them to the implementer in the right order.",
+  "firstChat": "Give it the numbers of approved Plans. It checks the credentials, shows the order and what waits for what, then prepares the first worktrees.",
+  "watches": "Handoffs from the auditor (a Plan approved, with its credential), and progress from the implementer",
+  "does": "Verifies the approval credential, orders Plans by what blocks what, makes the branch and worktree, and hands each Plan to the implementer.",
+  "reports": "On the Plan with 「已派工」, and to Eddie when the queue is stuck",
+  "connectors": [
+    "linear",
+    "github"
+  ],
+  "schedules": [],
+  "skills": [],
+  "example": [
+    "E-32 and E-35 can run side by side. E-33 waits for E-32.",
+    "E-32: credential verified, worktree ready, handed to the implementer."
+  ],
+  "shareUrl": null,
+  "translations": {
+    "zh-Hant": {
+      "example": [
+        "E-32 與 E-35 可以同時做，E-33 要等 E-32。",
+        "E-32：憑證通過、工作樹建好，已派給實作者。"
+      ],
+      "firstChat": "給它核准過的 Plan 單號。它驗憑證、列出先後順序，再建第一批工作樹。",
+      "name": "統籌",
+      "line": "收到核准的計畫，建好工作樹，依先後派工。",
+      "watches": "規格審計通知「已核准」；實作者的進度",
+      "does": "驗憑證、依相依性排順序、建分支與工作樹、派工給實作者",
+      "reports": "Plan 留「已派工」；卡單時告訴 Eddie"
+    }
+  }
+}

@@ -44,11 +44,9 @@ skillshare install https://github.com/Fission-AI/OpenSpec.git --track --branch m
 npm install -g @fission-ai/openspec@2.4.1
 git restore .metadata.json   # 上游 finding 有變動時，上面的安裝會改到這個檔；不還原，skillshare pull 會拒絕。不要照提示跑 skillshare push
 
-# 2-3. 安裝 Vue 官方 skill 與 addyosmani agent-skills（一樣由 .gitignore 排除，每台電腦要自己裝）
-#      --name 要照寫，skill 名稱才會和團隊規範一致；agent-skills 同時含 agent，一定要加 --kind skill
-#      agent-skills 已審查的 finding 記在 audit_accepted，會顯示 accepted earlier；新的 CRITICAL 才會被擋，處理方式同 2-2
+# 2-3. 安裝 Vue 官方 skill（一樣由 .gitignore 排除，每台電腦要自己裝）
+#      --name 要照寫，skill 名稱才會和團隊規範一致
 skillshare install https://github.com/vuejs-ai/skills.git --track --branch main --name _vuejs-ai-skills
-skillshare install https://github.com/addyosmani/agent-skills.git --track --branch main --name _addyosmani-agent-skills --kind skill
 git restore .metadata.json   # 理由同上
 
 # 3. 加入你有在用的 AI 工具（例：codex、qwen、grok、trae）
@@ -87,6 +85,15 @@ skillshare sync extras
 
 # 8.（選用，Windows）安裝 Everything 與命令列 es，AI 找檔案用（見 tools/elf-file-search）
 winget install voidtools.Everything voidtools.Everything.Cli
+
+# 8-1.（選用）安裝 CodeGraph，AI 讀程式碼用（見 tools/elf-codegraph；版本以 stack/elf-stack 為準）
+#      不要執行 `codegraph install`：它會把一段規則寫進 ~/.codex/AGENTS.md 等全域檔，而那些檔連到本 repo 的
+#      extras/agents-md/AGENTS.md，等於改到 release clone，之後 skillshare pull 會拒絕。改用下面兩行只登記 MCP
+npm install -g @colbymchenry/codegraph@1.6.7
+claude mcp add --scope user codegraph -- codegraph serve --mcp
+codex mcp add codegraph -- codegraph serve --mcp      # 有用 Codex 才需要
+#      每個要用的產品專案，在主工作樹的根目錄建一次索引
+codegraph init -y --local-only
 
 # 9. 開啟自動更新（在 clone 下來的 repo 目錄執行）：註冊系統排程，每 30 分鐘檢查有沒有新發佈的版本
 node scripts/elf-auto-update.cjs --install
@@ -140,7 +147,7 @@ fine-grained personal access token，只選這個 repo、權限只給 **Contents
 
 不會自動更新、仍要手動的：
 
-- `_superpowers`、`_openspec`、`_vuejs-ai-skills`、`_addyosmani-agent-skills`（`skillshare update …`，更新前要先讀上游的變更說明）與 skillshare CLI。
+- `_superpowers`、`_openspec`、`_vuejs-ai-skills`（`skillshare update …`，更新前要先讀上游的變更說明）與 skillshare CLI。
 - git-guard 與團隊 hook：`release` 上這兩者有變動時，`--status` 會列出要重跑哪一步（第 6、7 步）。
 - 新增的追蹤倉庫：自動更新只提醒、不安裝（見上面「每次檢查做的事」）。
 
@@ -164,7 +171,7 @@ elf-team-rules/
 │   │   ├── frontend-design/         第三方
 │   │   └── web-design-guidelines/   第三方
 │   ├── vue/shadcn-vue/              第三方：shadcn-vue（追蹤內容，不要手動改）
-│   ├── vue/  react/  typescript-advanced-types/  i18n-localization/   第三方
+│   ├── vue/  react/（已停用，不同步）  typescript-advanced-types/  i18n-localization/   第三方
 ├── api/
 │   ├── elf-api-design/            ★ REST、狀態碼、ProblemDetails、分頁、/api/health
 │   └── elf-api-contract/          ★ 前後端契約：api-contract.md ↔ types.ts ↔ C# DTO
@@ -204,13 +211,13 @@ elf-team-rules/
 │   └── elf-pre-submit-review/     ★ 提交前逐專案審查：七角度、三級嚴重度、可提交／先修
 ├── tools/
 │   ├── elf-file-search/           ★ 找檔案：es、專案內 Glob／Grep／rg、禁止掃整顆磁碟
-│   └── agent-browser/  find-skills/  project-planner/  audit-website/   第三方工具；code-review-skill/ 是追蹤內容，不要手動改
+│   ├── elf-codegraph/             ★ 讀程式碼：有索引先用 codegraph、改動前查影響範圍、worktree 建索引
+│   └── agent-browser/  find-skills/  project-planner/  audit-website/   第三方工具（find-skills、project-planner 已停用，不同步）；code-review-skill/ 是追蹤內容，不要手動改
 ├── agents/                        ★ 團隊 AI 助手（見下方與 agents/README.md）
 ├── skillshare/                      skillshare 內建 skill（由 `skillshare update skillshare` 更新）
 ├── _superpowers/                    追蹤 repo：obra/superpowers（開發流程 skill）
 ├── _openspec/                       追蹤 repo：Fission-AI/OpenSpec（規格 skill）
 ├── _vuejs-ai-skills/                追蹤 repo：vuejs-ai/skills（Vue 官方 skill；與 elf-vue 衝突時以 elf-vue 為準）
-├── _addyosmani-agent-skills/        追蹤 repo：addyosmani/agent-skills（通用工程 skill，只裝 skill）
 ├── scripts/elf-search-guard.*       擋從根目錄或整顆磁碟遞迴搜尋的 hook（說明見 docs/search-guard.md）
 ├── scripts/validate.sh              提交前檢查
 ├── scripts/sync-agents.sh           把 agents 裝進 Claude Code（複製到 ~/.claude/agents）
@@ -225,6 +232,7 @@ elf-team-rules/
 ├── evals/                           各 skill 的壓力情境與 RED／GREEN 紀錄，不是 skill
 ├── extras/agents-md/                全域規範摘要，由 skillshare extras 同步（安裝見第 7-2 步）
 ├── extras/orca-bots/              ★ Orca 插件：團隊機器人範本（安裝見 extras/orca-bots/README.md）
+├── orca-catalog.json                Orca 插件目錄，讓同事用連結安裝上面的插件
 └── docs/                            截圖與 docs/superpowers/（Guard 說明、狀態檔）
 ```
 
@@ -293,7 +301,7 @@ elf-team-rules/
 
 | 檔案 | 用途 | 進 git？ |
 |---|---|---|
-| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前排除 `_openspec/test` 下的 OpenSpec 測試資料，以及 `extras/`，裡面有 Orca bot 的 `SKILL.md`；`docs/`、`scripts/`、`agents/`、`evals/` 沒有 `SKILL.md`，不用列） | 是 |
+| `.skillignore` | 團隊共用：哪些 skill 資料夾不同步（目前排除 `_openspec/test` 下的 OpenSpec 測試資料，`extras/`，裡面有 Orca bot 的 `SKILL.md`，已移除的 `_addyosmani-agent-skills`，以及 2026-12-18 停用的四個第三方 skill，見 AGENTS.md；`docs/`、`scripts/`、`agents/`、`evals/` 沒有 `SKILL.md`，不用列） | 是 |
 | `.skillignore.local` | 本機覆寫（例：`!/skillshare`、`.kilo/`，或排除吃常駐預算的大型第三方包） | 否 |
 
 > VS Code 的 Kilo Code 擴充會在 repo 裡建 `.kilo/worktrees/`，已被忽略；不用 Kilo 可直接解除安裝。
@@ -311,7 +319,7 @@ elf-team-rules/
 | `node scripts/elf-auto-update.cjs --status` | 看自動更新的排程與上次結果（見「自動更新」） |
 | `skillshare update _superpowers` | 更新 superpowers（首次安裝見上方第 2-1 步） |
 | `skillshare update tools/code-review-skill` | 更新 code-review-skill（Windows 要關 `core.autocrlf`，見 AGENTS.md 的 Gotchas） |
-| `skillshare update _vuejs-ai-skills`、`skillshare update _addyosmani-agent-skills` | 更新 Vue 官方 skill 與 agent-skills（首次安裝見上方第 2-3 步） |
+| `skillshare update _vuejs-ai-skills` | 更新 Vue 官方 skill（首次安裝見上方第 2-3 步） |
 | `skillshare update _openspec` | 更新 OpenSpec skill（首次安裝見上方第 2-2 步；被 audit 擋下時先讀 finding，確認是誤報才加 `--force`） |
 | `skillshare upgrade --cli` | 只升級 skillshare CLI。內建 skill（`skillshare/`）由團隊在開發分支用 PR 升級；不要在 source 目錄跑 `skillshare upgrade` 或 `--skill`，會改到團隊檔案 |
 | `skillshare audit` | 安全稽核（prompt injection、外洩） |

@@ -1,0 +1,49 @@
+# 步驟 4：執行 → Plan
+
+（原文自 `SKILL.md` 搬出；文中的「步驟 N」「與上游 superpowers 的分工」「待確認」等名稱，對照 `SKILL.md` 同名標題下寫的檔案。）
+
+**開工**
+
+- 確認工作目錄是本 Plan 的 worktree，且本 Plan 的狀態檔已 commit：第一張 Plan 是 `E-<Spec 編號>.yaml`，同一個 Spec 第二張以後是 `E-<Plan 編號>.yaml`（步驟 2 第 7 項）。沒有就先回步驟 2 把它建好（步驟 2 排在核准之後，到這一步才建是正常順序）。
+- 確認 Plan 有「計畫已核准」留言、之後沒有還沒核准的「計畫已修改」留言；確認核准憑證有效：照步驟 3 第 9 項把 Plan 描述與全部留言寫成暫存 JSON，用建立器跑 `verify --plan E-<Plan 編號> --input <暫存 JSON>`（四個驗證時點之「開工前」）。實作者在這裡只 `verify`，MUST NOT `create` 或恢復憑證（步驟 3 第 9 項）：還沒建立憑證，或結果不是通過，一律停下請規格審計處理。exit 1 時依稽核摘要的建議動作處理：
+  - `revoke`（核准已撤回或核准留言不在 Plan 上）→ 用建立器 `revoke`、停止實作、在 Plan 留言
+  - `recreate`（已有更新版號的核准）→ 停下，在 Plan 留言請規格審計重建憑證；實作者不 `create`。規格審計重建後，實作者再 `verify` 一次，通過才開工
+  - `stop`（雜湊不符、沒有憑證或憑證損壞）→ 停下，在 Plan 留言請規格審計處理，不開工，也不自行用目前的描述重建憑證；「可能只是格式差異」不是理由，勾選、換行、`<issue>` 連結 `href`、Markdown 散文中的 Linear issue 自動連結與純文字 `E-<n>`（含網址編碼與 slug）的差異建立器已排除；fenced／indented／inline code、blockquote 內 code 與 HTML 字面區塊內的連結及殼層字元一律算修改（checkbox 與 `<issue>` 標籤仍依原規則）
+
+  Guard 擋下而核准目錄只有 E-377 的舊四欄位核准檔時：舊檔一律視為未核准。實作者 MUST NOT 依舊檔或原核准留言 `create`，也不恢復憑證，只 `verify`，停下在 Plan 留言請規格審計判斷並重建。規格審計只有以下三點都能證明，才依原核准留言 `create`：Plan 尚未完成或取消、後續仍會寫實作檔；找得到原核准留言；原核准留言之後沒有未重新核准的實質修改（只有勾選變化）。Plan 的 `updatedAt` 晚於核准留言又無法逐項證明只是勾選時，規格審計不依舊留言建立新憑證，改為要求重新送審（`guard.md`「多台機器與舊格式遷移」）。
+
+  Plan 群組（規則 17）：群組的第一張開工前，逐張確認全組都有「計畫已核准」留言，並對每一張跑 `verify`；任一張不通過，全組都不開工。之後每張開工前只跑自己那張的 `verify`。為什麼：全組核准是開工條件，第一張開工時是唯一能一次確認的時點。
+
+  讀規格審計的「執行方式：」留言照做，沒有就在 Plan 留言請規格審計選定，不問 Eddie。開始第一個 Task 時 Plan 改為 **進行中**。
+- **匯出計畫**（在 worktree 根目錄）：
+  1. 先建 `.superpowers/sdd/`，在裡面寫一個內容只有 `*` 的 `.gitignore`。上游 `sdd-workspace` 也會建這個檔，先建是為了讓匯出檔從一開始就不被 git 看到。
+  2. 用 `get_issue` 把 Plan 描述存成 `.superpowers/sdd/E-<Plan 編號>-plan.md`，父 Spec 存成 `.superpowers/sdd/E-<Spec 編號>-spec.md`。
+  3. 匯出的 Plan 拿掉「## 完成檢查」一節。v7.1.0 起，上游在最終審查前會讀最後一個 Task 之後的計畫層章節，把裡面的檢查逐項執行；「完成檢查」的項目（驗證證據、PR、發版、清理）是步驟 6、7 才做的，留在匯出檔裡會被當成這時要跑的檢查。v7.0.2 以前拿掉它的原因不同：當時 task brief 會把最後一個 Task 標題之後的內容全部切進該 Task。
+  4. 把匯出 Plan 的「**Spec：**」整行換成 `**Spec：** .superpowers/sdd/E-<Spec 編號>-spec.md`，讓執行者讀得到規格。
+  5. 一律以這個相對路徑當 `PLAN_FILE`（ledger 第一行靠它對應本 Plan）；ledger 在 `.superpowers/sdd/E-<Plan 編號>-plan/progress.md`。
+  6. repo 的格式化或 lint 工具（例如 prettier）會掃到 `.superpowers/` 時，把它加進該工具的忽略清單，用一個 `chore` commit 提交到本分支，並當成裁決記進 ledger（E-268 遇過）。不提交的話 worktree 會一直有未提交的變更，收尾時移除不了。
+- **上游腳本的路徑**：`sdd-workspace`、`task-brief`、`review-package`、`task-start`、`task-done` 一律用 skillshare 來源樹的路徑、以 `bash` 執行，例如 `bash <skillshare 來源>/_superpowers/skills/subagent-driven-development/scripts/sdd-workspace .superpowers/sdd/E-<Plan 編號>-plan.md`（來源路徑看 `skillshare status` 的 Source；上游 6.4.1 起不保證腳本有執行權限）。不用 `~/.claude/skills/_superpowers__skills__*/scripts/`：`task-start`／`task-done` 用相對路徑找 subagent-driven-development 的腳本，在 skillshare 攤平的目錄可能找不到。
+- 審查包的 `MERGE_BASE` 用 `git merge-base origin/dev HEAD`（hotfix 用 `origin/release`），不用上游範例的 `main`。
+
+**執行中**
+
+- 每個 Task 開始前、每個 Task 完成準備 commit 或勾選前，各重讀 Plan 描述與全部留言跑一次 `verify`（四個驗證時點的後兩個），結果不通過時照「開工」的建議動作處理（`revoke` 由實作者執行；`recreate`、`stop` 與其他不是通過的結果，實作者不 `create`，停下請規格審計處理）；看到「核准撤回」就照步驟 3 第 9 項撤回。為什麼：核准後改計畫或撤回，Guard 本身看不到。
+- 每個 Task 完成（ledger 寫下 `Task N: complete`）時做兩件事：
+  1. 用 `save_issue` 的 `patch`（op `replace`）把該 Task 的每一行 `- [ ] 步驟 N.M` 改為 `- [x] 步驟 N.M`，只改這些行，不重送整份描述。Linear 會存成 `- [X]`，兩者都代表已完成。
+  2. 在 Plan 留言一則：`Task N 完成（commits <a>..<b>）`、驗證結果（4-1：`task-done` 的測試結果；4-2：Task 審查的規格與品質結論、修正了幾輪）、本 Task 期間 ledger 的 `Ruling:` 行原文（開工前掃描計畫時的裁決併入 Task 1 這則）、隊友換人與原因。
+- commit 訊息附 Plan 編號，例如 `feat(E-32): 新增匯率同步排程`。
+- Plan 群組裡發現前面 Plan 的問題（規則 17「疊加分支」(4)）：最後一張的分支已存在就在它上面修；還不存在就在目前最末端、已存在的分支上修，下一張再從修正後的完成點開。已被後續 Plan 當作基線的分支不再加 commit，即使它的 worktree 還開著。修正的 commit 訊息寫所屬 Plan 的編號（例 `fix(E-701): …`），並在那張 Plan 留言。整合 PR 的審查或 CI／PR 檢查要修時也一樣在 PR 所在的最後一張分支修、重跑受影響的測試與 PR 檢查，不另開 Spec 或修正單；修法是某張 Plan 的實質變更（例如要加 Task），那張 Plan 照步驟 3 第 8 項留言「計畫已修改 vN」、`revoke`，規格審計重新核准並 `create` 後，實作者 `verify` 通過才繼續。為什麼：往已被當作基線的分支加 commit，後續分支就不含這個修正，只能再合併或改寫歷史。
+- **計畫與實際不符：照上游的裁決制**，不停下來等。以 Spec 為最高依據自己決定，記進 ledger：`Ruling: <決定> — <理由> — <錯了的代價>`，然後繼續。超出 Spec 範圍的需求不裁決（團隊補充）：照 Spec 也能完成 Plan、只是發現 Spec 沒涵蓋的新需求，就不做，寫進本單「後續清單」留言（用 superpowers 時同時記在 ledger），繼續原 Task，不開新單、回覆也不提議開單（鐵則 9，格式見 `references/orca-roles.md`）；範圍內的小問題三個條件都符合（改動在本單已列的檔案內、不改對外介面、不需要新的設計判斷）就當場修，在完成留言記一筆；不改 Spec 就完成不了 Plan，屬於下面的「需要改規格」。停下來問使用者的情況：上游的四種（不可逆或破壞性的操作；安全相關的動作；worktree 以外的副作用，例如合併、推送共用分支、發佈；計畫壞到每條路都只能猜），加上本團隊的兩種（需要改規格；elf-team-rule 規則 13 列的 git 停止條件，例如 `--ff-only` 失敗、衝突、push 被拒）。上游本來也要求停下來的：基線測試不乾淨（using-git-worktrees）、連續 3 次修不好（systematic-debugging；4-2 的做法見 S2）。
+- 派發 subagent **一律明確指定模型**（上游 Model Selection；省略會繼承 session 模型）。各角色用哪一級見「隊友（subagent）規則摘要」。
+- 4-1 Native：照 executing-plans，本 session 就是實作者，用 `task-start`／`task-done` 記 ledger；最後一樣照步驟 6 貼證據、照步驟 5-1 開草稿 PR。
+- 4-2 Subagent-driven：照 subagent-driven-development，每個 Task 一位全新實作者、一位 Task 審查者。同一張 Plan 的實作隊友一次只派一個（上游規定，避免衝突）；實作負責人不自己修程式，審查發現的問題交回實作隊友。
+- S1：必須親眼看到失敗、親眼看到通過才能勾。
+- S2：修好後留言現象、根因、修法、新測試。4-1 由本 session 照 systematic-debugging，連續 3 次修不好就停下質疑架構並問使用者；4-2 的實作隊友回報 BLOCKED 或 NEEDS_CONTEXT 時，實作負責人照上游處理：補資訊、換更強的模型、拆小；計畫本身有誤時照裁決制決定修正、記進 ledger、帶著裁決重派。需要改規格，或計畫壞到每條路都只能猜時，才停下來問使用者；需改規格時，使用者同意後回 Spec 修改並留言。
+- S3：只用在彼此獨立的問題調查（例如多個不相關的失敗），同一張 Plan 的實作 Task 不並行；整合後跑完整測試，留言並行清單與整合測試結果。
+- S4：照 writing-skills 跑壓力情境，派發時明確指定模型；兩次的模型、情境與結果寫進該 Task 的完成留言。新內容下仍不照做、要改已核准的文字時，屬於「需要改規格」，停下來問使用者。
+
+**續跑**（新 session、換 worktree、context 壓縮後）
+
+- 「在哪一步」看 Linear 狀態（步驟 0 的判斷表）；「做到哪個 Task」看 ledger 與 `git log`。ledger 第一行寫的是本 Plan 的匯出檔時，有 `Task N: complete` 的 Task 已完成，不要重派。
+- Linear 勾選與 ledger 不一致時，以 ledger 與 `git log` 為準，補勾 Linear、補留 Task 完成留言。
+- 匯出檔或 ledger 不見了（例如執行過 `git clean -fdx`）：用同一個相對路徑重新匯出，再依 `git log` 與 Plan 上的 Task 完成留言重建 ledger：第一行 `# SDD ledger — plan: .superpowers/sdd/E-<Plan 編號>-plan.md`，每個已完成的 Task 補一行 `Task N: complete (commits <a>..<b>)`。不重建的話，上游會從 Task 1 重派。

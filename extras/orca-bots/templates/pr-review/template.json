@@ -3,11 +3,11 @@
   "basedOn": "pr-review",
   "category": "coding",
   "name": "Pull request review",
-  "line": "Reviews a draft pull request and checks every acceptance criterion.",
+  "line": "Reviews a draft pull request until it passes, reviews it once more when it is ready, then asks Eddie to merge.",
   "firstChat": "Give it a draft pull request. It reads the Spec, the Plan and the whole diff, then posts one review on the pull request.",
-  "watches": "Draft pull requests Eddie asks it to review",
-  "does": "Reviews the diff, grades findings Critical, Important or Minor, and marks each acceptance criterion of the Spec as met or not.",
-  "reports": "On the pull request, with a short summary here",
+  "watches": "Handoffs from the implementer with a draft or a ready pull request, pull requests Eddie asks it to review, and Eddie’s answer on the merge card",
+  "does": "Reviews the diff, grades findings Critical, Important or Minor, and marks each acceptance criterion of the Spec as met or not. After the final review passes it shows Eddie the merge card, and once he merged it tells the release review bot.",
+  "reports": "On the pull request every round, with a short summary here",
   "connectors": [
     "github",
     "linear"
@@ -24,11 +24,11 @@
   "translations": {
     "zh-Hant": {
       "name": "PR 審查",
-      "line": "審查草稿 PR，並逐條對照驗收條件。",
-      "firstChat": "給它一個草稿 PR。它讀完 Spec、Plan 與整份 diff，再把一則審查留在 PR 上。",
-      "watches": "Eddie 請它審的草稿 PR",
-      "does": "審查 diff，把問題分成 Critical／Important／Minor，並標示 Spec 的每條驗收條件有沒有做到。",
-      "reports": "在 PR 上，並在這裡附簡短摘要",
+      "line": "審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。",
+      "firstChat": "給它一個草稿 PR。它讀完單與整份 diff，再把審查留在 PR 上。",
+      "watches": "實作者送審；Eddie 回的合併卡",
+      "does": "每一輪在 PR 上回覆有沒有通過，逐條對照驗收條件；複審通過出合併卡；選「已經完成合併」後確認，再通知發版審查與試車員",
+      "reports": "PR 留言；Eddie 的合併卡；通知發版審查",
       "example": [
         "Important：重試計數器沒有重設（src/retry.ts:42），第二次中斷後就不再重試。",
         "驗收條件：6 條做到 5 條，「匯出保留舊欄位」沒做到。"

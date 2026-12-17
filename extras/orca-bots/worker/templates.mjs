@@ -7,8 +7,23 @@ import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const TEMPLATES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates')
-const botsDir = () => process.env.ORCA_BOTS_DIR || join(homedir(), '.orca', 'bots')
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const TEMPLATES_DIR = join(ROOT, 'templates')
+/** The role's picture, 512 px square: the size Orca crops a bot's picture to. */
+export const picturePath = (id) => join(ROOT, 'assets', 'bots', `${id}.jpg`)
+/**
+ * A copy of the role's picture outside the plugin. Finder leaves a .DS_Store in a folder it shows, and Orca
+ * refuses to load an installed plugin once anything in its folder has changed.
+ */
+export function copyPicture(id) {
+  const dir = process.env.ORCA_BOT_PICTURE_DIR || join(homedir(), '.orca', 'elf-bot-pictures')
+  mkdirSync(dir, { recursive: true })
+  const path = join(dir, `${id}.jpg`)
+  cpSync(picturePath(id), path)
+  return path
+}
+export const pluginVersion = () => JSON.parse(readFileSync(join(ROOT, 'orca-plugin.json'), 'utf8')).version
+export const botsDir = () => process.env.ORCA_BOTS_DIR || join(homedir(), '.orca', 'bots')
 // Outside the bots folder, so Orca never takes a backup for a bot.
 const backupDir = () => process.env.ORCA_BOT_BACKUP_DIR || join(homedir(), '.orca', 'elf-bot-backups')
 
@@ -58,6 +73,10 @@ export function templateProblems(id, dir = TEMPLATES_DIR) {
     need(text(template[field]), `${field} is missing`)
     need(text(zh[field]), `zh-Hant ${field} is missing`)
   }
+  need(Array.isArray(template.formerNames ?? []), 'formerNames is not a list')
+  if (dir === TEMPLATES_DIR) {
+    need(existsSync(picturePath(id)), `assets/bots/${id}.jpg is missing`)
+  }
   for (const example of [template.example, zh.example]) {
     need(example?.length === 2 && example.every(text), 'example needs two lines, in English and zh-Hant')
   }
@@ -83,16 +102,28 @@ export function loadTemplates(dir = TEMPLATES_DIR) {
   })
 }
 
-/** The bots on this computer: the folder and the name Orca shows. */
+/**
+ * Every bot folder on this computer. Orca leaves a removed bot's folder behind, so this is more than
+ * the bots it shows; the panel uses orca.mjs `shownBots` instead.
+ */
 export function listBots() {
   return folders(botsDir()).flatMap((folder) => {
     try {
-      const { name } = JSON.parse(readFileSync(join(botsDir(), folder, 'bot.json'), 'utf8'))
-      return [{ folder, name: String(name) }]
+      const { id, name } = JSON.parse(readFileSync(join(botsDir(), folder, 'bot.json'), 'utf8'))
+      return [{ id: String(id), folder, name: String(name) }]
     } catch {
       return []
     }
   })
+}
+
+/** `PR 審查(code review)` and `發版審查[realease]` are the roles before the bracket. */
+const roleName = (name) => name.split(/[([（［]/)[0].trim().toLowerCase()
+
+/** The bots that hold this role, by name. A name is how bots hand work to each other, so it decides. */
+export function botsForTemplate(template, bots) {
+  const names = [template.name, template.translations['zh-Hant'].name, ...(template.formerNames ?? [])].map(roleName)
+  return bots.filter((bot) => names.includes(roleName(bot.name)))
 }
 
 /** What an install would do, file by file. Throws before anything is written. */

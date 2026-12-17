@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-catalog.v2.schema.json",
+  "catalogVersion": 2,
+  "name": "ELF EXPRESS",
+  "owner": "elf-express",
+  "plugins": [
+    {
+      "id": "elf-express.elf-bot-templates",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/elf-express/elf-team-rules.git",
+        "ref": "main",
+        "path": "extras/orca-bots"
+      },
+      "description": "ELF EXPRESS team bot templates: browse the team roles by category and install one into a bot in Orca.",
+      "categories": [
+        "bots"
+      ],
+      "releases": [
+        {
+          "version": "1.0.3",
+          "commit": "ed5ab911ffa93af1cdc52e9154f4f008da17d1c5",
+          "contentHash": "f650f25a3fcb6de4a642c8e0093fb13b44dc77e44abd8fdc26a19866d10f9006",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

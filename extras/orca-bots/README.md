@@ -2,29 +2,63 @@
 
 團隊角色的 Orca bot 範本，做成 Orca 側欄面板：有分區、搜尋與詳細說明，按「使用範本…」預覽後安裝。
 Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範本不會出現在 Orca 內建的 **Browse templates**，只在這個面板裡
-（提案中：`stablyai/orca` issue 54535，2026-12-16 查）。
+（提案中：`stablyai/orca` issue 54535；2026-12-18 查最新的插件格式仍沒有）。
 
 | 範本 | 角色 | 分區 | 以 Orca 哪個內建範本建立 |
 |---|---|---|---|
-| `auditor` | 審計員：審規格與計畫、核准開工，並在 Eddie 允許後發版。 | 規劃與文件 | 無 |
-| `bug-investigation` | 錯誤調查：重現回報的錯誤、找出根因，並開小修正單。 | 程式設計 | `bug-investigation` |
-| `pr-review` | PR 審查：審查草稿 PR，並逐條對照驗收條件。 | 程式設計 | `pr-review` |
-| `security-check` | 安全性檢查：需要時檢查變更或 repo 是否有外洩的機密與有風險的程式碼。 | 程式設計 | `security-check` |
-| `spec-drafting` | 規格草擬：把 Eddie 的需求寫成 Linear 上的 Spec 與 Plan。 | 規劃與文件 | `spec-drafts` |
-| `workspace-cleanup` | 工作區清理：列出可清理的工作區；Eddie 要它清時，清理已發版的單。 | 維運 | `workspace-cleanup` |
+| `spec-drafting` | 規格草擬：把 Eddie 的需求寫成 Spec 與 Plan。 | 規劃與文件 | `spec-drafts` |
+| `auditor` | 規格審計：審 Spec 與 Plan，核准開工。 | 規劃與文件 | 無 |
+| `uiux-designer` | UIUX 設計師：需要時畫流程圖或操作畫面。 | 規劃與文件 | 無 |
+| `dispatcher` | 統籌：收到核准的計畫，建好工作樹，依先後派工。 | 程式設計 | 無 |
+| `implementer` | 實作者：照核准的計畫寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
+| `pr-review` | PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | `pr-review` |
+| `release-review` | 發版審查：查出還沒發版的合併，Eddie 選了才發版。 | 發布與 CI | `release-notes` |
+| `workspace-cleanup` | 工作區清理：Eddie 叫它時，清掉已發版的工作樹與分支。 | 維運 | `workspace-cleanup` |
+| `test-driver` | 試車員：實際操作畫面錄影給 Eddie 看，要修就自己開單。 | 程式設計 | 無 |
+| `test-auditor` | 試車審計員：審試車組的小修正單，通過才開工。 | 規劃與文件 | 無 |
+| `test-implementer` | 試車實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
+| `test-pr-review` | 試車 PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | 無 |
+| `security-check` | 安全性檢查：查已上線的程式，只回報 Eddie。 | 程式設計 | `security-check` |
+| `bug-investigation` | 錯誤調查：重現錯誤、找出根因，寫成小修正單。 | 程式設計 | `bug-investigation` |
+| `fix-auditor` | 修復審計員：審修復組的小修正單，通過才開工。 | 規劃與文件 | 無 |
+| `fix-implementer` | 修復實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
+| `fix-pr-review` | 修復 PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | 無 |
+
+上表依主線、試車組（`test-*`）、暗線修復組（安全性檢查、錯誤調查、`fix-*`）排列。內建範本寫「無」的，
+建立時不帶內建範本。機器人名稱不能重複，交棒是照名稱找人，面板也是照名稱對應角色：名稱後面可以加括號註解
+（`PR 審查(code review)`），範本的 `formerNames` 放改名前的名稱。資料夾叫什麼（`bot-4`）沒有關係。寫程式的和審 PR 的要用不同模型。
 
 角色的規則以 `workflow__elf-linear-superspec` 的 `references/orca-roles.md` 與 `workflow__elf-team-rule` 為準；範本與它們不同時，改範本。
 
 ## 使用
 
-**面板**：載入插件後開啟。它用自己的 Node 程式讀寫 `~/.orca/bots/`，權限等同你的帳號，所以 Orca 會先列出權限並要求核准。
+**面板**：載入插件後開啟。它用自己的 Node 程式讀寫 `~/.orca/bots/` 並執行 `orca` 指令，權限等同你的帳號，所以 Orca 會先列出權限並要求核准。
 
-```bash
-orca plugin dev load extras/orca-bots
-```
+用連結安裝（Orca 官方的插件散布方式，repo 根目錄的 `orca-catalog.json` 就是團隊的插件目錄）：
 
-1. 還沒有 bot：面板有一行 `orca bot create --offer …`，請任一個 bot 執行，再按它顯示的卡片建立。也可以在 Orca 用上表的內建範本建立。
-2. 選範本 → 選 bot → **使用範本…** → 看會變更的檔案 → **安裝**。
+1. 開啟這個連結。瀏覽器或聊天軟體不讓你點時，在終端機執行 `open "<連結>"`（macOS）：
+
+   ```text
+   orca://plugins/elf-express.elf-bot-templates?catalog=https%3A%2F%2Fgithub.com%2Felf-express%2Felf-team-rules.git
+   ```
+
+2. Orca 問要不要加入這個目錄，確認後檢視權限，按安裝。
+3. 以前從資料夾裝過的（`local.elf-bot-templates`）要先移除，否則會有兩個面板：`orca plugin uninstall local.elf-bot-templates`。機器人不受影響。
+
+不用連結時，在 **Settings → Plugins → ⋯ → Catalog sources…** 加 `https://github.com/elf-express/elf-team-rules.git`，效果相同。
+連結固定讀 `main` 分支，所以合併到 `dev` 的新版要等發版快轉到 `main` 才裝得到。之後由目錄更新，不用重新安裝。
+
+改插件的人用 `orca plugin dev load extras/orca-bots`：它直接讀工作目錄，切到沒有插件的分支，面板就會消失。
+不要在安裝好的插件資料夾裡放或改任何檔案（Finder 開過產生的 `.DS_Store` 也算）：Orca 載入時核對內容，不符就顯示「載入失敗」。
+
+每個角色會顯示「尚未建立」「可更新」或「已建立」：
+
+1. **尚未建立**：選一個機器人出卡 → **建立機器人** → 到它最新的對話，在 Orca 的卡片上按建立 → 回面板按 **重新整理**。
+   Orca 只讓主人從自己的視窗或這張卡建立機器人，插件不能代勞。
+2. **可更新**：**套用範本…** → 看會變更的檔案 → **安裝**。面板只會裝進同角色的機器人，不會裝到別的角色上。
+3. 頭像：插件不能設定機器人的頭像。按 **顯示頭像檔案**，圖會複製到 `~/.orca/elf-bot-pictures/`，把它拖到機器人設定的頭像上（macOS 會在 Finder 顯示；其他系統只顯示路徑）。
+
+只認 Orca 側欄看得到的機器人；移除機器人後留在 `~/.orca/bots/` 的資料夾不算。
 
 **命令列**（內容與面板相同，不用載入插件）：
 
@@ -33,7 +67,7 @@ node extras/orca-bots/cli.mjs
 node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-run
 ```
 
-第一行列出範本與這台的 bot 資料夾；第二行最後一個名稱是 bot 資料夾，拿掉 `--dry-run` 才會寫入。
+第一行列出範本與這台的 bot 資料夾（含已移除的機器人留下的）；第二行最後一個名稱是 bot 資料夾，拿掉 `--dry-run` 才會寫入。角色與機器人名稱不符時會拒絕，確定要裝才加 `--force`。
 
 只寫 `SOUL.md` 與範本的 `skills/<名稱>/SKILL.md`；`bot.json`、`AGENTS.md`、`CLAUDE.md`（Orca 管理）、`MEMORY.md`、`memory/` 與 bot 的其他能力不動。
 被取代的檔案先備份到 `~/.orca/elf-bot-backups/<bot>/`。bot 自己改過的 `SOUL.md` 會被蓋掉，安裝前先看預覽。
@@ -46,6 +80,7 @@ templates/<範本>/
 ├── template.json            面板顯示的內容：英文原文 + translations.zh-Hant
 ├── SOUL.md                  bot 讀的內容（英文）
 └── skills/<名稱>/SKILL.md   選用：bot 的能力（英文）
+assets/bots/<範本>.jpg       角色圖，512×512（面板與機器人頭像用同一張）
 ```
 
 - 英文是原文，`zh-Hant` 只影響面板顯示；Orca 介面是中文時顯示繁中，其他語言顯示英文。`SOUL.md` 有寫明用繁中回答。
@@ -55,7 +90,7 @@ templates/<範本>/
 - 不用 skillshare extras 同步到 `~/.orca/bots`（2026-12-16 以 0.38.6 實測）：`merge` 建的是 symlink，Orca 不載入本身是 symlink 的 `SKILL.md`（依原始碼）；`copy` 遇到內容不同的既有檔會略過，`--force` 會覆寫但不備份。
 - `.skillignore` 的 `/extras` 讓這裡的 `SKILL.md` 不會變成團隊 skill，MUST NOT 移除。
 
-改完執行：
+改完把 `orca-plugin.json` 的 `version` 加一號（面板右上角會顯示），再執行：
 
 ```bash
 orca plugin test extras/orca-bots
@@ -64,3 +99,18 @@ orca plugin test extras/orca-bots
 ```bash
 orca plugin check extras/orca-bots
 ```
+
+Orca 1.4.311 的這兩個指令找不到自己的測試檔（路徑寫死成打包機的位置），macOS 先用這行代替 `orca plugin test`（Windows、Linux 的安裝路徑待確認），在 `extras/orca-bots` 執行：
+
+```bash
+node --import file:///Applications/Orca.app/Contents/Resources/app.asar.unpacked/resources/plugins/declarative/orca-test-register.mjs --test src/panel.test.tsx
+```
+
+### 發布新版
+
+目錄裡的每一版都釘住一個提交，所以要分兩個提交：
+
+1. 提交插件的修改（含 `version` 加一號）。
+2. 執行 `orca plugin release-entry extras/orca-bots`，把印出的內容放到 `orca-catalog.json` 的 `releases` 最前面，舊版保留；再執行 `orca plugin validate orca-catalog.json`，然後提交。
+
+PR 要用 merge commit 合併：squash 或 rebase 會換掉提交，目錄釘住的那一個就抓不到。
