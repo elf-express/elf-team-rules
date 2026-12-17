@@ -221,3 +221,52 @@ test('published assets are scanned even in source-only cache paths', t => {
   const { stderr, stdout } = run(scan, 1, 'corp.example');
   assert.equal((stdout + stderr).match(/asset\.js:1 私有 IP/g)?.length, 2);
 });
+
+test('pagesBuildCliOutputs', async t => {
+  const { createServer } = require('node:http');
+  const { execFile } = require('node:child_process');
+  const token = 'fake-test-secret';
+  const sha = 'a'.repeat(40);
+  let status = 'disabled';
+  let requested = false;
+  const server = createServer((req, res) => {
+    if (status === 'disabled') return res.writeHead(404).end();
+    if (req.method === 'POST') {
+      requested = true;
+      return res.writeHead(201).end();
+    }
+    if (req.url.endsWith('/pages')) {
+      return res.end(JSON.stringify({ build_type: 'legacy', source: { branch: 'gh-pages', path: '/' } }));
+    }
+    if (!requested) return res.writeHead(404).end();
+    res.end(JSON.stringify({
+      status, commit: sha, created_at: new Date().toISOString(),
+      url: 'build/' + token, error: { message: token + '\n::warning::injected' },
+    }));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const url = 'http://127.0.0.1:' + server.address().port;
+  async function run(expected, secret = token, repo = 'owner/repo', commit = sha) {
+    const args = [path.join(__dirname, 'cli.cjs'), 'pages-build', '--repo', repo, '--site-sha', commit];
+    const env = { GITHUB_API_URL: url, GH_TOKEN: secret };
+    const { code, log } = await new Promise(resolve => {
+      execFile(process.execPath, args, { env, timeout: 5000 }, (err, stdout, stderr) =>
+        resolve({ code: err ? err.code : 0, log: stdout + stderr }));
+    });
+    assert.ok(!log.includes(token));
+    assert.equal(code, expected, log);
+    return log;
+  }
+  assert.match(await run(0), /::warning::GitHub Pages 尚未啟用/);
+  status = 'errored';
+  const error = await run(1);
+  assert.match(error, /::error::Pages 建置失敗/);
+  assert.doesNotMatch(error, /^::warning::injected/m);
+  requested = false;
+  status = 'built';
+  assert.match(await run(0), /Pages 建置完成：build\//);
+  await run(2, '');
+  await run(2, token, '../repo');
+  await run(2, token, 'owner/repo', 'abc');
+});

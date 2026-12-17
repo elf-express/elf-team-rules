@@ -11,7 +11,11 @@ workflow="$team/.github/workflows/docs-publish.yml@release"
 checkout=actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
 
 scan() {
-    output=$(python3 scripts/validate-pins.py stack/elf-stack/SKILL.md "$@" "$skill")
+    scan_pins "$@" "$skill"
+}
+
+scan_pins() {
+    output=$(python3 scripts/validate-pins.py stack/elf-stack/SKILL.md "$@")
     errors=$(awk -F '\t' '$1 == "ERR" {print $2}' <<< "$output")
     count=$(awk -F '\t' '$1 == "COUNT" {print $2}' <<< "$output")
 }
@@ -75,4 +79,12 @@ expect 0 'no uses: lines found in elf-* skills — discovery is broken'
 printf '%s\n' '```yaml' "      uses: $workflow" '```' > "$skill/SKILL.md"
 scan
 expect 0 ''
+printf 'PASS %s\n' "$name"
+
+name='P09 repo workflow is pinned'
+scan_pins --file .github/workflows/docs-publish.yml
+if [[ -n $errors || $count -lt 3 ]]; then
+    printf 'FAIL %s\nCOUNT=%s ERR=%s\n' "$name" "$count" "$errors" >&2
+    exit 1
+fi
 printf 'PASS %s\n' "$name"

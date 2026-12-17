@@ -10,7 +10,10 @@ const {
 const { parseDomainList, parseAllowlist, scanTree, formatFindings } = require('./leak-scan.cjs');
 const { replaceVersionDir, removeProject } = require('./fsops.cjs');
 
+const { PagesError, requestPagesBuild } = require('./pages.cjs');
+
 const commands = {
+  'pages-build': ['repo', 'site-sha'],
   check: ['tag', 'project', 'docs-dir', 'name'],
   'leak-scan': ['src', 'dist', 'allowlist'],
   'publish-pages': ['site', 'dist', 'tag'],
@@ -136,12 +139,29 @@ function publish(opts, internal) {
   if (!internal) fs.rmSync(trash, { recursive: true, force: true });
 }
 
-function main([command, ...args]) {
+async function pagesBuild({ repo, 'site-sha': siteSha }) {
+  const { GH_TOKEN: token, GITHUB_API_URL: apiUrl } = process.env;
+  if (!token?.trim() || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)
+    || repo.split('/').some(part => part === '.' || part === '..') || !/^[a-f0-9]{40}$/i.test(siteSha)) {
+    console.error('pages-build 需要有效的 --repo、--site-sha 和 GH_TOKEN');
+    return 2;
+  }
+  const build = await requestPagesBuild({ repo, token, siteSha: siteSha.toLowerCase(), apiUrl });
+  if (build.result === 'pages-disabled') {
+    console.log('::warning::GitHub Pages 尚未啟用：請依 elf-cicd-docs 啟用（Deploy from a branch、gh-pages、/），再以 workflow_dispatch 重跑這個 tag');
+  } else {
+    console.log('Pages 建置完成：' + build.buildUrl);
+  }
+  return 0;
+}
+
+async function main([command, ...args]) {
   const opts = optionsFor(command, args);
   if (!opts) {
     console.error('子命令或參數錯誤');
     return 2;
   }
+  if (command === 'pages-build') return pagesBuild(opts);
   if (command === 'leak-scan') return scan(opts);
   if (command === 'remove-project') {
     const root = checkedPath(opts.root);
@@ -169,10 +189,11 @@ function main([command, ...args]) {
   return 0;
 }
 
-try {
-  process.exitCode = main(process.argv.slice(2));
-} catch {
+main(process.argv.slice(2)).then(code => {
+  process.exitCode = code;
+}).catch(error => {
   // Node errors may include a secret-bearing filename or a fragment of malformed JSON.
-  console.error('文件處理失敗，請檢查版號、路徑與索引檔');
+  if (error instanceof PagesError) console.error('::error::' + error.message.replaceAll('%', '%25'));
+  else console.error('文件處理失敗，請檢查版號、路徑與索引檔');
   process.exitCode = 1;
-}
+});
