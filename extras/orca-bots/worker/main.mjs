@@ -1,6 +1,6 @@
 // The plugin's worker: the panel cannot read or write files or run commands, so it asks here.
 import { askForCard, revealPicture, shownBots } from './orca.mjs'
-import { botsForTemplate, install, loadTemplates, picturePath, planInstall, pluginVersion } from './templates.mjs'
+import { botsForTemplate, copyPicture, install, loadTemplates, planInstall, pluginVersion } from './templates.mjs'
 
 const templateOf = (id) => {
   const template = loadTemplates().find((entry) => entry.id === id)
@@ -19,8 +19,8 @@ const upToDate = (template, folder) => {
   }
 }
 
-/** `call` runs an `orca` command; tests pass their own. */
-export function handlers(call) {
+/** `call` runs an `orca` command and `reveal` opens the file manager; tests pass their own. */
+export function handlers(call, reveal = revealPicture) {
   /** Only a bot of the same role: one role's template in another's bot breaks both. */
   const checked = async (template, folder) => {
     if (!botsForTemplate(templateOf(template), await shownBots(call)).some((bot) => bot.folder === folder)) {
@@ -64,8 +64,8 @@ export function handlers(call) {
       return { asked: asked.name }
     },
     'templates.picture': async ({ template }) => {
-      const path = picturePath(templateOf(template).id)
-      await revealPicture(path)
+      const path = copyPicture(templateOf(template).id)
+      await reveal(path)
       return { path }
     }
   }

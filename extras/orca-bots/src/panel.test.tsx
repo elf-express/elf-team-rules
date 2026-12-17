@@ -36,6 +36,7 @@ beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'elf-bots-'))
   process.env.ORCA_BOTS_DIR = join(root, 'bots')
   process.env.ORCA_BOT_BACKUP_DIR = join(root, 'backups')
+  process.env.ORCA_BOT_PICTURE_DIR = join(root, 'pictures')
   home = join(root, 'bots', 'workspace-cleanup')
   mkdirSync(join(home, 'memory'), { recursive: true })
   mkdirSync(join(home, 'skills', 'own'), { recursive: true })
@@ -205,6 +206,16 @@ test('the worker answers every request the panel makes', async () => {
       return true
     })
   }
+})
+
+test('the picture is shown from a copy outside the plugin', async () => {
+  const revealed: string[] = []
+  const { path } = await worker.handlers(orca as never, async (file: string) => void revealed.push(file))['templates.picture']({
+    template: 'auditor'
+  })
+  assert.equal(path, join(root, 'pictures', 'auditor.jpg'))
+  assert.deepEqual(revealed, [path])
+  assert.deepEqual(readFileSync(path), readFileSync(fileURLToPath(new URL('../assets/bots/auditor.jpg', import.meta.url))))
 })
 
 test('one bot that cannot be checked does not hide the others', async () => {

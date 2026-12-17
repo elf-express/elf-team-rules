@@ -34,21 +34,29 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 
 **面板**：載入插件後開啟。它用自己的 Node 程式讀寫 `~/.orca/bots/` 並執行 `orca` 指令，權限等同你的帳號，所以 Orca 會先列出權限並要求核准。
 
-正式安裝（在 repo 根目錄執行；會先列出權限並印出含 `--approve` 的指令）：
+用連結安裝（Orca 官方的插件散布方式，repo 根目錄的 `orca-catalog.json` 就是團隊的插件目錄）：
 
-```bash
-orca plugin install extras/orca-bots
-```
+1. 開啟這個連結。瀏覽器或聊天軟體不讓你點時，在終端機執行 `open "<連結>"`（macOS）：
 
-這種裝法是複製一份，之後切換分支不影響它；範本更新後要重新安裝。`orca plugin dev load extras/orca-bots` 只給改插件的人用：
-它直接讀工作目錄，切到沒有插件的分支，面板就會消失，而且會蓋過已安裝的同名插件。
+   ```text
+   orca://plugins/elf-express.elf-bot-templates?catalog=https%3A%2F%2Fgithub.com%2Felf-express%2Felf-team-rules.git
+   ```
+
+2. Orca 問要不要加入這個目錄，確認後檢視權限，按安裝。
+3. 以前從資料夾裝過的（`local.elf-bot-templates`）要先移除，否則會有兩個面板：`orca plugin uninstall local.elf-bot-templates`。機器人不受影響。
+
+不用連結時，在 **Settings → Plugins → ⋯ → Catalog sources…** 加 `https://github.com/elf-express/elf-team-rules.git`，效果相同。
+連結固定讀 `main` 分支，所以合併到 `dev` 的新版要等發版快轉到 `main` 才裝得到。之後由目錄更新，不用重新安裝。
+
+改插件的人用 `orca plugin dev load extras/orca-bots`：它直接讀工作目錄，切到沒有插件的分支，面板就會消失。
+不要在安裝好的插件資料夾裡放或改任何檔案（Finder 開過產生的 `.DS_Store` 也算）：Orca 載入時核對內容，不符就顯示「載入失敗」。
 
 每個角色會顯示「尚未建立」「可更新」或「已建立」：
 
 1. **尚未建立**：選一個機器人出卡 → **建立機器人** → 到它最新的對話，在 Orca 的卡片上按建立 → 回面板按 **重新整理**。
    Orca 只讓主人從自己的視窗或這張卡建立機器人，插件不能代勞。
 2. **可更新**：**套用範本…** → 看會變更的檔案 → **安裝**。面板只會裝進同角色的機器人，不會裝到別的角色上。
-3. 頭像：插件不能設定機器人的頭像。按 **顯示頭像檔案**，把它拖到機器人設定的頭像上（macOS 會在 Finder 顯示；其他系統只顯示路徑）。
+3. 頭像：插件不能設定機器人的頭像。按 **顯示頭像檔案**，圖會複製到 `~/.orca/elf-bot-pictures/`，把它拖到機器人設定的頭像上（macOS 會在 Finder 顯示；其他系統只顯示路徑）。
 
 只認 Orca 側欄看得到的機器人；移除機器人後留在 `~/.orca/bots/` 的資料夾不算。
 
@@ -97,3 +105,12 @@ Orca 1.4.311 的這兩個指令找不到自己的測試檔（路徑寫死成打�
 ```bash
 node --import file:///Applications/Orca.app/Contents/Resources/app.asar.unpacked/resources/plugins/declarative/orca-test-register.mjs --test src/panel.test.tsx
 ```
+
+### 發布新版
+
+目錄裡的每一版都釘住一個提交，所以要分兩個提交：
+
+1. 提交插件的修改（含 `version` 加一號）。
+2. 執行 `orca plugin release-entry extras/orca-bots`，把印出的內容放到 `orca-catalog.json` 的 `releases` 最前面，舊版保留；再執行 `orca plugin validate orca-catalog.json`，然後提交。
+
+PR 要用 merge commit 合併：squash 或 rebase 會換掉提交，目錄釘住的那一個就抓不到。

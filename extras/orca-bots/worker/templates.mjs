@@ -11,6 +11,17 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const TEMPLATES_DIR = join(ROOT, 'templates')
 /** The role's picture, 512 px square: the size Orca crops a bot's picture to. */
 export const picturePath = (id) => join(ROOT, 'assets', 'bots', `${id}.jpg`)
+/**
+ * A copy of the role's picture outside the plugin. Finder leaves a .DS_Store in a folder it shows, and Orca
+ * refuses to load an installed plugin once anything in its folder has changed.
+ */
+export function copyPicture(id) {
+  const dir = process.env.ORCA_BOT_PICTURE_DIR || join(homedir(), '.orca', 'elf-bot-pictures')
+  mkdirSync(dir, { recursive: true })
+  const path = join(dir, `${id}.jpg`)
+  cpSync(picturePath(id), path)
+  return path
+}
 export const pluginVersion = () => JSON.parse(readFileSync(join(ROOT, 'orca-plugin.json'), 'utf8')).version
 export const botsDir = () => process.env.ORCA_BOTS_DIR || join(homedir(), '.orca', 'bots')
 // Outside the bots folder, so Orca never takes a backup for a bot.
