@@ -489,16 +489,11 @@ A clone made before the rename still has a local `master`: `git branch -m master
   (tested 2026-11-07, E-99). Prefix the install with
   `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false`. Use the same prefix for
   `skillshare update` on a committed entry (it clones the same way; not tested).
-- CodeQL runs here as code scanning default setup, with no workflow file. A template file that keeps a
+- CodeQL runs here as code scanning default setup, with no workflow or config file. A template file that keeps a
   `<PLACEHOLDER>` in code position is not valid code, so CodeQL reports a parse error for it on the tool
-  status page (seen 2026-12-16 on two `mcp/elf-mcp-*` templates). Fix it in the template first: put the
-  placeholder inside a string, e.g. `process.env["<ENV_DATA_DIR>"]`, which parses and keeps the file
-  scanned. Only when that is not possible (a bare value such as `.toBe(<DOC_COUNT>)` in a test template),
-  add the file to `paths-ignore` in `.github/codeql/codeql-config.yml`; an excluded file is not scanned at all.
-  That config file is meant to reach default setup through the repository property
-  `github-codeql-config-file` (value `./.github/codeql/codeql-config.yml`). Not yet verified: a repo admin
-  has to set the property, and nobody has confirmed that the parse error for the excluded file is gone
-  after the next scan. Confirm it, then replace this sentence with the test date.
+  status page (seen 2026-12-16 on two `mcp/elf-mcp-*` templates). Put the placeholder inside a string so the file
+  parses and stays scanned: `process.env["<ENV_DATA_DIR>"]`, or `Number("<DOC_COUNT>")` for a number (left
+  unreplaced it is `NaN`, so the test fails instead of passing by accident).
 - VS Code's C# Dev Kit would otherwise build a solution from `cicd/elf-cicd-backend/templates/*.csproj`
   and restore it: the restore fails (the template has no `TargetFramework` on purpose) and leaves an
   `obj/` that fails `validate.sh`. `.vscode/settings.json` turns that off; keep it.
