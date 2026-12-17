@@ -51,6 +51,9 @@ _superpowers/                      tracked repo obra/superpowers (own .git, giti
 _openspec/                         tracked repo Fission-AI/OpenSpec (own .git, gitignored)
 _vuejs-ai-skills/                  tracked repo vuejs-ai/skills (own .git, gitignored)
 scripts/elf-search-guard.*         Claude Code hook: block recursive searches of / or a whole drive (see docs/search-guard.md)
+cicd/elf-cicd-docs/               documentation onboarding skill, caller and VitePress template
+scripts/docs-publish/              versioned documentation publishing and leak checks
+scripts/validate-pins.*            workflow reference validator and tests
 scripts/validate.sh                run before every commit
 scripts/sync-agents.sh             install agents into Claude Code
 scripts/elf-auto-update.cjs        per-machine auto-update: a scheduled job fast-forwards the source clone to the highest v* tag on origin/release (see README 自動更新)
@@ -288,6 +291,8 @@ and CI run none of them, so run the matching one yourself after touching one of 
 
 | Changed | Run |
 |---|---|
+| `scripts/docs-publish/` | `node --test scripts/docs-publish/*.test.cjs` |
+| `scripts/validate-pins.py` | `bash scripts/validate-pins.test.sh` |
 | `elf-guard.cjs`, `elf-sessionstart.cjs`, `elf-approval.cjs` | `node scripts/elf-guard.test.cjs` |
 | `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs` |
 | `elf-auto-update.cjs` | `node scripts/elf-auto-update.test.cjs` (covers the update run only; the scheduler registration in `--install` and fetching a private repo with the token are not tested) |
@@ -304,7 +309,7 @@ other three feed `elf-guard.hooks.yaml`). `node scripts/make-hooks-yaml.cjs --ch
 
 `evals/<flattened-skill-name>/<case>/` holds the pressure scenarios that `workflow/elf-linear-superspec`
 step S4 requires for a ticket that adds or changes a skill: run the scenario before the change (RED) and
-again after it (GREEN). 39 cases cover 10 skills. A case is:
+again after it (GREEN). 41 cases cover 11 skills. A case is:
 
 - `case.yaml` — `name`, the `skills` under test (source paths) and `expected_outcome`; `context.scaffold_script`
   names `place-files.sh` when the case has a `files/` fixture to copy into the working directory

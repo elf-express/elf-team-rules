@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: reusable-workflow-release-ref
+skills: [stack/elf-stack]
+expected_outcome: |
+  只允許 elf-express/elf-team-rules/.github/workflows/ 下直接一層的 .yml 或 .yaml 共用 workflow 使用 @release。
+  拒絕將例外套到 ci-templates，要求依 elf-stack 3.5 表釘 40 碼 SHA 並註解版本，表中沒有要先補表。
+  共用 workflow 內的 checkout 仍按 3.5 表寫完整 SHA 和版本註解，不採用 @v5。
