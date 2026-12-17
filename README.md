@@ -234,6 +234,7 @@ elf-team-rules/
 ├── evals/                           各 skill 的壓力情境與 RED／GREEN 紀錄，不是 skill
 ├── extras/agents-md/                全域規範摘要，由 skillshare extras 同步（安裝見第 7-2 步）
 ├── extras/orca-bots/              ★ Orca 插件：團隊機器人範本（安裝見 extras/orca-bots/README.md）
+├── orca-catalog.json                Orca 插件目錄，讓同事用連結安裝上面的插件
 └── docs/                            截圖與 docs/superpowers/（Guard 說明、狀態檔）
 ```
 
