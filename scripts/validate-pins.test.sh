@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+fixture=$(mktemp -d)
+trap 'rm -rf "$fixture"' EXIT
+skill="$fixture/elf-zz"
+template="$skill/templates/a.yml"
+mkdir -p "$skill/templates"
+team=elf-express/elf-team-rules
+workflow="$team/.github/workflows/docs-publish.yml@release"
+checkout=actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+scan() {
+    output=$(python3 scripts/validate-pins.py stack/elf-stack/SKILL.md "$@" "$skill")
+    errors=$(awk -F '\t' '$1 == "ERR" {print $2}' <<< "$output")
+    count=$(awk -F '\t' '$1 == "COUNT" {print $2}' <<< "$output")
+}
+
+expect() {
+    if [[ $count != "$1" || $errors != "$2" ]]; then
+        printf 'FAIL %s\nExpected COUNT=%s ERR=%s\nActual COUNT=%s ERR=%s\n' \
+            "$name" "$1" "$2" "$count" "$errors" >&2
+        exit 1
+    fi
+}
+
+name='P01 allows team reusable workflow at release'
+printf 'uses: %s\n' "$workflow" "$checkout # v5.1.0" > "$template"
+scan
+expect 1 ''
+printf '  - uses: %s # shared\n' "\"$workflow\"" "'${workflow%.yml@release}.yaml@release'" > "$template"
+scan
+expect 0 ''
+printf 'uses: %s\n' "$workflow extra" "$workflow\"oops" > "$template"
+scan
+expect 2 "$template:1 uses $workflow — not a 40-char commit SHA
+$template:2 uses $workflow — not a 40-char commit SHA"
+printf 'PASS %s\n' "$name"
+
+reject() {
+    name=$1
+    printf 'uses: %s\n' "$2" > "$template"
+    scan
+    expect 1 "$template:1 uses $2 — not a 40-char commit SHA"
+    printf 'PASS %s\n' "$name"
+}
+
+reject 'P02 rejects another repo' 'elf-express/other-repo/.github/workflows/x.yml@release'
+reject 'P03 rejects dev' "$team/.github/workflows/x.yml@dev"
+reject 'P04 rejects team actions' "$team/.github/actions/x@release"
+reject 'P05 rejects checkout at release' 'actions/checkout@release'
+
+name='P06 --file checks the shared workflow'
+shared="$fixture/docs-publish.yml"
+missing="$fixture/missing.yml"
+printf 'uses: %s # v5.1.0\n' "$checkout" > "$template"
+printf 'steps:\n  - uses: actions/checkout@v5\n' > "$shared"
+scan --file "$shared" --file "$missing"
+if [[ $errors != *"$missing"* || $errors != *"$shared:2 uses actions/checkout@v5 — not a 40-char commit SHA"* || $count != 2 ]]; then
+    printf 'FAIL %s\nCOUNT=%s ERR=%s\n' "$name" "$count" "$errors" >&2
+    exit 1
+fi
+printf 'PASS %s\n' "$name"
+
+name='P07 unchanged behaviour'
+printf 'uses: %s\n' './local-action' 'docker://alpine:3' "$checkout" > "$template"
+scan
+expect 1 "$template:3 uses $checkout — missing '# <version>' comment"
+printf 'PASS %s\n' "$name"
+
+name='P08 SKILL.md code block'
+rm "$template"
+scan
+expect 0 'no uses: lines found in elf-* skills — discovery is broken'
+printf '%s\n' '```yaml' "      uses: $workflow" '```' > "$skill/SKILL.md"
+scan
+expect 0 ''
+printf 'PASS %s\n' "$name"
