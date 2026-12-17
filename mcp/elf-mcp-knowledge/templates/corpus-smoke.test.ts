@@ -29,7 +29,7 @@ describe(`corpus ${ID} — discovery`, () => {
   });
 
   it("has the expected number of markdown documents", () => {
-    expect(listMarkdownFiles(getCorpus(ID)!).length).toBe(<DOC_COUNT>);
+    expect(listMarkdownFiles(getCorpus(ID)!).length).toBe(Number("<DOC_COUNT>")); // quoted so the template parses; left unreplaced it is NaN and fails
   });
 
   it("docs_list_corpora scoped to this corpus lists only it", () => {
