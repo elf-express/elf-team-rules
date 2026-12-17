@@ -170,7 +170,7 @@ elf-team-rules/
 │   │   ├── frontend-design/         第三方
 │   │   └── web-design-guidelines/   第三方
 │   ├── vue/shadcn-vue/              第三方：shadcn-vue（追蹤內容，不要手動改）
-│   ├── vue/  react/  typescript-advanced-types/  i18n-localization/   第三方
+│   ├── vue/  react/（已停用，不同步）  typescript-advanced-types/  i18n-localization/   第三方
 ├── api/
 │   ├── elf-api-design/            ★ REST、狀態碼、ProblemDetails、分頁、/api/health
 │   └── elf-api-contract/          ★ 前後端契約：api-contract.md ↔ types.ts ↔ C# DTO
@@ -211,7 +211,7 @@ elf-team-rules/
 ├── tools/
 │   ├── elf-file-search/           ★ 找檔案：es、專案內 Glob／Grep／rg、禁止掃整顆磁碟
 │   ├── elf-codegraph/             ★ 讀程式碼：有索引先用 codegraph、改動前查影響範圍、worktree 建索引
-│   └── agent-browser/  find-skills/  project-planner/  audit-website/   第三方工具；code-review-skill/ 是追蹤內容，不要手動改
+│   └── agent-browser/  find-skills/  project-planner/  audit-website/   第三方工具（find-skills、project-planner 已停用，不同步）；code-review-skill/ 是追蹤內容，不要手動改
 ├── agents/                        ★ 團隊 AI 助手（見下方與 agents/README.md）
 ├── skillshare/                      skillshare 內建 skill（由 `skillshare update skillshare` 更新）
 ├── _superpowers/                    追蹤 repo：obra/superpowers（開發流程 skill）

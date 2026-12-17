@@ -73,6 +73,10 @@ A folder is a skill only if it contains `SKILL.md`; that is why `docs/`, `script
 need no entry in `.skillignore`. The shared exclusions are `_openspec/test`, which contains upstream OpenSpec test fixtures, `/extras`, because an Orca
 bot template holds the bot's own `SKILL.md` files, which must not sync as team skills, and `/_addyosmani-agent-skills`,
 which was removed but is still on disk on some machines.
+Four third-party skills are also excluded, by Eddie's decision on 2026-12-18, to shorten the skill list every conversation
+loads: `frontend/react/shadcn` and `frontend/react/vercel-composition-patterns` (React; the team uses Vue),
+`tools/find-skills` and `tools/project-planner` (planning goes through the team workflow). Their files stay in the repo;
+to bring one back, delete its line in `.skillignore` and sync. Do not do that without Eddie's decision.
 
 ### Nested paths auto-flatten on sync
 
