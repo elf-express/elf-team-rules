@@ -2,7 +2,7 @@
 name: elf-superspec
 description: 團隊開新需求、新功能，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。續做 Linear 工作單時，先用 elf-linear-superspec，若專案根目錄有 openspec/ 再載入本指引，單一開發工作單與 hotfix 也適用。
 metadata:
-  version: 1.2.3
+  version: 1.2.4
   owner: Elf Express
 ---
 
@@ -27,7 +27,7 @@ Spec／Plan 用兩段式判定要不要走規格層：
 4. **同一個 Spec 有多張 Plan：** 接續任何 Task 前 MUST 逐張讀同組 Plan 內文，核對差異 Task 和歸檔步驟；只看本張分工摘要或檔名不足以確認整組無缺漏。整組合計要有一個「寫規格差異」Task，歸檔在疊加順序最後一張；不負責寫差異的那幾張不算缺漏。
 5. **只適用 Spec／Plan：** 單一開發工作單、hotfix、維運單、發版、清理不做這個判定。
 
-已核准的 Plan 若須補差異 Task 或歸檔步驟，停下並在回覆中說清楚步驟 3 第 8 項的重審順序：「在 Plan 留『計畫已修改 vN（原因）』→ 撤銷舊憑證（`revoke`）→ 補計畫並重新送審 → 審計員重新核准並重建憑證（`create`）→ 實作者 `verify` 通過後才繼續。」
+已核准的 Plan 若須補差異 Task 或歸檔步驟，停下並在回覆中說清楚步驟 3 第 8 項的重審順序：「在 Plan 留『計畫已修改 vN（原因）』→ 撤銷舊憑證（`revoke`）→ 補計畫並重新送審 → 規格審計重新核准並重建憑證（`create`）→ 實作者 `verify` 通過後才繼續。」
 
 ### 續做回覆
 
@@ -48,7 +48,7 @@ Spec 未定案時，依根目錄有無 `openspec/` 說明是否走規格層。�
 3. **查閱 OpenSpec 規格 MUST 優先用 CLI；查下一個 Task MUST 讀 Linear Plan。** OpenSpec CLI 用來找 capability 並讀需求及情境。MUST NOT 用 apply 指令或 apply skill 的清單挑下一個 Task。WHY：規格有固定的 capability 路徑，執行順序由受核准憑證保護的 Linear Plan 決定。
 4. **MUST 依 Linear Plan 執行、勾選和記錄證據。** SuperSpec MUST NOT 產生 `tasks.md`。遇到既有 `tasks.md`，MUST NOT 照做、委派或勾選，按下方情境 2 處理。WHY：核准憑證對 Linear Plan 描述算雜湊，平行清單會讓實作偏離核准內容。
 5. **沒有 `openspec/` MUST 走原本的 Linear 流程。** 不使用 OpenSpec 規格層或上游 OpenSpec skills，MUST NOT 因對話要求而自行 `openspec init` 或建立等價的目錄與設定。MUST NOT 載入或讀取上游 OpenSpec skill 的內文（`SKILL.md` 與其 references），使用者點名某個 `openspec-*` skill 也一樣，直接依本規則走原流程。導入走獨立工作單及其核准。WHY：上游 skills 同步到各工具，是否已有維護中的現況規格要看 repo。WHY（不讀內文）：讀了上游內文就會照它的步驟提問或執行，與原 Linear 流程互相拉扯；要不要用它只看本規則，不需要先讀它。
-6. **Spec 與 Plan MUST 走 Linear，寫入規格差異 MUST 通過核准關卡。** Spec 用 brainstorming 談到「規格已定案」，Plan 用 writing-plans 寫到「計畫已核准」，由審計員建立憑證、實作者 `verify` 通過。這三個條件成立後，只有新流程的固定「寫規格差異」Task 可將定案驗收條件轉錄到 `openspec/changes/`，受原 Guard 保護；只有歸檔時才將該差異併入 `openspec/specs/`。核准前 MUST NOT 寫入，核准後 MUST NOT 在 change 加新決定。WHY：Linear 留言是定案與核准的正本，憑證只保護 Linear Plan，OpenSpec 差異供驗收追溯和日後歸檔。
+6. **Spec 與 Plan MUST 走 Linear，寫入規格差異 MUST 通過核准關卡。** Spec 用 brainstorming 談到「規格已定案」，Plan 用 writing-plans 寫到「計畫已核准」，由規格審計建立憑證、實作者 `verify` 通過。這三個條件成立後，只有新流程的固定「寫規格差異」Task 可將定案驗收條件轉錄到 `openspec/changes/`，受原 Guard 保護；只有歸檔時才將該差異併入 `openspec/specs/`。核准前 MUST NOT 寫入，核准後 MUST NOT 在 change 加新決定。WHY：Linear 留言是定案與核准的正本，憑證只保護 Linear Plan，OpenSpec 差異供驗收追溯和日後歸檔。
 7. **團隊的 OpenSpec 請求 MUST 由 SuperSpec 依工作單分流。** 即使工具同時載入通用入口 `_openspec__skills__openspec`，有無 `openspec/` 都依本 skill 判斷下一步。團隊流程裡一律 MUST NOT 執行上游 13 份 OpenSpec skill 的工作流：`openspec`、`openspec-explore`、`openspec-propose`、`openspec-ff-change`、`openspec-new-change`、`openspec-continue-change`、`openspec-apply-change`、`openspec-onboard`、`openspec-archive-change`、`openspec-bulk-archive-change`、`openspec-sync-specs`、`openspec-verify-change`、`openspec-update-change`；使用者明指其中任何一份也一樣。MUST NOT 用上游 explore 主導需求；唯一保留的是規則 1 已允許的：有 `openspec/` 時用 `openspec-explore` 唯讀查現況規格與 change。歸檔只用 CLI `openspec archive <change> --yes`，MUST NOT 用 `openspec-archive-change`（含它的「Archive without syncing」選項）、`openspec-bulk-archive-change` 或 `openspec-sync-specs`。驗證只照團隊步驟 6，MUST NOT 用 `openspec-verify-change` 取代或補充。核准後要改需求照下方情境 1，MUST NOT 用 `openspec-update-change` 直接改 change。WHY：上游工作流產生自己的 proposal、design、tasks 或驅動實作，會繞過 Linear 的 Spec 定案、Plan 核准和 TDD 關卡；上游的歸檔與同步 skill 自己搬移、合併檔案，而且可以不同步就歸檔；上游的驗證與更新 skill 會產生另一套結論或直接改 change，繞過步驟 6 與重新核准。
 8. **MUST 依步驟 6 核對證據。** 有 `openspec/` 且採新流程時，另核對差異、現況規格和未受影響的行為。歸檔前先確認最後一張適用 Plan 的有效核准涵蓋歸檔。Plan 未列這一步就停下補計畫重審，不得先歸檔。核准涵蓋且步驟 6 通過後、步驟 5-1 開草稿 PR 之前，在同一分支歸檔。WHY：驗收覆蓋變更及其他既有行為，歸檔提交才能與引入行為的 PR 一起追溯。
 
@@ -82,7 +82,7 @@ OpenSpec 的設計寫法、差異格式與附加驗證規則，僅用於根目�
 
 ### 三種情境
 
-1. **Plan 核准後要求改需求。** 立刻停下，依既有步驟 4 的「需要改規格」請 Eddie 在父 Spec 決定。取得同意後修改 Linear Spec 的驗收條件，送審計員重審，由審計員留「規格已定案」重新定案；逐一查受影響的 delta 和 Plan 的 `Covers:`，修訂受影響的 Task（含固定差異 Task）。依步驟 3 在 Plan 留「計畫已修改 vN」，撤銷舊憑證（`revoke`），重新送審，審計員核准並重建憑證，實作者重新 `verify` 通過後才按最新 Spec 重寫差異。MUST NOT 先改差異或套用新行為再補工作單。
+1. **Plan 核准後要求改需求。** 立刻停下，依既有步驟 4 的「需要改規格」請 Eddie 在父 Spec 決定。取得同意後修改 Linear Spec 的驗收條件，送規格審計重審，由規格審計留「規格已定案」重新定案；逐一查受影響的 delta 和 Plan 的 `Covers:`，修訂受影響的 Task（含固定差異 Task）。依步驟 3 在 Plan 留「計畫已修改 vN」，撤銷舊憑證（`revoke`），重新送審，規格審計核准並重建憑證，實作者重新 `verify` 通過後才按最新 Spec 重寫差異。MUST NOT 先改差異或套用新行為再補工作單。
 2. **既有 `tasks.md` 與核准 Plan 衝突。** 以核准的 Linear Plan 為準。列出具體衝突，在該 Plan 留言並請 Eddie 決定保留或刪除 `tasks.md`；不依它實作、委派或勾選，也不自行刪除。原 Plan 的續做照既有核准檢查。
 3. **repo 尚未導入 OpenSpec。** 由 SuperSpec 指向既有 brainstorming 或工作單所在步驟，續用 Linear Spec／Plan 和原驗證流程。Spec「規格歸檔」照範本填。每道既有核准照走；導入另開單取得核准，現在不得 init。
 

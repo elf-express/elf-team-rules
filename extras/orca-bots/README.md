@@ -7,7 +7,7 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 | 範本 | 角色 | 分區 | 以 Orca 哪個內建範本建立 |
 |---|---|---|---|
 | `spec-drafting` | 規格草擬：把 Eddie 的需求寫成 Spec 與 Plan。 | 規劃與文件 | `spec-drafts` |
-| `auditor` | 審計員：審 Spec 與 Plan，核准開工。 | 規劃與文件 | 無 |
+| `auditor` | 規格審計：審 Spec 與 Plan，核准開工。 | 規劃與文件 | 無 |
 | `uiux-designer` | UIUX 設計師：需要時畫流程圖或操作畫面。 | 規劃與文件 | 無 |
 | `dispatcher` | 統籌：收到核准的計畫，建好工作樹，依先後派工。 | 程式設計 | 無 |
 | `implementer` | 實作者：照核准的計畫寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |

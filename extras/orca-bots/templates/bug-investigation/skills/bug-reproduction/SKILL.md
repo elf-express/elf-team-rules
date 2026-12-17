@@ -79,4 +79,4 @@ the auditor takes an identical subject for a repeat of a handover it already did
 
 When the auditor's handoff wakes you, answer first with `orca orchestration reply --id
 <message ID> --body "收到：<subject>"`, then read the ticket. The full rules are in
-`references/orca-roles.md` (「規格草擬與審計員的交接」) of `workflow__elf-linear-superspec`.
+`references/orca-roles.md` (「規格草擬與規格審計的交接」) of `workflow__elf-linear-superspec`.

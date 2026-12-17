@@ -23,7 +23,7 @@
   "shareUrl": null,
   "translations": {
     "zh-Hant": {
-      "name": "審計員",
+      "name": "規格審計",
       "line": "審 Spec 與 Plan，核准開工。",
       "firstChat": "給它 Spec 或 Plan 的單號。它對照 repo 與團隊規則核對，核准或附理由退回。",
       "watches": "規格草擬送審；統籌退回的計畫",
