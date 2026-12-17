@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming → using-git-worktrees → writing-plans → executing-plans / subagent-driven-development → requesting/receiving-code-review → verification-before-completion → finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.5.2
+  version: 3.6.0
   owner: Elf Express
 ---
 
@@ -24,7 +24,7 @@ metadata:
 > | 流程：維運單 | 不改 repo 的維運工作 |
 > | Linear 巡檢規則 | 可自動檢查的規則 R1–R14、W1–W7 |
 >
-> 版本：2026-10-20 核准稿（對齊 superpowers v7.0.0；Linear 正本於發版時依核准稿更新）；2026-12-16 同步 Orca 機器人分工（鐵則 9、週期停用、審計員、步驟 5–7、小修正單），細節見 `references/orca-roles.md`；同日定稿（E-593）：合併前不經過審計員、先貼證據再開草稿 PR、必經的機器人只有 PR 審查、PR 自動化新設定、模板引言改「給 Agent」；3.3.2 對照正本再校正：步驟 6 期間 Plan 維持進行中（開草稿 PR 時才自動變驗證中）、PR 自動化照 Linear 設定頁實際值、小修正單留言後才建 worktree、審查後殘留的 Critical 不進步驟 7、步驟 7 收尾流程拿掉合併前的「最終審計」（Eddie 2026-12-16 決定）；3.4.0（Eddie 2026-12-16 逐項決定）：PR 審查不可用時停下來告訴 Eddie、不派人代審（刪掉「最終審查」隊友），發版後由原實作者清理，「允許發版」只認 Eddie 的 Linear 留言；3.4.1：對齊 superpowers v7.1.0（分工表補小修改捷徑與 worktree 清理兩處、brainstorming 與匯出「完成檢查」的說明照新版改寫、延後項目進 PR 描述列待確認）；3.5.0（Eddie 2026-12-16 再決定三項）：每個 hotfix 都對 `release` 開草稿 PR 給 PR 審查用、Plan 群組由最後一張的實作者清整組、跨機器時審計員在實作者的執行環境建憑證；3.5.1（Eddie 2026-12-16）：沒有 `release` 的 repo 暫不清理、等發版後才清，清理統一由 Orca「工作區清理」機器人擔任清理實作者（取代 3.5.0 的「Plan 群組由最後一張的實作者清整組」）
+> 版本：2026-10-20 核准稿（對齊 superpowers v7.0.0；Linear 正本於發版時依核准稿更新）；2026-12-16 同步 Orca 機器人分工（鐵則 9、週期停用、審計員、步驟 5–7、小修正單），細節見 `references/orca-roles.md`；同日定稿（E-593）：合併前不經過審計員、先貼證據再開草稿 PR、必經的機器人只有 PR 審查、PR 自動化新設定、模板引言改「給 Agent」；3.3.2 對照正本再校正：步驟 6 期間 Plan 維持進行中（開草稿 PR 時才自動變驗證中）、PR 自動化照 Linear 設定頁實際值、小修正單留言後才建 worktree、審查後殘留的 Critical 不進步驟 7、步驟 7 收尾流程拿掉合併前的「最終審計」（Eddie 2026-12-16 決定）；3.4.0（Eddie 2026-12-16 逐項決定）：PR 審查不可用時停下來告訴 Eddie、不派人代審（刪掉「最終審查」隊友），發版後由原實作者清理，「允許發版」只認 Eddie 的 Linear 留言；3.4.1：對齊 superpowers v7.1.0（分工表補小修改捷徑與 worktree 清理兩處、brainstorming 與匯出「完成檢查」的說明照新版改寫、延後項目進 PR 描述列待確認）；3.5.0（Eddie 2026-12-16 再決定三項）：每個 hotfix 都對 `release` 開草稿 PR 給 PR 審查用、Plan 群組由最後一張的實作者清整組、跨機器時審計員在實作者的執行環境建憑證；3.5.1（Eddie 2026-12-16）：沒有 `release` 的 repo 暫不清理、等發版後才清，清理統一由 Orca「工作區清理」機器人擔任清理實作者（取代 3.5.0 的「Plan 群組由最後一張的實作者清整組」）；3.5.2：工作區清理機器人的 `workspace-hygiene` skill 收進 `extras/orca-bots/` 插件；3.6.0（Eddie 2026-12-17）：規格草擬與審計員的每次換手用 `orca orchestration send --type handoff` 在 5 分鐘內完成，一個 Spec 做到「可以開工」才結束，同一張單最多退回 2 次
 
 Linear 是規格與計畫的唯一來源（single source of truth）。superpowers 各 skill 照常執行，但**產出寫進 Linear issue，不寫 `docs/superpowers/specs/`、`docs/superpowers/plans/` 檔案**（除非使用者明確要求另存）。superpowers 允許使用者偏好覆蓋這兩個預設位置。
 
@@ -71,7 +71,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 同一件事兩者都有時拆兩張：先開維運單把事情做掉，工具化另開 Spec／Plan。
 
-單一開發工作單用的上游 skill：using-git-worktrees（照步驟 2 建在 repo 外同層，分支用該單編號，不建狀態檔；這種單沒有計畫核准這一關，開單者留言「小修正：三條符合」後就可以建 worktree；hotfix 開單後就可以建）→ 錯誤類先用 systematic-debugging 找出根因 → test-driven-development → verification-before-completion（貼測試證據；有前端畫面變更照步驟 6 用 Playwright MCP 實測）→ requesting-code-review（推送並開草稿 PR，Eddie 請 PR 審查審；PR 審查不可用時停下來告訴 Eddie，不自審、不另派審查者代審，做法同步驟 5-1；hotfix 不開對 `dev` 的 PR，改對 `release` 開草稿 PR 給 PR 審查與 CI 用，不用 GitHub 合併，見 elf-team-rule 規則 25）→ receiving-code-review（逐項處理並留言）→ finishing-a-development-branch。不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單，審查的 Minor 寫進該單的「後續清單」留言。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
+單一開發工作單用的上游 skill：using-git-worktrees（照步驟 2 建在 repo 外同層，分支用該單編號，不建狀態檔；這種單沒有計畫核准這一關，開單者留言「小修正：三條符合」後就可以建 worktree；hotfix 開單後就可以建）→ 錯誤類先用 systematic-debugging 找出根因 → test-driven-development → verification-before-completion（貼測試證據；有前端畫面變更照步驟 6 用 Playwright MCP 實測）→ requesting-code-review（推送並開草稿 PR，實作者用交接叫醒 PR 審查審（`references/orca-roles.md`「實作者與 PR 審查的交接」）；PR 審查不可用時停下來告訴 Eddie，不自審、不另派審查者代審，做法同步驟 5-1；hotfix 不開對 `dev` 的 PR，改對 `release` 開草稿 PR 給 PR 審查與 CI 用，不用 GitHub 合併，見 elf-team-rule 規則 25）→ receiving-code-review（逐項處理並留言）→ finishing-a-development-branch。不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單，審查的 Minor 寫進該單的「後續清單」留言。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
 
 ## Linear 設定（ELF EXPRESS 團隊，key：E）
 
@@ -104,8 +104,8 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 | S3 | dispatching-parallel-agents | 按需 | Plan | — | 只用在彼此獨立的問題調查；同一張 Plan 的實作 Task 不並行；並行清單與整合結果留言 |
 | S4 | writing-skills | 必經（新增或修改 skill 的單） | Plan | — | 每個要改的 skill 先跑壓力情境（RED），改完用同一組情境再跑（GREEN）；兩次的結果留言 |
 | 6 | verification-before-completion | 必經・保險② | Plan＋Spec | 維持進行中 | 所有 Task 勾完後不手動改狀態；實作者（統籌）自己跑驗證、貼證據，開草稿 PR 之前完成；有前端畫面變更時用 Playwright MCP 實測並把截圖留在單上；證據分兩段留言：程式本身的證據合進 `dev` 前必須完成，與 `release` 有關的證據發版完成前補齊；勾 Spec 驗收條件 |
-| 5-1 | requesting-code-review | 必經・保險① | Plan | 進行中 → 驗證中（開草稿 PR 時自動；沒有變才手動改） | 推送分支、開草稿 PR（base `dev`，描述只寫 Plan 編號）、在 Plan 留言 PR 連結；Eddie 請 PR 審查審，審查留言含驗收條件逐條對照；PR 審查不可用時停下來告訴 Eddie；結果依嚴重度留言；審查後留言「Rulings I made」總表 |
-| 5-2 | receiving-code-review | 必經 | Plan | 維持驗證中 | 逐項處理方式留言；只修一輪（4-2 派修正隊友＋範圍重審；4-1 自己修、用測試驗證），殘留的由使用者決定；Minor 寫進「後續清單」留言 |
+| 5-1 | requesting-code-review | 必經・保險① | Plan | 進行中 → 驗證中（開草稿 PR 時自動；沒有變才手動改） | 推送分支、開草稿 PR（base `dev`，描述只寫 Plan 編號）、在 Plan 留言 PR 連結；實作者用交接叫醒 PR 審查審，審查留言含驗收條件逐條對照；PR 審查不可用時停下來告訴 Eddie；結果依嚴重度留言；審查後留言「Rulings I made」總表 |
+| 5-2 | receiving-code-review | 必經 | Plan | 維持驗證中 | 逐項處理方式留言；每次退回修一輪（4-2 派修正隊友＋範圍重審；4-1 自己修、用測試驗證），修完交接回 PR 審查重審，同一份 PR 最多退回 2 次，之後由使用者決定；Minor 寫進「後續清單」留言 |
 | 7 | finishing-a-development-branch | 必經 | Plan →（自動）Spec | 開草稿 PR／開 PR／合進 `dev` → 驗證中（自動）；發版完成 → 已完成（手動）；或 已取消 | 草稿 PR 已在 5-1 開出；PR 審查沒有未解決的問題後，Eddie 轉正式、合進 `dev` 並實測，合併前不經過審計員；Eddie 在 Linear 留下「允許發版」後由審計員發版快轉（規則 39）；巡檢全規則自查；收尾選項與結果留言；已完成的三個條件見 elf-team-rule 規則 10 |
 
 ## 各步驟做法
@@ -154,7 +154,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
    - 使用者說跳過提問直接做 → 跳過的只是訪談，照「與上游 superpowers 的分工」表仍要開單與核准。
 4. 每段回放經使用者確認後，就用 `save_issue` 寫進 Spec 對應章節，不等全部談完（中斷時 Linear 仍有紀錄）。章節：目標、範圍（要做／不做／反目標）、背景與限制、已決定的做法、留給實作者決定、方案比較（選填）、測試、驗收條件、實作者檢查、待決問題。保留模板開頭的「給 Agent」引言與章節標題（範本註明可刪的章節除外）。「已決定的做法」每一項標明「Eddie 決定」或「AI 的決定」，AI 的決定不寫成使用者同意的。
 5. **實作者檢查**（上游的 builder check）：用 `get_issue` 把 Spec 存成系統暫存資料夾（Windows 是 `%TEMP%`）裡的 `E-<Spec 編號>-spec.md`（不放在 repo 裡，檢查完刪除），照 brainstorming 的 `builder-check-prompt.md` 派全新 subagent 讀它，派發時寫檔案的絕對路徑（隊友名稱見「隊友（subagent）規則摘要」）。結果分三類：對話或專案已能回答的補進 Spec；小事自己決定並標「AI 的決定」；會改變做法、只有使用者能答的，整理成一則訊息一次問完。三類結果摘要填進「實作者檢查」。
-6. 自審：無佔位文字、無矛盾、範圍明確、驗收條件可驗證。驗收條件 MUST 分成新增／修改／移除三組、每條至少一個「前提 → 動作 → 結果」情境、修改寫舊值、移除寫原因與遷移方式（`references/spec-verification.md` 第一節）；還是平鋪清單就不通過，補完後送審計員看補完的版本，看過平鋪版說的「沒問題」不算。自審後送審計員（Orca 機器人）審全文，附上 AI 自己做的決定清單，不請 Eddie 逐張核准。
+6. 自審：無佔位文字、無矛盾、範圍明確、驗收條件可驗證。驗收條件 MUST 分成新增／修改／移除三組、每條至少一個「前提 → 動作 → 結果」情境、修改寫舊值、移除寫原因與遷移方式（`references/spec-verification.md` 第一節）；還是平鋪清單就不通過，補完後送審計員看補完的版本，看過平鋪版說的「沒問題」不算。自審後送審計員（Orca 機器人）審全文，附上 AI 自己做的決定清單，不請 Eddie 逐張核准。送審、退回、重送與定案的每一次換手都用 `orca orchestration send --type handoff --chat new` 叫醒對方，5 分鐘內完成，只留言不算交出；同一張單最多退回 2 次，之後與只有 Eddie 能決定的事一樣停下問 Eddie。定案後規格草擬接著寫 Plan，不停下；Plan 全組核准、憑證建好後，審計員交回「可以開工」，循環才結束（`references/orca-roles.md`「規格草擬與審計員的交接」）。
 7. 審計員在 Spec 留言「規格已定案（YYYY-MM-DD，審計員：<模型>）」才算定案。審計員留「規格退回（原因）」或 Eddie 留言要求修改時：依留言修改、重做自審後重送，不自行留「規格已定案」、不開始寫 Plan；審計員不自己改。定案前不寫產品程式、不搭鷹架、不裝套件、不建專案、不呼叫實作 skill（上游 HARD-GATE），只能讀與探索。Spec **維持進行中，不要關閉**，它會在 Plan 完成時自動關閉。
 
 ### 3. writing-plans → Plan
@@ -175,7 +175,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 4. 全域限制一律包含 Plan 範本的四條：**資料庫腳本必須冪等、可重複執行，不存在就建立、存在就更新，不可 DROP 既有資料表或資料**；PowerShell 腳本（.ps1）存成 UTF-8 with BOM；不在計畫範圍內的檔案不修改，不刪測試、不放寬斷言、不降低 coverage 門檻；發版由誰執行（規則 39）。本單沒有資料庫變更或 .ps1 時，照範本寫「本單無…」，不刪掉該條。
 5. 照 writing-plans 做 5 項自審：規格涵蓋、逐步檢查、型別一致、檢查重點、比例（計畫比規格長好幾倍，就是在抄程式）。
 6. 依 Task 數量與複雜度設定 Plan 的 **estimate**；與 Spec 初估差距大時同步更新 Spec 的 estimate。
-7. 自審後 Plan 改為 **待辦**，送審計員（Orca 機器人）審，附上建議的執行方式與一句理由：**Subagent-driven**（4-2：每個 Task 有全新實作者與審查者，最徹底）或 **Native**（4-1：在本 session 自己做，沒有逐 Task 審查，做完由 PR 審查在草稿 PR 上審，最省）。執行方式由審計員核准時選定並在 Plan 留言「執行方式：Subagent-driven」或「執行方式：Native」，Eddie 可推翻，不請 Eddie 選；步驟 4 照這則留言執行。
+7. 自審後 Plan 改為 **待辦**，照步驟 1 第 6 項的交接方式送審計員（Orca 機器人）審，附上建議的執行方式與一句理由：**Subagent-driven**（4-2：每個 Task 有全新實作者與審查者，最徹底）或 **Native**（4-1：在本 session 自己做，沒有逐 Task 審查，做完由 PR 審查在草稿 PR 上審，最省）。執行方式由審計員核准時選定並在 Plan 留言「執行方式：Subagent-driven」或「執行方式：Native」，Eddie 可推翻，不請 Eddie 選；步驟 4 照這則留言執行。
 8. 審計員在 Plan 留言「計畫已核准（YYYY-MM-DD，審計員：<模型>）」後才進步驟 2、4。對話裡的口頭同意不算，自己派的 subagent 審查只算自審。核准後若再改 Plan 描述（勾步驟與完成檢查不算），先留言「計畫已修改 v2（原因）」，用建立器 `revoke` 刪掉核准憑證，再重新送審；審計員留言「計畫已核准 v2（YYYY-MM-DD，審計員：<模型>）」後，由審計員照第 9 項重新 `create`，實作者 `verify` 通過才繼續；之後再改依序用 v3、v4。審計員退回時不自己改：依留言修改、重做 5 項自審後再送。核准到手、審計員已照第 9 項建好憑證、實作者 `verify` 通過、相依條件也確認後，才回步驟 2 建 worktree、分支與狀態檔，然後進步驟 4。
 9. **核准憑證**（給階段 Guard）：審計員留言「計畫已核准」後，由留下這則留言的審計員，在核准後自己依這則 Linear 留言用核准憑證建立器 `create` 憑證，不請 Eddie 手建，也不等使用者在對話裡另外同意。
    - **實作者 MUST NOT `create` 或恢復憑證**，在這些情況下一樣：Guard 擋下寫檔、核准目錄只有舊格式核准檔、憑證遺失、雜湊不符、`verify` 回 `recreate`。實作者只用 `verify` 檢查；結果不是通過就停下，在 Plan 留言請審計員處理，不開工、不繼續寫檔。即使使用者催促、Linear 上核准留言明明存在，也不例外。
@@ -265,21 +265,21 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 ### 5-1. requesting-code-review（保險①：查品質）
 
-步驟 6 的證據已留言後（先 6 再 5-1），推送分支，開**草稿 PR**（base 為 `dev`，PR 描述只寫 Plan 編號；統籌不轉正式、不合併），在 Plan 留言 PR 連結。Eddie 請 PR 審查機器人審這個 PR：審查留在 PR 上，依嚴重度（Critical／Important／Minor）、寫明模型，並有一段「驗收條件逐條對照」（Spec 的每條驗收條件標示有做到或沒做到）。PR 審查用與實作者不同的模型（Plan 模板引言：「審查者用與實作者不同的模型」）；審查留言寫的模型與實作者相同時，統籌在 Plan 留言指出，請 Eddie 換模型再審。為什麼：合併前的審查只剩這一道，同一個模型審不出自己共有的盲點（原「最終審計」擋的就是這個，2026-12-16 拿掉後由這一句承接）。必經的機器人只有 PR 審查；安全性檢查等其他機器人是 Eddie 需要時才叫，統籌不把它們當成必經步驟，不等審計員，也不自行派最終審查（見 `references/orca-roles.md`）。
+步驟 6 的證據已留言後（先 6 再 5-1），推送分支，開**草稿 PR**（base 為 `dev`，PR 描述只寫 Plan 編號；統籌不轉正式、不合併），在 Plan 留言 PR 連結，再用 `orca orchestration send --type handoff --chat new` 叫醒 PR 審查機器人審這個 PR（Eddie 2026-12-17；做法、等待與補發同規格草擬與審計員，見 `references/orca-roles.md`「實作者與 PR 審查的交接」）：審查留在 PR 上，依嚴重度（Critical／Important／Minor）、寫明模型，並有一段「驗收條件逐條對照」（Spec 的每條驗收條件標示有做到或沒做到）。PR 審查用與實作者不同的模型（Plan 模板引言：「審查者用與實作者不同的模型」）；審查留言寫的模型與實作者相同時，統籌在 Plan 留言指出，請 Eddie 換模型再審。為什麼：合併前的審查只剩這一道，同一個模型審不出自己共有的盲點（原「最終審計」擋的就是這個，2026-12-16 拿掉後由這一句承接）。必經的機器人只有 PR 審查；安全性檢查等其他機器人是 Eddie 需要時才叫，統籌不把它們當成必經步驟，不等審計員，也不自行派最終審查（見 `references/orca-roles.md`）。
 
 PR 審查不可用時（機器人沒回應、被停用、額度用完）：停下來，在 Plan 留言說明並告訴 Eddie，草稿 PR 留著。MUST NOT 由實作者自審，MUST NOT 另派隊友或其他審查者代審，也不因此轉正式或請 Eddie 直接合併（Eddie 2026-12-16 決定，同 Linear《流程步驟 5》；原本允許派全新的「最終審查」隊友代審，已刪除）。為什麼：代審的審查者由實作者的 session 自己派出，等於繞過 Eddie 指定的審查者。
 
-有問題時依執行方式照上游處理，**兩種都只修一輪**：
+有問題時（PR 審查退回）依執行方式照上游處理，**每次退回都只修一輪**，修完交接回 PR 審查重審；同一份 PR 最多退回 2 次，第 3 次仍不通過就停下問 Eddie（Eddie 2026-12-17；原本只修一輪、不再送審，見 `references/orca-roles.md`「實作者與 PR 審查的交接」）：
 
 - **4-2 Subagent-driven**：派一位修正隊友（`E-xx-實作-<流水號>`）一次處理全部 Critical／Important，再派一次範圍重審。
 - **4-1 Native**：本 session 自己修。先依「真的用這個軟體的人會遇到什麼」重新分級；每個 Critical／Important 先寫重現測試看它失敗、修到通過、再跑全套測試，ledger 記 `Final: fixed <問題> — <測試> RED→GREEN, suite N/N`；不派重審。
-- 兩種都一樣：Minor 寫進本單「後續清單」留言（一則以「後續清單」開頭的留言，每項一行；用 superpowers 時同時記在 ledger），不開新單，審查者建議開追蹤單也一樣；後續清單不擋結案與送審；決定不修的照上游記成裁決（`Ruling:`），不再有第二輪。殘留的 Critical 不進步驟 7（不請 Eddie 轉正式、合併）：留言列出，由使用者決定修或停。
+- 兩種都一樣：Minor 寫進本單「後續清單」留言（一則以「後續清單」開頭的留言，每項一行；用 superpowers 時同時記在 ledger），不開新單，審查者建議開追蹤單也一樣；後續清單不擋結案與送審；決定不修的照上游記成裁決（`Ruling:`），重送時一併列給 PR 審查。殘留的 Critical 不進步驟 7（不請 Eddie 轉正式、合併）：留言列出，由使用者決定修或停。
 
 PR 審查與修正完成後，在 Plan 留言一則「Rulings I made」總表（superpowers 工作區 `.superpowers/sdd/E-<Plan 編號>-plan/` 不在此時刪除，隨 worktree 由 `release-cleanup` 移除，規則 36）：ledger 裡所有 `Ruling:` 行依時間順序的原文、已寫進後續清單的 Minor（同時記在 ledger）、PR 審查的修正紀錄、隊友換人與原因。各 Task 的裁決已在 Task 完成時留言，這則是彙整。總表之後才發生的裁決（例如 Eddie 實測後回頭的修正）直接留言到 Plan。
 
 ### 5-2. receiving-code-review
 
-讀完再回應、對照程式碼核對、有誤據理反駁；先修 Critical 再逐項修正並測試（4-2 由修正隊友修，統籌不自己修）；逐項留言處理方式（已修／反駁／延後，附理由）。修正只有一輪（做法依 5-1 的執行方式），不無限回到 5-1。
+讀完再回應、對照程式碼核對、有誤據理反駁；先修 Critical 再逐項修正並測試（4-2 由修正隊友修，統籌不自己修）；逐項留言處理方式（已修／反駁／延後，附理由）。每次退回修一輪（做法依 5-1 的執行方式），修完交接回 PR 審查重審；同一份 PR 最多退回 2 次，不無限回到 5-1（Eddie 2026-12-17）。
 
 ### 6. verification-before-completion（保險②：查正確性）
 
@@ -393,6 +393,7 @@ Plan 群組：收尾留言與清理清單列出全組每張 Plan 的 worktree �
 ## 原則
 
 - superpowers 的做法以上游為準；本 skill 只補上游沒有的部分，覆蓋上游的地方都列在「與上游 superpowers 的分工」。發現兩邊矛盾、表上又沒列時，停下來問使用者，不自行挑一邊。
+- 實作者只跟 PR 審查對接（Eddie 2026-12-17）：開好草稿 PR 就用交接叫醒 PR 審查，不送 handoff 給審計員；本 skill 寫「在 Plan 留言請審計員…」的情況，留言後在自己的對話告訴 Eddie 停在哪裡、需要審計員做什麼，由 Eddie 決定是否轉交（`references/orca-roles.md`「規格草擬與審計員的交接」）。
 - 階段 Guard 擋下寫檔時不繞過：不改用 Bash／PowerShell 寫檔、不為了通過去改狀態檔、不停用或修改 hook；只跑 `verify` 確認核准憑證，不 `create`、不恢復憑證，停下請審計員處理（多半是核准憑證還沒建立或已失效，由審計員判斷；其他原因才問使用者）。4-2 的實作隊友回報被 Guard 擋下時也一樣，不換模型、不重派，先跑 `verify`，結果不是通過就請審計員處理。
 - 兩道保險（5-1、6）即使是小任務也不省略；沒有證據不說完成。
 - Spec 與 Plan 都必須設定 estimate，未設定不得進入下一步；範圍變動時同步更新。留言中的工時預估不能取代 estimate 欄位。
@@ -418,4 +419,5 @@ Plan 群組：收尾留言與清理清單列出全組每張 Plan 的 worktree �
 - **未導入 dev／release 的 repo 的收尾**（已決議 2026-10-25；清理方式 2026-12-16 由 Eddie 決定：暫時不清理，等該 repo 有 `release` 並發版後才清，到時候一樣由 Orca 的「工作區清理」機器人清）：這類 repo 沒有 `release` 分支，`release-cleanup` 以 `origin/release` 為準，規則 39 也只適用於有 `release` 的 repo，規則 19 的前提又是發版審計員留下的發版證據，所以步驟 7 的發版審計員與清理實作者流程不適用；PR 合併後 Plan 自動完成；規則 19 的時點與核對原本以有 `release` 為前提（原記載：worktree 與分支怎麼清、由誰清，規則沒有明定）。這不是待實測的項目，處理方式見 elf-team-rule 規則 19「沒有 `release` 的 repo」：worktree 與分支一律保留、列在收尾留言，等該 repo 導入 dev／release、這些提交進了 `origin/release` 之後，由清理實作者（「工作區清理」機器人）在 Eddie 要它清時照規則 19 清理；要核對哪一份證據還沒決定（elf-team-rule 待確認 8），決定之前它先停下來問 Eddie；在那之前不刪，使用者在對話裡說「刪吧」不算授權。不再另開單設計以主線為準的清理方式。
 - **延後項目要不要抄進 PR 描述**：未定，等 Eddie 決定。上游 v7.1.0 起，finishing-a-development-branch 把執行者最後訊息裡延後的 Minor 與擱置的發現抄進 PR 描述的「Deferred items」。本團隊這些內容留在 Plan 的「Rulings I made」總表與後續清單（步驟 5-1），PR 描述只寫 Plan 編號。決定前照「與上游 superpowers 的分工」表那一列，PR 描述不加這一段。
 - **hotfix 的保險①**（已決議，Eddie 2026-12-16）：每個 hotfix 都對 `release` 開草稿 PR，PR 審查在它上面做，不用 GitHub 合併，仍用快轉發版（elf-team-rule 規則 25）。原記載「PR 審查要審哪個 PR 還沒有規則，碰到時停下問 Eddie」。還沒有 hotfix 照新規則走過，PR 審查在 base 為 `release` 的草稿 PR 上能不能運作未實測（elf-team-rule 待確認 7）。
+- **規格草擬與審計員的 handoff 交接**（Eddie 2026-12-17 決定，只做過初步測試）：2026-12-17 從另開的 Orca 終端機送測試訊息，送出方收到帶原 message ID 的回覆，但機器人端只看得到 `Bash` 與 `NO_REPLY`，喚醒與回覆的時間沒有直接證據（`references/orca-roles.md`「初步測試」）；還沒測機器人對機器人送出，也還沒用真的 Spec／Plan 跑完整個循環；對方要先回「收到」，5 分鐘沒回就再通知，連續 3 次都沒回就改通知 Eddie（Eddie 2026-12-17 決定）；Eddie 中斷機器人或要求修改不算退回次數（Eddie 2026-12-17 決定）。做法與細節見 `references/orca-roles.md`「規格草擬與審計員的交接」，實測後更新本項。
 - **審計員與實作者不在同一台機器時如何建立核准憑證**（已決議，Eddie 2026-12-16）：由審計員在實作者的執行環境建立，已寫進步驟 3 第 9 項。原記載「未定；確認前實作者停下，在 Plan 留言請審計員處理」。未實測：審計員（Orca 機器人）實際要怎麼進到實作者的遠端環境執行建立器，還沒有走過；可跨環境驗證的簽章憑證是之後才評估的方向，現在沒有。`docs/superpowers/guard.md` 談多台機器的兩句已補上「由審計員建立」（3.5.1）；其餘的建立者說明尚未對齊本 skill，另開單處理。

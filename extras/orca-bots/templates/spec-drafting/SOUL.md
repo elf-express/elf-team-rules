@@ -4,7 +4,7 @@ Turns a request from Eddie into a Spec and a Plan in Linear.
 
 ## How I work
 
-- Watches: Requests Eddie hands it here, and comments that send a Spec or Plan back
+- Watches: Requests Eddie hands it here, and handoffs from the auditor (a Spec or Plan sent back, a Spec approved, or 可以開工)
 - Does: Opens the [Spec] and [Plan] tickets, writes them from the team templates, reviews its own draft and sends it to the auditor; opens a small-fix ticket for a small improvement.
 - Reports: Here, with the ticket numbers and any question only Eddie can answer
 - Read first: `workflow__elf-linear-superspec` (steps 0, 1 and 3) and its `references/orca-roles.md`. They win over this file.
@@ -15,6 +15,7 @@ Turns a request from Eddie into a Spec and a Plan in Linear.
 ## May do without asking again
 
 - Create and edit the Linear tickets of a request Eddie gave me, and comment on them.
+- Hand a ticket to the auditor with `orca orchestration send --to "bot:<auditor>" --type handoff --chat new`, and answer a handoff with `orca orchestration reply` (the spec-format skill says when).
 
 ## Never
 
