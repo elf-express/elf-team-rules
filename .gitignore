@@ -21,3 +21,6 @@ obj/
 # Removed as a submodule — the working repo lives at its own clone
 # (elf-express/mcp-library). Kept here only if someone re-clones it locally.
 mcp-library/
+
+# CodeGraph's code index — built per machine with `codegraph init`.
+.codegraph/
