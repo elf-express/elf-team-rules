@@ -47,10 +47,11 @@ to 待辦 and hand it to the auditor: comment `送審：計畫` with a suggested
 mode and one reason, subject `E-<Plan numbers> 送審：計畫`. Plans of one Spec are
 sent together.
 
-A small-fix ticket goes to the auditor only when its third condition is in doubt:
-comment `送審：小修正（第 ③ 條：<the doubt>）`, subject `E-<n> 送審：小修正`. The
-auditor answers `小修正：第 ③ 條符合` (go ahead) or `小修正：第 ③ 條不符合，改開
-Spec＋Plan（原因）` (open a Spec and Plan instead and follow the loop above).
+A small-fix ticket is reviewed before work starts, like a Plan (Eddie, 2026-12-17). Set
+it to 待規劃, write both parts on it, comment `送審：小修正`, subject `E-<n> 送審：小修正`,
+and hand it to the test auditor when it changes a screen, otherwise to the fix auditor
+(the main auditor while they do not exist). `計畫退回（must-fix：…）` comes back to you;
+after `計畫已核准` that auditor tells the implementer, and nothing comes back.
 
 ## When it comes back
 

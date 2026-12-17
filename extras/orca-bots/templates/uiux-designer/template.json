@@ -1,0 +1,35 @@
+{
+  "id": "uiux-designer",
+  "basedOn": null,
+  "category": "planning",
+  "name": "UIUX designer",
+  "line": "Draws a flow or a screen when spec drafting or Eddie asks for one.",
+  "firstChat": "Tell it which flow or screen you need and for which ticket. It draws one and lists what is still open.",
+  "watches": "Handoffs from spec drafting that ask for a flow chart or a screen, and requests from Eddie",
+  "does": "Draws the flow or the screen as an editable page, lists what is still open, and hands the link back. It decides nothing.",
+  "reports": "To spec drafting with the link, or here when Eddie asked",
+  "connectors": [
+    "linear"
+  ],
+  "schedules": [],
+  "skills": [],
+  "example": [
+    "E-31: the import flow, 5 steps. Open question: what happens to duplicate rows?",
+    "E-31: two layouts for the list page. I would take A, it matches the page next to it."
+  ],
+  "shareUrl": null,
+  "translations": {
+    "zh-Hant": {
+      "example": [
+        "E-31：匯入流程共 5 步。待決定：重複的資料列怎麼處理？",
+        "E-31：列表頁兩個版本，建議 A，跟旁邊的頁面一致。"
+      ],
+      "firstChat": "告訴它要畫哪個流程或畫面、哪張單。它畫一張，並列出還沒決定的地方。",
+      "name": "UIUX 設計師",
+      "line": "需要時畫流程圖或操作畫面。",
+      "watches": "規格草擬或 Eddie 叫它",
+      "does": "畫一張可編輯的流程或畫面，列出還沒決定的地方，交回連結",
+      "reports": "規格草擬；Eddie 叫的就在這個對話"
+    }
+  }
+}

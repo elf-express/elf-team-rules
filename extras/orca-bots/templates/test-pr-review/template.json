@@ -1,0 +1,38 @@
+{
+  "id": "test-pr-review",
+  "basedOn": null,
+  "category": "coding",
+  "name": "Test PR review",
+  "line": "Reviews a draft pull request until it passes, reviews it once more when it is ready, then asks Eddie to merge.",
+  "firstChat": "Give it a draft pull request. It reads the Spec, the Plan and the whole diff, then posts one review on the pull request.",
+  "watches": "Handoffs from the test implementer with a draft or a ready pull request, pull requests Eddie asks it to review, and Eddie’s answer on the merge card",
+  "does": "Reviews the diff, grades findings Critical, Important or Minor, and marks each acceptance criterion of the Spec as met or not. After the final review passes it shows Eddie the merge card, and once he merged it tells the release review bot.",
+  "reports": "On the pull request every round, with a short summary here",
+  "connectors": [
+    "github",
+    "linear"
+  ],
+  "schedules": [],
+  "skills": [
+    "pr-review-checklist"
+  ],
+  "example": [
+    "Important: the retry counter is never reset (src/retry.ts:42), so a second outage stops retries.",
+    "Acceptance criteria: 5 of 6 met. “Export keeps the old columns” is not."
+  ],
+  "shareUrl": null,
+  "translations": {
+    "zh-Hant": {
+      "name": "試車 PR 審查",
+      "line": "審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。",
+      "firstChat": "給它一個草稿 PR。它讀完單與整份 diff，再把審查留在 PR 上。",
+      "watches": "實作者送審；Eddie 回的合併卡",
+      "does": "每一輪在 PR 上回覆有沒有通過，逐條對照驗收條件；複審通過出合併卡；選「已經完成合併」後確認，再通知發版審查",
+      "reports": "PR 留言；Eddie 的合併卡；通知發版審查",
+      "example": [
+        "Important：重試計數器沒有重設（src/retry.ts:42），第二次中斷後就不再重試。",
+        "驗收條件：6 條做到 5 條，「匯出保留舊欄位」沒做到。"
+      ]
+    }
+  }
+}

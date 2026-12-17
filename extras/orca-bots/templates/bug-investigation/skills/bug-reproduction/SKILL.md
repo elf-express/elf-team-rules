@@ -1,6 +1,6 @@
 ---
 name: bug-reproduction
-description: Reproduce a reported bug with exact steps, find its root cause, and open the team's small-fix ticket only when both are known.
+description: Reproduce a reported bug with exact steps, find its root cause, and write the team's small-fix ticket only when both are known.
 ---
 
 # Reproducing a bug
@@ -32,13 +32,16 @@ If you cannot reproduce it, say what you tried and what would help. Open no tick
 With steps and a root cause, check the three small-fix conditions in the team skill
 `workflow__elf-linear-superspec` (`references/orca-roles.md`, 「小修正單」):
 
-- **All three hold:** open one `[修正] 主題` ticket as that section says and comment
-  「小修正：三條符合」. If the third condition is in doubt, hand it to the auditor
-  instead (see "Handing over"): comment `送審：小修正（第 ③ 條：<the doubt>）`, subject
-  `E-<n> 送審：小修正`. The auditor hands back `E-<n> 小修正審查結果` with
-  `小修正：第 ③ 條符合` (the ticket goes ahead) or `小修正：第 ③ 條不符合，改開
-  Spec＋Plan（原因）` (report here that it needs a Spec and a Plan).
-- **Any fails:** open nothing. Report that it needs a Spec and a Plan.
+- **All three hold:** open one `[修正] 主題` ticket as that section says, set it to
+  「待規劃」, and write both parts on it: the problem, evidence, scope and acceptance
+  criteria are the spec; 修正方式 is the plan. Comment 「小修正：三條符合」, then hand it to
+  the fix auditor (see "Handing over"): comment `送審：小修正`, subject `E-<n> 送審：小修正`.
+  Every small-fix ticket is reviewed before work starts (Eddie, 2026-12-17).
+- **Sent back** (`計畫退回（must-fix：…）`): change what it asks, comment `重送：小修正`
+  with what changed, subject `E-<n> 重送：小修正（第 N 次）`.
+- **Approved** (`計畫已核准（…）`): the fix auditor tells the implementer. Nothing to do.
+- **Any fails:** open nothing. Hand it to spec drafting for the main line, with the steps
+  and the cause, and tell Eddie here.
 
 The implementer writes the fix, not you.
 
@@ -67,7 +70,7 @@ Orca starts nothing on its owner's own comments. So, in this order (Eddie, 2026-
    as the next is sent).
 5. 「收到」 is not the result. Keep waiting in this chat: read the ticket about every 10
    minutes (`orca orchestration check --wait --timeout-ms 600000` works as the pause)
-   until the auditor's `小修正：…` comment, or a 「交接暫停」, is there; its handoff opens a
+   until the auditor's `計畫已核准` or `計畫退回` comment, or a 「交接暫停」, is there; its handoff opens a
    new chat, which goes on. With nothing 2 hours after 「收到」, tell Eddie here
    「E-<number> 交接逾時：<name> 已收到，但 2 小時沒有結果」 and stop; do not resend.
 

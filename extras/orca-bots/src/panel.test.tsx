@@ -33,7 +33,11 @@ test('every template is valid and has the team roles', async () => {
   const { templates } = await (await mountWorker(worker)).request('templates.list', {})
   assert.deepEqual(
     templates.map((template) => template.id),
-    ['auditor', 'bug-investigation', 'pr-review', 'security-check', 'spec-drafting', 'workspace-cleanup']
+    [
+      'auditor', 'bug-investigation', 'dispatcher', 'fix-auditor', 'fix-implementer', 'fix-pr-review',
+      'implementer', 'pr-review', 'release-review', 'security-check', 'spec-drafting', 'test-auditor',
+      'test-driver', 'test-implementer', 'test-pr-review', 'uiux-designer', 'workspace-cleanup'
+    ]
   )
 })
 

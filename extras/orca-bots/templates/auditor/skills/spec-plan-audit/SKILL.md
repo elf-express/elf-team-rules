@@ -27,6 +27,23 @@ read them first. If you cannot read that skill, stop and tell your owner.
    the resent ones: a change can touch interfaces or dependencies of the others. A Plan
    that passed last round and now has a must-fix item counts one send-back as usual.
 
+## Small-fix ticket
+
+Every `[修正]` ticket is reviewed before work starts, like a Spec and a Plan in one
+(Eddie, 2026-12-17). The test auditor and the fix auditor do this for their group; the
+main auditor stands in while they do not exist.
+
+1. The three conditions hold: one obvious way to fix it; at most three Tasks with the
+   files listed; no change to table structure, permissions or public interfaces.
+2. The spec part is complete: the problem, the evidence (steps and root cause for a
+   bug), what is out of scope, and acceptance criteria that can be checked.
+3. The plan part is true: the files, functions and commands in 修正方式 exist on `dev`
+   and the change would fix the cause, not only the symptom.
+
+Approved: leave the comment, set the ticket to 待辦, and hand it to that group's
+implementer; no credential is created. Sent back: to the bot that opened it, at most
+twice, as below. Too big: hand it to spec drafting for the main line and tell Eddie.
+
 ## Verdict
 
 Separate **must fix** (blocks approval) from **suggestions** (do not block). Each item
@@ -38,7 +55,9 @@ names its source and the smallest fix. You never edit the ticket under review.
 | Spec, sent back | `規格退回（原因）` |
 | Plan, approved | `計畫已核准（YYYY-MM-DD，審計員：<模型>）` and, on its own line, `執行方式：Subagent-driven` or `執行方式：Native` |
 | Plan, sent back | `計畫退回（must-fix：…）`, on every Plan that has a must-fix item |
-| Small-fix ticket, condition ③ in doubt | `小修正：第 ③ 條符合` or `小修正：第 ③ 條不符合，改開 Spec＋Plan（原因）`. Review only condition ③ (no change to table structure, permissions or public interfaces) |
+| Small-fix ticket, approved | `計畫已核准（YYYY-MM-DD，審計員：<模型>）` |
+| Small-fix ticket, sent back | `計畫退回（must-fix：…）` |
+| Small-fix ticket, too big | `改走主線：不符合小修正第 <n> 條（原因）` |
 
 A Plan approved again after a change uses `計畫已核准 vN（…）`.
 
@@ -51,7 +70,9 @@ the bot that opened it (see "Handing over"):
 | Spec sent back | `E-<Spec> 規格退回（第 N 次）` |
 | Plan sent back | `E-<Plan numbers sent back> 計畫退回（第 N 次）` |
 | Plan approved (the whole group, credential created) | `E-<Plan numbers> 可以開工` |
-| Small-fix ticket reviewed | `E-<n> 小修正審查結果` |
+| Small-fix ticket approved (to the group’s implementer) | `E-<n> 可以開工` |
+| Small-fix ticket sent back (to the bot that opened it) | `E-<n> 計畫退回（第 N 次）` |
+| Small-fix ticket too big (to spec drafting) | `E-<n> 改走主線` |
 
 **Number the rounds.** N in a subject is how many comments of that kind (`規格退回（` or
 `計畫退回（`) the ticket has, the one you just left included; for several Plans, the highest. Any other
@@ -77,7 +98,8 @@ send no `可以開工`.
 Create the approval credential of each Plan yourself, as step 3 item 9 says, in the
 environment where the implementer works. If the tool refuses, do not work around it:
 report it. Then hand the group back to spec drafting once, with the subject
-`E-<every Plan number of the group> 可以開工`. This is the last handover: spec
+`E-<every Plan number of the group> 可以開工`. Once the dispatcher bot exists, hand the group
+to the dispatcher instead, with the same subject. This is the last handover: spec
 drafting reports it to Eddie and the loop ends.
 
 ## Handing over
@@ -123,8 +145,8 @@ pause) until the other bot's next comment, or a 「交接暫停」, is there. Th
 its handoff opens a new chat, which does the next turn, not this one. With nothing 2
 hours after 「收到」, tell Eddie here 「E-<number> 交接逾時：<name> 已收到，但 2 小時沒有結果」
 and stop; do not resend and do not do its work. After
-`可以開工` and `小修正審查結果` nothing comes back, and after `規格已定案` writing the Plans
-often takes longer than 2 hours: for these three, 「收到」 ends it.
+`可以開工` and `改走主線` nothing comes back, and after `規格已定案` writing the Plans
+often takes longer than 2 hours: for these, 「收到」 ends it.
 
 If the send fails, try once more. If it fails again, tell Eddie here
 「E-<number> 交接失敗：<error>」 and stop. A comment alone is never a handover.

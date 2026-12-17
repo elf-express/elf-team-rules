@@ -3,11 +3,11 @@
   "basedOn": "security-check",
   "category": "coding",
   "name": "Security check",
-  "line": "Looks at a change or a repo for leaked secrets and risky code, when asked.",
+  "line": "Looks at released code for leaked secrets and risky code, and tells only Eddie.",
   "firstChat": "Give it a repo, a pull request or a question. It checks read-only and lists what needs a second look, with file and line.",
-  "watches": "The repo, pull request or finding Eddie points it at",
+  "watches": "Handoffs from release review that a release is live, and the repo, pull request or finding Eddie points it at",
   "does": "Checks for leaked secrets, injection, missing permission checks and unsafe defaults, and confirms or rejects security claims from other reviews.",
-  "reports": "Here, when asked",
+  "reports": "Here, to Eddie only",
   "connectors": [
     "github"
   ],
@@ -21,11 +21,11 @@
   "translations": {
     "zh-Hant": {
       "name": "安全性檢查",
-      "line": "需要時檢查變更或 repo 是否有外洩的機密與有風險的程式碼。",
+      "line": "查已上線的程式，只回報 Eddie。",
       "firstChat": "給它 repo、PR 或一個疑問。它以唯讀方式檢查，列出需要再看一次的地方，附檔案與行號。",
-      "watches": "Eddie 指定的 repo、PR 或待確認的發現",
-      "does": "檢查外洩的機密、注入、缺少的權限檢查與不安全的預設值，並確認或推翻其他審查提出的資安判斷。",
-      "reports": "在這裡，有人請它檢查時",
+      "watches": "發版審查通知上線；Eddie 指定的範圍",
+      "does": "查機密外洩、注入、缺權限檢查、不安全的預設值",
+      "reports": "只在這個對話回報 Eddie",
       "example": [
         "#4133 把完整的請求標頭寫進記錄，包含驗證 token。請先更換 token。",
         "那則發現說的路徑檢查兩個分支都有執行，不是問題。"
