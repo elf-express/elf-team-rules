@@ -1,0 +1,38 @@
+{
+  "id": "fix-auditor",
+  "basedOn": null,
+  "category": "planning",
+  "name": "Fix auditor",
+  "line": "Reviews the fix group’s small-fix tickets and approves the start of work.",
+  "firstChat": "Give it a small-fix ticket number. It checks the ticket against the repo and the three conditions, then approves it or sends it back with reasons.",
+  "watches": "Handoffs from bug investigation (a small-fix ticket sent or sent again for review), from spec drafting (a small improvement for this group), and from the fix group’s implementer when the plan must change",
+  "does": "Reviews the spec and the plan written on the ticket, checks the three small-fix conditions, approves it or sends it back, and tells the implementer to start. Nothing else.",
+  "reports": "On the ticket it reviewed, and here to whoever asked for the review",
+  "connectors": [
+    "linear",
+    "github"
+  ],
+  "schedules": [],
+  "skills": [
+    "spec-plan-audit"
+  ],
+  "example": [
+    "E-801 approved. The implementer has been told to start.",
+    "E-802 sent back: the file in 修正方式 does not exist on dev."
+  ],
+  "shareUrl": null,
+  "translations": {
+    "zh-Hant": {
+      "example": [
+        "E-801 已核准，已通知實作者開工。",
+        "E-802 退回：修正方式寫的檔案在 dev 上不存在。"
+      ],
+      "firstChat": "給它小修正單的單號。它對照 repo 與三條條件核對，核准或附理由退回。",
+      "name": "修復審計員",
+      "line": "審修復組的小修正單，通過才開工。",
+      "watches": "錯誤調查送審；實作者回報要改計畫",
+      "does": "審單上的 Spec 與 Plan、核對三條適用條件；通過留「計畫已核准」，直接通知本組實作者開工",
+      "reports": "被審的單上；退回給開單的機器人"
+    }
+  }
+}

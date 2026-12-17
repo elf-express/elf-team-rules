@@ -88,6 +88,15 @@ skillshare sync extras
 # 8.（選用，Windows）安裝 Everything 與命令列 es，AI 找檔案用（見 tools/elf-file-search）
 winget install voidtools.Everything voidtools.Everything.Cli
 
+# 8-1.（選用）安裝 CodeGraph，AI 讀程式碼用（見 tools/elf-codegraph；版本以 stack/elf-stack 為準）
+#      不要執行 `codegraph install`：它會把一段規則寫進 ~/.codex/AGENTS.md 等全域檔，而那些檔連到本 repo 的
+#      extras/agents-md/AGENTS.md，等於改到 release clone，之後 skillshare pull 會拒絕。改用下面兩行只登記 MCP
+npm install -g @colbymchenry/codegraph@1.6.7
+claude mcp add --scope user codegraph -- codegraph serve --mcp
+codex mcp add codegraph -- codegraph serve --mcp      # 有用 Codex 才需要
+#      每個要用的產品專案，在主工作樹的根目錄建一次索引
+codegraph init -y --local-only
+
 # 9. 開啟自動更新（在 clone 下來的 repo 目錄執行）：註冊系統排程，每 30 分鐘檢查有沒有新發佈的版本
 node scripts/elf-auto-update.cjs --install
 #    repo 是私有時，另外存一個唯讀 token（輸入不顯示；token 向 Eddie 索取，見「自動更新」）
@@ -203,6 +212,7 @@ elf-team-rules/
 │   └── elf-pre-submit-review/     ★ 提交前逐專案審查：七角度、三級嚴重度、可提交／先修
 ├── tools/
 │   ├── elf-file-search/           ★ 找檔案：es、專案內 Glob／Grep／rg、禁止掃整顆磁碟
+│   ├── elf-codegraph/             ★ 讀程式碼：有索引先用 codegraph、改動前查影響範圍、worktree 建索引
 │   └── agent-browser/  find-skills/  project-planner/  audit-website/   第三方工具；code-review-skill/ 是追蹤內容，不要手動改
 ├── agents/                        ★ 團隊 AI 助手（見下方與 agents/README.md）
 ├── skillshare/                      skillshare 內建 skill（由 `skillshare update skillshare` 更新）

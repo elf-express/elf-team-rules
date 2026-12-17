@@ -43,7 +43,7 @@ Every other repo follows what this repo publishes.
 <category>/elf-<name>/SKILL.md     team skills (stack, frontend, frontend/design, api, backend,
                                    desktop, cicd, testing, mcp, workflow)
 <category>/<name>/                 third-party skills (not elf-*)
-tools/                             third-party tooling skills, plus the team skill tools/elf-file-search
+tools/                             third-party tooling skills, plus the team skills tools/elf-file-search and tools/elf-codegraph
 agents/*.md                        team agents (copied to ~/.claude/agents by scripts/sync-agents.sh)
 skillshare/                        skillshare's built-in skill — tracked (see below)
 frontend/design/ui-ux-pro-max/     tracked third-party skill, installed from an upstream subdir
@@ -272,8 +272,8 @@ CI (`.github/workflows/validate.yml`) runs the same script on every push to `dev
 `hotfix/**` and on every PR, so the commit a release fast-forwards to has a check run (elf-team-rule
 rule 28). It installs skillshare at `SKILLSHARE_VERSION` (keep it at the team's version; the checksum is
 read from that release's `checksums.txt`) and points it at the checkout, so the sync/audit checks really
-run there. CI has none of the four gitignored `_` checkouts and reports 57 folders (measured 2026-12-16); that is expected.
-That 59 (54 before `extras/orca-bots/` was added on 2026-12-16; the five bot skills in it are checked but never synced) is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
+run there. CI has none of the four gitignored `_` checkouts and reports 62 folders (the tracked `SKILL.md` count on 2026-12-17); that is expected.
+That 62 includes the nine bot skills in `extras/orca-bots/`, which are checked but never synced, and is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
 caveats below never apply there.
 
 `.github/workflows/claude-review.yml` has Claude review every non-draft pull request that is not opened by a bot
@@ -338,7 +338,7 @@ Three caveats before you treat a red result as your own doing:
 
 - Its `find` excludes only `.git/`, `node_modules/` and `_openspec/bin`, so any extra copy of the tree that lands in the
   repo (Kilo Code's `.kilo/worktrees/` used to do this) is validated too. With no such copy present and
-  `_superpowers/` and `_openspec/` checked out it reports 101 folders (measured 2026-12-16 before the five bot skills in `extras/orca-bots/` were added; it was 79 on 2026-11-25). That is validate's count (both included,
+  `_superpowers/` and `_openspec/` checked out it reports more: 101 on 2026-12-16, before the nine bot skills in `extras/orca-bots/` and `tools/elf-codegraph` were added, and 79 on 2026-11-25. That is validate's count (both included,
   with the 4 `_openspec/.agents/skills/` folders that never sync),
   not the number that syncs: with `.skillignore.local` exclusions in effect on the maintainer's machine
   (E-303, 2026-10-17: `/frontend/design/ui-ux-pro-max` and `/tools/agent-browser`), 73 actually sync.
@@ -400,7 +400,8 @@ git tag -a vX.Y.Z -m "vX.Y.Z" origin/release && git push origin vX.Y.Z     # ver
 `scripts/release-ff.sh` (Git Bash) and `scripts/release-ff.ps1` (Windows PowerShell 5.1 / PowerShell 7) run the
 fast-forward steps (not the tag, which is still made by hand after them) with the rule 24 and 28 checks (commit list, check runs on `origin/dev`) and ask for the first 8 characters
 of the SHA before each push; `--dry-run` / `-DryRun` only checks. The release auditor runs them, and only after
-Eddie leaves 「允許發版」 on the Linear ticket himself (an AI MUST NOT post it on his behalf). Transition, for the E-392/E-425 group only:
+Eddie picks 「發版」 on the release review bot's release card, or says 「允許發版」 in that bot's own chat, and that bot records it as the 「允許發版」 comment on the ticket
+(rule 39 since 2026-12-17; before that only Eddie's own Linear comment counted; no other AI may record or relay it). Transition, for the E-392/E-425 group only:
 in the release that ships these rules, Eddie runs the fast-forward and `skillshare sync`, and the auditor only checks and
 records evidence (elf-team-rule rule 39 transition clause). From the next release the release auditor runs the fast-forward
 and `skillshare sync`.
@@ -412,7 +413,7 @@ a cleanup in this repo is whoever Eddie asks in that session.
 Do **not** commit on `main` or `release` — it breaks the FF chain. Three roles touch branches (elf-team-rule rules 19 and 39):
 
 - No AI role pushes `dev`, with the exception below (rule 18's upstream sync pushes `dev` too, but it applies only to type 1/2 forks, not to this type 3 repo). Implementers open a feature branch and a PR. They MUST NOT push to `dev`, `release` or `main`, and MUST NOT delete the ticket's development branch or its worktree at any point: cleanup belongs to the cleanup implementer below, after rule 19's conditions are met (release complete, every Plan in the group and the Spec 已完成, release evidence posted on the Plan) (rule 19's `pr/` and `merge/conflict-*` cleanup by the owning session is separate).
-- The release auditor (fresh session, a different model from every implementer) fast-forwards `release` and `main` and runs `skillshare sync` after Eddie's 「允許發版」. Its only `dev` push is rule 26's hotfix merge-back, after that same 「允許發版」. "Every implementer" means each session or subagent that wrote code, committed, or controlled or dispatched work for the Plan group, including a subagent-driven controller.
+- The release auditor (Orca's 發版審查 (release review) bot since 2026-12-17; a new chat per release, a different model from every implementer) fast-forwards `release` and `main` and runs `skillshare sync` after Eddie's 「允許發版」. Its only `dev` push is rule 26's hotfix merge-back, after that same 「允許發版」. "Every implementer" means each session or subagent that wrote code, committed, or controlled or dispatched work for the Plan group, including a subagent-driven controller.
 - The cleanup implementer is Orca's 工作區清理 (workspace-cleanup) robot, for every ticket, when Eddie asks it to clean (Eddie, 2026-12-16; it was a fresh session on a different model from the release auditor, then for part of that day the ticket's own implementer). Run from the main worktree, it deletes released branches and worktrees with `release-cleanup`, only after every Plan in the group is 已完成. The release auditor does not clean up.
 
 When `--ff-only` refuses, the target carries commits the source never saw — report that instead of forcing anything.

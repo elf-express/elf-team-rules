@@ -6,12 +6,27 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 
 | 範本 | 角色 | 分區 | 以 Orca 哪個內建範本建立 |
 |---|---|---|---|
-| `auditor` | 審計員：審規格與計畫、核准開工，並在 Eddie 允許後發版。 | 規劃與文件 | 無 |
-| `bug-investigation` | 錯誤調查：重現回報的錯誤、找出根因，並開小修正單。 | 程式設計 | `bug-investigation` |
-| `pr-review` | PR 審查：審查草稿 PR，並逐條對照驗收條件。 | 程式設計 | `pr-review` |
-| `security-check` | 安全性檢查：需要時檢查變更或 repo 是否有外洩的機密與有風險的程式碼。 | 程式設計 | `security-check` |
-| `spec-drafting` | 規格草擬：把 Eddie 的需求寫成 Linear 上的 Spec 與 Plan。 | 規劃與文件 | `spec-drafts` |
-| `workspace-cleanup` | 工作區清理：列出可清理的工作區；Eddie 要它清時，清理已發版的單。 | 維運 | `workspace-cleanup` |
+| `spec-drafting` | 規格草擬：把 Eddie 的需求寫成 Spec 與 Plan。 | 規劃與文件 | `spec-drafts` |
+| `auditor` | 審計員：審 Spec 與 Plan，核准開工。 | 規劃與文件 | 無 |
+| `uiux-designer` | UIUX 設計師：需要時畫流程圖或操作畫面。 | 規劃與文件 | 無 |
+| `dispatcher` | 統籌：收到核准的計畫，建好工作樹，依先後派工。 | 程式設計 | 無 |
+| `implementer` | 實作者：照核准的計畫寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
+| `pr-review` | PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | `pr-review` |
+| `release-review` | 發版審查：查出還沒發版的合併，Eddie 選了才發版。 | 發布與 CI | `release-notes` |
+| `workspace-cleanup` | 工作區清理：Eddie 叫它時，清掉已發版的工作樹與分支。 | 維運 | `workspace-cleanup` |
+| `test-driver` | 試車員：實際操作畫面錄影給 Eddie 看，要修就自己開單。 | 程式設計 | 無 |
+| `test-auditor` | 試車審計員：審試車組的小修正單，通過才開工。 | 規劃與文件 | 無 |
+| `test-implementer` | 試車實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
+| `test-pr-review` | 試車 PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | 無 |
+| `security-check` | 安全性檢查：查已上線的程式，只回報 Eddie。 | 程式設計 | `security-check` |
+| `bug-investigation` | 錯誤調查：重現錯誤、找出根因，寫成小修正單。 | 程式設計 | `bug-investigation` |
+| `fix-auditor` | 修復審計員：審修復組的小修正單，通過才開工。 | 規劃與文件 | 無 |
+| `fix-implementer` | 修復實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
+| `fix-pr-review` | 修復 PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | 無 |
+
+上表依主線、試車組（`test-*`）、暗線修復組（安全性檢查、錯誤調查、`fix-*`）排列。內建範本寫「無」的，
+在 Orca 先用英文名建立（例如 `Fix auditor`，資料夾就是 `fix-auditor`），建好再改中文名；直接用中文名建立，
+資料夾會變成 `bot-4` 這類名稱。機器人名稱不能重複，交棒是照名稱找人。寫程式的和審 PR 的要用不同模型。
 
 角色的規則以 `workflow__elf-linear-superspec` 的 `references/orca-roles.md` 與 `workflow__elf-team-rule` 為準；範本與它們不同時，改範本。
 

@@ -5,7 +5,9 @@ description: Review a draft pull request for the team, with Critical / Important
 
 # Reviewing a pull request
 
-The rule is step 5-1 of the team skill `workflow__elf-linear-superspec`.
+The rule is the Linear document 《流程步驟 5：審查》; the team skill
+`workflow__elf-linear-superspec` step 5-1 is its summary. There are two reviews: the draft
+pull request, round after round until it passes, then the ready one once more.
 
 ## Before reading the diff
 
@@ -72,12 +74,47 @@ handoff --chat new` (a new chat titled with the subject) (Eddie, 2026-12-17): su
    - Critical or Important open: start the review comment with `PR 審查退回（第 N 次）`
      and reply `審查退回（<SHA>）：Critical <n>／Important <n>，<link>`. The implementer fixes
      them and hands it back to you.
-   - None open: reply `審查通過（<SHA>）：Minor <n>，<link>`. That ends the loop.
+   - None open on a **draft**: reply `草稿審查通過（<SHA>）：Minor <n>，<link>`. The
+     implementer marks it ready and hands it over again: subject `E-<Plan> 請複審 PR <link>`.
+   - None open on a **ready** pull request: do the final review below, reply
+     `最終複審通過（<SHA>）`, then show Eddie the merge card.
 
 **At most two send-backs per pull request.** Count your comments on it that start with
 `PR 審查退回（`. When it was sent back twice and still fails, do not send it back a
 third time: comment 「交接暫停：等 Eddie（已退回 2 次，<why it still fails>）」 on the pull
 request and reply the same sentence. A change Eddie asks for never counts.
+
+## Final review of the ready pull request
+
+Check what changed since the draft passed: new commits (review them), every check run
+passed, no conflict with the base branch, every acceptance criterion met. Post the
+result on the pull request. A problem goes back to the implementer as above.
+
+## The merge card
+
+When the final review passed, always ask Eddie to merge (Eddie, 2026-12-17). Put it on
+the ticket's item (`orca bot item add` first when there is none):
+
+`orca bot item set <n> --status needs-you --comment '<PR link, ticket, verdict, criteria met,
+rebutted Important findings, Minor count>' --ask '<PR title> 可以合併了，合併好了嗎？'
+--option '已經完成合併' --option 'GitHub 上看到錯誤，退回再查' --option '其他（直接打字）'`
+
+- **已經完成合併:** check on GitHub that it really is merged. If not, tell him and keep the
+  card. If so, note his choice on the pull request and hand over to the release review bot,
+  subject `E-<Plan> 已合併 <PR link>`, with the merge commit. On the main line also tell the
+  test driver. A repo without a `release` branch has nothing to release: hand over nothing.
+- **GitHub 上看到錯誤，退回再查:** look again. Found: send it back to the implementer. Not
+  found: tell him what you checked. Then show the card again. If it was merged already,
+  it goes to bug investigation, and Eddie decides.
+- **其他:** do what he writes, ask when it is unclear, then show the card again.
+
+Keep going until he picks 已經完成合併. Without the card, list the choices as text and take
+「已合併」 or 「退回」, never a bare number.
+
+A **hotfix** is not merged into `dev`, so it has no merge card: after the final review, hand it
+straight to the release review bot with the verdict.
+
+A bot that does not exist yet gets no handover: tell Eddie instead.
 
 The full rules are in `references/orca-roles.md` (「實作者與 PR 審查的交接」) of
 `workflow__elf-linear-superspec`.
