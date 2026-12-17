@@ -43,7 +43,7 @@ Every other repo follows what this repo publishes.
 <category>/elf-<name>/SKILL.md     team skills (stack, frontend, frontend/design, api, backend,
                                    desktop, cicd, testing, mcp, workflow)
 <category>/<name>/                 third-party skills (not elf-*)
-tools/                             third-party tooling skills, plus the team skill tools/elf-file-search
+tools/                             third-party tooling skills, plus the team skills tools/elf-file-search and tools/elf-codegraph
 agents/*.md                        team agents (copied to ~/.claude/agents by scripts/sync-agents.sh)
 skillshare/                        skillshare's built-in skill — tracked (see below)
 frontend/design/ui-ux-pro-max/     tracked third-party skill, installed from an upstream subdir
