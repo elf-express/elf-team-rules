@@ -400,7 +400,8 @@ git tag -a vX.Y.Z -m "vX.Y.Z" origin/release && git push origin vX.Y.Z     # ver
 `scripts/release-ff.sh` (Git Bash) and `scripts/release-ff.ps1` (Windows PowerShell 5.1 / PowerShell 7) run the
 fast-forward steps (not the tag, which is still made by hand after them) with the rule 24 and 28 checks (commit list, check runs on `origin/dev`) and ask for the first 8 characters
 of the SHA before each push; `--dry-run` / `-DryRun` only checks. The release auditor runs them, and only after
-Eddie leaves 「允許發版」 on the Linear ticket himself (an AI MUST NOT post it on his behalf). Transition, for the E-392/E-425 group only:
+Eddie picks 「發版」 on the release review bot's release card and that bot records it as the 「允許發版」 comment on the ticket
+(rule 39 since 2026-12-17; before that only Eddie's own Linear comment counted; no other AI may record or relay it). Transition, for the E-392/E-425 group only:
 in the release that ships these rules, Eddie runs the fast-forward and `skillshare sync`, and the auditor only checks and
 records evidence (elf-team-rule rule 39 transition clause). From the next release the release auditor runs the fast-forward
 and `skillshare sync`.
@@ -412,7 +413,7 @@ a cleanup in this repo is whoever Eddie asks in that session.
 Do **not** commit on `main` or `release` — it breaks the FF chain. Three roles touch branches (elf-team-rule rules 19 and 39):
 
 - No AI role pushes `dev`, with the exception below (rule 18's upstream sync pushes `dev` too, but it applies only to type 1/2 forks, not to this type 3 repo). Implementers open a feature branch and a PR. They MUST NOT push to `dev`, `release` or `main`, and MUST NOT delete the ticket's development branch or its worktree at any point: cleanup belongs to the cleanup implementer below, after rule 19's conditions are met (release complete, every Plan in the group and the Spec 已完成, release evidence posted on the Plan) (rule 19's `pr/` and `merge/conflict-*` cleanup by the owning session is separate).
-- The release auditor (fresh session, a different model from every implementer) fast-forwards `release` and `main` and runs `skillshare sync` after Eddie's 「允許發版」. Its only `dev` push is rule 26's hotfix merge-back, after that same 「允許發版」. "Every implementer" means each session or subagent that wrote code, committed, or controlled or dispatched work for the Plan group, including a subagent-driven controller.
+- The release auditor (Orca's 發版審查 (release review) bot since 2026-12-17; a new chat per release, a different model from every implementer) fast-forwards `release` and `main` and runs `skillshare sync` after Eddie's 「允許發版」. Its only `dev` push is rule 26's hotfix merge-back, after that same 「允許發版」. "Every implementer" means each session or subagent that wrote code, committed, or controlled or dispatched work for the Plan group, including a subagent-driven controller.
 - The cleanup implementer is Orca's 工作區清理 (workspace-cleanup) robot, for every ticket, when Eddie asks it to clean (Eddie, 2026-12-16; it was a fresh session on a different model from the release auditor, then for part of that day the ticket's own implementer). Run from the main worktree, it deletes released branches and worktrees with `release-cleanup`, only after every Plan in the group is 已完成. The release auditor does not clean up.
 
 When `--ff-only` refuses, the target carries commits the source never saw — report that instead of forcing anything.
