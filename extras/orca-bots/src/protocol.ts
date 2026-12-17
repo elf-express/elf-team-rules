@@ -46,8 +46,8 @@ declare module 'orca' {
       output: { version: string; templates: Template[]; bots: Bot[]; roles: Record<string, RoleBot[]> }
     }
     'templates.plan': { input: Choice; output: { files: PlannedFile[] } }
-    /** Asks `bot` to show Orca's card for a new bot of this role. */
-    'templates.create': { input: Choice; output: { asked: string } }
+    /** Asks the bot `asker` to show Orca's card for a new bot of this role. */
+    'templates.create': { input: { template: string; asker: string }; output: { asked: string } }
     'templates.picture': { input: { template: string }; output: { path: string } }
     'templates.install': { input: Choice; output: { changed: string[]; backup: string | null } }
   }

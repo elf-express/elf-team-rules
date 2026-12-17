@@ -293,7 +293,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs` |
 | `elf-auto-update.cjs` | `node scripts/elf-auto-update.test.cjs` (covers the update run only; the scheduler registration in `--install` and fetching a private repo with the token are not tested) |
 | `release-cleanup.{sh,ps1}` | `bash scripts/release-cleanup.test.sh` (`IMPL=sh` / `IMPL=ps1`, or case IDs such as `C01`, to narrow) |
-| `extras/orca-bots/` | `orca plugin test extras/orca-bots` and `orca plugin check extras/orca-bots` (needs Orca 1.4.246 or newer) |
+| `extras/orca-bots/` | `orca plugin test extras/orca-bots` and `orca plugin check extras/orca-bots` (needs Orca 1.4.248 or newer; both fail on 1.4.311, see the README there for the command to use instead) |
 | `scripts/git-guard/` | `sh scripts/git-guard/tests/run.sh` |
 
 `elf-guard.hooks.yaml` and `elf-search-guard.hooks.yaml` embed the `.cjs` sources verbatim and are
