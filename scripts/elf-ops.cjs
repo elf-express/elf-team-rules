@@ -13,6 +13,7 @@
 // 任何一項查不到就不刪。不用 prune，不刪映像檔與建置快取。
 // 部署上去的東西不會自動刪：compose 專案、有自動重啟的容器只會列出來問；貼了標籤 elf.keep=true 的完全不管。
 
+const { randomBytes } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -67,29 +68,30 @@ function shell(host, script, timeout = 120_000) {
   return { code: r.status === null ? 1 : r.status, out: r.stdout || '', err: (r.stderr || '').trim() || (r.error ? r.error.message : '') };
 }
 
+// 子 shell 要自己一行：放進 if 或 && 的條件裡，set -e 會失效，失敗的段落就會被當成「沒有東西」。
 // 每一段最後印 @@end 才算成功；指令失敗的那一段不會有 @@end，之後當成「查不到」。
-const SECTION = (name, body) => `echo "@@begin ${name}"; if ( set -e; ${body} ); then echo "@@end ${name}"; fi\n`;
-function collectScript(host) {
-  const roots = host.roots.map((root) => (root.startsWith('~/') ? `"$HOME"/${quote(root.slice(2))}` : quote(root))).join(' ');
+// 標記帶每次不同的隨機碼：資料夾名稱可以含換行，不能讓它冒充標記、偽造容器清單。
+const section = (mark, name, body) => `echo "@@begin${mark} ${name}"\n( set -e; ${body} ) </dev/null\n[ $? -eq 0 ] && echo "@@end${mark} ${name}"\n`;
+function collectScript(host, mark = '') {
+  const roots = host.roots.map((root) => (root === '~' ? '"$HOME"' : root.startsWith('~/') ? `"$HOME"/${quote(root.slice(2))}` : quote(root))).join(' ');
   return [
-    SECTION('machine', `uname -s; getconf _NPROCESSORS_ONLN; df -Pk "$HOME" | tail -1; if [ -r /proc/meminfo ]; then awk '/^MemAvailable/{print $2}' /proc/meminfo; cut -d' ' -f1 /proc/loadavg; fi`),
-    SECTION('docker', `docker info --format '{{.NCPU}} {{.MemTotal}}'`),
-    SECTION('containers', `ids=$(docker ps -aq); if [ -n "$ids" ]; then docker inspect --format '{"id":{{json .Id}},"name":{{json .Name}},"state":{{json .State}},"labels":{{json .Config.Labels}},"restart":{{json .HostConfig.RestartPolicy.Name}},"mounts":{{json .Mounts}}}' $ids; fi`),
-    SECTION('stats', `docker stats --no-stream --format '{{json .}}'`),
-    SECTION('volumes', `names=$(docker volume ls -q); if [ -n "$names" ]; then docker volume inspect --format '{"name":{{json .Name}},"created":{{json .CreatedAt}},"labels":{{json .Labels}}}' $names; fi`),
-    SECTION('usage', `docker system df --format '{{json .}}'`),
-    SECTION('sandboxes', `if command -v sbx >/dev/null; then sbx --no-input ls --json; else echo '[]'; fi`),
-    SECTION(
-      'worktrees',
+    section(mark, 'machine', `uname -s; getconf _NPROCESSORS_ONLN; df -Pk "$HOME" | tail -1; if [ -r /proc/meminfo ]; then awk '/^MemAvailable/{print $2}' /proc/meminfo; cut -d' ' -f1 /proc/loadavg; fi`),
+    section(mark, 'docker', `docker info --format '{{.NCPU}} {{.MemTotal}}'`),
+    section(mark, 'containers', `ids=$(docker ps -aq); if [ -n "$ids" ]; then docker inspect --format '{"id":{{json .Id}},"name":{{json .Name}},"state":{{json .State}},"labels":{{json .Config.Labels}},"restart":{{json .HostConfig.RestartPolicy.Name}},"mounts":{{json .Mounts}}}' $ids; fi`),
+    section(mark, 'stats', `docker stats --no-stream --format '{{json .}}'`),
+    section(mark, 'volumes', `names=$(docker volume ls -q); if [ -n "$names" ]; then docker volume inspect --format '{"name":{{json .Name}},"created":{{json .CreatedAt}},"labels":{{json .Labels}}}' $names; fi`),
+    section(mark, 'usage', `docker system df --format '{{json .}}'`),
+    section(mark, 'sandboxes', `if command -v sbx >/dev/null; then sbx --no-input ls --json; else echo '[]'; fi`),
+    section(mark, 'worktrees',
       `for root in ${roots}; do ls "$root" >/dev/null; for dir in "$root"/* "$root"/*/*; do [ -d "$dir" ] || continue; echo "$dir"; ` +
         `if [ -e "$dir/.git" ]; then git -C "$dir" worktree list --porcelain 2>/dev/null | sed -n -e 's/^worktree //p' -e 's/^branch //p'; fi; done; done`
     )
   ].join('');
 }
 
-function sections(out) {
+function sections(out, mark) {
   const found = {};
-  for (const m of out.matchAll(/^@@begin (\w+)\n([\s\S]*?)^@@end \1$/gm)) found[m[1]] = m[2].trim();
+  for (const m of out.matchAll(new RegExp(`^@@begin${mark} (\\w+)\\n([\\s\\S]*?)^@@end${mark} \\1$`, 'gm'))) found[m[1]] = m[2].trim();
   return found;
 }
 const jsonLines = (text) => (text ? text.split('\n').filter(Boolean).map((line) => JSON.parse(line)) : []);
@@ -100,8 +102,8 @@ const bytes = (text) => {
 };
 
 /** 把一台機器的輸出整理成資料；missing 是沒查到的段落。 */
-function parseHost(host, out) {
-  const raw = sections(out);
+function parseHost(host, out, mark = '') {
+  const raw = sections(out, mark);
   const missing = ['machine', 'docker', 'containers', 'stats', 'volumes', 'usage', 'sandboxes', 'worktrees'].filter((name) => raw[name] === undefined);
   const facts = { host, missing };
   if (raw.machine) {
@@ -165,7 +167,12 @@ function askGithub(org, ticket) {
 }
 function prsDone(search, ticket) {
   if (search.pageInfo.hasNextPage) return null;
-  const own = search.nodes.filter((pr) => mentions(pr.headRefName, ticket) || mentions(pr.title, ticket));
+  // 分支名稱有單號就只看分支；標題提到別張單的後續 PR 不能算。開著的 PR 只要提到就算，寧可不刪。
+  const own = search.nodes.filter((pr) =>
+    pr.state === 'OPEN' || !/(?:^|[^0-9a-z])e-?\d{3,}/i.test(pr.headRefName)
+      ? mentions(pr.headRefName, ticket) || mentions(pr.title, ticket)
+      : mentions(pr.headRefName, ticket)
+  );
   if (own.length === 0) return 'none';
   return own.some((pr) => pr.state === 'MERGED') && !own.some((pr) => pr.state === 'OPEN');
 }
@@ -315,7 +322,7 @@ function lock() {
     fs.mkdirSync(dir);
   } catch (error) {
     if (error.code !== 'EEXIST') throw error;
-    if (Date.now() - fs.statSync(dir).mtimeMs < HOUR) throw new Error('另一次檢查還在跑');
+    if (Date.now() - fs.statSync(dir).mtimeMs < HOUR) throw Object.assign(new Error('另一次檢查還在跑'), { busy: true });
     fs.utimesSync(dir, new Date(), new Date());
   }
   return () => fs.rmSync(dir, { recursive: true, force: true });
@@ -351,8 +358,9 @@ function main(argv, deps = {}) {
     const stateFile = path.join(STATE_DIR, 'state.json');
     const state = readJson(stateFile, {});
     const all = config.hosts.map((host) => {
-      const r = run(host, collectScript(host));
-      const facts = parseHost(host, r.out);
+      const mark = randomBytes(16).toString('hex');
+      const r = run(host, collectScript(host, mark));
+      const facts = parseHost(host, r.out, mark);
       return facts.missing.length > 0 ? { ...facts, error: r.err.split('\n').pop().slice(0, 200) } : facts;
     });
     const answers = new Map();
@@ -400,7 +408,10 @@ if (require.main === module) {
   } catch (error) {
     console.error(`elf-ops：${error.message}`);
     // 排程的 precheck 失敗時要叫醒機器人，不能安靜地一直不清。
-    if (args.includes('--notify')) {
+    if (args.includes('--notify') && error.busy) {
+      // 正在跑的那一次會自己寫報告，不要蓋掉它。
+      process.exitCode = 1;
+    } else if (args.includes('--notify')) {
       try {
         fs.mkdirSync(STATE_DIR, { recursive: true });
         fs.writeFileSync(path.join(STATE_DIR, 'last-report.txt'), `維運檢查沒有跑完：${error.message}\n`);

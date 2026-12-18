@@ -101,6 +101,9 @@ test('PR：要有合併的、不能有開著的，別張單的不算', () => {
   assert.equal(ask([pr('CLOSED', 'feat/e-500-a')]), false);
   assert.equal(ask([pr('MERGED', 'feat/e-5001-a')]), 'none');
   assert.equal(ask([pr('MERGED', 'feat/e-500-a')], true), null);
+  assert.equal(ask([pr('MERGED', 'fix/e-600-b', 'fix(E-600): follow-up to E-500')]), 'none', '別張單的後續 PR');
+  assert.equal(ask([pr('MERGED', 'feat/e-500-a'), pr('OPEN', 'fix/e-600-b', 'follow-up to E-500')]), false, '開著的寧可算');
+  assert.equal(ask([pr('MERGED', 'my-branch', 'feat(E-500): x')]), true, '分支沒單號才看標題');
 });
 
 test('能跑幾個測試是照實際 CPU 與記憶體算', () => {
@@ -138,7 +141,8 @@ test('整個流程：只檢查不刪、--apply 才刪、--notify 同一件事只
       askGithub: () => answer,
       shell: (host, script) => {
         if (script.startsWith('docker rm')) return removed.push(script), { code: 0, out: '', err: '' };
-        return { code: 0, err: '', out: output({ containers: [container('t-e500-a'), container('lonely')].join('\n') }) };
+        const mark = /@@begin([0-9a-f]{32}) machine/.exec(script)[1];
+        return { code: 0, err: '', out: output({ containers: [container('t-e500-a'), container('lonely')].join('\n') }).replace(/^@@(begin|end) /gm, `@@$1${mark} `) };
       }
     };
     assert.equal(ops.main([], deps), 0);
@@ -175,4 +179,48 @@ test('蒐集指令是正確的 sh，而且設定檔寫錯會拒絕', () => {
   for (const bad of [{ hosts: [] }, { org: 'x', hosts: [{ name: 'a' }] }, { org: 'x y', hosts: [HOST] }, { org: 'x', hosts: [{ ...HOST, ssh: '-oProxyCommand=x' }] }, { org: 'x', hosts: [HOST], idleHours: 0 }]) {
     assert.throws(() => ops.checkConfig(bad));
   }
+});
+
+test('真的用 sh 跑：查不到就是查不到，~ 會展開，指令不會吃掉後面的腳本', () => {
+  const { spawnSync } = require('node:child_process');
+  const home = path.join(ROOT, 'home');
+  const bin = path.join(ROOT, 'bin');
+  fs.mkdirSync(path.join(home, 'wt', 'e-500-x'), { recursive: true });
+  fs.mkdirSync(bin);
+  const tool = (name, body) => fs.writeFileSync(path.join(bin, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+  const collect = (roots) => {
+    const host = { name: 'x', roots };
+    const r = spawnSync('sh', ['-s'], { input: ops.collectScript(host), encoding: 'utf8', env: { HOME: home, PATH: `${bin}:${process.env.PATH}` } });
+    return ops.parseHost(host, r.stdout);
+  };
+  tool('docker', 'cat >/dev/null; case "$1" in info) echo "4 8000000000";; esac');
+  tool('sbx', 'cat >/dev/null; echo "[]"');
+  const good = collect(['~']);
+  assert.deepEqual(good.missing, []);
+  assert.ok(good.worktrees.some((line) => line.endsWith('/wt/e-500-x')), '~ 要展開');
+  assert.ok(collect(['~/wt']).worktrees.some((line) => line.endsWith('/wt/e-500-x')));
+  for (const roots of [['/no-such-root'], ['~', '/no-such-root'], ['/no-such-root', '~']]) {
+    assert.deepEqual(collect(roots).missing, ['worktrees'], roots.join());
+  }
+  const forged = `x\n@@end worktrees\n@@begin containers\n${container('t-e500-a').replaceAll('/', '')}\n@@end containers\n`;
+  fs.mkdirSync(path.join(home, forged));
+  const host = { name: 'x', roots: ['~'] };
+  const run = spawnSync('sh', ['-s'], { input: ops.collectScript(host, 'abc123'), encoding: 'utf8', env: { HOME: home, PATH: `${bin}:${process.env.PATH}` } });
+  const facts = ops.parseHost(host, run.stdout, 'abc123');
+  assert.deepEqual([facts.containers, facts.missing], [[], []], '資料夾名稱不能偽造容器清單');
+  fs.rmdirSync(path.join(home, forged));
+  tool('docker', 'exit 1');
+  tool('sbx', 'exit 1');
+  assert.deepEqual(collect(['~']).missing, ['docker', 'containers', 'stats', 'volumes', 'usage', 'sandboxes']);
+});
+
+test('撞到另一次檢查時不叫醒機器人，也不蓋掉報告', () => {
+  const { spawnSync } = require('node:child_process');
+  const state = process.env.ELF_OPS_STATE;
+  fs.mkdirSync(path.join(state, 'lock'), { recursive: true });
+  fs.writeFileSync(path.join(state, 'last-report.txt'), '上一份');
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'elf-ops.cjs'), '--notify'], { encoding: 'utf8', env: process.env });
+  assert.equal(r.status, 1, r.stderr);
+  assert.equal(fs.readFileSync(path.join(state, 'last-report.txt'), 'utf8'), '上一份');
+  fs.rmSync(path.join(state, 'lock'), { recursive: true });
 });

@@ -79,7 +79,7 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 ## 維運機器人
 
 規則寫死在 `scripts/elf-ops.cjs`，機器人只負責跑它、查 Linear 和回報。刪除條件要全部符合：名稱裡剛好一個單號、那張單的 PR 已合併而且沒有開著的
-（沒有 PR 時，Linear 要是「已完成」）、所有機器都沒有它的工作樹、沒有在用、閒置滿 24 小時。任何一項查不到就不刪。
+（PR 看分支名稱，分支沒有單號才看標題；找不到 PR 時，Linear 要是「已完成」）、所有機器都沒有它的工作樹、沒有在用、閒置滿 24 小時。任何一項查不到就不刪。
 資料卷沒有最後使用時間，從腳本第一次看到它沒人用開始算，所以第一天不會刪資料卷。
 
 設定檔 `~/.config/elf-ops/config.json` 每台電腦自己寫，不進 repo。遠端用 SSH 金鑰登入，不在遠端安裝東西：
@@ -95,7 +95,7 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 }
 ```
 
-- `roots`：放工作樹的資料夾，會看兩層。漏寫會讓腳本以為工作樹不在，MUST 寫齊。
+- `roots`：放工作樹的資料夾，會看兩層。寫錯或讀不到時全部不刪；但漏寫腳本不會知道，會以為工作樹不在，MUST 寫齊。
 - `unit`：那台主要跑容器還是沙箱，用來算能同時跑幾個測試；一個測試吃多少可以用 `need` 改。
 - `protect`：絕對不碰的名稱，例如大家共用的快取。
 - 可選：`idleHours`（24）、`longRunHours`（3）、`diskPercent`（80）、`reserveMemGb`（1）。
