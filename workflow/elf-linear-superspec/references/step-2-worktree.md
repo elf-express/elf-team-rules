@@ -23,7 +23,17 @@
      - `--setup`：預設 `inherit`，照專案 `orca.yaml` 的 setup 執行。setup 會在宿主機執行 Plan「測試環境」不准在宿主機跑的指令時用 `skip`，並在派工留言寫明。例如 nginxWebUI 的 setup 會跑 `npm ci` 與 `mvn`，它的 Plan 卻規定宿主機不直接執行 Maven、npm。
      - `--no-parent`：不要把 worktree 記成呼叫者（例如統籌機器人的資料夾）底下的子工作區。Orca 側邊欄要把 Plan 排在 Spec 的工作區下面時，改用 `--parent-worktree <Spec 工作區>`。
      - 建好後讀 `--json` 輸出，確認 `path`、`branch`、`head` 符合預期：`head` 等於 `--base-branch` 的 SHA，分支沒有設定上游。
-   - **沒有 Orca 的電腦**：`git worktree add <repo 外同層的路徑> -b <分支名稱> origin/dev`（hotfix 用 `origin/release`；Plan 群組的後一張把最後一個參數換成前一張 Plan 的分支）。
+     - **小修正單與 hotfix**：試車實作者、修復實作者自己建，用同一個指令，`<Plan 編號>` 換成該單編號；小修正單從 `origin/dev`、hotfix 從 `origin/release` 開。
+     - **試車員的唯讀 worktree**（只跑 PR，不 commit）：不佔用開發分支，停在 PR 的提交上。先 `git fetch origin pull/<PR>/head` 取得提交 SHA，再建：
+       ```bash
+       orca worktree create --repo path:<主倉庫路徑> --name e-<單號>-trial-pr<PR> \
+         --branch test/e-<單號>-trial-pr<PR> --base-branch <PR 提交的 SHA> \
+         --setup <inherit|skip> --no-parent --json
+       git -C <path> switch --detach
+       git -C <path> branch -D test/e-<單號>-trial-pr<PR>
+       ```
+       Orca 一定要建一條分支，所以建好就切成 detached、刪掉這條沒有提交過的暫時分支，MUST NOT 推送它；刪之前確認 `git -C <path> rev-parse HEAD` 等於 PR 提交的 SHA。不帶 `--linear-issue`：該單已經連在實作者的 worktree。目錄名稱留著 `e-<單號>`，發版後 `release-cleanup` 依目錄名稱找得到它。PR 有新提交時，再 fetch 一次並 `git -C <path> switch --detach <新 SHA>`，不另開一個。
+   - **沒有 Orca 的電腦**：`git worktree add <repo 外同層的路徑> -b <分支名稱> origin/dev`（hotfix 用 `origin/release`；Plan 群組的後一張把最後一個參數換成前一張 Plan 的分支）；試車員用 `git worktree add --detach <repo 外同層的路徑> <PR 提交的 SHA>`。
 
    建好後用 `EnterWorktree` 的 `path` 參數切進去，讓 session 的工作目錄跟著過去；沒有 `path` 參數的版本改用 `cd`（兩者的限制見「待確認」）。Plan 群組的每張 Plan 各自一個 worktree；狀態檔照第 7 項。
    為什麼：規則原本只寫「repo 外同層」與 `git worktree add`，是 Orca 還把 worktree 建在 repo 內 `.ocrca/` 的時候寫的。2026-12-18 同一個專案的 worktree 因此放在兩種地方：E-622、E-616 在 `~/orca/workspaces/nginxWebUI/`，E-556、E-628、E-633 在主倉庫旁的 `~/Documents/reop/nginxWebUI-e-…`，後者不在 Orca 該專案底下。Eddie 改用 Orca 介面手動補建的工作區，分支名稱是 `e-624`，不符合規則 10，setup 也因宿主機沒有 `mvn` 失敗。實測（2026-12-18，Orca 1.4.313，本 repo）：上面的指令照 `--branch` 命名分支、`head` 等於 `--base-branch` 的 SHA、沒有設定上游，`--base-branch` 也接受本機分支名稱；`orca worktree rm --worktree path:<路徑> --delete-branch` 能清掉。

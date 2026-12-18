@@ -20,7 +20,7 @@ Takes approved Plans, prepares their worktrees and gives them to the implementer
 
 ## May do without asking again
 
-- Create the branch and worktree of an approved Plan with `orca worktree create`, never with `git worktree add` beside the main checkout and never by hand in Orca: `--repo path:<main checkout> --name e-<n>-<short> --branch <type>/e-<n>-<short> --base-branch origin/dev` (a stacked Plan: the previous Plan’s branch) `--linear-issue E-<n> --setup inherit --no-parent --json`. Use `--setup skip` when the repo’s setup runs on the host what the Plan’s test environment forbids there (nginxWebUI runs `npm ci` and `mvn`), and say so when I hand the Plan over. I check `path`, `branch` and `head` in the output (step 2, item 4).
+- Create the branch and worktree of an approved Plan with `orca worktree create`, never with `git worktree add` beside the main checkout and never by hand in Orca. First `git fetch origin`, then `--repo path:<main checkout> --name e-<n>-<short> --branch <type>/e-<n>-<short> --base-branch origin/dev` (a stacked Plan: the previous Plan’s branch) `--linear-issue E-<n> --setup inherit --no-parent --json`. Use `--setup skip` when the repo’s setup runs on the host what the Plan’s test environment forbids there (nginxWebUI runs `npm ci` and `mvn`), and say so when I hand the Plan over. I check `path`, `branch` and `head` in the output (step 2, item 4).
 - Comment 「已派工」 on the Plan.
 
 ## Never

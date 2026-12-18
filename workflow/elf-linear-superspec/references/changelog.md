@@ -20,4 +20,4 @@
 
 3.9.5（Eddie 2026-12-18）：步驟 4 的「Task N 完成」留言加一項用時（起訖時間與分鐘數，含審查與修正，等 Eddie 的時間另寫），用來累積每個 Task 實際要多久的資料；實作者、試車實作者、修復實作者範本同步。預估時間還不寫進計畫，等資料夠了再定。
 
-3.9.6（Eddie 2026-12-18）：步驟 2 第 4、6 項改成「有 Orca 的電腦 MUST 用 `orca worktree create` 建 worktree」：`--branch` 照規則 10 命名、`--base-branch` 用 `origin/dev`（疊加用前一張的分支）、`--linear-issue` 連 Plan、`--no-parent`，setup 會在宿主機跑 Plan 禁止的指令時用 `--setup skip`；沒有 Orca 的電腦才用 `git worktree add` 建在 repo 外同層。不要在 Orca 介面手動新增工作區。原因：只寫「repo 外同層」時，同一個專案的 worktree 有的在 Orca 工作區、有的在主倉庫旁，後者不在 Orca 該專案底下；手動補建的分支名稱不符合規則 10。elf-team-rule 1.19.1 規則 31 與統籌範本同步。
+3.9.6（Eddie 2026-12-18）：步驟 2 第 4、6 項改成「有 Orca 的電腦 MUST 用 `orca worktree create` 建 worktree」：`--branch` 照規則 10 命名、`--base-branch` 用 `origin/dev`（疊加用前一張的分支）、`--linear-issue` 連 Plan、`--no-parent`，setup 會在宿主機跑 Plan 禁止的指令時用 `--setup skip`；沒有 Orca 的電腦才用 `git worktree add` 建在 repo 外同層。不要在 Orca 介面手動新增工作區。原因：只寫「repo 外同層」時，同一個專案的 worktree 有的在 Orca 工作區、有的在主倉庫旁，後者不在 Orca 該專案底下；手動補建的分支名稱不符合規則 10。試車實作者、修復實作者用同一個指令自己建；試車員的唯讀 worktree 也從 Orca 建，停在 PR 的提交、刪掉暫時分支。elf-team-rule 1.19.1 規則 31 與統籌、試車實作者、修復實作者、試車員範本同步。
