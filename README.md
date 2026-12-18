@@ -136,7 +136,8 @@ node scripts/elf-auto-update.cjs --set-token
 - 既有 skill 的修改透過連結立即生效；有 skill 資料夾新增、移除或 `.skillignore` 變動時才跑 `skillshare sync`；
   `extras/` 有變動跑 `skillshare sync extras`；`agents/` 有變動就複製到 Claude Code。
 - `.metadata.json` 登記了、這台電腦卻還沒裝的追蹤倉庫（例如新版本新增的 `_vuejs-ai-skills`），列為「另需手動」：
-  `--status` 會列出，macOS 會在清單出現或改變時通知一次。照第 2 步的指令安裝後，下次檢查就不再列出。
+  `--status` 會列出，macOS 會在清單出現或改變時通知一次（fetch 失敗恢復後也會再通知一次）。照第 2-1～2-3 步裡對應那一小步的全部指令安裝，
+  再跑 `skillshare sync`（新的 skill 資料夾要 sync 才會進到 AI 工具，自動更新不會替它跑），下次檢查就不再列出。
 
 私有 repo 的 token：排程在背景執行，沒有人可以回答帳密提示，所以抓取時一律不提示。電腦上的 git 已經存有
 讀得到這個 repo 的憑證（macOS 鑰匙圈、Windows 認證管理員）就不需要 token；沒有的話用 `--set-token` 存一個
