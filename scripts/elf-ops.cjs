@@ -35,9 +35,9 @@ const DEFAULTS = {
   protect: []
 };
 
-/** 文字裡看起來像單號的都列出來，寧可多認（只排除 e2e 這個詞）；sure 是寫法明確、可以放行刪除的。 */
+/** 文字裡看起來像單號的都列出來，寧可多認（只排除 UUID 與 e2e 這個詞）；sure 是寫法明確、可以放行刪除的。 */
 const tickets = (text) =>
-  [...(text || '').matchAll(/(?:^|[^0-9a-z])e(?!2e(?![0-9a-z]))(-?)(\d+)(?!\d)([0-9a-z]*)/gi)].map(([, dash, number, tail]) => {
+  [...(text || '').replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '').matchAll(/(?:^|[^0-9a-z])e(?!2e(?![0-9a-z]))(-?)(\d+)(?!\d)([0-9a-z]*)/gi)].map(([, dash, number, tail]) => {
     const hash = !dash && /^[0-9a-f]{7,}$/i.test(`e${number}${tail}`); // e500abc 可能是 Git 短雜湊
     return { number, sure: !hash && (number.length >= 3 || Boolean(dash && !tail)) };
   });
@@ -51,9 +51,8 @@ function ownerOf(text) {
   const found = tickets(text);
   return new Set(found.map((t) => t.number)).size === 1 && found.some((t) => t.sure) ? found[0].number : null;
 }
-/** 資源名稱的單號。UUID 與雜湊裡的 e123 不算。 */
-const ticketOf = (name) =>
-  /^[0-9a-f]{64}$/.test(name) ? null : ownerOf(name.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ''));
+/** 資源名稱的單號。 */
+const ticketOf = (name) => (/^[0-9a-f]{64}$/.test(name) ? null : ownerOf(name));
 
 const quote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
 
@@ -176,8 +175,14 @@ function parseHost(host, out, mark = '') {
   return facts;
 }
 
-/** 把符合條件的 PR 全部翻頁拿齊；搜尋最多給 1000 筆，翻頁途中也可能變動，只要對不上就丟錯誤。 */
+/** 超過一頁時拿兩次：翻頁途中一個關掉、一個新開，總數不變也會漏掉，兩次一樣才算數。 */
 function searchPrs(filter, run) {
+  const first = readPrs(filter, run);
+  if (first.length > 100 && JSON.stringify(first) !== JSON.stringify(readPrs(filter, run))) throw new Error('PR 清單翻頁時有變動');
+  return first;
+}
+/** 把符合條件的 PR 全部翻頁拿齊；搜尋最多給 1000 筆，只要對不上就丟錯誤。 */
+function readPrs(filter, run) {
   const found = new Map();
   let total;
   let after = '';
@@ -211,7 +216,7 @@ function prLookup(org, run = github) {
       open ??= searchPrs(`org:${org} is:open`, run);
       return prsDone([...searchPrs(`org:${org} "E-${ticket}"`, run), ...open], ticket);
     } catch (error) {
-      ask.problem = error.message.trim().split('\n')[0].slice(0, 200);
+      ask.problem = error.message.trim().split('\n')[0].slice(0, 200) || '原因不明';
       return null;
     }
   };
@@ -219,7 +224,7 @@ function prLookup(org, run = github) {
 }
 function github(query) {
   const r = spawnSync('gh', ['api', 'graphql', '-f', `query=${query}`], { encoding: 'utf8', timeout: 30_000, env: { ...process.env, PATH: `${process.env.PATH}:/opt/homebrew/bin:/usr/local/bin` } });
-  if (r.status !== 0) throw new Error(r.stderr);
+  if (r.status !== 0) throw new Error(r.stderr?.trim() || r.error?.message || `gh 結束代碼 ${r.status}`);
   return r.stdout;
 }
 /** 開著的只要提到就擋；合併的要確定屬於這張單才放行；提到但分不出是誰的，當成還沒合併，不當成沒有 PR。 */
@@ -255,6 +260,7 @@ function decide(config, all, state, ticketDone, now) {
       const ticket = ticketOf(item.name);
       const hours = Math.floor((now - item.idleSince) / HOUR);
       if (!(item.idleSince > 0)) return keep.push({ ...entry, reason: '查不到閒置多久' });
+      if (kind !== 'container' && !(item.created > 0)) return keep.push({ ...entry, reason: '查不到建立時間' });
       if (now - item.idleSince < idle) return keep.push({ ...entry, reason: `閒置 ${Math.max(hours, 0)} 小時，未滿 ${config.idleHours} 小時` });
       if (item.service) return ask.push({ ...entry, reason: `${hours} 小時沒有在用，但它屬於服務，不是測試` });
       if (!ticket) return ask.push({ ...entry, reason: '名稱沒有單號，或不只一個' });
@@ -322,7 +328,9 @@ function changed(host, item, run) {
     if (item.kind === 'sandbox') {
       const now = JSON.parse(look('sbx --no-input ls --json')).find((s) => s.name === item.name);
       if (now?.status !== 'stopped') return '刪之前發現它不是停止狀態';
-      if (Date.parse(now.created_at) !== item.created) return '刪之前發現它是重新建立的';
+      const created = Date.parse(now.created_at);
+      if (Number.isNaN(created)) return '刪之前查不到建立時間';
+      if (created !== item.created) return '刪之前發現它是重新建立的';
       return Date.parse(now.last_used_at) === item.idleSince ? null : '刪之前發現剛有人用過';
     }
     if (item.kind === 'container') {
@@ -332,6 +340,7 @@ function changed(host, item, run) {
     }
     const now = asVolume(JSON.parse(look(`${VOLUME} ${quote(item.name)}`)));
     if (now.service || now.kept) return '刪之前發現它要保留';
+    if (Number.isNaN(now.created)) return '刪之前查不到建立時間';
     if (now.created !== item.created) return '刪之前發現它是重新建立的';
     const users = look('ids=$(docker ps -aq --no-trunc) || exit 1; [ -z "$ids" ] || docker inspect --format \'{{json .Mounts}}\' $ids');
     return jsonLines(users).flat().some((mount) => mount?.Name === item.name) ? '刪之前發現有容器在用' : null;
@@ -444,16 +453,19 @@ function main(argv, deps = {}) {
     };
     const result = { at: Date.now(), removed: [], failed: [], ...decide(config, all, state, ticketDone, Date.now()) };
     const reportProblem = () => {
-      if (askPrs.problem) result.alerts.push(`GitHub 的 PR 沒查完，查不到的單都不刪：${askPrs.problem}`);
+      const alert = `GitHub 的 PR 沒查完，查不到的單都不刪：${askPrs.problem}`;
+      if (askPrs.problem && !result.alerts.includes(alert)) result.alerts.push(alert);
     };
     reportProblem();
     if (apply) {
-      // 盤點要花一段時間，這中間可能有人開了新的 PR，所以重新查。
-      answers.clear();
-      askPrs = deps.askPrs || prLookup(config.org);
       for (const item of result.remove) {
         const facts = all.find((entry) => entry.host.name === item.host);
-        if (!ticketDone(item.ticket)) {
+        // 盤點和刪前面的都要花時間，這中間可能有人開了新的 PR，所以每一個都重新查。
+        answers.clear();
+        askPrs = deps.askPrs || prLookup(config.org);
+        const done = ticketDone(item.ticket);
+        reportProblem();
+        if (!done) {
           // 資源本身沒有人用過，閒置時間不用重新算。
           result.failed.push({ ...item, reason: '刪之前發現 PR 還沒合併或查不到' });
           continue;
@@ -469,7 +481,6 @@ function main(argv, deps = {}) {
           fs.appendFileSync(path.join(STATE_DIR, 'removed.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), ...item })}\n`);
         }
       }
-      reportProblem();
     }
     // 同一件事只說一次：和上次一樣的警告與問題不再叫醒機器人。閒置時數會變，不列入比較。
     const told = JSON.stringify([result.alerts.map((a) => a.replace(/\d+%/, '')), [...result.ask, ...result.failed].map((i) => key({ name: i.host }, i.kind, i.name))].map((l) => [...l].sort()));

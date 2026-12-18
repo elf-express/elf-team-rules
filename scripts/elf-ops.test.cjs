@@ -68,6 +68,8 @@ test('少一個條件就不刪', () => {
   ]) assert.deepEqual(r.remove, [], why);
   assert.deepEqual(names(decide({ ...one, worktrees: '/w/repo/e-5001-x' }).remove), ['t-e500-a'], 'E-5001 不是 E-500');
   for (const last_used_at of [undefined, 'x']) assert.deepEqual(decide({ sandboxes: JSON.stringify([sandbox('s-e500', { last_used_at })]) }).remove, [], '不知道最後使用時間');
+  const noCreated = decide({ sandboxes: JSON.stringify([sandbox('s-e500', { created_at: undefined })]) });
+  assert.deepEqual([noCreated.remove, noCreated.keep[0].reason], [[], '查不到建立時間']);
 });
 
 test('另一台機器的工作樹也算；任何一台查不到就全部不刪', () => {
@@ -85,6 +87,10 @@ test('資料卷：從第一次看到沒人用開始算；有人用就重來；�
   assert.equal(first.firstIdle['A|volume|v-e500'], NOW);
   const state = { firstIdle: { 'A|volume|v-e500': NOW - 25 * 3600_000 } };
   assert.deepEqual(names(decide({ volumes: volume('v-e500') }, { state }).remove), ['v-e500']);
+  for (const created of [undefined, 'x']) {
+    const r = decide({ volumes: JSON.stringify({ name: 'v-e500', created, labels: {} }) }, { state });
+    assert.deepEqual([r.remove, r.keep[0].reason], [[], '查不到建立時間']);
+  }
   const mounts = [{ Type: 'volume', Name: 'v-e500' }];
   const busy = decide({ volumes: volume('v-e500'), containers: container('x', { mounts }) }, { state });
   assert.equal(busy.firstIdle['A|volume|v-e500'], undefined);
@@ -109,6 +115,8 @@ test('PR：要有合併的、不能有開著的，別張單的不算', () => {
   assert.equal(ask([pr('MERGED', 'chore/pg-e16'), pr('MERGED', 'x', 'bump pg e16')], '16'), false, 'e16 不能確定是 E-16');
   assert.equal(ask([pr('CLOSED', 'fix/e16', 'fix(E-16): x')], '16'), false, '分不出來不能當成沒有 PR');
   assert.equal(ask([pr('MERGED', 'fix/e-94v', 'follow up E-500')]), false, '分支像別張單就不看標題');
+  const uuid = pr('MERGED', 'fix/cb87bcfa-e500-4c12-bb0d-085b65436940', 'fix(E-600): follow-up to E-500');
+  assert.deepEqual([ask([uuid]), ask([uuid], '600')], [false, false], 'UUID 裡的不是單號，標題又有兩張單');
   for (const ticket of ['500', '600']) assert.equal(ask([pr('MERGED', 'feat/e-600-follow-e-500')], ticket), false, '一個 PR 不能證明兩張單');
   assert.equal(ask([pr('MERGED', 'feat/e-500-add-e2e')]), true, 'e2e 不是單號');
   assert.equal(ask([pr('MERGED', 'test/e2e-login', 'test(E-500): login')]), true, '分支只有 e2e 就看標題');
@@ -145,6 +153,7 @@ test('刪之前重查：同一個、沒人用過、不用保留才刪；docker �
   kept(s, live({ last_used_at: ago(1) }), /剛有人用過/);
   kept(s, live({ last_used_at: undefined }), /剛有人用過/);
   kept(s, live({ created_at: ago(55) }), /重新建立/);
+  kept(s, live({ created_at: undefined }), /查不到建立時間/);
   kept(s, [['sbx', { code: 1, out: '[]' }]], /查不到/);
   assert.deepEqual(attempt(s, live()), [null, ["sbx --no-input rm --force 's-e500'"]]);
 
@@ -164,6 +173,7 @@ test('刪之前重查：同一個、沒人用過、不用保留才刪；docker �
   kept(v, look({ code: 1 }), /查不到/);
   kept(v, look({}, { 'elf.keep': 'true' }), /要保留/);
   kept({ ...v, created: 1 }, look({}), /重新建立/);
+  for (const created of [undefined, 'x']) kept(v, [['docker volume inspect', { out: JSON.stringify({ name, created, labels: {} }) }]], /查不到建立時間/);
   assert.deepEqual(attempt(v, look({ out: '[]' })), [null, ["docker volume rm 'a'\\''; rm -rf /'"]]);
 });
 
@@ -174,7 +184,7 @@ test('查 PR：全部翻頁拿齊、開著的只拿一次；沒拿齊就是查�
   const other = pr('x', 'OPEN', 'fix/e-9-b');
   const lookup = (openPages, ownPages = [[merged]], counts = {}) => {
     const queries = [];
-    const ask = ops.prLookup('o', (query) => {
+    const reply = (query) => {
       queries.push(query);
       const isOpen = query.includes('query:"org:o is:open is:pr ');
       const ticket = /query:"org:o \\"E-(\d+)\\" is:pr /.exec(query)?.[1];
@@ -184,8 +194,8 @@ test('查 PR：全部翻頁拿齊、開著的只拿一次；沒拿齊就是查�
       const page = Number(/after:"(\d+)"/.exec(query)?.[1] ?? 0);
       const issueCount = (isOpen ? counts.open : counts.own) ?? pages.flat().length;
       return JSON.stringify({ data: { search: { issueCount, pageInfo: { hasNextPage: page + 1 < pages.length, endCursor: String(page + 1) }, nodes: pages[page] } } });
-    });
-    return { ask, queries };
+    };
+    return { ask: ops.prLookup('o', reply), queries, reply };
   };
   const clean = lookup([[other]]);
   assert.deepEqual([clean.ask('500'), clean.ask('501')], [true, 'none']);
@@ -203,6 +213,19 @@ test('查 PR：全部翻頁拿齊、開著的只拿一次；沒拿齊就是查�
     assert.equal(broken.ask('500'), null, why);
     assert.match(broken.ask.problem, problem, why);
   }
+  const many = (from) => Array.from({ length: 100 }, (_, i) => pr(`p${from + i}`, 'OPEN', 'x'));
+  assert.equal(lookup([many(0), [other]]).ask('500'), true, '兩次一樣');
+  const moving = lookup([many(0), [pr('p200', 'OPEN', 'x')]]);
+  const racing = ops.prLookup('o', (query) => {
+    const answer = JSON.parse(moving.reply(query));
+    // 第二次從頭拿時，漏掉的那一個才出現。
+    if (moving.queries.filter((q) => q.includes('is:open')).length > 2 && query.includes('after:')) answer.data.search.nodes = [open];
+    return JSON.stringify(answer);
+  });
+  assert.equal(racing('500'), null, '總數一樣但內容變了');
+  assert.match(racing.problem, /變動/);
+  const silent = ops.prLookup('o', () => { throw new Error(''); });
+  assert.deepEqual([silent('500'), silent.problem], [null, '原因不明']);
   const down = ops.prLookup('o', () => { throw new Error('沒登入\n細節'); });
   assert.deepEqual([down('500'), down.problem], [null, '沒登入']);
 });
@@ -248,10 +271,23 @@ test('整個流程：只檢查不刪、--apply 才刪、--notify 同一件事只
     removed = [];
     ops.main(['--apply'], { ...deps, askPrs: () => ++asked === 1 });
     assert.deepEqual([asked, removed], [2, []], '盤點之後才開的 PR 也擋得住');
+    asked = 0;
+    const two = [container('t-e500-a'), container('t-e500-b')].join('\n');
+    ops.main(['--apply'], {
+      askPrs: () => ++asked <= 2,
+      shell: (host, script) => {
+        if (script.startsWith('docker inspect')) return { code: 0, out: container(script.includes('id-t-e500-b') ? 't-e500-b' : 't-e500-a'), err: '' };
+        const r = deps.shell(host, script);
+        return script.startsWith('docker rm') ? r : { ...r, out: r.out.replace(container('t-e500-a'), () => two) };
+      }
+    });
+    assert.deepEqual([asked, removed], [3, ["docker rm 'id-t-e500-a'"]], '刪到一半才開的 PR 也擋得住');
     removed = [];
     ops.main(['--apply'], { ...deps, askPrs: Object.assign(() => null, { problem: '沒登入' }) });
     assert.deepEqual(removed, []);
     assert.match(fs.readFileSync(path.join(process.env.ELF_OPS_STATE, 'last-report.txt'), 'utf8'), /PR 沒查完.*沒登入/);
+    ops.main(['--apply'], { ...deps, askPrs: Object.assign(() => true, { problem: '限流' }) });
+    assert.equal(fs.readFileSync(path.join(process.env.ELF_OPS_STATE, 'last-report.txt'), 'utf8').match(/PR 沒查完/g).length, 1, '同一個原因只寫一次');
     assert.throws(() => ops.main(['--aply'], deps), /不認得/);
     assert.throws(() => ops.main(['--done'], deps), /單號/);
   } finally {
