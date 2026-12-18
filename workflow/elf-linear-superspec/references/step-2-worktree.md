@@ -11,7 +11,7 @@
 1. 動手前先確認 repo 屬於分支規範的第幾種（看根目錄 `BRANCHING.md` 或 README 開頭），不確定就問。
 2. 分支名稱 `<類型>/e-<Plan 編號>-<英文短名>`，例如 `feat/e-32-fx-rate-sync`。類型：`feat`、`fix`、`docs`、`chore`、`test`、`hotfix`。英文短名小寫 kebab-case。GitHub PR 自動化靠分支名稱裡的編號對應到 Plan。**不要**用 Linear 產生的 `gitBranchName`（會帶中文與全形符號，在 Windows、CI、shell 容易出問題），也不要用個人前綴（如舊的 `tw199501/`）。
 3. 一般分支從最新的 `origin/dev` 開出；hotfix 是單一工作單，用該單編號，從 `origin/release` 開出。Plan 群組（規則 17「疊加分支」）：疊加順序的第一張從 `origin/dev` 開；後一張從前一張 Plan 分支的完成點開，也就是前一張的全部 Task 完成、保險①與保險②「合進 `dev` 前」那段都做完之後，不從 `origin/dev` 開。為什麼：後一張要包含前一張的提交，最後一張的分支才能當唯一的整合 PR。
-4. worktree 一律開在 repo 外，不開在主倉庫目錄內。這是本團隊已宣告的偏好，using-git-worktrees 不必再問要不要建。不用 Claude Code 的 `EnterWorktree` 建 worktree（它只會建在 repo 內的 `.claude/worktrees/`）。依電腦有沒有 Orca 分兩種建法：
+4. worktree 一律開在 repo 外，不開在主倉庫目錄內。這是本團隊已宣告的偏好，using-git-worktrees 不必再問要不要建。不用 Claude Code 的 `EnterWorktree` 建 worktree（它只會建在 repo 內的 `.claude/worktrees/`）。先 `git fetch origin`，再依電腦有沒有 Orca 分兩種建法：
    - **有 Orca 的電腦**（統籌、實作者是 Orca 機器人時都屬於這種）：MUST 用 Orca 命令列建，worktree 會放在 Orca 的工作區目錄 `~/orca/workspaces/<repo 資料夾名稱>/<名稱>`，直接出現在 Orca 該專案底下：
      ```bash
      orca worktree create --repo path:<主倉庫路徑> --name e-<Plan 編號>-<英文短名> \
@@ -21,7 +21,7 @@
      - `--branch` MUST 給第 2 項的分支名稱；不給時 Orca 用自己的預設名稱，不符合規則 10。
      - `--base-branch`：一般用 `origin/dev`，hotfix 用 `origin/release`；Plan 群組的後一張用前一張 Plan 的分支。
      - `--setup`：預設 `inherit`，照專案 `orca.yaml` 的 setup 執行。setup 會在宿主機執行 Plan「測試環境」不准在宿主機跑的指令時用 `skip`，並在派工留言寫明。例如 nginxWebUI 的 setup 會跑 `npm ci` 與 `mvn`，它的 Plan 卻規定宿主機不直接執行 Maven、npm。
-     - `--no-parent`：不要把 worktree 記成呼叫者（例如統籌機器人的資料夾）底下的子工作區。
+     - `--no-parent`：不要把 worktree 記成呼叫者（例如統籌機器人的資料夾）底下的子工作區。Orca 側邊欄要把 Plan 排在 Spec 的工作區下面時，改用 `--parent-worktree <Spec 工作區>`。
      - 建好後讀 `--json` 輸出，確認 `path`、`branch`、`head` 符合預期：`head` 等於 `--base-branch` 的 SHA，分支沒有設定上游。
    - **沒有 Orca 的電腦**：`git worktree add <repo 外同層的路徑> -b <分支名稱> origin/dev`（hotfix 用 `origin/release`；Plan 群組的後一張把最後一個參數換成前一張 Plan 的分支）。
 
