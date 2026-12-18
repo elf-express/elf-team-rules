@@ -14,7 +14,7 @@
 ## 統籌：出卡
 
 1. **時機**：收到「可以開工」、憑證 `verify` 通過後，建 worktree 與派工之前，MUST 先有 Eddie 的選擇。他還沒選就不派，MUST NOT 用預設值或建議值代替。
-2. **一份 PR 一題，一張卡選到底**：列出這個專案所有已核准、還沒派工的 Plan，包含還在等前一張的，依相依順序排（先做的在前）。單獨開 PR 的 Plan 自己一題；疊加的 Plan 群組只有一份 PR，整組合成一題，題目列出組內每張單與順序。為什麼不是一張 Plan 一題：同組共用一個審查，分開選會選出互相衝突的組合。選完照順序一路派，輪到後面時不再問。已派工或已開工的不列；之後才核准的另出一張卡，只問新的。卡還開著時又有新核准的 Plan，換成一張包含全部未選題目的新卡。群組裡已有 Plan 派工、之後才補核准的，沿用該組選好的組合，不再問。
+2. **一份 PR 一題，一張卡選到底**：列出這個專案所有已核准、還沒派工的 Plan，包含還在等前一張的，依相依順序排（先做的在前）。單獨開 PR 的 Plan 自己一題；疊加的 Plan 群組只有一份 PR，整組合成一題，題目列出組內每張單與順序。為什麼不是一張 Plan 一題：同組共用一個審查，分開選會選出互相衝突的組合。選完照順序一路派，輪到後面時不再問。已派工或已開工的不列；之後才核准的另出一張卡，只問新的。卡還開著時又有新核准的 Plan，換成一張包含全部未選題目的新卡。群組裡已有 Plan 派工、之後才補核准的：審的沿用該組選好的；寫的，全組原本都用同一個就沿用，原本各張不同就只問這一張由誰寫，選項不列和審的相同的模型。
 3. **選項是配好的組合，兩邊都 MUST 寫廠家與模型**：「<廠家> <模型> 寫／<廠家> <模型> 審」，例如「Claude `claude-opus-5-5` 寫／DeepSeek `deepseek-flash` 審」。只寫廠家不行：同一家有好幾個模型，Eddie 看不出選的是哪一個。同一家的不同模型各自是一個選項。群組可以每張用不同的寫，例如「E-32 Claude `claude-opus-5-5`、E-33 Codex `gpt-6.3-astra` 寫／DeepSeek `deepseek-flash` 審」。建議的放第一個，附一句理由（依下面的難度）。每題最多列 4 個最合適的，其他組合 Eddie 可以直接打字。
 4. **會撞的組合 MUST NOT 列**：審的模型和這份 PR 裡任何一張寫的模型相同，就不列。比的是**模型**，不是工具名稱：不同工具可能跑同一個模型。Eddie 打字選了會撞的組合時，告訴他哪裡撞，只重問那一題。寫的模型和發版審查相同時可以列，但要註明「選這個，發版審查要換模型」（elf-team-rule 規則 39）。
 5. **可派工清單**：哪幾家可以寫、哪幾家可以審，由 Eddie 決定。每台電腦不同，所以記在統籌自己的記憶，不寫在本 skill。每一項寫 `--agent` 的代號、模型、可以寫還是可以審。還沒有清單，或某一項不知道實際跑什麼模型時，先問 Eddie 再出卡；模型不明的不列進選項，並寫明原因。
@@ -39,8 +39,8 @@
 | 難度 | 符合任一項 | 建議組合 |
 |---|---|---|
 | 困難 | 估點 8 以上；資料庫結構或資料遷移；登入、權限、金鑰等安全相關；並行或交易；改到對外介面或多個專案；要實作者自己做設計判斷；同類的單先前被退回 3 次以上 | 清單裡最強的寫，另一家最強的審 |
-| 中等 | 估點 4；改動跨前後端或三個以上模組；要新寫整組測試 | 一般的寫，另一家審 |
-| 簡單 | 以上都不符合：範圍小、做法在計畫裡已寫清楚 | 清單裡較便宜的寫，另一家審 |
+| 中等 | 估點 4–7（團隊 Linear 的量表是 1、2、4、8、16、32，實際只會是 4）；改動跨前後端或三個以上模組；要新寫整組測試 | 一般的寫，另一家審 |
+| 簡單 | 以上都不符合（估點 1–3）：範圍小、做法在計畫裡已寫清楚 | 清單裡較便宜的寫，另一家審 |
 
 - 群組裡每張各標各的；審查看的是整組，所以審的模型依**最難的那一張**選。
 - 難度只用來排建議，不限制 Eddie 選什麼，也不改估點。他說「這張比較難」就照他的。
@@ -50,7 +50,7 @@
 ## 實作者：照選的派
 
 1. 開 worker 時 MUST 明確指定：`orca orchestration worker-start … --agent <代理程式> --model <模型>`。該工具不支援 `--model` 時（`worker-start --help` 有列哪些支援；寫明 zcode 等其他工具用自己的設定）只給 `--agent`。
-2. handoff 沒有這兩行時，不自己決定：有統籌就退回統籌；**沒有統籌、由規格審計直接通知開工時**，先問 Eddie 這張誰寫、誰審（他在叫你開工時講過就不問），在單上記同樣兩行，再開 worker。
+2. handoff 沒有這兩行時，不自己決定：有統籌就退回統籌；**沒有統籌、由規格審計直接通知開工時**，先問 Eddie 這張誰寫、誰審（他在叫你開工時講過就不問），**核對審的和寫的不是同一個模型**，撞到就先請他改，再在單上記同樣兩行、開 worker。
 3. 開好後照下面「核對實際模型」核對。
 4. 修正 PR 審查的意見、重開 worker，都用同一個選擇。worker 再派的隊友仍照隊友規則的「模型級別」，在同一家裡選；「換更強的模型」也限同一家。隊友用的模型 MUST NOT 和審查模型相同。
 5. 送 PR 審查的 handoff 寫明審查模型，並列出每張 Plan 實際寫過程式的全部模型，含隊友與修正時用的。
@@ -59,9 +59,9 @@
 
 1. 讀單上的「審查模型：」，草稿審查每一輪與最終複審都用它：
    - **就是 PR 審查自己的代理程式與模型**：自己審。
-   - **是別的**：用 `orca orchestration worker-start --worktree current --agent <代理程式> [--model <模型>]` 開一個**只審不改**的 worker，交給它 PR 連結、head 的完整 SHA、Spec 與 Plan 單號，以及 `pr-review-checklist` 的內容。MUST NOT 把它放進實作的 worktree（elf-team-rule 規則 31）。它把結果回報給 PR 審查，自己不留言、不推送、不合併。
+   - **是別的**：用 `orca orchestration worker-start --worktree current --agent <代理程式> [--model <模型>]` 開一個**只審不改**的 worker，交給它 PR 連結、head 的完整 SHA、Spec 與 Plan 單號，以及 `pr-review-checklist` 的內容。MUST NOT 把它放進實作的 worktree（elf-team-rule 規則 31）。開好後 MUST 照下面「核對實際模型」核對，對不上就停掉、告訴統籌，不拿它的結果當審查。它把結果回報給 PR 審查，自己不留言、不推送、不合併。
 2. PR 審查把結果**原樣**貼到 PR，寫明實際審查的模型，不刪減、不降級；自己另外看到的問題可以加，標明是誰看的。退回次數、交接、合併卡都仍由 PR 審查做。
-3. **開始審之前核對一次**：審查模型不等於 handoff 列出的任何一個寫過程式的模型。相同就不審，告訴 Eddie 是哪一張、哪個模型。照卡上選的做不會發生；這一步擋的是中途換過模型。
+3. **開始審之前核對一次**：審查模型不等於 handoff 列出的任何一個寫過程式的模型。相同就不審，告訴 Eddie 是哪一張、哪個模型。照卡上選的做不會發生；這一步擋的是中途換過模型。寫過程式的模型有任何一張沒記錄，就先問實作者，不假設不同。
 4. 單上沒有「審查模型：」時（這條規則之前開工的單、試車組與修復組），照舊由 PR 審查自己審，一樣先核對第 3 項；確認不了自己的模型時視同相同，先問 Eddie。為什麼：代理程式不一定答得出自己的模型（`references/open-items.md`「模型級別對應的模型名稱」：2026-10-22 三個 Codex 子代理都只回報「無法確認」）。
 
 ## 核對實際模型
@@ -80,6 +80,7 @@ worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，�
 2026-12-18 在 Eddie 的電腦查證：
 
 - `orca bot item set --help`：「several --ask in one set are fine, each with its own options, and each waits for its own answer」，用法列出每個 `--ask` 可帶多個 `--option <label>[ | <detail>]` 與 `--recommended <n>`。
+- 一張卡多題已實際使用：這台電腦的機器人項目紀錄裡有 69 次一張卡多題（例：UIUX 設計師在 E-555 一次問 4 題）。題目一行、140 字元以內、以問號結尾（同一份 `--help`）。
 - `orca orchestration worker-start --help`：`--model` 支援 Claude、Codex、Copilot、Cursor、Antigravity、Grok、Muse、OMP、OpenCode（有條件）、Pi、dsh；「Other agents, including zcode, launch with the model from their own config」。
 - `orca orchestration worker-show --dispatch <id> --json` 實際輸出：claude 為 `result.settings.runtime` ＝ `{"source": "admitted", "model": "claude-opus-5-5", "effort": "medium"}`，codex 的 `model` 為 `gpt-6.3-astra`；dsh 與 qwen-code 的派工沒有這個欄位。
 
@@ -89,4 +90,5 @@ worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，�
 
 - 一張卡多題在 Orca 實際顯示的樣子，以及只回答一部分時收到的內容（依 Orca 的 `orca bot item set --help`）。
 - 由 PR 審查開審查 worker（`--worktree current` 在機器人自己的資料夾、只用 `gh` 讀 PR）還沒實際跑過。
+- 難度表的門檻還沒用實際結果校正。
 - zcode 當審查 worker 還沒跑過；依 `worker-start --help` 它用自己的設定決定模型。
