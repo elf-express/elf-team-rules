@@ -1,11 +1,12 @@
 // `orca plugin test extras/orca-bots`: the real worker on a temporary bots folder, never ~/.orca.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, assert, beforeEach, mockHost, mount, mountWorker, test } from 'orca/testing'
 import * as worker from '../worker/main.mjs'
+import { templateProblems } from '../worker/templates.mjs'
 import * as panel from './panel'
 
 let root: string
@@ -59,6 +60,23 @@ test('every template is valid and has the team roles', async () => {
       'test-driver', 'test-implementer', 'test-pr-review', 'uiux-designer', 'workspace-cleanup'
     ]
   )
+})
+
+test('a share link must be one that Orca makes', () => {
+  const dir = join(root, 'templates')
+  cpSync(fileURLToPath(new URL('../templates/auditor', import.meta.url)), join(dir, 'auditor'), { recursive: true })
+  const file = join(dir, 'auditor', 'template.json')
+  const template = JSON.parse(readFileSync(file, 'utf8'))
+  const problems = (shareUrl: string) => {
+    writeFileSync(file, JSON.stringify({ ...template, shareUrl }))
+    return templateProblems('auditor', dir)
+  }
+  for (const host of ['app.orca.dev', 'share.orca.dev', 'share.onorca.dev']) {
+    assert.deepEqual(problems(`https://${host}/bots/share/abc123`), [], host)
+  }
+  for (const bad of ['https://example.com/bots/share/abc', 'https://share.orca.dev.example.com/bots/share/abc', 'http://share.orca.dev/bots/share/abc']) {
+    assert.deepEqual(problems(bad), ['shareUrl is not an Orca bot link'], bad)
+  }
 })
 
 test('a plan writes nothing; an install writes only its own files and backs up', async () => {
@@ -128,7 +146,8 @@ async function mountPanel(locale: string) {
       'templates.list': ask('templates.list'),
       'templates.plan': ask('templates.plan'),
       'templates.install': ask('templates.install'),
-      'templates.create': ask('templates.create')
+      'templates.create': ask('templates.create'),
+      'templates.updateAll': ask('templates.updateAll')
     } as never
   })
   return mount(panel, { host, locale })
@@ -153,6 +172,41 @@ test('the panel shows sections, filters, and installs after a preview', async ()
   assert.ok(view.find({ type: 'Badge', text: '已安裝' }))
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.warnings, [])
+})
+
+test('one press updates only created bots that differ, and says when there is nothing to do', async () => {
+  addBot('dispatcher', '統籌')
+  addBot('other', '別的機器人')
+  addBot('removed', '審計員')
+  writeFileSync(join(root, 'bots', 'other', 'SOUL.md'), 'mine')
+  shown = ['workspace-cleanup', 'dispatcher', 'other']
+  await run.request('templates.install', { template: 'dispatcher', bot: 'dispatcher' })
+
+  const view = await mountPanel('zh-Hant')
+  await view.press({ type: 'Button', text: '一鍵更新' })
+  assert.ok(view.find({ type: 'Callout', title: '已更新 (1)' }))
+  assert.equal(view.find({ type: 'Badge', text: '可更新' }), null)
+  assert.notEqual(read('SOUL.md'), 'old soul')
+  const [backup] = readdirSync(join(root, 'backups', 'workspace-cleanup'))
+  assert.equal(readFileSync(join(root, 'backups', 'workspace-cleanup', backup, 'SOUL.md'), 'utf8'), 'old soul')
+  for (const path of KEPT) assert.equal(read(path), 'keep')
+  assert.equal(readFileSync(join(root, 'bots', 'other', 'SOUL.md'), 'utf8'), 'mine')
+  assert.equal(existsSync(join(root, 'bots', 'removed', 'SOUL.md')), false)
+
+  await view.press({ type: 'Button', text: '一鍵更新' })
+  assert.ok(view.find({ type: 'Text', text: '已建立的機器人都和範本一致，不用更新。' }))
+  assert.deepEqual(view.errors, [])
+  assert.deepEqual(view.warnings, [])
+})
+
+test('a bot that cannot be updated is named and the others are still updated', async () => {
+  addBot('dispatcher', '統籌')
+  shown = ['workspace-cleanup', 'dispatcher']
+  mkdirSync(join(root, 'bots', 'dispatcher', 'SOUL.md'))
+  const { updated, failed } = await run.request('templates.updateAll', {})
+  assert.deepEqual(updated.map((bot: { folder: string }) => bot.folder), ['workspace-cleanup'])
+  assert.deepEqual(failed.map((bot: { name: string }) => bot.name), ['統籌'])
+  assert.match(failed[0].reason, /SOUL\.md/)
 })
 
 test('a role without a bot offers to create one, never to overwrite another', async () => {
@@ -200,7 +254,7 @@ test("one role's template never goes into another role's bot", async () => {
 test('the worker answers every request the panel makes', async () => {
   const mounted = await mountWorker(worker)
   // An unknown template is refused by our handler before it runs anything; a missing handler says unknown_method.
-  for (const name of Object.keys(worker.handlers(orca)).filter((entry) => entry !== 'templates.list')) {
+  for (const name of Object.keys(worker.handlers(orca)).filter((entry) => !['templates.list', 'templates.updateAll'].includes(entry))) {
     await assert.rejects(mounted.request(name as never, { template: 'none', bot: 'none' } as never), (error: Error) => {
       assert.ok(!`${(error as { code?: string }).code} ${error.message}`.includes('unknown_method'), name)
       return true

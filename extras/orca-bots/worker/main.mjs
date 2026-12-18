@@ -50,6 +50,25 @@ export function handlers(call, reveal = revealPicture) {
       await checked(template, bot)
       return install(template, bot)
     },
+    /** Checks each bot again now, so an old list in the panel does not matter. One failure does not stop the rest. */
+    'templates.updateAll': async () => {
+      const bots = await shownBots(call)
+      const updated = []
+      const failed = []
+      for (const template of loadTemplates()) {
+        for (const { folder, name } of botsForTemplate(template, bots)) {
+          try {
+            const { changed, backup } = install(template.id, folder)
+            if (changed.length > 0) {
+              updated.push({ folder, name, backup })
+            }
+          } catch (error) {
+            failed.push({ folder, name, reason: error instanceof Error ? error.message : String(error) })
+          }
+        }
+      }
+      return { updated, failed }
+    },
     'templates.create': async ({ template, asker }) => {
       const bots = await shownBots(call)
       const wanted = templateOf(template)

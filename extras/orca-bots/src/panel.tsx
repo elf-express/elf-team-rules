@@ -2,6 +2,7 @@
 import {
   atom,
   Badge,
+  Box,
   Button,
   Callout,
   Card,
@@ -25,7 +26,7 @@ import {
   Stack,
   Text
 } from 'orca'
-import type { Bot, Category, PlannedFile, RoleBot, Template } from './protocol'
+import type { Bot, Category, PlannedFile, RoleBot, Template, UpdateResult } from './protocol'
 import { categoryName, shown, words } from './text'
 
 const CATEGORIES: Category[] = ['coding', 'releases', 'support', 'planning', 'ops', 'personal']
@@ -44,6 +45,7 @@ const asked = atom(false)
 const picture = atom<string>('')
 const plan = atom<PlannedFile[] | null>(null)
 const result = atom<{ backup: string | null } | null>(null)
+const updates = atom<UpdateResult | null>(null)
 const problem = atom<string | null>(null)
 const busy = atom(false)
 
@@ -94,6 +96,7 @@ function open(template: Template | null): void {
   set(picture, '')
   set(plan, null)
   set(result, null)
+  set(updates, null)
   set(problem, null)
 }
 
@@ -109,6 +112,13 @@ const install = (template: Template, bot: RoleBot): Promise<void> =>
     const { backup } = await plugin.request('templates.install', { template: template.id, bot: bot.folder })
     set(plan, null)
     set(result, { backup })
+    await fetchAll()
+  })
+
+const updateAll = (): Promise<void> =>
+  run(async () => {
+    set(updates, null)
+    set(updates, await plugin.request('templates.updateAll', {}))
     await fetchAll()
   })
 
@@ -149,6 +159,37 @@ function Problem() {
   ) : null
 }
 
+function Updates() {
+  const t = words()
+  const done = read(updates)
+  if (!done) {
+    return null
+  }
+  const { updated, failed } = done
+  return (
+    <Stack gap="xs">
+      {updated.length > 0 ? (
+        <Callout tone="success" title={`${t.updatedAll} (${updated.length})`}>
+          {updated.map((bot) => (
+            <Stack key={bot.folder} gap="xs">
+              <Text>{bot.name}</Text>
+              {bot.backup ? <Text muted size="xs">{`${t.backup} ${bot.backup}`}</Text> : null}
+            </Stack>
+          ))}
+        </Callout>
+      ) : null}
+      {failed.length > 0 ? (
+        <Callout tone="danger" title={`${t.notUpdated} (${failed.length})`}>
+          {failed.map((bot) => (
+            <Text key={bot.folder}>{`${bot.name}: ${bot.reason}`}</Text>
+          ))}
+        </Callout>
+      ) : null}
+      {updated.length + failed.length === 0 ? <Text tone="success">{t.nothingToUpdate}</Text> : null}
+    </Stack>
+  )
+}
+
 function Catalog({ all }: { all: Template[] }) {
   const t = words()
   const wanted = read(query).trim().toLowerCase()
@@ -165,14 +206,22 @@ function Catalog({ all }: { all: Template[] }) {
         <Heading level={2}>{t.title}</Heading>
         <Text muted size="xs">{`v${read(version)}`}</Text>
       </Row>
-      <Input
-        label={t.search}
-        labelHidden
-        type="search"
-        placeholder={t.search}
-        value={read(query)}
-        onChange={(value) => set(query, value)}
-      />
+      <Row gap="xs" align="center">
+        <Box grow minWidth={0}>
+          <Input
+            label={t.search}
+            labelHidden
+            type="search"
+            placeholder={t.search}
+            value={read(query)}
+            onChange={(value) => set(query, value)}
+          />
+        </Box>
+        <Button icon="refresh" tooltip={t.updateAllHelp} disabled={read(busy)} onPress={updateAll}>
+          {t.updateAll}
+        </Button>
+      </Row>
+      <Updates />
       <Row gap="xs" wrap>
         {(['all', ...used] as const).map((entry) => (
           <Button

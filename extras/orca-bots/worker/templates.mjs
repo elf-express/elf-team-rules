@@ -31,7 +31,7 @@ export const CATEGORIES = ['coding', 'releases', 'support', 'planning', 'ops', '
 const CONNECTORS = ['github', 'slack', 'linear', 'google', 'composio']
 const TEXT_FIELDS = ['name', 'line', 'firstChat', 'watches', 'does', 'reports']
 const PLAIN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
-const SHARE_URL = /^https:\/\/app\.orca\.dev\/bots\/share\/[^\s]+$/
+const SHARE_URL = /^https:\/\/(app\.orca\.dev|share\.orca\.dev|share\.onorca\.dev)\/bots\/share\/[^\s/]+$/
 
 const folders = (dir) =>
   existsSync(dir)

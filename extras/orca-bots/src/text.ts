@@ -5,6 +5,11 @@ import type { Category, Template, TemplateText } from './protocol'
 const EN = {
   title: 'ELF bot templates',
   search: 'Search templates',
+  updateAll: 'Update all',
+  updateAllHelp: 'Checks every created bot and updates the ones that differ from the template. Old files are backed up.',
+  updatedAll: 'Updated',
+  nothingToUpdate: 'Every created bot already matches its template.',
+  notUpdated: 'Not updated',
   all: 'All',
   noMatch: 'No template matches',
   loading: 'Loading templates',
@@ -53,6 +58,11 @@ const EN = {
 const ZH: typeof EN = {
   title: 'ELF 機器人範本',
   search: '搜尋範本',
+  updateAll: '一鍵更新',
+  updateAllHelp: '檢查每個已建立的機器人，只更新和範本不同的；舊檔會備份。',
+  updatedAll: '已更新',
+  nothingToUpdate: '已建立的機器人都和範本一致，不用更新。',
+  notUpdated: '沒有更新',
   all: '全部',
   noMatch: '沒有符合的範本',
   loading: '正在載入範本',
