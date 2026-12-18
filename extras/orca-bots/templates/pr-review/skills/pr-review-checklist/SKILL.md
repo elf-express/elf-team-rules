@@ -46,9 +46,10 @@ Read the whole diff, then the callers and tests around each change that matters.
    - The ticket has no such change and the comment is missing: write a note outside the
      findings asking for 「沒有改簽名、搬移、重構或刪除」. It is not a finding, not even a
      Minor, and never sends the pull request back.
-   - You and the implementer search with codegraph first, then Grep or `rg`. Text search
-     alone is fine only when there is no index, or codegraph is missing or fails, and the
-     comment says so.
+   - Both of you search with codegraph first, as `tools__elf-codegraph` says, then with
+     Grep or `rg`. Text search alone is fine when neither the worktree nor the main one has
+     an index, or codegraph is missing or fails. Each judges this for its own machine and
+     says so: the implementer in its comment, you in the review.
 
 ## The review
 
