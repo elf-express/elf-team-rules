@@ -164,7 +164,7 @@
 - **結束**：Eddie 選「已經完成合併」、PR 審查交給發版審查後，這個循環結束。
 - **Critical、Important 與 Minor 都不能延後**（第 3 版定 Critical 與 Important；Eddie 2026-12-18 加上 Minor）：只能修好，或附理由反駁、審查者接受；不進「後續清單」。
 - **最多退回 5 次**（同規格草擬與規格審計，Eddie 2026-12-18；原為 2 次）：次數看 PR 上以 `PR 審查退回（` 開頭的審查留言數。已退回 5 次、第 6 次審查仍不通過時，PR 審查不留第 6 次退回：在 PR 留「交接暫停：等 Eddie（已退回 5 次，<仍不通過的原因>）」，對交接 reply 同一句；實作者收到後停下告訴 Eddie。Eddie 要求的修改不算退回次數。
-- **重審範圍**：重送時 PR 審查審整份 diff，並逐項確認上次的 Critical／Important 是否修好；上次沒提、這次才發現的 Critical／Important 照樣退回。
+- **重審範圍**：重送時 PR 審查審整份 diff，並逐項確認上次的 Critical／Important／Minor 是否修好；上次沒提、這次才發現的 Critical／Important／Minor 照樣退回（Minor 是 Eddie 2026-12-18 加的）。
 - 等審查結果（「審查退回」或「審查通過」）的時間依 PR 大小而定，不套 5 分鐘：5 分鐘、3 次的規則只用在等「收到」。收到「收到」之後兩小時仍沒有結果，實作者在自己的對話告訴 Eddie。（兩小時是 AI 的決定，Eddie 可改。）
 - PR 審查被叫醒時，subject（含「第 N 次」）**和** PR 目前的 head commit 都與自己做過的那一次相同，才算同一次交接的補發通知：還在審就只回「收到，處理中」，審完了就回「收到，已審過」並附結果、審過的 SHA 與連結。兩者有一個不同就 MUST 重審：
   - head commit 變了：即使 subject 相同也要審新的 head，MUST NOT 拿舊 head 的「審查通過」回覆。審到一半 head 變了，改審最新的 head 再給結果。
