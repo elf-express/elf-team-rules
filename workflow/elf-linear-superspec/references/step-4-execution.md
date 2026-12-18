@@ -55,5 +55,5 @@
 **續跑**（新 session、換 worktree、context 壓縮後）
 
 - 「在哪一步」看 Linear 狀態（步驟 0 的判斷表）；「做到哪個 Task」看 ledger 與 `git log`。ledger 第一行寫的是本 Plan 的匯出檔時，有 `Task N: complete` 的 Task 已完成，不要重派。
-- Linear 勾選與 ledger 不一致時，以 ledger 與 `git log` 為準，補勾 Linear、補留 Task 完成留言；補留的留言沒有 ledger 的 `Task N: start` 可讀時，用時寫 `用時 未記錄（補留）`。
+- Linear 勾選與 ledger 不一致時，以 ledger 與 `git log` 為準，補勾 Linear、補留 Task 完成留言；補留的留言沒有 ledger 的 `Task N: start` 或 `Task N: end` 可讀時，用時寫 `用時 未記錄（補留）`。
 - 匯出檔或 ledger 不見了（例如執行過 `git clean -fdx`）：用同一個相對路徑重新匯出，再依 `git log` 與 Plan 上的 Task 完成留言重建 ledger：第一行 `# SDD ledger — plan: .superpowers/sdd/E-<Plan 編號>-plan.md`，每個已完成的 Task 補一行 `Task N: complete (commits <a>..<b>)`。重建的 ledger 不補 `Task N: start`。不重建的話，上游會從 Task 1 重派。
