@@ -33,12 +33,14 @@
 - 每個 Task 完成（ledger 寫下 `Task N: complete`）時做兩件事：
   1. 用 `save_issue` 的 `patch`（op `replace`）把該 Task 的每一行 `- [ ] 步驟 N.M` 改為 `- [x] 步驟 N.M`，只改這些行，不重送整份描述。Linear 會存成 `- [X]`，兩者都代表已完成。
   2. 在 Plan 留言一則：`Task N 完成（commits <a>..<b>）`、驗證結果（4-1：`task-done` 的測試結果；4-2：Task 審查的規格與品質結論、修正了幾輪）、本 Task 期間 ledger 的 `Ruling:` 行原文（開工前掃描計畫時的裁決併入 Task 1 這則）、隊友換人與原因、本 Task 的用時（寫法見下一條）。
-- 每個 Task 記用時，寫進上面那則完成留言：
-  1. 開始做一個 Task 時（4-1 的 `task-start`、4-2 派出實作隊友之前），執行 `TZ=Asia/Taipei date '+%Y-%m-%d %H:%M'`，在 ledger 加一行 `Task N: start <輸出>`。
-  2. ledger 寫下 `Task N: complete` 時再執行一次同一個指令，得到終點。4-1 是 `task-done` 通過的時候，4-2 是 Task 審查與修正都結束的時候，所以審查與修正算在內。
-  3. 留言寫 `用時 HH:MM–HH:MM（N 分鐘）`，N 是終點減起點的全部分鐘數。中間停下來等 Eddie 回覆時，N 照算，後面加 `，其中等 Eddie M 分鐘`；沒有等就不寫。跨日時起訖都帶日期：`用時 12-18 23:40–12-19 00:25（45 分鐘）`。
-  4. 起訖 MUST 來自這兩次 `date` 的輸出，MUST NOT 憑印象或用提交時間推。沒有記到起點（例如 ledger 是重建的、Task 是補留言的）就寫 `用時 未記錄（原因）`，不推算。
-  為什麼：用時是之後估每個 Task 要多久的唯一依據。2026-12-18 回頭算基準時只能從提交時間推，開工到第一個提交、等人的空檔都分不出來；VM 與 CI 的時鐘預設是 UTC，不指定時區會差 8 小時。
+- 每個 Task 記用時，寫進上面那則完成留言。時間一律用 `TZ=Asia/Taipei date '+%Y-%m-%d %H:%M'` 的輸出（下面寫成 `<時間>`）：
+  1. **記在哪裡**：有 ledger 的 Plan 記在 ledger。單一開發工作單（含小修正單）不匯出、沒有 ledger，記在該 worktree 的 `"$(git rev-parse --git-dir)/elf-task-times"`，這個檔在 git 目錄裡，不會被提交。ledger 還不存在時（4-1 的第一個 Task，上游要到第一次 `task-done` 才建立），先建立並寫第一行 `# SDD ledger — plan: <PLAN_FILE>`，再加時間行；第一行不是這一行，上游會當成別張 Plan 的 ledger。
+  2. **起點**：開始做一個 Task 時（4-1 的 `task-start` 之後、4-2 派出實作隊友之前、單一開發工作單開始寫該 Task 的測試之前）加一行 `Task N: start <時間>`。上游的 `task-start` 只印 brief 與 BASE，不記時間（2026-12-18 讀 `_superpowers` 的 `executing-plans/scripts/task-start` 確認）。
+  3. **終點**：有 ledger 時是 ledger 寫下 `Task N: complete` 的時候（4-1 是 `task-done` 通過，4-2 是 Task 審查與修正都結束），所以審查與修正算在內。單一開發工作單是該 Task 的測試全部通過並 commit 的時候，加一行 `Task N: end <時間>`。
+  4. **等 Eddie**：停下來等 Eddie 回覆時加一行 `Task N: wait <時間>`，收到回覆繼續做時加一行 `Task N: resume <時間>`；M 是這些區間的分鐘數加總。
+  5. **留言寫法**：`用時 HH:MM–HH:MM（N 分鐘）`，N 是終點減起點的全部分鐘數，含等 Eddie 的時間；有等就在後面加 `，其中等 Eddie M 分鐘`，沒有等就不寫。跨日時起訖都帶日期：`用時 12-18 23:40–12-19 00:25（45 分鐘）`。
+  6. 起訖與 M MUST 來自上面記下的時間行，MUST NOT 憑印象或用提交時間推。缺起點（例如 ledger 是重建的、Task 是補留言的）就寫 `用時 未記錄（原因）`；只缺 `wait`／`resume` 的其中一行就不寫 M，改寫 `，等 Eddie 的時間未記錄`。都不推算。
+  為什麼：用時是之後估每個 Task 要多久的唯一依據。2026-12-18 回頭算基準時只能從提交時間推，開工到第一個提交、等人的空檔都分不出來；VM 與 CI 的時鐘預設是 UTC，不指定時區會差 8 小時。上游續跑只認 `Task N: complete` 與修正輪的行（`subagent-driven-development` 的 `references/resuming.md`），多出來的 `start`／`wait`／`resume` 行不會讓它重派或跳過 Task；這一點是讀文件得出的，還沒有實際續跑驗證過。
 - commit 訊息附 Plan 編號，例如 `feat(E-32): 新增匯率同步排程`。
 - Plan 群組裡發現前面 Plan 的問題（規則 17「疊加分支」(4)）：最後一張的分支已存在就在它上面修；還不存在就在目前最末端、已存在的分支上修，下一張再從修正後的完成點開。已被後續 Plan 當作基線的分支不再加 commit，即使它的 worktree 還開著。修正的 commit 訊息寫所屬 Plan 的編號（例 `fix(E-701): …`），並在那張 Plan 留言。整合 PR 的審查或 CI／PR 檢查要修時也一樣在 PR 所在的最後一張分支修、重跑受影響的測試與 PR 檢查，不另開 Spec 或修正單；修法是某張 Plan 的實質變更（例如要加 Task），那張 Plan 照步驟 3 第 8 項留言「計畫已修改 vN」、`revoke`，規格審計重新核准並 `create` 後，實作者 `verify` 通過才繼續。為什麼：往已被當作基線的分支加 commit，後續分支就不含這個修正，只能再合併或改寫歷史。
 - **計畫與實際不符：照上游的裁決制**，不停下來等。以 Spec 為最高依據自己決定，記進 ledger：`Ruling: <決定> — <理由> — <錯了的代價>`，然後繼續。超出 Spec 範圍的需求不裁決（團隊補充）：照 Spec 也能完成 Plan、只是發現 Spec 沒涵蓋的新需求，就不做，寫進本單「後續清單」留言（用 superpowers 時同時記在 ledger），繼續原 Task，不開新單、回覆也不提議開單（鐵則 9，格式見 `references/orca-roles.md`）；範圍內的小問題三個條件都符合（改動在本單已列的檔案內、不改對外介面、不需要新的設計判斷）就當場修，在完成留言記一筆；不改 Spec 就完成不了 Plan，屬於下面的「需要改規格」。停下來問使用者的情況：上游的四種（不可逆或破壞性的操作；安全相關的動作；worktree 以外的副作用，例如合併、推送共用分支、發佈；計畫壞到每條路都只能猜），加上本團隊的兩種（需要改規格；elf-team-rule 規則 13 列的 git 停止條件，例如 `--ff-only` 失敗、衝突、push 被拒）。上游本來也要求停下來的：基線測試不乾淨（using-git-worktrees）、連續 3 次修不好（systematic-debugging；4-2 的做法見 S2）。
