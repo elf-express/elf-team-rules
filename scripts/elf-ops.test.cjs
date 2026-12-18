@@ -38,7 +38,7 @@ test('單號：認得常見寫法，不把 UUID、雜湊、e2e 當單號', () =>
   for (const [name, want] of [
     ['nwui-e600-fe-nm', '600'], ['nwui-e613v-nm', '613'], ['elfm-e291-nuget', '291'], ['feat/e-235-x', '235'],
     ['elf-test-e556-cb87bcfa-d153-4c12-bb0d-085b65436940', '556'],
-    ['elf-test-cb87bcfa-e712-4c12-bb0d-085b65436940', null], ['a-e100-e200', null], ['t-e94-e500', null], ['t-e94-x', '94'], ['nwui-e2e', null],
+    ['elf-test-cb87bcfa-e712-4c12-bb0d-085b65436940', null], ['a-e100-e200', null], ['t-e94-e500', null], ['t-e-94-x', '94'], ['t-e94-x', null], ['pg-e16', null], ['node-e20', null], ['app_e2', null], ['pg-e16-e500', null], ['db-e-94v-e500', null], ['pg-e16-e-16gb', null], ['x-e-94v', null], ['nwui-e2e', null],
     ['nwui-m2', null], ['sad_archimedes', null], ['e123'.padEnd(64, '0'), null]
   ]) assert.equal(ops.ticketOf(name), want, name);
 });
@@ -97,16 +97,21 @@ test('資料卷：從第一次看到沒人用開始算；有人用就重來；�
 
 test('PR：要有合併的、不能有開著的，別張單的不算', () => {
   const pr = (state, headRefName, title = '') => ({ state, headRefName, title });
-  const ask = (nodes, hasNextPage = false) => ops.prsDone({ pageInfo: { hasNextPage }, nodes }, '500');
+  const ask = (nodes, ticket = '500') => ops.prsDone(nodes, ticket);
   assert.equal(ask([pr('MERGED', 'feat/e-500-a')]), true);
   assert.equal(ask([pr('MERGED', 'feat/e-500-a'), pr('OPEN', 'x', 'fix(E-500): y')]), false);
   assert.equal(ask([pr('CLOSED', 'feat/e-500-a')]), false);
   assert.equal(ask([pr('MERGED', 'feat/e-5001-a')]), 'none');
-  assert.equal(ask([pr('MERGED', 'feat/e-500-a')], true), null);
   assert.equal(ask([pr('MERGED', 'fix/e-600-b', 'fix(E-600): follow-up to E-500')]), 'none', '別張單的後續 PR');
   assert.equal(ask([pr('MERGED', 'fix/e613v', 'follow-up E-500')]), 'none', '分支 e613v 也有單號');
   assert.equal(ask([pr('MERGED', 'feat/e-500-a'), pr('OPEN', 'fix/e-600-b', 'follow-up to E-500')]), false, '開著的寧可算');
   assert.equal(ask([pr('MERGED', 'my-branch', 'feat(E-500): x')]), true, '分支沒單號才看標題');
+  assert.equal(ask([pr('MERGED', 'chore/pg-e16'), pr('MERGED', 'x', 'bump pg e16')], '16'), false, 'e16 不能確定是 E-16');
+  assert.equal(ask([pr('CLOSED', 'fix/e16', 'fix(E-16): x')], '16'), false, '分不出來不能當成沒有 PR');
+  assert.equal(ask([pr('MERGED', 'fix/e-94v', 'follow up E-500')]), false, '分支像別張單就不看標題');
+  for (const ticket of ['500', '600']) assert.equal(ask([pr('MERGED', 'feat/e-600-follow-e-500')], ticket), false, '一個 PR 不能證明兩張單');
+  assert.equal(ask([pr('MERGED', 'feat/e-16-a')], '16'), true);
+  assert.equal(ask([pr('MERGED', 'feat/e-16-a'), pr('OPEN', 'fix/e16')], '16'), false, '開著的寧可算');
 });
 
 test('能跑幾個測試是照實際 CPU 與記憶體算', () => {
@@ -132,11 +137,12 @@ test('刪之前重查：同一個、沒人用過、不用保留才刪；docker �
     assert.deepEqual(removed, []);
   };
 
-  const s = { kind: 'sandbox', name: 's-e500', idleSince: Date.parse(ago(50)) };
+  const s = { kind: 'sandbox', name: 's-e500', created: Date.parse(ago(60)), idleSince: Date.parse(ago(50)) };
   const live = (extra) => [['sbx --no-input ls', { out: JSON.stringify([sandbox('s-e500', extra)]) }]];
   kept(s, live({ status: 'running' }), /停止/);
   kept(s, live({ last_used_at: ago(1) }), /剛有人用過/);
   kept(s, live({ last_used_at: undefined }), /剛有人用過/);
+  kept(s, live({ created_at: ago(55) }), /重新建立/);
   kept(s, [['sbx', { code: 1, out: '[]' }]], /查不到/);
   assert.deepEqual(attempt(s, live()), [null, ["sbx --no-input rm --force 's-e500'"]]);
 
@@ -159,14 +165,44 @@ test('刪之前重查：同一個、沒人用過、不用保留才刪；docker �
   assert.deepEqual(attempt(v, look({ out: '[]' })), [null, ["docker volume rm 'a'\\''; rm -rf /'"]]);
 });
 
-test('查 PR：只有分支帶單號的開著的 PR 也算；查不完整就是查不到', () => {
-  const reply = (own, open, more = false) => () => JSON.stringify({ data: { own: { pageInfo: { hasNextPage: false }, nodes: own }, open: { pageInfo: { hasNextPage: more }, nodes: open } } });
-  const merged = { state: 'MERGED', headRefName: 'feat/e-500-a', title: '' };
-  const open = { state: 'OPEN', headRefName: 'fix/e-500-b', title: '沒寫單號' };
-  assert.equal(ops.askGithub('o', '500', reply([merged], [])), true);
-  assert.equal(ops.askGithub('o', '500', reply([merged], [open])), false);
-  assert.equal(ops.askGithub('o', '500', reply([merged], [], true)), null);
-  assert.equal(ops.askGithub('o', '500', () => { throw new Error('x'); }), null);
+test('查 PR：全部翻頁拿齊、開著的只拿一次；沒拿齊就是查不到，而且說得出原因', () => {
+  const pr = (id, state, headRefName) => ({ id, state, headRefName, title: '沒寫單號' });
+  const merged = pr('m', 'MERGED', 'feat/e-500-a');
+  const open = pr('o', 'OPEN', 'fix/e-500-b');
+  const other = pr('x', 'OPEN', 'fix/e-9-b');
+  const lookup = (openPages, ownPages = [[merged]], counts = {}) => {
+    const queries = [];
+    const ask = ops.prLookup('o', (query) => {
+      queries.push(query);
+      const isOpen = query.includes('query:"org:o is:open is:pr ');
+      const ticket = /query:"org:o \\"E-(\d+)\\" is:pr /.exec(query)?.[1];
+      assert.ok(isOpen || ticket, query);
+      assert.match(query, /\{issueCount pageInfo\{hasNextPage endCursor\} nodes\{\.\.\. on PullRequest\{id title state headRefName\}\}\}/);
+      const pages = isOpen ? openPages : ticket === '500' ? ownPages : [[]];
+      const page = Number(/after:"(\d+)"/.exec(query)?.[1] ?? 0);
+      const issueCount = (isOpen ? counts.open : counts.own) ?? pages.flat().length;
+      return JSON.stringify({ data: { search: { issueCount, pageInfo: { hasNextPage: page + 1 < pages.length, endCursor: String(page + 1) }, nodes: pages[page] } } });
+    });
+    return { ask, queries };
+  };
+  const clean = lookup([[other]]);
+  assert.deepEqual([clean.ask('500'), clean.ask('501')], [true, 'none']);
+  assert.equal(clean.queries.filter((query) => query.includes('is:open')).length, 1, '開著的只拿一次');
+  assert.equal(lookup([[other], [open]]).ask('500'), false, '第二頁才有開著的 PR');
+  assert.equal(lookup([[]], [[{ ...merged, id: 'n', headRefName: 'fix/e-600' }], [merged]]).ask('500'), true, '這張單的也會翻頁');
+  for (const [why, broken, problem] of [
+    ['開著的少一個', lookup([[other]], undefined, { open: 2 }), /有 2 個，只拿到 1 個/],
+    ['這張單的少一個', lookup([[]], [[]], { own: 1 }), /有 1 個，只拿到 0 個/],
+    ['重複掩蓋漏掉的', lookup([[other], [other]]), /變動/],
+    ['看不到內容的', lookup([[{}]]), /看不到/],
+    ['少了分支名稱', lookup([[{ ...other, headRefName: undefined }]]), /看不到/],
+    ['空的一頁', lookup([[], [other]]), /翻不下去/]
+  ]) {
+    assert.equal(broken.ask('500'), null, why);
+    assert.match(broken.ask.problem, problem, why);
+  }
+  const down = ops.prLookup('o', () => { throw new Error('沒登入\n細節'); });
+  assert.deepEqual([down('500'), down.problem], [null, '沒登入']);
 });
 
 test('整個流程：只檢查不刪、--apply 才刪、--notify 同一件事只說一次、--done 放行', () => {
@@ -177,7 +213,7 @@ test('整個流程：只檢查不刪、--apply 才刪、--notify 同一件事只
     let answer = true;
     let removed = [];
     const deps = {
-      askGithub: () => answer,
+      askPrs: () => answer,
       shell: (host, script) => {
         if (script.startsWith('docker inspect')) return { code: 0, out: container('t-e500-a'), err: '' };
         if (script.startsWith('docker rm')) return removed.push(script), { code: 0, out: '', err: '' };
@@ -206,6 +242,14 @@ test('整個流程：只檢查不刪、--apply 才刪、--notify 同一件事只
       ops.main(['--apply', '--done', 'E-500'], deps);
       assert.deepEqual(removed, [], `--done 蓋不過 ${blocked}`);
     }
+    let asked = 0;
+    removed = [];
+    ops.main(['--apply'], { ...deps, askPrs: () => ++asked === 1 });
+    assert.deepEqual([asked, removed], [2, []], '盤點之後才開的 PR 也擋得住');
+    removed = [];
+    ops.main(['--apply'], { ...deps, askPrs: Object.assign(() => null, { problem: '沒登入' }) });
+    assert.deepEqual(removed, []);
+    assert.match(fs.readFileSync(path.join(process.env.ELF_OPS_STATE, 'last-report.txt'), 'utf8'), /PR 沒查完.*沒登入/);
     assert.throws(() => ops.main(['--aply'], deps), /不認得/);
     assert.throws(() => ops.main(['--done'], deps), /單號/);
   } finally {
@@ -220,6 +264,7 @@ test('蒐集指令是正確的 sh，而且設定檔寫錯會拒絕', () => {
   for (const bad of [{ hosts: [] }, { org: 'x', hosts: [{ name: 'a' }] }, { org: 'x y', hosts: [HOST] }, { org: 'x', hosts: [{ ...HOST, ssh: '-oProxyCommand=x' }] }, { org: 'x', hosts: [HOST], idleHours: 0 }, { org: 'x', hosts: [HOST, { ...HOST, ssh: 'b' }] }]) {
     assert.throws(() => ops.checkConfig(bad));
   }
+  assert.throws(() => ops.checkConfig({ org: 'x', hosts: [{ roots: ['/w'] }, { roots: ['/w'] }] }), /沒有 name/);
 });
 
 test('真的用 sh 跑：查不到就是查不到，~ 會展開，指令不會吃掉後面的腳本', () => {
@@ -274,7 +319,7 @@ test('刪之前才發現有人用：不刪，而且閒置時間重新算', () =>
   const calls = [];
   try {
     ops.main(['--apply'], {
-      askGithub: () => true,
+      askPrs: () => true,
       shell: (host, script) => {
         calls.push(script);
         if (script.startsWith('docker volume inspect')) return { code: 0, err: '', out: JSON.stringify({ name: 'v-e500', created: '2026-12-01T00:00:00Z', labels: {} }) };
@@ -304,7 +349,7 @@ test('撞到另一次檢查時不叫醒機器人，也不蓋掉報告', () => {
   const log = console.log;
   console.log = () => {};
   try {
-    ops.main([], { askGithub: () => null, shell: () => ({ code: 1, out: '', err: 'x' }) });
+    ops.main([], { askPrs: () => null, shell: () => ({ code: 1, out: '', err: 'x' }) });
   } finally {
     console.log = log;
   }
