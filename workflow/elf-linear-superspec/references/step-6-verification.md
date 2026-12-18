@@ -6,7 +6,7 @@
 
 1. 執行完整驗證指令（`dotnet test`、前端 build、lint），讀取並核對實際輸出。
 2. 資料庫腳本在測試環境重跑一次，確認冪等；要在正式環境跑，由 Eddie 執行或明確授權（AI 不得自行在正式環境執行變更，見「維運單（不 commit 到 repo 的工作）」一節）。
-3. 在 Plan 留言證據：指令、exit code、通過／失敗數，改到程式的單另附涵蓋率（`references/test-evidence.md`）。沒有證據不宣告完成；修錯誤時另附同一個測試由失敗變通過的輸出（`references/test-evidence.md`）。
+3. 在 Plan 留言測試報告（`references/test-evidence.md` 的表：修改前、修改後、涵蓋率、指令與 exit code）。沒有證據不宣告完成；修錯誤時「這個問題的測試」那一列必填，由失敗變通過。
    證據分兩段，完成時間點不同：
    - **合進 `dev` 前必須完成**：測試、build、lint、資料庫腳本冪等這類「程式本身對不對」的證據。為什麼：延到合併後才補，等於讓沒驗證過的程式先進整合分支，保險②失效。
    - **發版完成前補齊**：與 `release` 有關的證據（快轉後的 check runs、`skillshare sync`、實機驗證）。
