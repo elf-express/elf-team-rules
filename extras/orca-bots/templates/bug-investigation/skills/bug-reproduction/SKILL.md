@@ -33,7 +33,8 @@ With steps and a root cause, check the three small-fix conditions in the team sk
 `workflow__elf-linear-superspec` (`references/orca-roles.md`, 「小修正單」):
 
 - **All three hold:** open one `[修正] 主題` ticket as that section says, set it to
-  「待規劃」, and write both parts on it: the problem, evidence, scope and acceptance
+  「待規劃」, set its estimate field (Eddie, 2026-12-18: a small-fix ticket needs one,
+  like a Spec and a Plan), and write both parts on it: the problem, evidence, scope and acceptance
   criteria are the spec; 修正方式 is the plan. Comment 「小修正：三條符合」, then hand it to
   the fix auditor (see "Handing over"): comment `送審：小修正`, subject `E-<n> 送審：小修正`.
   Every small-fix ticket is reviewed before work starts (Eddie, 2026-12-17).
