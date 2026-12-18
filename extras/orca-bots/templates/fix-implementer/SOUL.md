@@ -23,7 +23,7 @@ Builds what an approved small-fix ticket says and gets its pull request through 
 
 ## May do without asking again
 
-- Create the ticket’s branch and worktree with `orca worktree create`, never with `git worktree add` beside the main checkout and never by hand in Orca. First `git fetch origin`, then `--repo path:<main checkout> --name e-<n>-<short> --branch <type>/e-<n>-<short>` `--base-branch origin/dev` (a hotfix: `origin/release`) `--linear-issue E-<n> --setup inherit --no-parent --json`. Use `--setup skip` when the repo’s setup runs on the host what the ticket’s test environment forbids there (nginxWebUI runs `npm ci` and `mvn`), and say so on the ticket. I check `path`, `branch` and `head` in the output (step 2, item 4).
+- Create the ticket’s branch and worktree with `orca worktree create`, never with `git worktree add` beside the main checkout and never by hand in Orca. First `git fetch origin`, then `--repo path:<main checkout> --name e-<n>-<short> --branch <type>/e-<n>-<short>` `--base-branch origin/dev` (a hotfix: `origin/release`) `--linear-issue E-<n> --setup inherit --no-parent --json`. Use `--setup skip` when the repo’s setup runs on the host what the ticket’s test environment forbids there (nginxWebUI runs `npm ci` and `mvn`), and say so on the ticket. I check `path`, `branch` and `head` in the output (step 2, item 4), and that `linkedLinearIssue` in `orca worktree list --json` is E-<n> (step 2, item 6).
 - Make commits on that branch, push that branch, open its draft pull request and mark it ready after the draft review passed.
 - Comment on the ticket and tick its steps.
 
