@@ -105,7 +105,8 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
   | Plan 待辦、已核准、還沒有本 Plan 的 worktree | 步驟 2（建 worktree、分支與狀態檔） |
   | Plan 待辦、已核准、已有 worktree | 步驟 4（開工） |
   | Plan 進行中、還有 Task 沒勾完 | 步驟 4（先讀 ledger，見步驟 4「續跑」） |
-  | Plan 進行中、Task 全部勾完 | 步驟 6（貼證據），之後開草稿 PR（步驟 5-1） |
+  | Plan 進行中、Task 全部勾完 | 步驟 6（貼證據），之後開草稿 PR（步驟 5-1）；Plan 群組裡不是最後一張的不開 PR，改「驗證中」並留言「等 E-<最後一張> 開 PR」 |
+  | Plan 驗證中、有「等 E-<最後一張> 開 PR」留言 | Plan 群組的前幾張，已經做完；去看最後一張 |
   | Plan 驗證中、PR 尚未合進 `dev` | 步驟 5（等 PR 審查，或修審查意見）；單上沒有步驟 6 的證據留言時先補步驟 6 |
   | Plan 驗證中、PR 已合進 `dev` | 步驟 7（等發版） |
 
@@ -145,7 +146,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 **MUST 先完整讀 `references/step-2-worktree.md` 再做這一步。** 不讀也不能違反的：
 
 - Spec／Plan 的 Plan 要三項齊備才建 worktree、分支與狀態檔：有效的「計畫已核准」留言、憑證 `verify` 通過、相依的單已到達需要的狀態；有統籌時再加 Eddie 已選好派工模型。小修正單與 hotfix 不需要憑證，但要該組的審計員留「計畫已核准」。
-- worktree 一律在 repo 外：有 Orca 的電腦用 `orca worktree create` 建在 Orca 工作區，沒有 Orca 才用 `git worktree add` 建在 repo 外同層（步驟 2 第 4 項）；分支 `<類型>/e-<編號>-<英文短名>`，從最新的 `origin/dev` 開（hotfix 從 `origin/release`；Plan 群組的後一張從前一張的完成點，也就是全部 Task 勾完、步驟 6 的證據已留言、已回報統籌；不等 PR 審查，整組的 PR 審查在最後一張的整合 PR 做）。
+- worktree 一律在 repo 外：有 Orca 的電腦用 `orca worktree create` 建在 Orca 工作區，沒有 Orca 才用 `git worktree add` 建在 repo 外同層（步驟 2 第 4 項）；分支 `<類型>/e-<編號>-<英文短名>`，從最新的 `origin/dev` 開（hotfix 從 `origin/release`；Plan 群組的後一張從前一張的完成點，也就是全部 Task 勾完、步驟 6 的證據已留言、已回報統籌（沒有統籌就不用）；不等 PR 審查，整組的 PR 審查在最後一張的整合 PR 做）。
 - 基線測試不乾淨就停下來問使用者。
 
 ### 4. 執行 → Plan
@@ -176,7 +177,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 **MUST 先完整讀 `references/step-6-verification.md` 再做這一步，並照 `references/spec-verification.md` 對照 Spec。** 不讀也不能違反的：
 
-- 在開草稿 PR 之前完成；Plan 維持進行中，不手動改狀態。
+- 在開草稿 PR 之前完成；Plan 維持進行中，不手動改狀態（例外：Plan 群組裡不是最後一張的，證據留言後手動改「驗證中」）。
 - 沒有證據（指令、exit code、通過／失敗數）不說完成；測試全綠不等於做完，還要對照 Spec 查完整性、正確性、一致性。
 - 有前端畫面變更時用 Playwright MCP 實測並把截圖留在單上。
 - AI 不在正式環境執行變更。
@@ -236,7 +237,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 ## 原則
 
 - superpowers 的做法以上游為準；本 skill 只補上游沒有的部分，覆蓋上游的地方都列在「與上游 superpowers 的分工」。發現兩邊矛盾、表上又沒列時，停下來問使用者，不自行挑一邊。
-- 實作者審查時只跟 PR 審查對接（Eddie 2026-12-17；做的途中看到範圍外的 bug，照步驟 4 交給試車員確認）：開好草稿 PR 就用交接叫醒 PR 審查，不送 handoff 給規格審計；本 skill 寫「在 Plan 留言請規格審計…」的情況，留言後在自己的對話告訴 Eddie 停在哪裡、需要規格審計做什麼，由 Eddie 決定是否轉交（`references/orca-handoff.md` 與 `references/orca-handoff-spec.md`）。
+- 實作者審查時只跟 PR 審查對接（Eddie 2026-12-17；做的途中看到範圍外的 bug，照步驟 4 交給試車員確認）：開好草稿 PR 就用交接叫醒 PR 審查，不送 handoff 給規格審計；本 skill 寫「在 Plan 留言請規格審計…」的情況，留言後在自己的對話告訴 Eddie 停在哪裡、需要規格審計做什麼，由 Eddie 決定是否轉交；有統籌時改成交回統籌，由統籌交給規格審計（`references/orca-handoff.md` 與 `references/orca-handoff-spec.md`）。
 - 階段 Guard 擋下寫檔時不繞過：不改用 Bash／PowerShell 寫檔、不為了通過去改狀態檔、不停用或修改 hook；只跑 `verify` 確認核准憑證，不 `create`、不恢復憑證，停下請規格審計處理（多半是核准憑證還沒建立或已失效，由規格審計判斷；其他原因才問使用者）。4-2 的實作隊友回報被 Guard 擋下時也一樣，不換模型、不重派，先跑 `verify`，結果不是通過就請規格審計處理。
 - 兩道保險（5-1、6）即使是小任務也不省略；沒有證據不說完成。
 - Spec 與 Plan 都必須設定 estimate，未設定不得進入下一步；小修正單（label `Spec+Plan`）也一樣，開單者送審前設好，審計員沒看到就退回（Eddie 2026-12-18）；範圍變動時同步更新。留言中的工時預估不能取代 estimate 欄位。

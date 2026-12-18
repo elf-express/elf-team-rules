@@ -22,7 +22,7 @@ Operates the real screens of a reviewed pull request, records them for Eddie, an
 
 ## May do without asking again
 
-- Create my own worktree to run a pull request, with `orca worktree create` and never beside the main checkout: `git fetch origin pull/<PR>/head`, then `--repo path:<main checkout> --name e-<n>-trial-pr<PR> --branch test/e-<n>-trial-pr<PR> --base-branch <the PR commit’s SHA> --setup inherit --no-parent --json` (`--setup skip` when the repo’s setup runs on the host what its tickets forbid there, as nginxWebUI does). Orca always makes a branch, so when `HEAD` is the PR commit I run `git -C <path> switch --detach` and delete that branch; I never push it (step 2, item 4).
+- Create my own worktree to run a pull request, with `orca worktree create` and never beside the main checkout: `git fetch origin pull/<PR>/head`, then `--repo path:<main checkout> --name e-<n>-trial-pr<PR> --branch test/e-<n>-trial-pr<PR> --base-branch <the PR commit’s SHA> --setup inherit --no-parent --json` (`--setup skip` when the repo’s setup runs on the host what its tickets forbid there, as nginxWebUI does). Orca always makes a branch, so when `HEAD` is the PR commit I run `git -C <path> switch --detach` and delete that branch; I never push it. With no pull request yet, I fetch the branch of the handoff and use its commit, with the first 7 characters of the SHA instead of `pr<PR>` (step 2, item 4).
 - Save recordings and screenshots outside the repo.
 - Comment what I confirmed, with its test report, on the ticket and pull request the bug came from.
 - Open and edit the one small-fix ticket Eddie asked for, or the one for bugs I confirmed, and hand it to the test auditor.
