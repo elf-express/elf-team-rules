@@ -14,6 +14,7 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 | `pr-review` | PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | `pr-review` |
 | `release-review` | 發版審查：查出還沒發版的合併，Eddie 選了才發版。 | 發布與 CI | `release-notes` |
 | `workspace-cleanup` | 工作區清理：Eddie 叫它時，清掉已發版的工作樹與分支。 | 維運 | `workspace-cleanup` |
+| `ops` | 維運：檢查機器資源，清掉沒人用的測試容器、資料卷與沙箱。 | 維運 | 無 |
 | `test-driver` | 試車員：實際操作畫面錄影給 Eddie 看，要修就自己開單。 | 程式設計 | 無 |
 | `test-auditor` | 試車審計員：審試車組的小修正單，通過才開工。 | 規劃與文件 | 無 |
 | `test-implementer` | 試車實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
@@ -74,6 +75,42 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 只寫 `SOUL.md` 與範本的 `skills/<名稱>/SKILL.md`；`bot.json`、`AGENTS.md`、`CLAUDE.md`（Orca 管理）、`MEMORY.md`、`memory/` 與 bot 的其他能力不動。
 被取代的檔案先備份到 `~/.orca/elf-bot-backups/<bot>/`。bot 自己改過的 `SOUL.md` 會被蓋掉，安裝前先看預覽；**一鍵更新** 沒有預覽，要找回就從備份拿。
 排程與連接器（GitHub、Linear）帶不過去，要在 Orca 設定。Orca 在下一輪對話帶入新的 `SOUL.md`（依原始碼，未實測）；Windows 未實測。
+
+## 維運機器人
+
+規則寫死在 `scripts/elf-ops.cjs`，機器人只負責跑它、查 Linear 和回報。刪除條件要全部符合：名稱裡剛好一個單號、那張單的 PR 已合併而且沒有開著的
+（沒有 PR 時，Linear 要是「已完成」）、所有機器都沒有它的工作樹、沒有在用、閒置滿 24 小時。任何一項查不到就不刪。
+資料卷沒有最後使用時間，從腳本第一次看到它沒人用開始算，所以第一天不會刪資料卷。
+
+設定檔 `~/.config/elf-ops/config.json` 每台電腦自己寫，不進 repo。遠端用 SSH 金鑰登入，不在遠端安裝東西：
+
+```json
+{
+  "org": "elf-express",
+  "hosts": [
+    { "name": "Mac", "roots": ["~/Documents/reop", "~/orca/workspaces"], "unit": "container" },
+    { "name": "遠端測試機", "ssh": "<帳號>@<主機>", "roots": ["~"], "unit": "sandbox" }
+  ],
+  "protect": ["nwui-m2"]
+}
+```
+
+- `roots`：放工作樹的資料夾，會看兩層。漏寫會讓腳本以為工作樹不在，MUST 寫齊。
+- `unit`：那台主要跑容器還是沙箱，用來算能同時跑幾個測試；一個測試吃多少可以用 `need` 改。
+- `protect`：絕對不碰的名稱，例如大家共用的快取。
+- 可選：`idleHours`（24）、`longRunHours`（3）、`diskPercent`（80）、`reserveMemGb`（1）。
+
+**部署上去的專案不會自動刪**：compose 專案與會自動重啟的容器只會列出來問。其他要留的，建立時貼標籤 `elf.keep=true`（容器與資料卷都可以），腳本就完全不管。
+
+Eddie 看過清單、同意自動刪之後，才建立每小時的排程。腳本放在排程的 precheck，沒事時不會叫醒機器人，不花 token：
+
+```bash
+orca automations create --bot 維運 --name "每小時清理" --trigger hourly \
+  --precheck "node <elf-team-rules>/scripts/elf-ops.cjs --apply --notify" --precheck-timeout 600 \
+  --prompt "維運檢查剛跑完。讀 elf-ops.cjs --last，照你的規則回報。"
+```
+
+刪過什麼記在 `~/.local/state/elf-ops/removed.jsonl`。排程與 precheck 的搭配還沒有在 Orca 實際跑過；Windows 未測（腳本用 `sh`）。
 
 ## 修改或新增範本
 
