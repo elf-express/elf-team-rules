@@ -101,7 +101,16 @@ environment where the implementer works. Take the Plan description and the comme
 the Linear MCP (`get_issue`, `list_comments`), never from `orca linear issue`: it rewrites
 issue mentions into Markdown links, so the implementer’s `verify` fails on the hash
 (E-622, 2026-12-18). If the tool refuses, do not work around it:
-report it. Then hand the group back to spec drafting once, with the subject
+report it.
+
+A credential that was built from the `orca linear issue` description fails the
+implementer’s `verify`. A hash that differs is how a change after approval is found, so
+prove there was none before rebuilding (step 4, 「來源不同時的重建」): first run `verify` on
+the existing credential with the `orca linear issue --json` description; only on exit 0,
+`create` it again from the Linear MCP description and the original approval comment, run
+`verify` with the Linear MCP description, and comment both audit summaries on the Plan.
+If that first `verify` fails, or you cannot tell which source was used, do not rebuild:
+the Plan is reviewed again. Then hand the group back to spec drafting once, with the subject
 `E-<every Plan number of the group> 可以開工`. Once the dispatcher bot exists, hand the group
 to the dispatcher instead, with the same subject. This is the last handover: spec
 drafting reports it to Eddie and the loop ends.
