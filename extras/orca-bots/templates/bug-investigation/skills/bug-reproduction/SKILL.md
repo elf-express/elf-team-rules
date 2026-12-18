@@ -19,17 +19,30 @@ A bug you cannot make happen on purpose is not understood yet.
 
 Work in a new workspace. A failing test there is good evidence; do not push it.
 
+## Minor findings from a review
+
+A handoff `E-<Plan> 請確認 Minor <PR link>` lists what a reviewer noticed. Confirm each on
+`dev`; a hotfix that is not in `dev` yet on its own branch, and its ticket waits until it is
+in `dev`. A failing test or a real reproduction makes it real; reading the code alone does not
+(`references/test-evidence.md` of `workflow__elf-linear-superspec`, Eddie, 2026-12-19). One that
+is not real needs the command you ran and its result too. What you cannot run or reproduce stays
+「未證實」: no ticket, not closed, listed for Eddie. Only wording that changes no behaviour needs
+just its file and line. All real ones of the pull request go on one ticket,
+with the line `來源：PR Minor <PR link>`. That line stops the next review from handing over again.
+
 ## Report
 
 - The steps, and how often they reproduce it (for example 5 out of 5).
 - The cause in one or two sentences, with file and line.
 - The suggested fix in one sentence, and its risk.
 
-If you cannot reproduce it, say what you tried and what would help. Open no ticket.
+If you cannot reproduce it, say what you tried and what would help. Open no ticket. Only
+wording that changes no behaviour can do without steps.
 
 ## Ticket
 
-With steps and a root cause, check the three small-fix conditions in the team skill
+Look for an open ticket with the same cause first: found, comment the new source there and open
+nothing. With steps or a failing test, its output and a root cause, check the three small-fix conditions in the team skill
 `workflow__elf-linear-superspec` (`references/orca-small-fix.md`):
 
 - **All three hold:** open one `[修正] 主題` ticket as that section says, set it to
@@ -41,8 +54,8 @@ With steps and a root cause, check the three small-fix conditions in the team sk
 - **Sent back** (`計畫退回（must-fix：…）`): change what it asks, comment `重送：小修正`
   with what changed, subject `E-<n> 重送：小修正（第 N 次）`.
 - **Approved** (`計畫已核准（…）`): the fix auditor tells the implementer. Nothing to do.
-- **Any fails:** open nothing. Hand it to spec drafting for the main line, with the steps
-  and the cause, and tell Eddie here.
+- **Any fails:** open nothing. Hand it to spec drafting with the evidence, the cause and the
+  line `修的組：修復組` (and the `來源：PR Minor` line, if any), and tell Eddie here. The fix group still does it (Eddie, 2026-12-19).
 
 The implementer writes the fix, not you.
 

@@ -17,7 +17,11 @@ pull request, round after round until it passes, then the ready one once more.
    into `dev`: read every Plan of the group and the evidence on each, not only the
    Plan named in the pull request.
 2. Compare your model with the implementer's, as written on the ticket. If it is the
-   same, stop and tell your owner. If it is not written down, say so in the review.
+   same, stop and tell your owner. If it is not written down, ask the implementer first.
+   A Plan with an 「審查模型：」 line: the review runs on that model, by you or by a
+   review-only worker you start, as `references/orca-dispatch-model.md`
+   「PR 審查：照選的審」 of `workflow__elf-linear-superspec` says. A Plan from the
+   dispatcher without that line: do not review, ask the dispatcher for it.
 
 ## What to look for
 
@@ -34,8 +38,8 @@ Read the whole diff, then the callers and tests around each change that matters.
    tickets, for a Plan group each Plan's own changes with its own ticket. They list each
    symbol whose signature changed, or that was moved, refactored or deleted, with its
    callers and what was done about each.
-   - The ticket has such a change and no comment covers that symbol: a Minor finding, so it
-     is sent back, and the send-back counts like any other. This includes a comment that
+   - The ticket has such a change and no comment covers that symbol: send it
+     back for the comment. It has no grade, and the send-back counts like any other. This includes a comment that
      says 「沒有改簽名、搬移、重構或刪除」 when there is one, a comment that leaves the symbol
      out, and a change added after the comment was written. Name the ticket and the symbol,
      with the `file:line` of the change. The fix is a comment on the ticket, not a change
@@ -44,8 +48,8 @@ Read the whole diff, then the callers and tests around each change that matters.
    - Every such symbol is covered: search at least the riskiest symbols again. A caller left out
      that breaks is a finding graded by its effect; one that still works is only a note.
    - The ticket has no such change and the comment is missing: write a note outside the
-     findings asking for 「沒有改簽名、搬移、重構或刪除」. It is not a finding, not even a
-     Minor, and never sends the pull request back.
+     findings asking for 「沒有改簽名、搬移、重構或刪除」. It is not a finding and never
+     sends the pull request back.
    - Both of you search with codegraph first, as `tools__elf-codegraph` says, then with
      Grep or `rg`. Text search alone is fine when neither the worktree nor the main one has
      an index, or codegraph is missing or fails. Each judges this for its own machine and
@@ -53,20 +57,25 @@ Read the whole diff, then the callers and tests around each change that matters.
 
 ## The review
 
-One comment on the pull request, in Traditional Chinese, that states your model:
+One comment on the pull request, in Traditional Chinese, that states the model that reviewed:
 
 - **Findings**, most serious first. Each has `file:line`, what goes wrong and for whom.
   - Critical: loses data, breaks security or a main function. Must be fixed.
   - Important: wrong in a case users will meet. Must be fixed.
-  - Minor: everything else. Must be fixed too, in this pull request (Eddie, 2026-12-18):
-    never deferred to the ticket's 後續清單, never a new ticket. Only a missing
-    「影響範圍」 comment (point 7) is fixed on the ticket instead.
+  - Each Critical and Important says how to make it happen: the test, or the steps and what
+    comes out. From reading alone, mark it 「未證實」: the implementer writes the test first,
+    fixes it when it fails, else answers with the report, and you decide on that report. It
+    blocks until then (`references/test-evidence.md` of `workflow__elf-linear-superspec`).
+  - Minor: everything else. List it, but it never sends the pull request back and never
+    holds up the merge (Eddie, 2026-12-19). After the merge the fix group confirms it.
+    Do not raise a Minor to Important to get it fixed, nor lower an Important to let it pass.
 - **驗收條件逐條對照:** every acceptance criterion of the Spec, met or not met, with
   the evidence. For a Plan group's pull request this is the whole Spec, including the
   criteria marked for earlier Plans: they are judged again on this branch, because
   later Plans can break or miss what an earlier one did. Say which Plan each
   criterion belongs to.
-- **Last line:** whether any Critical or Important finding is open.
+- **Last line:** whether any Critical or Important finding is open, and how many Minor
+  ones are, earlier rounds included.
 
 Say how sure you are when you are not. Do not pad the list. Without access to the Spec
 you cannot do the criteria: say so instead of guessing.
@@ -90,15 +99,15 @@ handoff --chat new` (a new chat titled with the subject) (Eddie, 2026-12-17): su
      have answered your findings. Then read those answers on the Plan first.
 2. Review as above and post the comment on the pull request, with the full SHA of the
    head commit you reviewed: the result holds for that commit only. On a resend, review the
-   whole diff again and check each earlier Critical / Important / Minor item; new ones found
+   whole diff again and check each earlier Critical / Important item; new ones found
    now send it back as well.
 3. Answer the same message again with the result:
-   - Any Critical, Important or Minor open: start the review comment with `PR 審查退回（第 N 次）`
+   - Any Critical or Important open, or an impact comment missing (point 7): start the review comment with `PR 審查退回（第 N 次）`
      and reply `審查退回（<SHA>）：Critical <n>／Important <n>／Minor <n>，<link>`. The implementer fixes
      them and hands it back to you.
-   - None open on a **draft**: reply `草稿審查通過（<SHA>），<link>`. The
+   - Neither on a **draft**, whatever Minor is open: reply `草稿審查通過（<SHA>），<link>`. The
      implementer marks it ready and hands it over again: subject `E-<Plan> 請複審 PR <link>`.
-   - None open on a **ready** pull request: do the final review below, reply
+   - Neither on a **ready** pull request, whatever Minor is open: do the final review below, reply
      `最終複審通過（<SHA>）`, then show Eddie the merge card.
 
 **At most five send-backs per pull request** (Eddie, 2026-12-18; the limit was two from 2026-12-17). Count your comments on it that start with
@@ -118,13 +127,14 @@ When the final review passed, always ask Eddie to merge (Eddie, 2026-12-17). Put
 the ticket's item (`orca bot item add` first when there is none):
 
 `orca bot item set <n> --status needs-you --comment '<PR link, ticket, verdict, criteria met,
-rebutted findings>' --ask '<PR title> 可以合併了，合併好了嗎？'
+rebutted findings, open Minor count>' --ask '<PR title> 可以合併了，合併好了嗎？'
 --option '已經完成合併' --option 'GitHub 上看到錯誤，退回再查' --option '其他（直接打字）'`
 
 - **已經完成合併:** check on GitHub that it really is merged. If not, tell him and keep the
   card. If so, note his choice on the pull request and hand over to the release review bot,
   subject `E-<Plan> 已合併 <PR link>`, with the merge commit. On the main line also tell the
-  test driver. A repo without a `release` branch has nothing to release: hand over nothing.
+  test driver. A repo without a `release` branch has nothing to release: skip that handover.
+  Then hand over the open Minor findings (next section).
 - **GitHub 上看到錯誤，退回再查:** look again. Found: send it back to the implementer. Not
   found: tell him what you checked. Then show the card again. If it was merged already,
   it goes to bug investigation, and Eddie decides.
@@ -135,6 +145,28 @@ Keep going until he picks 已經完成合併. Without the card, list the choices
 
 A **hotfix** is not merged into `dev`, so it has no merge card: after the final review, hand it
 straight to the release review bot with the verdict.
+
+## Bugs this pull request did not cause
+
+A bug that was there before, seen while reading callers, gets no grade and never sends the
+pull request back (Eddie, 2026-12-19). Grade only what this pull request causes or fails to
+do. List the others under 「範圍外的 bug」 in the last review comment, with `file:line`, and
+after the final review passes hand them to the test driver in one handoff: subject
+`E-<Plan> 請確認 bug`, with the repo, branch and commit. 「收到」 ends it. The test group
+confirms them and fixes the real ones. One that cannot wait, such as a leak, tell Eddie at once.
+
+## Minor findings after the merge
+
+A reviewer is an AI that mostly reads code, so what it says is not always right: the fix
+group confirms first and fixes only what is real (Eddie, 2026-12-19).
+
+- Once the merge is confirmed, list every open Minor of the pull request, earlier rounds
+  included, in one comment there, and hand them to bug investigation in one handoff:
+  subject `E-<Plan> 請確認 Minor <PR link>`. Once per pull request; none open, send nothing.
+  「收到」 ends it: do not wait for the result.
+- A hotfix: send it after the handover to the release review bot.
+- A pull request that itself fixes confirmed Minor findings (its ticket has the line `來源：PR Minor`): its own
+  Minor findings stay in the review comment. Hand over nothing, or it never ends.
 
 A bot that does not exist yet gets no handover: tell Eddie instead.
 

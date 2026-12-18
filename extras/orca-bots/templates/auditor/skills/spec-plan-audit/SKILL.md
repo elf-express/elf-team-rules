@@ -35,8 +35,9 @@ main auditor stands in while they do not exist.
 
 1. The three conditions hold: one obvious way to fix it; at most three Tasks with the
    files listed; no change to table structure, permissions or public interfaces.
-2. The spec part is complete: the problem, the evidence (steps and root cause for a
-   bug), what is out of scope, and acceptance criteria that can be checked.
+2. The spec part is complete: the problem, the evidence (for a bug: the steps or a
+   failing test, its output and the root cause; only wording that changes no behaviour
+   can do with its file and line), what is out of scope, and acceptance criteria that can be checked.
 3. The plan part is true: the files, functions and commands in 修正方式 exist on `dev`
    and the change would fix the cause, not only the symptom.
 4. The estimate field is set (Eddie, 2026-12-18). A time guess in a comment does not
@@ -45,7 +46,8 @@ main auditor stands in while they do not exist.
 
 Approved: leave the comment, set the ticket to 待辦, and hand it to that group's
 implementer; no credential is created. Sent back: to the bot that opened it, at most
-five times, as below. Too big: hand it to spec drafting for the main line and tell Eddie.
+five times, as below. Too big: hand it to spec drafting and tell Eddie;
+a bug also carries `修的組：試車組` or `修的組：修復組` (and its `來源：PR Minor` line), and that group still fixes it (Eddie, 2026-12-19).
 
 ## Verdict
 

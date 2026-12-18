@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.11.0
+  version: 3.13.0
   owner: Elf Express
 ---
 
@@ -49,7 +49,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 同一件事兩者都有時拆兩張：先開維運單把事情做掉，工具化另開 Spec／Plan。
 
-單一開發工作單用的上游 skill：using-git-worktrees（照步驟 2 建在 repo 外：有 Orca 的電腦用 `orca worktree create`，分支用該單編號，不建狀態檔；這種單沒有核准憑證，但要該組的審計員留「計畫已核准」後才由該組的實作者建 worktree；hotfix 由修復審計員審過後才建）→ 錯誤類先用 systematic-debugging 找出根因 → test-driven-development → verification-before-completion（貼測試證據；有前端畫面變更照步驟 6 用 Playwright MCP 實測）→ requesting-code-review（推送並開草稿 PR，實作者用交接叫醒 PR 審查審（`references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）；PR 審查不可用時停下來告訴 Eddie，不自審、不另派審查者代審，做法同步驟 5-1；hotfix 不開對 `dev` 的 PR，改對 `release` 開草稿 PR 給 PR 審查與 CI 用，不用 GitHub 合併，見 elf-team-rule 規則 25）→ receiving-code-review（逐項處理並留言）→ finishing-a-development-branch。不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單，審查的 Minor 也要修好，不寫進「後續清單」（Eddie 2026-12-18）。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
+單一開發工作單用的上游 skill：using-git-worktrees（照步驟 2 建在 repo 外：有 Orca 的電腦用 `orca worktree create`，分支用該單編號，不建狀態檔；這種單沒有核准憑證，但要該組的審計員留「計畫已核准」後才由該組的實作者建 worktree；hotfix 由修復審計員審過後才建）→ 錯誤類先用 systematic-debugging 找出根因 → test-driven-development → verification-before-completion（貼測試證據；有前端畫面變更照步驟 6 用 Playwright MCP 實測）→ requesting-code-review（推送並開草稿 PR，實作者用交接叫醒 PR 審查審（`references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）；PR 審查不可用時停下來告訴 Eddie，不自審、不另派審查者代審，做法同步驟 5-1；hotfix 不開對 `dev` 的 PR，改對 `release` 開草稿 PR 給 PR 審查與 CI 用，不用 GitHub 合併，見 elf-team-rule 規則 25）→ receiving-code-review（逐項處理並留言）→ finishing-a-development-branch。不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單，審查的 Minor 不擋合併，合併後交修復組確認（步驟 5-1，Eddie 2026-12-19）。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
 
 ## Linear 設定（ELF EXPRESS 團隊，key：E）
 
@@ -83,7 +83,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 | S4 | writing-skills | 必經（新增或修改 skill 的單） | Plan | — | 每個要改的 skill 先跑壓力情境（RED），改完用同一組情境再跑（GREEN）；兩次的結果留言 |
 | 6 | verification-before-completion | 必經・保險② | Plan＋Spec | 維持進行中 | 所有 Task 勾完後不手動改狀態；實作者自己跑驗證、貼證據，開草稿 PR 之前完成；有前端畫面變更時用 Playwright MCP 實測並把截圖留在單上；證據分兩段留言：程式本身的證據合進 `dev` 前必須完成，與 `release` 有關的證據發版完成前補齊；勾 Spec 驗收條件 |
 | 5-1 | requesting-code-review | 必經・保險① | Plan | 進行中 → 驗證中（開草稿 PR 時自動；沒有變才手動改） | 推送分支、開草稿 PR（base `dev`，描述只寫 Plan 編號）、在 Plan 留言 PR 連結；實作者用交接叫醒 PR 審查審，修到草稿通過後轉正式、交最終複審，審查留言含驗收條件逐條對照；PR 審查不可用時停下來告訴 Eddie；結果依嚴重度留言；審查後留言「Rulings I made」總表 |
-| 5-2 | receiving-code-review | 必經 | Plan | 維持驗證中 | 逐項處理方式留言；修到通過（4-2 派修正隊友＋範圍重審；4-1 自己修、用測試驗證），每次修完交接回 PR 審查重審，同一份 PR 最多退回 5 次，之後由使用者決定；Critical／Important／Minor 都不能延後（Minor 也要修到好，Eddie 2026-12-18） |
+| 5-2 | receiving-code-review | 必經 | Plan | 維持驗證中 | 逐項處理方式留言；修到通過（4-2 派修正隊友＋範圍重審；4-1 自己修、用測試驗證），每次修完交接回 PR 審查重審，同一份 PR 最多退回 5 次，之後由使用者決定；Critical／Important 不能延後；Minor 不擋合併，合併後交修復組確認（Eddie 2026-12-19） |
 | 7 | finishing-a-development-branch | 必經 | Plan →（自動）Spec | 開草稿 PR／開 PR／合進 `dev` → 驗證中（自動）；發版完成 → 已完成（手動）；或 已取消 | 草稿 PR 已在 5-1 開出；最終複審通過後 PR 審查出合併卡，Eddie 合進 `dev` 並實測，合併前不經過規格審計；發版審查出發版卡，Eddie 選「發版」後由發版審查記錄並快轉（規則 39）；巡檢全規則自查；收尾選項與結果留言；已完成的三個條件見 elf-team-rule 規則 10 |
 
 ## 各步驟做法
@@ -155,7 +155,8 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - 開工前、每個 Task 開始前、每個 Task 完成準備 commit 或勾選前，都要重讀 Plan 與留言跑 `verify`；不通過就停。
 - 必須親眼看到測試失敗、再親眼看到通過才能勾。每個 Task 完成時勾步驟並在 Plan 留言。
 - 計畫與實際不符時以 Spec 為準自己裁決、記下理由後繼續。MUST 停下來問的：不可逆或破壞性的操作、安全相關的動作、worktree 以外的副作用（合併、推送共用分支、發佈）、計畫壞到每條路都只能猜、需要改規格、git 停止條件（elf-team-rule 規則 13）、基線測試不乾淨、連續 3 次修不好。
-- Spec 沒涵蓋的新需求不做，寫進「後續清單」留言，不開新單。
+- 改簽名、搬移、重構或刪除前，先照 `tools__elf-codegraph` 查影響範圍；第一次交給 PR 審查前，在單上留言「影響範圍」。
+- Spec 沒涵蓋的新需求不做，寫進「後續清單」留言，不開新單。看到範圍外的 bug 也不修，交給試車員確認（`references/orca-no-new-tickets.md` 第 4 點）。
 - 續跑時先看 ledger 與 `git log`，已完成的 Task 不重派。
 
 ### 5-1. requesting-code-review（保險①：查品質）
@@ -165,11 +166,11 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - 步驟 6 的證據已留言才開草稿 PR（base `dev`，描述只寫 Plan 編號），再用 handoff 叫醒 PR 審查；不自審、不另派人代審，PR 審查不可用就停下告訴 Eddie。
 - PR 審查用與實作者**不同的模型**；模型相同、或由實作者的 session 自己派出的審查，都不算保險①。
 - 任何 AI 都不合併 PR；草稿審查通過後才轉正式。
-- Critical、Important 與 Minor 都不能延後。同一份 PR 最多退回 5 次，之後停下問 Eddie。
+- Critical、Important 不能延後，在原 PR 修好。Minor 先放行、不退回，合併後由 PR 審查交給修復組的錯誤調查確認。同一份 PR 最多退回 5 次，之後停下問 Eddie。
 
 ### 5-2. receiving-code-review
 
-讀同一份 `references/step-5-code-review.md`。逐項對照程式碼核對、留言處理方式；審查的發現一律修好或反駁，不寫進「後續清單」（Minor 也是，Eddie 2026-12-18）。
+讀同一份 `references/step-5-code-review.md`。逐項對照程式碼核對、留言處理方式；Critical、Important 一律修好或反駁，不寫進「後續清單」；Minor 不用處理，合併後交修復組（Eddie 2026-12-19）。
 
 ### 6. verification-before-completion（保險②：查正確性）
 

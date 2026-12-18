@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.19.2
+  version: 1.19.4
   owner: Elf Express
 ---
 
@@ -70,7 +70,7 @@ metadata:
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
 
     為什麼：Linear 的 PR 自動化（開草稿 PR、開 PR、合進 `dev` 都是 驗證中；PR 有審查活動也是驗證中；合進 `release` 不動；其他分支合併是已完成；2026-12-16 讀 Linear 團隊設定頁的實際值）靠分支名稱裡的 `e-<編號>` 對應工作單；`release` 是快轉推送、沒有 PR，Linear 的 PR 自動化不會觸發，所以「已完成」要手動設定。分支名稱 MUST NOT 含中文或全形符號，Linear 自動產生的 `gitBranchName` 常帶中文標題，不要直接用。
-11. 開發分支 MUST 從 `origin/dev` 開出，合回 `dev` 前先在開發分支上 `git merge origin/dev` 並跑完測試。唯一例外是 `hotfix/`：從 `origin/release` 開出、不經 PR 合回 `dev`，見規則 25、26。
+11. 開發分支 MUST 從 `origin/dev` 開出，合回 `dev` 前先在開發分支上 `git merge origin/dev` 並跑完測試。例外有兩種：`hotfix/` 從 `origin/release` 開出、不經 PR 合回 `dev`（規則 25、26）；Plan 群組從第二張起，從前一張 Plan 分支的完成點開出，只由最後一張開 PR 合回 `dev`（規則 17）。
 12. 第 1 種送原作者的 PR MUST 用 `pr/<英文短名>`，從 `main` 開出，只放 cherry-pick 的提交，一個分支一個主題。
 
 **一定要停下來回報**
@@ -93,7 +93,7 @@ metadata:
 16. 單一 Plan 的 Task 數分三級：
     - **3–5 個**：建議範圍。
     - **6–10 個**：允許不拆。
-    - **超過 10 個**：MUST 停止新增 Task 並提議拆分（規則 17）。
+    - **超過 10 個**：MUST 拆：停止新增 Task，在同一個 Spec 底下增加 Plan（規則 17）。
 
     不到 10 個時，仍可能因估點或獨立交付的邊界而拆；不是「超過 10 個才准拆」。預估總工時是否超過團隊標準容量，依 Plan 的估點分三級：
     - 估點 **13 以上**：MUST 拆單。

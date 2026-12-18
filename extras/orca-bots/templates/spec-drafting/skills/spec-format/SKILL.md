@@ -36,7 +36,8 @@ Write the Plan only after the auditor left 「規格已定案」 on the Spec. It
 `E-<Spec> 規格已定案，請繼續寫實作計畫` means: write the Plan now, in the same run.
 A Spec approval is not the end: do not stop there, do not only report it to Eddie.
 The work ends when the auditor hands back `E-<Plan numbers> 可以開工`; then tell
-Eddie here the ticket numbers, the execution mode and 「可以開工」, and hand nothing
+Eddie here the ticket numbers, the execution mode, the `修的組：` line when there is one (that group starts it, not the
+main line) and 「可以開工」, and hand nothing
 over.
 
 ## Plan

@@ -20,11 +20,15 @@
 
 3.9.5（Eddie 2026-12-18）：步驟 4 的「Task N 完成」留言加一項用時（起訖時間與分鐘數，含審查與修正，等 Eddie 的時間另寫），用來累積每個 Task 實際要多久的資料；實作者、試車實作者、修復實作者範本同步。預估時間還不寫進計畫，等資料夠了再定。
 
+3.9.6（Eddie 2026-12-18）：步驟 2 第 4、6 項改成「有 Orca 的電腦 MUST 用 `orca worktree create` 建 worktree」：`--branch` 照規則 10 命名、`--base-branch` 用 `origin/dev`（疊加用前一張的分支）、`--linear-issue` 連 Plan、`--no-parent`，setup 會在宿主機跑 Plan 禁止的指令時用 `--setup skip`；沒有 Orca 的電腦才用 `git worktree add` 建在 repo 外同層。不要在 Orca 介面手動新增工作區。原因：只寫「repo 外同層」時，同一個專案的 worktree 有的在 Orca 工作區、有的在主倉庫旁，要找、要清都得看兩個地方；手動補建的分支名稱不符合規則 10。試車實作者、修復實作者用同一個指令自己建；試車員的唯讀 worktree 也從 Orca 建，停在 PR 的提交、刪掉暫時分支。elf-team-rule 1.19.1 規則 31 與統籌、試車實作者、修復實作者、試車員範本同步。
+
 3.10.0（Eddie 2026-12-18）：只搬移、不改流程規則，另加「Orca 機器人只讀自己設定列的檔案」。`orca-roles.md` 拆成 `orca-handoff.md`、`orca-handoff-spec.md`、`orca-handoff-pr.md`、`orca-small-fix.md`、`orca-no-new-tickets.md`、`orca-cleanup.md`、`orca-test-records.md`，本檔留角色分工與對照表；機器人範本的「Read first」改指到確切的檔案。原因：規格審計開工前要讀約 6 萬字，用得到的不到三分之一。巡檢自查一節拿掉已停用的每日自動巡檢。
 
 3.11.0（Eddie 2026-12-18）：主線派工前由 Eddie 成對選誰寫、誰審。統籌依相依順序出一張「派工模型卡」，一份 PR 一題、選項是配好的「寫／審」模型組合、一次選到底；每張 Plan 標難度（簡單／中等／困難）與依據，用來排建議；實作者照選的開 worker，PR 審查照選的審（不是它自己時開只審不改的 worker），用不了就停下重新問，不自行換。新檔 `references/orca-dispatch-model.md`。試車組、修復組照舊。
 
-3.9.6（Eddie 2026-12-18）：步驟 2 第 4、6 項改成「有 Orca 的電腦 MUST 用 `orca worktree create` 建 worktree」：`--branch` 照規則 10 命名、`--base-branch` 用 `origin/dev`（疊加用前一張的分支）、`--linear-issue` 連 Plan、`--no-parent`，setup 會在宿主機跑 Plan 禁止的指令時用 `--setup skip`；沒有 Orca 的電腦才用 `git worktree add` 建在 repo 外同層。不要在 Orca 介面手動新增工作區。原因：只寫「repo 外同層」時，同一個專案的 worktree 有的在 Orca 工作區、有的在主倉庫旁，要找、要清都得看兩個地方；手動補建的分支名稱不符合規則 10。試車實作者、修復實作者用同一個指令自己建；試車員的唯讀 worktree 也從 Orca 建，停在 PR 的提交、刪掉暫時分支。elf-team-rule 1.19.1 規則 31 與統籌、試車實作者、修復實作者、試車員範本同步。
+3.12.0（Eddie 2026-12-19）：改簽名、搬移、重構或刪除前 MUST 查影響範圍，並在第一次交給 PR 審查前於單上留言「影響範圍」；PR 審查對照這則留言，有修改卻沒涵蓋到就列 Minor 退回（在單上補留言即可），沒有這類修改只是沒寫就只提醒。和機器人範本 1.0.16 的規則相同；Linear 正本尚未同步。
+
+3.13.0（Eddie 2026-12-19）：PR 審查的 Minor 不再退回、不擋合併（取代 3.9.0 的規定），合併後一次交給修復組的錯誤調查確認，是真的才由修復組修；其他機器人看到的範圍外 bug 交給試車員確認，真的有風險才由試車組修；不分大小，主線實作者不接，放不下小修正的在 Plan 寫 `修的組：`，由統籌派給該組。缺「影響範圍」留言照樣退回，但不再算 Minor。Critical、Important 與規格審計的 must-fix 不變。新增 `references/test-evidence.md`：說「是 bug」「修好了」「不是問題」都要附測試報告，跑不出來寫「未證實」。同步改了 `elf-team-rule` 1.19.4 與機器人範本（插件 1.0.17）。Linear 正本尚未同步，發版前要先同步：機器人以 Linear 為準，沒同步會照舊退回 Minor。
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
