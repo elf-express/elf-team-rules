@@ -35,9 +35,12 @@ const DEFAULTS = {
   protect: []
 };
 
-/** 文字裡看起來像單號的都列出來，寧可多認；sure 是寫法明確、可以放行刪除的。 */
+/** 文字裡看起來像單號的都列出來，寧可多認（只排除 e2e 這個詞）；sure 是寫法明確、可以放行刪除的。 */
 const tickets = (text) =>
-  [...(text || '').matchAll(/(?:^|[^0-9a-z])e(-?)(\d+)(?!\d)([a-z]?)/gi)].map(([, dash, number, letter]) => ({ number, sure: number.length >= 3 || Boolean(dash && !letter) }));
+  [...(text || '').matchAll(/(?:^|[^0-9a-z])e(?!2e(?![0-9a-z]))(-?)(\d+)(?!\d)([0-9a-z]*)/gi)].map(([, dash, number, tail]) => {
+    const hash = !dash && /^[0-9a-f]{7,}$/i.test(`e${number}${tail}`); // e500abc 可能是 Git 短雜湊
+    return { number, sure: !hash && (number.length >= 3 || Boolean(dash && !tail)) };
+  });
 /** 可能提到這張單就算，用來擋下刪除。 */
 const mentions = (text, ticket) => new RegExp(`(?:^|[^0-9a-z])e-?${ticket}(?!\\d)`, 'i').test(text || '');
 /**
@@ -405,7 +408,7 @@ function main(argv, deps = {}) {
   if (at !== -1) {
     const [, list = ''] = args.splice(at, 2);
     for (const entry of list.split(',')) {
-      const number = /^E-(\d{1,6})$/i.exec(entry.trim())?.[1];
+      const number = /^E-(\d+)$/i.exec(entry.trim())?.[1];
       if (!number) throw new Error(`--done 要接單號，例如 E-552,E-554：${entry}`);
       finished.add(number);
     }
@@ -440,14 +443,22 @@ function main(argv, deps = {}) {
       return answer === 'none' ? finished.has(ticket) && 'Linear 已完成' : answer && 'PR 已合併';
     };
     const result = { at: Date.now(), removed: [], failed: [], ...decide(config, all, state, ticketDone, Date.now()) };
-    if (askPrs.problem) result.alerts.push(`GitHub 的 PR 沒查完，查不到的單都不刪：${askPrs.problem}`);
+    const reportProblem = () => {
+      if (askPrs.problem) result.alerts.push(`GitHub 的 PR 沒查完，查不到的單都不刪：${askPrs.problem}`);
+    };
+    reportProblem();
     if (apply) {
       // 盤點要花一段時間，這中間可能有人開了新的 PR，所以重新查。
       answers.clear();
       askPrs = deps.askPrs || prLookup(config.org);
       for (const item of result.remove) {
         const facts = all.find((entry) => entry.host.name === item.host);
-        const reason = ticketDone(item.ticket) ? removeOne(facts.host, item, run) : '刪之前發現 PR 還沒合併或查不到';
+        if (!ticketDone(item.ticket)) {
+          // 資源本身沒有人用過，閒置時間不用重新算。
+          result.failed.push({ ...item, reason: '刪之前發現 PR 還沒合併或查不到' });
+          continue;
+        }
+        const reason = removeOne(facts.host, item, run);
         if (reason) {
           result.failed.push({ ...item, reason });
           // 可能剛有人用過，閒置時間重新算。
@@ -458,6 +469,7 @@ function main(argv, deps = {}) {
           fs.appendFileSync(path.join(STATE_DIR, 'removed.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), ...item })}\n`);
         }
       }
+      reportProblem();
     }
     // 同一件事只說一次：和上次一樣的警告與問題不再叫醒機器人。閒置時數會變，不列入比較。
     const told = JSON.stringify([result.alerts.map((a) => a.replace(/\d+%/, '')), [...result.ask, ...result.failed].map((i) => key({ name: i.host }, i.kind, i.name))].map((l) => [...l].sort()));

@@ -38,7 +38,7 @@ test('單號：認得常見寫法，不把 UUID、雜湊、e2e 當單號', () =>
   for (const [name, want] of [
     ['nwui-e600-fe-nm', '600'], ['nwui-e613v-nm', '613'], ['elfm-e291-nuget', '291'], ['feat/e-235-x', '235'],
     ['elf-test-e556-cb87bcfa-d153-4c12-bb0d-085b65436940', '556'],
-    ['elf-test-cb87bcfa-e712-4c12-bb0d-085b65436940', null], ['a-e100-e200', null], ['t-e94-e500', null], ['t-e-94-x', '94'], ['t-e94-x', null], ['pg-e16', null], ['node-e20', null], ['app_e2', null], ['pg-e16-e500', null], ['db-e-94v-e500', null], ['pg-e16-e-16gb', null], ['x-e-94v', null], ['nwui-e2e', null],
+    ['elf-test-cb87bcfa-e712-4c12-bb0d-085b65436940', null], ['a-e100-e200', null], ['t-e94-e500', null], ['t-e-94-x', '94'], ['t-e94-x', null], ['pg-e16', null], ['node-e20', null], ['app_e2', null], ['pg-e16-e500', null], ['db-e-94v-e500', null], ['pg-e16-e-16gb', null], ['x-e-94v', null], ['nwui-e2e', null], ['elf-test-e556-e2e', '556'], ['e2e-e500', '500'], ['t-e500-e2e4', null], ['e2e-e500abc', null], ['t-e556-e500abc', null],
     ['nwui-m2', null], ['sad_archimedes', null], ['e123'.padEnd(64, '0'), null]
   ]) assert.equal(ops.ticketOf(name), want, name);
 });
@@ -110,6 +110,8 @@ test('PR：要有合併的、不能有開著的，別張單的不算', () => {
   assert.equal(ask([pr('CLOSED', 'fix/e16', 'fix(E-16): x')], '16'), false, '分不出來不能當成沒有 PR');
   assert.equal(ask([pr('MERGED', 'fix/e-94v', 'follow up E-500')]), false, '分支像別張單就不看標題');
   for (const ticket of ['500', '600']) assert.equal(ask([pr('MERGED', 'feat/e-600-follow-e-500')], ticket), false, '一個 PR 不能證明兩張單');
+  assert.equal(ask([pr('MERGED', 'feat/e-500-add-e2e')]), true, 'e2e 不是單號');
+  assert.equal(ask([pr('MERGED', 'test/e2e-login', 'test(E-500): login')]), true, '分支只有 e2e 就看標題');
   assert.equal(ask([pr('MERGED', 'feat/e-16-a')], '16'), true);
   assert.equal(ask([pr('MERGED', 'feat/e-16-a'), pr('OPEN', 'fix/e16')], '16'), false, '開著的寧可算');
 });
@@ -334,6 +336,41 @@ test('刪之前才發現有人用：不刪，而且閒置時間重新算', () =>
   assert.ok(calls.some((script) => script.startsWith('ids=')), '有重查');
   assert.ok(!calls.some((script) => script.startsWith('docker volume rm')));
   assert.deepEqual(JSON.parse(fs.readFileSync(stateFile, 'utf8')).firstIdle, {});
+});
+
+test('刪之前重查 PR 失敗：不刪、報告說得出原因、閒置時間不重新算', () => {
+  fs.mkdirSync(process.env.ELF_OPS_STATE, { recursive: true });
+  fs.writeFileSync(process.env.ELF_OPS_CONFIG, JSON.stringify({ org: 'elf-express', hosts: [HOST] }));
+  const stateFile = path.join(process.env.ELF_OPS_STATE, 'state.json');
+  const since = Date.now() - 48 * 3600_000;
+  fs.writeFileSync(stateFile, JSON.stringify({ firstIdle: { 'A|volume|v-e500': since } }));
+  const v = JSON.stringify({ name: 'v-e500', created: '2026-12-01T00:00:00Z', labels: {} });
+  const calls = [];
+  let asked = 0;
+  const askPrs = () => {
+    asked += 1;
+    if (asked === 1) return true;
+    askPrs.problem = '限流';
+    return null;
+  };
+  const log = console.log;
+  console.log = () => {};
+  try {
+    ops.main(['--apply'], {
+      askPrs,
+      shell: (host, script) => {
+        calls.push(script);
+        const mark = /@@begin([0-9a-f]{32}) machine/.exec(script)?.[1];
+        return { code: 0, err: '', out: mark ? output({ volumes: v }).replace(/^@@(begin|end) /gm, `@@$1${mark} `) : v };
+      }
+    });
+  } finally {
+    console.log = log;
+  }
+  assert.equal(asked, 2);
+  assert.ok(!calls.some((script) => script.startsWith('docker volume rm')));
+  assert.equal(JSON.parse(fs.readFileSync(stateFile, 'utf8')).firstIdle['A|volume|v-e500'], since);
+  assert.match(fs.readFileSync(path.join(process.env.ELF_OPS_STATE, 'last-report.txt'), 'utf8'), /PR 沒查完.*限流/);
 });
 
 test('撞到另一次檢查時不叫醒機器人，也不蓋掉報告', () => {
