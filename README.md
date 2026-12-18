@@ -50,6 +50,7 @@ skillshare install https://github.com/vuejs-ai/skills.git --track --branch main 
 git restore .metadata.json   # 理由同上
 
 # 3. 加入你有在用的 AI 工具（例：codex、qwen、grok、trae）
+#    Orca 機器人用哪個 agent 跑，那個 agent 也要加進來，否則它讀不到團隊 skill（見下方「同步到哪些工具」）
 skillshare init --discover --select "codex,qwen"
 
 # 4. 同步 skills 到所有 AI 工具
@@ -252,7 +253,22 @@ elf-team-rules/
 | Qwen Code | `~/.qwen/skills` | — |
 | Grok | `~/.grok/skills` | — |
 | Trae | `~/.trae/skills` | — |
+| DeepSeek（skillshare target `deepseek-harness`） | `~/.dsh/skills` | — |
 | 通用（Orca 等） | `~/.agents/skills` | — |
+
+**Orca 機器人用哪個 agent 跑，就要開哪個 target。** 機器人範本只帶角色自己的規則（`SOUL.md` 和少數 skill），
+`workflow__elf-linear-superspec`、`workflow__elf-team-rule` 這些團隊 skill 要靠該 agent 自己的 skills 資料夾讀到。
+target 沒開時 skillshare 不會報錯，機器人照樣能跑，只是照不到團隊規範。
+
+- 檢查：對那個機器人開新聊天，問它看不看得到 `workflow__elf-linear-superspec`。已開著的聊天不會重新載入 skill。
+- 看不到時：`skillshare status` 找出那個 agent 的 target；顯示 `skills off` 就執行
+  `skillshare target <名稱> --skills=true`，再 `skillshare sync`，然後開新聊天再問一次。
+- 這是每台電腦各自的設定，不會跟著 repo 同步。
+- 每個開著的 target 會讓那個 agent 每次對話多載入整份 skill 清單（2026-12-18 `deepseek-harness` 約 9,200 tokens）。
+
+2026-12-18 查到的情況：Qwen Code 的文件寫明它也讀 `~/.agents/skills`。Codex、OpenCode、CodeBuddy、Gemini CLI
+的程式裡有這個路徑，沒有實際跑過確認。DeepSeek 讀不讀 `~/.agents/skills` 或 `~/.dsh/skills` 都還沒實測，
+所以先用上面的方法問過再相信。
 
 ---
 
