@@ -42,6 +42,7 @@ function ticketOf(name) {
   const found = new Set([...clean.matchAll(/(?:^|[-_/.])e-?(?:(\d{1,6})(?![\da-z])|(\d{3,6})(?!\d))/gi)].map((m) => m[1] || m[2]));
   return found.size === 1 ? [...found][0] : null;
 }
+const HAS_TICKET = /(?:^|[^0-9a-z])e-?(?:\d{1,6}(?![\da-z])|\d{3,6}(?!\d))/i;
 const mentions = (text, ticket) => new RegExp(`(?:^|[^0-9a-z])e-?${ticket}(?!\\d)`, 'i').test(text || '');
 
 const quote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
@@ -86,7 +87,7 @@ function collectScript(host, mark = '') {
     section(mark, 'usage', `docker system df --format '{{json .}}'`),
     section(mark, 'sandboxes', `if command -v sbx >/dev/null; then sbx --no-input ls --json; else echo '[]'; fi`),
     section(mark, 'worktrees',
-      `for root in ${roots}; do ls "$root" >/dev/null; for dir in "$root"/* "$root"/*/*; do [ -d "$dir" ] || continue; echo "$dir"; ` +
+      `for root in ${roots}; do ls "$root" >/dev/null; for dir in "$root"/*; do if [ -d "$dir" ]; then ls "$dir" >/dev/null; fi; done; for dir in "$root"/* "$root"/*/*; do [ -d "$dir" ] || continue; echo "$dir"; ` +
         // .git 沒有 HEAD 的是刪剩的空殼，不是 repo，資料夾名稱已經列了；其他 git 失敗都算查不到。
         `git=$dir/.git; if [ -f "$git" ]; then git=$(sed -n 's/^gitdir: //p' "$git"); case $git in /*) ;; *) git=$dir/$git;; esac; fi; ` +
         `if [ -e "$git/HEAD" ]; then list=$(git -C "$dir" worktree list --porcelain); printf '%s\\n' "$list" | sed -n -e 's/^worktree //p' -e 's/^branch //p'; fi; done; done`
@@ -185,7 +186,7 @@ function prsDone(search, ticket) {
   if (search.pageInfo.hasNextPage) return null;
   // 分支名稱有單號就只看分支；標題提到別張單的後續 PR 不能算。開著的 PR 只要提到就算，寧可不刪。
   const own = search.nodes.filter((pr) =>
-    pr.state === 'OPEN' || !/(?:^|[^0-9a-z])e-?\d{1,6}(?![\da-z])/i.test(pr.headRefName)
+    pr.state === 'OPEN' || !HAS_TICKET.test(pr.headRefName)
       ? mentions(pr.headRefName, ticket) || mentions(pr.title, ticket)
       : mentions(pr.headRefName, ticket)
   );
@@ -286,7 +287,7 @@ function changed(host, item, run) {
     }
     if (item.kind === 'container') {
       const now = asContainer(JSON.parse(look(`${CONTAINER} ${quote(item.id)}`)));
-      if (now.service || now.kept) return '刪之前發現它要保留';
+      if (now.service || now.kept || now.name !== item.name) return '刪之前發現它要保留或改了名稱';
       return now.id === item.id && ['exited', 'dead'].includes(now.status) && now.finished === item.idleSince ? null : '刪之前發現剛有人用過';
     }
     const now = asVolume(JSON.parse(look(`${VOLUME} ${quote(item.name)}`)));
@@ -408,6 +409,8 @@ function main(argv, deps = {}) {
         const reason = removeOne(facts.host, item, run);
         if (reason) {
           result.failed.push({ ...item, reason });
+          // 可能剛有人用過，閒置時間重新算。
+          delete result.firstIdle[`${item.host}|${item.kind}|${item.name}`];
         } else {
           result.removed.push(item);
           delete result.firstIdle[`${item.host}|${item.kind}|${item.name}`];

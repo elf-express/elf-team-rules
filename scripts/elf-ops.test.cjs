@@ -104,6 +104,7 @@ test('PR：要有合併的、不能有開著的，別張單的不算', () => {
   assert.equal(ask([pr('MERGED', 'feat/e-5001-a')]), 'none');
   assert.equal(ask([pr('MERGED', 'feat/e-500-a')], true), null);
   assert.equal(ask([pr('MERGED', 'fix/e-600-b', 'fix(E-600): follow-up to E-500')]), 'none', '別張單的後續 PR');
+  assert.equal(ask([pr('MERGED', 'fix/e613v', 'follow-up E-500')]), 'none', '分支 e613v 也有單號');
   assert.equal(ask([pr('MERGED', 'feat/e-500-a'), pr('OPEN', 'fix/e-600-b', 'follow-up to E-500')]), false, '開著的寧可算');
   assert.equal(ask([pr('MERGED', 'my-branch', 'feat(E-500): x')]), true, '分支沒單號才看標題');
 });
@@ -144,6 +145,7 @@ test('刪之前重查：同一個、沒人用過、不用保留才刪；docker �
   kept(c, inspect({ state: { Status: 'running' } }), /剛有人用過/);
   kept(c, inspect({ state: { Status: 'exited', FinishedAt: ago(1) } }), /剛有人用過/);
   kept(c, inspect({ labels: { 'elf.keep': 'true' } }), /要保留/);
+  kept(c, [['docker inspect', { out: container('renamed').replace('id-renamed', 'id-x') }]], /改了名稱/);
   kept(c, [['docker inspect', { code: 1 }]], /查不到/);
   assert.deepEqual(attempt(c, inspect()), [null, ["docker rm 'id-x'"]]);
 
@@ -253,9 +255,40 @@ test('真的用 sh 跑：查不到就是查不到，~ 會展開，指令不會�
   fs.writeFileSync(path.join(home, 'wt', 'shell', '.git', 'HEAD'), 'broken');
   assert.deepEqual(collect(['~/wt']).missing, ['worktrees'], 'git 失敗就是查不到');
   fs.rmSync(path.join(home, 'wt', 'shell'), { recursive: true });
+  if (process.getuid?.() !== 0) {
+    fs.mkdirSync(path.join(home, 'locked'), { mode: 0o000 });
+    assert.deepEqual(collect(['~']).missing, ['worktrees'], '讀不到的資料夾就是查不到');
+    fs.rmdirSync(path.join(home, 'locked'));
+  }
   tool('docker', 'exit 1');
   tool('sbx', 'exit 1');
   assert.deepEqual(collect(['~']).missing, ['docker', 'containers', 'stats', 'volumes', 'usage', 'sandboxes']);
+});
+
+test('刪之前才發現有人用：不刪，而且閒置時間重新算', () => {
+  fs.writeFileSync(process.env.ELF_OPS_CONFIG, JSON.stringify({ org: 'elf-express', hosts: [HOST] }));
+  const stateFile = path.join(process.env.ELF_OPS_STATE, 'state.json');
+  fs.writeFileSync(stateFile, JSON.stringify({ firstIdle: { 'A|volume|v-e500': Date.now() - 48 * 3600_000 } }));
+  const log = console.log;
+  console.log = () => {};
+  const calls = [];
+  try {
+    ops.main(['--apply'], {
+      askGithub: () => true,
+      shell: (host, script) => {
+        calls.push(script);
+        if (script.startsWith('docker volume inspect')) return { code: 0, err: '', out: JSON.stringify({ name: 'v-e500', created: '2026-12-01T00:00:00Z', labels: {} }) };
+        if (script.startsWith('ids=')) return { code: 0, err: '', out: JSON.stringify([{ Type: 'volume', Name: 'v-e500' }]) };
+        const mark = /@@begin([0-9a-f]{32}) machine/.exec(script)[1];
+        return { code: 0, err: '', out: output({ volumes: JSON.stringify({ name: 'v-e500', created: '2026-12-01T00:00:00Z', labels: {} }) }).replace(/^@@(begin|end) /gm, `@@$1${mark} `) };
+      }
+    });
+  } finally {
+    console.log = log;
+  }
+  assert.ok(calls.some((script) => script.startsWith('ids=')), '有重查');
+  assert.ok(!calls.some((script) => script.startsWith('docker volume rm')));
+  assert.deepEqual(JSON.parse(fs.readFileSync(stateFile, 'utf8')).firstIdle, {});
 });
 
 test('撞到另一次檢查時不叫醒機器人，也不蓋掉報告', () => {
