@@ -222,5 +222,14 @@ test('撞到另一次檢查時不叫醒機器人，也不蓋掉報告', () => {
   const r = spawnSync(process.execPath, [path.join(__dirname, 'elf-ops.cjs'), '--notify'], { encoding: 'utf8', env: process.env });
   assert.equal(r.status, 1, r.stderr);
   assert.equal(fs.readFileSync(path.join(state, 'last-report.txt'), 'utf8'), '上一份');
-  fs.rmSync(path.join(state, 'lock'), { recursive: true });
+  const old = new Date(Date.now() - 20 * 60_000);
+  fs.utimesSync(path.join(state, 'lock'), old, old);
+  const log = console.log;
+  console.log = () => {};
+  try {
+    ops.main([], { askGithub: () => null, shell: () => ({ code: 1, out: '', err: 'x' }) });
+  } finally {
+    console.log = log;
+  }
+  assert.equal(fs.existsSync(path.join(state, 'lock')), false, '上次被強制結束留下的鎖可以接手');
 });

@@ -22,6 +22,8 @@ const { spawnSync } = require('node:child_process');
 const CONFIG_FILE = process.env.ELF_OPS_CONFIG || path.join(os.homedir(), '.config', 'elf-ops', 'config.json');
 const STATE_DIR = process.env.ELF_OPS_STATE || path.join(os.homedir(), '.local', 'state', 'elf-ops');
 const HOUR = 3600_000;
+// 要比 README 的 --precheck-timeout（10 分鐘）長、比一小時短：被強制結束留下的鎖，下一次就能接手。
+const LOCK_STALE = 15 * 60_000;
 const GB = 1024 ** 3;
 const DEFAULTS = {
   idleHours: 24,
@@ -322,7 +324,7 @@ function lock() {
     fs.mkdirSync(dir);
   } catch (error) {
     if (error.code !== 'EEXIST') throw error;
-    if (Date.now() - fs.statSync(dir).mtimeMs < HOUR) throw Object.assign(new Error('另一次檢查還在跑'), { busy: true });
+    if (Date.now() - fs.statSync(dir).mtimeMs < LOCK_STALE) throw Object.assign(new Error('另一次檢查還在跑'), { busy: true });
     fs.utimesSync(dir, new Date(), new Date());
   }
   return () => fs.rmSync(dir, { recursive: true, force: true });
