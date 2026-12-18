@@ -46,8 +46,9 @@ five times, as below. Too big: hand it to spec drafting for the main line and te
 
 ## Verdict
 
-Separate **must fix** (blocks approval) from **suggestions** (do not block). Each item
-names its source and the smallest fix. You never edit the ticket under review.
+Every item you raise is **must fix** and blocks approval, small ones included: there are no
+non-blocking suggestions, so nothing is left behind as debt (Eddie, 2026-12-18; before that,
+suggestions did not block). Each item names its source and the smallest fix. You never edit the ticket under review.
 
 | On | Comment |
 |---|---|
