@@ -19,3 +19,5 @@
 3.9.4（Eddie 2026-12-18）：小修正單也要設 estimate：開單者送審前設好，審計員核對，沒設就退回；範圍變動時實作者同步更新。原本只寫「Spec 與 Plan」，E-615 一路到草稿 PR 都沒有估點。三個實作者範本另外寫明步驟 4 既有的回寫規則（第一個 Task 開始時改「進行中」、每個 Task 完成就勾選並留完成留言，Orca item 上的紀錄不能代替）：E-554 做完 5 個 Task，單上沒有任何留言、狀態仍是「待辦」。規則本身沒有改。
 
 3.9.5（Eddie 2026-12-18）：步驟 4 的「Task N 完成」留言加一項用時（起訖時間與分鐘數，含審查與修正，等 Eddie 的時間另寫），用來累積每個 Task 實際要多久的資料；實作者、試車實作者、修復實作者範本同步。預估時間還不寫進計畫，等資料夠了再定。
+
+3.9.6（Eddie 2026-12-18）：步驟 2 第 4、6 項改成「有 Orca 的電腦 MUST 用 `orca worktree create` 建 worktree」：`--branch` 照規則 10 命名、`--base-branch` 用 `origin/dev`（疊加用前一張的分支）、`--linear-issue` 連 Plan、`--no-parent`，setup 會在宿主機跑 Plan 禁止的指令時用 `--setup skip`；沒有 Orca 的電腦才用 `git worktree add` 建在 repo 外同層。不要在 Orca 介面手動新增工作區。原因：只寫「repo 外同層」時，同一個專案的 worktree 有的在 Orca 工作區、有的在主倉庫旁，後者不在 Orca 該專案底下；手動補建的分支名稱不符合規則 10。elf-team-rule 1.19.1 規則 31 與統籌範本同步。
