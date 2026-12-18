@@ -49,10 +49,11 @@ git restore .metadata.json   # 上游 finding 有變動時，上面的安裝會�
 skillshare install https://github.com/vuejs-ai/skills.git --track --branch main --name _vuejs-ai-skills
 git restore .metadata.json   # 理由同上
 
-# 3. 加入你有在用的 AI 工具（例：codex、qwen、grok、trae）
-#    Orca 機器人用的 agent 也要讀得到團隊 skill；多數 agent 會讀通用的 ~/.agents/skills，不用另外加，
-#    先照下方「同步到哪些工具」檢查，確定讀不到才加
-skillshare init --discover --select "codex,qwen"
+# 3. 加入你有在用的 AI 工具（例：grok、trae）；Orca 機器人用的 agent 也算
+#    Codex、Qwen Code、DeepSeek 會讀通用的 ~/.agents/skills，不用加；已經加了就關掉它自己的 skills，
+#    否則同一個 skill 會出現兩次：skillshare target <名稱> --skills=false
+#    其他工具不確定時，先照下方「同步到哪些工具」檢查，確定讀不到才加
+skillshare init --discover --select "grok,trae"
 
 # 4. 同步 skills 到所有 AI 工具
 skillshare sync
@@ -250,11 +251,11 @@ elf-team-rules/
 | 工具 | skills | agents |
 |---|---|---|
 | Claude Code | `~/.claude/skills` | `~/.claude/agents`（`scripts/sync-agents.sh` 複製） |
-| Codex | `~/.codex/skills` | — |
-| Qwen Code | `~/.qwen/skills` | — |
+| Codex | `~/.codex/skills`（也讀 `~/.agents/skills`，維持 `skills off`） | — |
+| Qwen Code | `~/.qwen/skills`（也讀 `~/.agents/skills`，維持 `skills off`） | — |
 | Grok | `~/.grok/skills` | — |
 | Trae | `~/.trae/skills` | — |
-| DeepSeek（skillshare target `deepseek-harness`） | `~/.dsh/skills` | — |
+| DeepSeek（skillshare target `deepseek-harness`） | `~/.dsh/skills`（也讀 `~/.agents/skills`，維持 `skills off`） | — |
 | 通用（Orca 等） | `~/.agents/skills` | — |
 
 **Orca 機器人用哪個 agent 跑，那個 agent 就要讀得到團隊 skill。** 機器人範本只帶角色自己的規則（`SOUL.md` 和少數 skill），
@@ -279,7 +280,8 @@ elf-team-rules/
 |---|---|---|
 | DeepSeek（`deepseek-harness`） | 讀 | `skillshare` skill 的 `references/targets.md` |
 | Qwen Code | 讀 | Qwen Code 自帶的文件 |
-| Codex、OpenCode、CodeBuddy、Gemini CLI | 程式裡有這個路徑 | 沒有文件依據，也沒有跑過 |
+| Codex | 讀 | `skillshare` skill 的 `references/targets.md`、`references/status.md` |
+| OpenCode、CodeBuddy、Gemini CLI | 程式裡有這個路徑 | 沒有文件依據，也沒有跑過 |
 
 ---
 
