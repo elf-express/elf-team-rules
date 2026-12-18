@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.19.4
+  version: 1.19.5
   owner: Elf Express
 ---
 
@@ -170,7 +170,7 @@ metadata:
     為什麼：E-302（2026-10-17）停在 Orca 建的中文分支目錄，後來另開 worktree，舊的那個因為正是當下的工作目錄而刪不掉。
     為什麼（用 `orca worktree create`）：原本只寫「repo 外同層」，2026-12-18 同一個專案的 worktree 就放在兩種地方（Orca 工作區與主倉庫旁），要找、要清都得看兩個地方；手動在 Orca 介面補建的工作區分支是 `e-624`，不符合規則 10。`orca worktree create --branch` 可以照規則 10 命名（Orca 1.4.313 實測）。
 32. 會改到同一批檔案的單 MUST 用 blocked by 排序（例：E-308 blocked by E-307）。
-    **並行標註**：同一專案有兩組以上未完成的單時（里程碑一定隸屬某個專案，所以也涵蓋同一里程碑的情況；與巡檢 W6 的範圍一致），Spec 定案前 MUST 在「## 並行」一節寫一行，格式固定（巡檢 W6 逐字判斷，與 Spec 模板的欄位文字完全一致）：
+    **並行標註**：同一專案有兩組以上未完成的單時（與巡檢 W6 的範圍一致），Spec 定案前 MUST 在「## 並行」一節寫一行，格式固定（巡檢 W6 逐字判斷，與 Spec 模板的欄位文字完全一致）：
     - `並行：可（與 E-xxx）`（多張用 `、` 分隔，例 `並行：可（與 E-308、E-315）`）
     - `並行：不可（blocked by E-xxx）`：本單被別張單擋住
     - `並行：不可（blocks E-xxx）`：本單擋住別張單
@@ -178,18 +178,17 @@ metadata:
     - `並行：不可（交錯 E-xxx）`：兩張單互相等對方的某個階段，blocked by 無法雙向設定。下一行寫 `順序：`，用 `→` 依時間列出各階段，例 `順序：E-346 工具 PR 合進 dev → E-365 開工到發版 → E-346 打 v1.0.0 tag`；Linear 上只設最先發生的那段關係（例：E-365 blocked by E-346），再下一行照常寫 `理由：`。
     - 括號裡的單號寫關係另一端、Linear 上實際設定關係的那張單；關係設在 Plan 上就寫 Plan 號，不要換成 Spec 號。例：E-317 寫 `並行：不可（blocks E-338）`（Linear 上的關係是 E-338 blocked by E-318，E-318 是 E-317 的 Plan）。
     - 下一行 `理由：` 寫兩邊要改的檔案清單比對結果。
-    - 里程碑描述列出整體順序與可並行的組合。
 
     為什麼：沒標 blocked by 不等於確認過可以並行，可能只是沒人檢查。
     為什麼（blocks）：原本「不可」只有 `blocked by` 一種格式；E-315 擋住 E-318 時沒有格式可寫，只能塞進「理由：」，巡檢 W6 與其他 session 都看不到（2026-10-18）。
     為什麼（交錯）：E-346／E-365（2026-10-19）一張等另一張的 PR、另一張等這張發版，blocked by 只能單向，當時只能寫在留言裡，沒寫進「## 並行」。
 33. 只改自己負責的單；對別張單 MUST 只用留言，由負責那張單的 session 更新描述。
     為什麼：Linear 描述是後寫的覆蓋先寫的，兩邊同時修改時，一邊的內容會悄悄消失（E-302 改了 E-303 的描述）。
-34. 會改動共用本機狀態的操作（skillshare 設定與 `skillshare sync`、全域 git 設定、Credential Manager）執行前，MUST 確認沒有其他 session 依賴它，並在里程碑或相關的單留言告知。
+34. 會改動共用本機狀態的操作（skillshare 設定與 `skillshare sync`、全域 git 設定、Credential Manager）執行前，MUST 確認沒有其他 session 依賴它，並在相關的單留言告知。
     為什麼：E-303 跑 sync 時，E-302 正在拿 audit 數字做改前改後比對，兩邊基準不同。
 35. 刪除或移動共用路徑前，MUST 在相關的單上確認沒有人在用。
     為什麼：E-303 刪了舊 clone，稍早的稽核正在讀那份。
-    - 規則 34、35 的「確認有沒有人在用」：查同一里程碑、同一專案裡狀態為「進行中」或「驗證中」的 Plan，有就在那張單留言；判斷不了就問使用者。
+    - 規則 34、35 的「確認有沒有人在用」：查同一專案裡狀態為「進行中」或「驗證中」的 Plan，有就在那張單留言；判斷不了就問使用者。
 36. session 收尾時 MUST 清理自己建立的暫存檔（匯出檔、log、暫存目錄；不含 `.superpowers/sdd/` 工作區，它隨 worktree 由 `release-cleanup` 移除，session 不自己刪），發版完成前 MUST NOT 移除本單的開發分支與它的 worktree（`pr/`、`merge/conflict-*` 依規則 19「其他分支」處理）。本單的 worktree、分支與 Orca 自動建立、沒用到的 `.ocrca/…` 目錄，MUST 列在收尾留言（路徑、分支、最後一個提交），留到發版完成後依規則 19 清理。superpowers 工作區（`.superpowers/sdd/E-<Plan 編號>-plan/`）在 `release-cleanup` 移除 worktree 時一起刪掉，所以 MUST 先在 Plan 留言「Rulings I made」總表（`workflow__elf-linear-superspec` 步驟 5-1）；實作者在收尾留言時留下，清理實作者執行前確認 Plan 上已有，沒有就停下回報。
     為什麼：E-302、E-310 都留下了這種目錄。
     為什麼（Rulings I made）：ledger 不進版控，工作區一刪就沒了；各 Task 的裁決雖已隨完成留言留到 Plan，總表是使用者與稽核一次看完所有裁決的地方。
@@ -333,7 +332,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 沒有任何 AI 角色推 `dev`（規則 18 的上游同步、規則 26 由發版審計員執行的 hotfix 合回除外）；除了發版審查記錄 Eddie 在它自己對話裡的選擇或原話，沒有 AI 代記或轉述「允許發版」（規則 39）
 - [ ] 發版後，發版審計員已把 Plan 群組內每一張都依規則 10 改為已完成並留證據，清理實作者才開始清理（規則 39、19）
 - [ ] 範圍寫「不發版」的單，已寫明由哪張單或誰負責發版（規則 39）
-- [ ] 另開兩組以上 Spec＋Plan 時已建里程碑（規則 17）
+- [ ] 另開兩組以上 Spec＋Plan 時，放在同一個專案，有先後的已設 blocked by（規則 17）
 - [ ] 同一個 Spec 底下有多張 Plan 時：驗收條件逐條標明 Plan、Spec 估點等於各 Plan 加總、有先後用 blocked by（規則 17）
 - [ ] 同一個 Spec 底下第二張以後的 Plan 已建自己的 `docs/superpowers/state/E-<Plan>.yaml`，沒有改第一張 Plan 的 `E-<Spec>.yaml`（規則 17 ⑦、`workflow__elf-linear-superspec` 步驟 2）
 - [ ] 同一個 Spec 的 Plan 群組：全組寫完一起送審、Spec 寫了疊加順序、全組核准與憑證有效後才開工（規則 17）

@@ -17,7 +17,8 @@ whole team skill. If you cannot read them, stop and tell your owner.
    empty group says 「無」, never an invented item) with a scenario for every criterion,
    and AI decisions marked as such.
 4. **Plan:** covers the whole Spec, each Task can be tested on its own, the global
-   constraints are there, and an implementer would not get stuck.
+   constraints are there, and an implementer would not get stuck. One Plan of 13 points
+   or more must be split; 8 points unsplit needs its reason in a comment on the Plan.
 5. Plans of one Spec are a group: review them together and approve them together.
    If any Plan of the group fails, approve none of them this round and create no
    credential: comment `計畫退回（must-fix：…）` on each Plan that has a must-fix item

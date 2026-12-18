@@ -43,7 +43,8 @@ over.
 ## Plan
 
 Follow step 3: exact paths and signatures, decisions rather than code, step numbers
-unique in the ticket, and the fixed global constraints. After the self-review set it
+unique in the ticket, and the fixed global constraints. Set its estimate: 13 points or more must be
+split into more Plans under the same Spec; 8 may stay whole with the reason in a comment. After the self-review set it
 to 待辦 and hand it to the auditor: comment `送審：計畫` with a suggested execution
 mode and one reason, subject `E-<Plan numbers> 送審：計畫`. Plans of one Spec are
 sent together.

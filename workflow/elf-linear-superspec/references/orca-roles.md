@@ -41,7 +41,7 @@
 |---|---|---|
 | 試車員 | PR 審查通知主線 PR 通過或已合併後，在自己唯讀的 worktree（建法見 `references/step-2-worktree.md` 第 4 項，停在 PR 的提交、不留分支）實際操作畫面並錄影給 Eddie；Eddie 叫它處理時，PR 已在 `dev` 才開一張小修正單（這次試車找到的全部放一張），送試車審計員；太大轉規格草擬。其他機器人交來的 bug 也由它確認，真的有風險才開單，試車組自己修（Eddie 2026-12-19） | 未建立 |
 | 試車審計員 | 審試車組的小修正單（見 `references/orca-small-fix.md`） | 未建立 |
-| 試車實作者 | 照核准的小修正單做（統籌派來、寫了 `修的組：` 的 Plan 也做），自己用 `orca worktree create` 建 worktree（`references/step-2-worktree.md` 第 4 項），一次一張 | 未建立 |
+| 試車實作者 | 照核准的小修正單做（統籌派來、寫了 `修的組：` 的 Plan 也做，用統籌建好的 worktree；統籌不在同一台電腦時自己建），小修正單自己用 `orca worktree create` 建 worktree（`references/step-2-worktree.md` 第 4 項），一次一張 | 未建立 |
 | 試車 PR 審查 | 同 PR 審查，審試車組的 PR | 未建立 |
 
 **修復組（暗線）**
@@ -51,7 +51,7 @@
 | 安全性檢查 | 發版審查通知新版上線後檢查已上線的程式，只回報 Eddie；Eddie 指定範圍時也查 | 已建立 |
 | 錯誤調查 | Eddie 回報問題或實測失敗時調查；有重現步驟與根因後寫成錯誤類的小修正單，送修復審計員；hotfix 也由它開單。PR 合併後留下的 Minor 由它確認，是真的才開單，修復組自己修（Eddie 2026-12-19） | 已建立 |
 | 修復審計員 | 審修復組的小修正單與 hotfix 單（見 `references/orca-small-fix.md`） | 未建立 |
-| 修復實作者 | 照核准的小修正單做（統籌派來、寫了 `修的組：` 的 Plan 也做），自己用 `orca worktree create` 建 worktree（`references/step-2-worktree.md` 第 4 項），一次一張 | 未建立 |
+| 修復實作者 | 照核准的小修正單做（統籌派來、寫了 `修的組：` 的 Plan 也做，用統籌建好的 worktree；統籌不在同一台電腦時自己建），小修正單自己用 `orca worktree create` 建 worktree（`references/step-2-worktree.md` 第 4 項），一次一張 | 未建立 |
 | 修復 PR 審查 | 同 PR 審查，審修復組的 PR；hotfix 沒有合併卡，最終複審通過直接通知發版審查 | 未建立 |
 
 **其他**
