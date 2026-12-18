@@ -19,7 +19,7 @@ pull request, round after round until it passes, then the ready one once more.
 2. Read 「審查模型：」 on the ticket: the review runs on that model, by you or by a
    review-only worker you start (`references/orca-dispatch-model.md` 「PR 審查：照選的審」 of
    `workflow__elf-linear-superspec`). Compare it with every model that wrote the code. If
-   one is the same, stop and tell your owner. Check the real model of a worker you start, as
+   one is the same, stop and tell your owner. Before every round, check the real model of whoever reviews, yourself or the worker, as
    「核對實際模型」 in that file says. If a writer's model is not written down, ask
    the implementer first.
 

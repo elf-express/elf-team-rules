@@ -39,7 +39,7 @@
 | 難度 | 符合任一項 | 建議組合 |
 |---|---|---|
 | 困難 | 估點 8 以上；資料庫結構或資料遷移；登入、權限、金鑰等安全相關；並行或交易；改到對外介面或多個專案；要實作者自己做設計判斷；同類的單先前被退回 3 次以上 | 清單裡最強的寫，另一家最強的審 |
-| 中等 | 估點 4–7（團隊 Linear 的量表是 1、2、4、8、16、32，實際只會是 4）；改動跨前後端或三個以上模組；要新寫整組測試 | 一般的寫，另一家審 |
+| 中等 | 估點 4–7；改動跨前後端或三個以上模組；要新寫整組測試 | 一般的寫，另一家審 |
 | 簡單 | 以上都不符合（估點 1–3）：範圍小、做法在計畫裡已寫清楚 | 清單裡較便宜的寫，另一家審 |
 
 - 群組裡每張各標各的；審查看的是整組，所以審的模型依**最難的那一張**選。
@@ -58,8 +58,8 @@
 ## PR 審查：照選的審
 
 1. 讀單上的「審查模型：」，草稿審查每一輪與最終複審都用它：
-   - **就是 PR 審查自己的代理程式與模型**：自己審。
-   - **是別的**：用 `orca orchestration worker-start --worktree current --agent <代理程式> [--model <模型>]` 開一個**只審不改**的 worker，交給它 PR 連結、head 的完整 SHA、Spec 與 Plan 單號，以及 `pr-review-checklist` 的內容。MUST NOT 把它放進實作的 worktree（elf-team-rule 規則 31）。開好後 MUST 照下面「核對實際模型」核對，對不上就停掉、告訴統籌，不拿它的結果當審查。它把結果回報給 PR 審查，自己不留言、不推送、不合併。
+   - **就是 PR 審查自己的代理程式與模型**：自己審，但每一輪開始前先確認自己現在跑的真的是它。查得到就比對；查不到就看「可派工清單」裡 Eddie 確認過的 PR 審查模型（交接沒附就問統籌），與「審查模型：」相同才審，並在審查留言寫「模型依清單，未能自行確認」。清單沒有、或不相同，視同確認不了：不審，先問 Eddie。為什麼：單上寫的是派工當時選的，PR 審查中途可能換過模型。Eddie 換 PR 審查的模型時，要一併告訴統籌改清單。
+   - **是別的**：用 `orca orchestration worker-start --worktree path:<唯讀 worktree> --agent <代理程式> [--model <模型>]` 開一個**只審不改**的 worker，交給它 PR 連結、head 的完整 SHA、Spec 與 Plan 單號，以及 `pr-review-checklist` 的內容。唯讀 worktree 照 `references/step-2-worktree.md` 第 4 項「試車員的唯讀 worktree」建，停在 PR 的 head，名稱改用 `e-<單號>-review-pr<PR>`、暫時分支 `test/e-<單號>-review-pr<PR>`、`--setup skip`；PR 有新提交就切到新的 SHA，不另開一個，發版後由 `release-cleanup` 清。為什麼要 worktree：審查要讀呼叫端與測試，只看 diff 不夠。MUST NOT 把它放進實作的 worktree（elf-team-rule 規則 31）。開好後 MUST 照下面「核對實際模型」核對，對不上就停掉、告訴統籌，不拿它的結果當審查。它把結果回報給 PR 審查，自己不留言、不推送、不合併。
 2. PR 審查把結果**原樣**貼到 PR，寫明實際審查的模型，不刪減、不降級；自己另外看到的問題可以加，標明是誰看的。退回次數、交接、合併卡都仍由 PR 審查做。
 3. **開始審之前核對一次**：審查模型不等於 handoff 列出的任何一個寫過程式的模型。相同就不審，告訴 Eddie 是哪一張、哪個模型。照卡上選的做不會發生；這一步擋的是中途換過模型。寫過程式的模型有任何一張沒記錄，就先問實作者，不假設不同。
 4. 單上沒有「審查模型：」時（這條規則之前開工的單、試車組與修復組），照舊由 PR 審查自己審，一樣先核對第 3 項；確認不了自己的模型時視同相同，先問 Eddie。為什麼：代理程式不一定答得出自己的模型（`references/open-items.md`「模型級別對應的模型名稱」：2026-10-22 三個 Codex 子代理都只回報「無法確認」）。
@@ -69,7 +69,7 @@
 worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，看 `result.settings.runtime.model`：
 
 - **有值**：與選的相同才繼續；不同就停掉這個 worker，告訴統籌（沒有統籌就告訴 Eddie）。
-- **沒有這個欄位**（實測 `dsh`、`qwen-code` 都沒有）：以「可派工清單」裡 Eddie 確認過的模型為準，單上寫「模型依清單，Orca 未回報」，繼續。清單沒寫它的模型，就先停掉 worker，在單上寫「實際模型未確認」，問 Eddie，記下後才重新開。
+- **沒有這個欄位**（實測 `dsh`、`qwen-code` 都沒有；不支援 `--model`、只給 `--agent` 的工具如 zcode，不論有沒有這個欄位都先看清單）：以「可派工清單」裡 Eddie 確認過的模型為準，單上寫「模型依清單，Orca 未回報」（只給 `--agent` 的再寫明「用工具自己的設定」），繼續。清單沒寫它的模型，就先停掉 worker，在單上寫「實際模型未確認」，問 Eddie，記下後才重新開。
 
 ## 選的用不了
 
@@ -80,7 +80,7 @@ worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，�
 2026-12-18 在 Eddie 的電腦查證：
 
 - `orca bot item set --help`：「several --ask in one set are fine, each with its own options, and each waits for its own answer」，用法列出每個 `--ask` 可帶多個 `--option <label>[ | <detail>]` 與 `--recommended <n>`。
-- 一張卡多題已實際使用：這台電腦的機器人項目紀錄裡有 69 次一張卡多題（例：UIUX 設計師在 E-555 一次問 4 題）。題目一行、140 字元以內、以問號結尾（同一份 `--help`）。
+- 一張卡多題已實際使用：這台電腦的機器人項目紀錄裡有 69 次一張卡多題（例：UIUX 設計師在 E-555 一次問 4 題），最多一張 5 題、每題 4 個選項。新題目會取代沒答的舊題目：「A new set of questions replaces any earlier ones still unanswered」。題目一行、140 字元以內、以問號結尾（同一份 `--help`）。
 - `orca orchestration worker-start --help`：`--model` 支援 Claude、Codex、Copilot、Cursor、Antigravity、Grok、Muse、OMP、OpenCode（有條件）、Pi、dsh；「Other agents, including zcode, launch with the model from their own config」。
 - `orca orchestration worker-show --dispatch <id> --json` 實際輸出：claude 為 `result.settings.runtime` ＝ `{"source": "admitted", "model": "claude-opus-5-5", "effort": "medium"}`，codex 的 `model` 為 `gpt-6.3-astra`；dsh 與 qwen-code 的派工沒有這個欄位。
 
@@ -89,6 +89,6 @@ worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，�
 - `settings.runtime.model` 是 Orca 啟動時採用的值；供應商端實際回應的模型是否相同，沒有獨立驗證過。
 
 - 派工模型卡本身還沒出過；只回答一部分時收到的內容也還沒看過。
-- 由 PR 審查開審查 worker（`--worktree current` 在機器人自己的資料夾、只用 `gh` 讀 PR）還沒實際跑過。
+- 由 PR 審查開審查 worker（含建唯讀 worktree）還沒實際跑過。
 - 難度表的門檻還沒用實際結果校正。
 - zcode 當審查 worker 還沒跑過；依 `worker-start --help` 它用自己的設定決定模型。
