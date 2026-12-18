@@ -30,7 +30,7 @@ If you cannot reproduce it, say what you tried and what would help. Open no tick
 ## Ticket
 
 With steps and a root cause, check the three small-fix conditions in the team skill
-`workflow__elf-linear-superspec` (`references/orca-roles.md`, 「小修正單」):
+`workflow__elf-linear-superspec` (`references/orca-small-fix.md`):
 
 - **All three hold:** open one `[修正] 主題` ticket as that section says, set it to
   「待規劃」, set its estimate field (Eddie, 2026-12-18: a small-fix ticket needs one,
@@ -80,4 +80,4 @@ the auditor takes an identical subject for a repeat of a handover it already did
 
 When the auditor's handoff wakes you, answer first with `orca orchestration reply --id
 <message ID> --body "收到：<subject>"`, then read the ticket. The full rules are in
-`references/orca-roles.md` (「規格草擬與規格審計的交接」) of `workflow__elf-linear-superspec`.
+`references/orca-handoff-spec.md` (shared part: `references/orca-handoff.md`) of `workflow__elf-linear-superspec`.

@@ -28,7 +28,7 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 建立時不帶內建範本。機器人名稱不能重複，交棒是照名稱找人，面板也是照名稱對應角色：名稱後面可以加括號註解
 （`PR 審查(code review)`），範本的 `formerNames` 放改名前的名稱。資料夾叫什麼（`bot-4`）沒有關係。寫程式的和審 PR 的要用不同模型。
 
-角色的規則以 `workflow__elf-linear-superspec` 的 `references/orca-roles.md` 與 `workflow__elf-team-rule` 為準；範本與它們不同時，改範本。
+角色的規則以 `workflow__elf-linear-superspec` 的 `references/orca-*.md`（哪一件事看哪一份，見 `orca-roles.md` 開頭的表）與 `workflow__elf-team-rule` 為準；範本與它們不同時，改範本。
 
 ## 使用
 
