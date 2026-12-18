@@ -279,7 +279,7 @@ elf-team-rules/
 | Agent | 讀不讀 `~/.agents/skills` | 依據 |
 |---|---|---|
 | DeepSeek（`deepseek-harness`） | 讀 | `skillshare` skill 的 `references/targets.md` |
-| Qwen Code | 讀 | Qwen Code 自帶的文件 |
+| Qwen Code | 讀 | Qwen Code 安裝目錄裡的 `docs/features/skills.md`：「Qwen Code also reads personal Skills from `~/.agents/skills/`」 |
 | Codex | 讀 | `skillshare` skill 的 `references/targets.md`、`references/status.md` |
 | OpenCode、CodeBuddy、Gemini CLI | 程式裡有這個路徑 | 沒有文件依據，也沒有跑過 |
 
