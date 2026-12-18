@@ -16,8 +16,9 @@ pull request, round after round until it passes, then the ready one once more.
    group), only the last Plan opens a pull request, and it is the group's only way
    into `dev`: read every Plan of the group and the evidence on each, not only the
    Plan named in the pull request.
-2. Compare your model with the implementer's, as written on the ticket. If it is the
-   same, stop and tell your owner. If it is not written down, ask the implementer first.
+2. Compare the model that will do this review (yours, or the one the 「審查模型：」 line
+   names) with every model that wrote code, as written on the ticket. If it is one of
+   them, stop and tell your owner. If it is not written down, ask the implementer first.
    A Plan with an 「審查模型：」 line: the review runs on that model, by you or by a
    review-only worker you start, as `references/orca-dispatch-model.md`
    「PR 審查：照選的審」 of `workflow__elf-linear-superspec` says. A Plan from the

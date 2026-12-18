@@ -91,6 +91,6 @@ Orca starts nothing on its owner's own comments. So, in this order (Eddie, 2026-
 If the same ticket goes to the auditor again, add 「（第 2 次）」 and so on to the subject:
 the auditor takes an identical subject for a repeat of a handover it already did.
 
-When the auditor's handoff wakes you, answer first with `orca orchestration reply --id
+When any handoff wakes you (the auditor's, or a PR review bot's `請確認 Minor`), answer first with `orca orchestration reply --id
 <message ID> --body "收到：<subject>"`, then read the ticket. The full rules are in
 `references/orca-handoff-spec.md` (shared part: `references/orca-handoff.md`) of `workflow__elf-linear-superspec`.
