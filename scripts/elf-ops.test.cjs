@@ -38,7 +38,7 @@ test('單號：認得常見寫法，不把 UUID、雜湊、e2e 當單號', () =>
   for (const [name, want] of [
     ['nwui-e600-fe-nm', '600'], ['nwui-e613v-nm', '613'], ['elfm-e291-nuget', '291'], ['feat/e-235-x', '235'],
     ['elf-test-e556-cb87bcfa-d153-4c12-bb0d-085b65436940', '556'],
-    ['elf-test-cb87bcfa-e712-4c12-bb0d-085b65436940', null], ['a-e100-e200', null], ['nwui-e2e', null],
+    ['elf-test-cb87bcfa-e712-4c12-bb0d-085b65436940', null], ['a-e100-e200', null], ['t-e94-e500', null], ['t-e94-x', '94'], ['nwui-e2e', null],
     ['nwui-m2', null], ['sad_archimedes', null], ['e123'.padEnd(64, '0'), null]
   ]) assert.equal(ops.ticketOf(name), want, name);
 });
@@ -67,6 +67,7 @@ test('少一個條件就不刪', () => {
     ['沙箱執行中', decide({ sandboxes: JSON.stringify([sandbox('s-e500', { status: 'running' })]) })]
   ]) assert.deepEqual(r.remove, [], why);
   assert.deepEqual(names(decide({ ...one, worktrees: '/w/repo/e-5001-x' }).remove), ['t-e500-a'], 'E-5001 不是 E-500');
+  for (const last_used_at of [undefined, 'x']) assert.deepEqual(decide({ sandboxes: JSON.stringify([sandbox('s-e500', { last_used_at })]) }).remove, [], '不知道最後使用時間');
 });
 
 test('另一台機器的工作樹也算；任何一台查不到就全部不刪', () => {
@@ -88,7 +89,8 @@ test('資料卷：從第一次看到沒人用開始算；有人用就重來；�
   const busy = decide({ volumes: volume('v-e500'), containers: container('x', { mounts }) }, { state });
   assert.equal(busy.firstIdle['A|volume|v-e500'], undefined);
   assert.ok(!names(busy.remove).includes('v-e500'));
-  assert.deepEqual(decide({ volumes: volume('v-e500'), containers: null }, { state }).remove, []);
+  const lost = decide({ volumes: volume('v-e500'), containers: null }, { state });
+  assert.deepEqual([lost.remove, lost.firstIdle], [[], {}], '失聯後重新計時');
   assert.deepEqual(decide({ volumes: volume('v-e500', { 'com.docker.compose.project': 'p' }) }, { state }).remove, []);
   assert.deepEqual(decide({ volumes: volume('v-e500', { 'elf.keep': 'true' }) }, { state }).remove, []);
 });
@@ -114,20 +116,55 @@ test('能跑幾個測試是照實際 CPU 與記憶體算', () => {
   assert.deepEqual([big.max, big.now], [3, 0]);
 });
 
-test('刪沙箱前再確認一次；docker 不用強制', () => {
-  const calls = [];
-  const run = (reply) => (host, script) => (calls.push(script), script.includes(' ls ') ? { code: 0, out: reply } : { code: 0, out: '' });
-  const item = { kind: 'sandbox', name: 's-e500', used: NOW };
-  const live = (extra) => JSON.stringify([sandbox('s-e500', extra)]);
-  assert.match(ops.removeOne(HOST, item, run(live({ status: 'running' }))), /停止/);
-  assert.match(ops.removeOne(HOST, item, run(live({ last_used_at: ago(-1) }))), /剛有人用過/);
-  assert.match(ops.removeOne(HOST, item, run('oops')), /查不到/);
-  assert.ok(!calls.some((script) => script.includes(' rm ')));
-  assert.equal(ops.removeOne(HOST, item, run(live())), null);
-  ops.removeOne(HOST, { kind: 'container', name: 'x', id: 'abc' }, run(''));
-  ops.removeOne(HOST, { kind: 'volume', name: "a'; rm -rf /" }, run(''));
-  assert.equal(calls.at(-2), "docker rm 'abc'");
-  assert.equal(calls.at(-1), "docker volume rm 'a'\\''; rm -rf /'");
+test('刪之前重查：同一個、沒人用過、不用保留才刪；docker 不用強制', () => {
+  const attempt = (item, replies) => {
+    const calls = [];
+    const reason = ops.removeOne(HOST, item, (host, script) => {
+      calls.push(script);
+      return { code: 0, err: '', out: '', ...replies.find(([start]) => script.startsWith(start))?.[1] };
+    });
+    return [reason, calls.filter((script) => /^(docker (volume )?rm|sbx --no-input rm) /.test(script))];
+  };
+  const kept = (item, replies, why) => {
+    const [reason, removed] = attempt(item, replies);
+    assert.match(reason, why);
+    assert.deepEqual(removed, []);
+  };
+
+  const s = { kind: 'sandbox', name: 's-e500', idleSince: Date.parse(ago(50)) };
+  const live = (extra) => [['sbx --no-input ls', { out: JSON.stringify([sandbox('s-e500', extra)]) }]];
+  kept(s, live({ status: 'running' }), /停止/);
+  kept(s, live({ last_used_at: ago(1) }), /剛有人用過/);
+  kept(s, live({ last_used_at: undefined }), /剛有人用過/);
+  kept(s, [['sbx', { code: 1, out: '[]' }]], /查不到/);
+  assert.deepEqual(attempt(s, live()), [null, ["sbx --no-input rm --force 's-e500'"]]);
+
+  const c = { kind: 'container', name: 'x', id: 'id-x', idleSince: Date.parse(ago(50)) };
+  const inspect = (extra) => [['docker inspect', { out: container('x', extra) }]];
+  kept(c, inspect({ state: { Status: 'running' } }), /剛有人用過/);
+  kept(c, inspect({ state: { Status: 'exited', FinishedAt: ago(1) } }), /剛有人用過/);
+  kept(c, inspect({ labels: { 'elf.keep': 'true' } }), /要保留/);
+  kept(c, [['docker inspect', { code: 1 }]], /查不到/);
+  assert.deepEqual(attempt(c, inspect()), [null, ["docker rm 'id-x'"]]);
+
+  const name = "a'; rm -rf /";
+  const v = { kind: 'volume', name, created: Date.parse(ago(200)), idleSince: NOW };
+  const look = (users, labels) => [['docker volume inspect', { out: volume(name, labels) }], ['ids=', users]];
+  kept(v, look({ out: JSON.stringify([{ Type: 'volume', Name: name }]) }), /在用/);
+  kept(v, look({ code: 1 }), /查不到/);
+  kept(v, look({}, { 'elf.keep': 'true' }), /要保留/);
+  kept({ ...v, created: 1 }, look({}), /重新建立/);
+  assert.deepEqual(attempt(v, look({ out: '[]' })), [null, ["docker volume rm 'a'\\''; rm -rf /'"]]);
+});
+
+test('查 PR：只有分支帶單號的開著的 PR 也算；查不完整就是查不到', () => {
+  const reply = (own, open, more = false) => () => JSON.stringify({ data: { own: { pageInfo: { hasNextPage: false }, nodes: own }, open: { pageInfo: { hasNextPage: more }, nodes: open } } });
+  const merged = { state: 'MERGED', headRefName: 'feat/e-500-a', title: '' };
+  const open = { state: 'OPEN', headRefName: 'fix/e-500-b', title: '沒寫單號' };
+  assert.equal(ops.askGithub('o', '500', reply([merged], [])), true);
+  assert.equal(ops.askGithub('o', '500', reply([merged], [open])), false);
+  assert.equal(ops.askGithub('o', '500', reply([merged], [], true)), null);
+  assert.equal(ops.askGithub('o', '500', () => { throw new Error('x'); }), null);
 });
 
 test('整個流程：只檢查不刪、--apply 才刪、--notify 同一件事只說一次、--done 放行', () => {
@@ -140,6 +177,7 @@ test('整個流程：只檢查不刪、--apply 才刪、--notify 同一件事只
     const deps = {
       askGithub: () => answer,
       shell: (host, script) => {
+        if (script.startsWith('docker inspect')) return { code: 0, out: container('t-e500-a'), err: '' };
         if (script.startsWith('docker rm')) return removed.push(script), { code: 0, out: '', err: '' };
         const mark = /@@begin([0-9a-f]{32}) machine/.exec(script)[1];
         return { code: 0, err: '', out: output({ containers: [container('t-e500-a'), container('lonely')].join('\n') }).replace(/^@@(begin|end) /gm, `@@$1${mark} `) };
@@ -159,6 +197,7 @@ test('整個流程：只檢查不刪、--apply 才刪、--notify 同一件事只
     assert.deepEqual(removed, [], '沒有 PR 又沒給 --done');
     ops.main(['--apply', '--done', 'E-500'], deps);
     assert.equal(removed.length, 1);
+    assert.match(fs.readFileSync(path.join(process.env.ELF_OPS_STATE, 'removed.jsonl'), 'utf8').trim().split('\n').at(-1), /Linear 已完成/);
     for (const blocked of [false, null]) {
       removed = [];
       answer = blocked;
@@ -176,7 +215,7 @@ test('蒐集指令是正確的 sh，而且設定檔寫錯會拒絕', () => {
   const { spawnSync } = require('node:child_process');
   const script = ops.collectScript({ name: 'x', roots: ['~', '~/a b', "/it's"] });
   assert.equal(spawnSync('sh', ['-n'], { input: script }).status, 0);
-  for (const bad of [{ hosts: [] }, { org: 'x', hosts: [{ name: 'a' }] }, { org: 'x y', hosts: [HOST] }, { org: 'x', hosts: [{ ...HOST, ssh: '-oProxyCommand=x' }] }, { org: 'x', hosts: [HOST], idleHours: 0 }]) {
+  for (const bad of [{ hosts: [] }, { org: 'x', hosts: [{ name: 'a' }] }, { org: 'x y', hosts: [HOST] }, { org: 'x', hosts: [{ ...HOST, ssh: '-oProxyCommand=x' }] }, { org: 'x', hosts: [HOST], idleHours: 0 }, { org: 'x', hosts: [HOST, { ...HOST, ssh: 'b' }] }]) {
     assert.throws(() => ops.checkConfig(bad));
   }
 });
@@ -209,6 +248,11 @@ test('真的用 sh 跑：查不到就是查不到，~ 會展開，指令不會�
   const facts = ops.parseHost(host, run.stdout, 'abc123');
   assert.deepEqual([facts.containers, facts.missing], [[], []], '資料夾名稱不能偽造容器清單');
   fs.rmdirSync(path.join(home, forged));
+  fs.mkdirSync(path.join(home, 'wt', 'shell', '.git', 'refs'), { recursive: true });
+  assert.deepEqual(collect(['~/wt']).missing, [], '沒有 HEAD 的 .git 只是空殼');
+  fs.writeFileSync(path.join(home, 'wt', 'shell', '.git', 'HEAD'), 'broken');
+  assert.deepEqual(collect(['~/wt']).missing, ['worktrees'], 'git 失敗就是查不到');
+  fs.rmSync(path.join(home, 'wt', 'shell'), { recursive: true });
   tool('docker', 'exit 1');
   tool('sbx', 'exit 1');
   assert.deepEqual(collect(['~']).missing, ['docker', 'containers', 'stats', 'volumes', 'usage', 'sandboxes']);
