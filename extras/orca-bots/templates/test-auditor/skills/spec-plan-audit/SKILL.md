@@ -39,6 +39,9 @@ main auditor stands in while they do not exist.
    bug), what is out of scope, and acceptance criteria that can be checked.
 3. The plan part is true: the files, functions and commands in 修正方式 exist on `dev`
    and the change would fix the cause, not only the symptom.
+4. The estimate field is set (Eddie, 2026-12-18). A time guess in a comment does not
+   count. Missing is a must-fix: send the ticket back to the bot that opened it; do not
+   set it yourself.
 
 Approved: leave the comment, set the ticket to 待辦, and hand it to that group's
 implementer; no credential is created. Sent back: to the bot that opened it, at most

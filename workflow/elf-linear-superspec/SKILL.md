@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.9.3
+  version: 3.9.4
   owner: Elf Express
 ---
 
@@ -41,7 +41,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 | 這件事… | 走 |
 |---|---|
 | 要 commit 到 repo，且需要設計 | 本 skill 的 Spec／Plan 流程 |
-| 要 commit 到 repo，但不需要設計（明確錯誤修正、緊急修正、小型改善） | 單一開發工作單，即小修正單：標題 `[修正] 主題`、label `Spec+Plan`，開單者留言「小修正：三條符合」並送該組的審計員，審計員留「計畫已核准」、改「待辦」後才開工（Eddie 2026-12-17 第 3 版；沒有核准憑證；仍要兩道保險；條件、開單者與審計員見 `references/orca-roles.md`） |
+| 要 commit 到 repo，但不需要設計（明確錯誤修正、緊急修正、小型改善） | 單一開發工作單，即小修正單：標題 `[修正] 主題`、label `Spec+Plan`，開單者設好 estimate、留言「小修正：三條符合」並送該組的審計員，審計員留「計畫已核准」、改「待辦」後才開工（Eddie 2026-12-17 第 3 版；沒有核准憑證；仍要兩道保險；條件、開單者與審計員見 `references/orca-roles.md`） |
 | 不 commit 到 repo（備份、AG 複寫、網路、主機、憑證、帳號、稽核佐證） | **維運單**（見文末「維運單」） |
 | 不確定要不要設計 | 先開 Spec，用 brainstorming 談。brainstorming 判斷為快速小事或小變更時：**先**把 Spec 改為已取消、**再**改 Plan（子單先關可能觸發父單自動改為已取消），各留言「規模判斷：小變更，改開 E-xxx」，另開單一開發工作單（小修正單，由規格草擬開），把對話中講定的做法寫進「修正方式」 |
 
@@ -236,7 +236,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - 實作者只跟 PR 審查對接（Eddie 2026-12-17）：開好草稿 PR 就用交接叫醒 PR 審查，不送 handoff 給規格審計；本 skill 寫「在 Plan 留言請規格審計…」的情況，留言後在自己的對話告訴 Eddie 停在哪裡、需要規格審計做什麼，由 Eddie 決定是否轉交（`references/orca-roles.md`「規格草擬與規格審計的交接」）。
 - 階段 Guard 擋下寫檔時不繞過：不改用 Bash／PowerShell 寫檔、不為了通過去改狀態檔、不停用或修改 hook；只跑 `verify` 確認核准憑證，不 `create`、不恢復憑證，停下請規格審計處理（多半是核准憑證還沒建立或已失效，由規格審計判斷；其他原因才問使用者）。4-2 的實作隊友回報被 Guard 擋下時也一樣，不換模型、不重派，先跑 `verify`，結果不是通過就請規格審計處理。
 - 兩道保險（5-1、6）即使是小任務也不省略；沒有證據不說完成。
-- Spec 與 Plan 都必須設定 estimate，未設定不得進入下一步；範圍變動時同步更新。留言中的工時預估不能取代 estimate 欄位。
+- Spec 與 Plan 都必須設定 estimate，未設定不得進入下一步；小修正單（label `Spec+Plan`）也一樣，開單者送審前設好，審計員沒看到就退回（Eddie 2026-12-18）；範圍變動時同步更新。留言中的工時預估不能取代 estimate 欄位。
 - 不手動把 Spec 改為已完成，交給自動化關閉；自動化沒關時，依步驟 7 由發版審計員手動設定並留言。Spec 已完成就代表整件事做完。
 - 預設一個 Spec 對應一個 Plan；Spec 定案後因工作量大要拆，在同一個 Spec 底下增加 Plan（elf-team-rule 規則 16、17）；要做 Spec「不做的事」或拆出來的是獨立需求，才另開 Spec＋Plan 並建里程碑。同一個 Spec 的多張 Plan 是一個群組：全組核准後才實作、疊加分支、只開一個整合 PR（規則 17）。
 - 工作單**最多兩層**（Spec → Plan），Plan 底下不開子工作單，Task 一律是 Plan 描述裡的打勾清單。

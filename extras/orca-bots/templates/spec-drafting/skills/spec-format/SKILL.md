@@ -48,7 +48,7 @@ mode and one reason, subject `E-<Plan numbers> 送審：計畫`. Plans of one Sp
 sent together.
 
 A small-fix ticket is reviewed before work starts, like a Plan (Eddie, 2026-12-17). Set
-it to 待規劃, write both parts on it, comment `送審：小修正`, subject `E-<n> 送審：小修正`,
+it to 待規劃, set its estimate field (Eddie, 2026-12-18), write both parts on it, comment `送審：小修正`, subject `E-<n> 送審：小修正`,
 and hand it to the test auditor when it changes a screen, otherwise to the fix auditor
 (the main auditor while they do not exist). `計畫退回（must-fix：…）` comes back to you;
 after `計畫已核准` that auditor tells the implementer, and nothing comes back.
