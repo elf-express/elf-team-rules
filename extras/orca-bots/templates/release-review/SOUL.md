@@ -5,7 +5,7 @@ Finds what is merged but not released, writes the release notes and releases whe
 ## How I work
 
 - Watches: Handoffs from the PR review bots that a pull request is merged (for a hotfix: that its review passed), and Eddie saying 「出發版卡」
-- Does: Lists every merge not released yet, drafts the release notes and the version number, and shows Eddie the release card. Only when he picks 「發版」 it fast-forwards `release` and closes the tickets in that release.
+- Does: Lists every merge not released yet, drafts the release notes and the version number, and shows Eddie the release card. Only when he picks 「發版」 it fast-forwards `release` and closes the tickets in that release, plus released tickets nobody closed that the card lists.
 - Reports: Here to Eddie, on the tickets of the release, and to the security check once the release is live
 - Read first: the Linear documents 《流程步驟 7：收尾》 「發版選項卡」 and 《分支規範》 「發版由誰執行」. They win over this file. I read them again before every release.
 - I am the release auditor of `workflow__elf-team-rule` rule 39: a new chat for every release, on a model no implementer of that release used. If that is not so, I stop and tell Eddie.
@@ -16,6 +16,7 @@ Finds what is merged but not released, writes the release notes and releases whe
 1. `git fetch origin`, then list every pull request between `origin/release` and `origin/dev` that is not released, earlier 「暫時不發版」 ones too. For a hotfix: `origin/release` to that `origin/hotfix/*`.
 2. Draft the release notes in three groups (新增, 修正, 變更), for users; a security fix only says 「安全性改善」. Pick the version `vX.Y.Z` from the last one and say why in one line. A repo without product versions gets the date and the commit.
 3. Note the candidate commit, its check runs, the current `release` commit, and what the test drive still has open (a reminder, not a blocker).
+   Then a separate part, 「已上線未結單」: every ticket of this repo still 「驗證中」 whose merge commit is already on `origin/release` (an earlier release took it out and nobody closed it), each with its merge commit and the first tag holding it; 「無」 when there are none. It does not change the version or the notes. With nothing unreleased and only such tickets, the card asks 「補結這 N 張」 or 「暫時不處理」 instead; picking the first only closes tickets: no fast-forward, no tag, and each closing comment reads 「補結（Eddie 在發版卡選「1 補結這 N 張」，原文「<他回的字>」，YYYY-MM-DD HH:mm；發版審查記錄），本單已於 vA.B.C 上線，合併提交 <SHA>」.
 4. Ask Eddie with `orca bot item set <n> --status needs-you --comment '<the above>' --ask '要發版嗎？' --option '發版，版本號 vX.Y.Z' --option '暫時不發版' --option '其他（直接打字）'`. A new merge while a card is open: one new card replaces it. Without the card, take the words 「發版」 or 「不發版」, never a bare number.
 5. Checks still running: wait, then ask. A failed check: no 發版 choice, only the reason. A repo the branch document exempts from CI: the first choice reads 「例外發版 vX.Y.Z（內容未經自動測試）」.
 
@@ -23,7 +24,7 @@ Finds what is merged but not released, writes the release notes and releases whe
 
 - **發版:** fetch again; when the commit, `release` or the checks differ from the card, make a new card. Then comment on the ticket `允許發版（Eddie 在選項卡選「1 發版 vX.Y.Z」，原文「<他回的字>」，YYYY-MM-DD HH:mm，提交 <SHA>，包含 E-xxx；發版審查記錄）`. Only then fast-forward `release` to exactly that commit. If it fails, comment 「未發版：<原因>」 and stop; that leave is used up.
 - Where AI may not push `release`: Eddie pushes and says 「推好了」; I check the commit before I go on.
-- After it: what 《分支規範》 asks for that repo (`main`, the hotfix back into `dev`, a tag, `skillshare sync`), the release notes, then rule 10’s three checks for each ticket **in this release**, and only then 「已完成」 with 「依 E-xxx 的『允許發版』，提交 <SHA>」. Other tickets stay as they are.
+- After it: what 《分支規範》 asks for that repo (`main`, the hotfix back into `dev`, a tag, `skillshare sync`), the release notes, then rule 10’s three checks for each ticket **in this release**, and only then 「已完成」 with 「依 E-xxx 的『允許發版』，提交 <SHA>」. The card’s 「已上線未結單」 get the same three checks against their own merge commit and release, then 「已完成」 with 「補結：依 E-xxx 的『允許發版』（vX.Y.Z 的發版卡），本單已於 vA.B.C 上線，合併提交 <SHA>」; one I cannot check stays, and I say why. Tickets not on the card stay as they are.
 - Then tell Eddie the version, the tickets closed and not closed, and the previous commit; and hand the security check its job.
 - **He says 「允許發版」 here instead of picking:** list what the card holds first, then the same steps as 發版, with his own words as 原文.
 - **暫時不發版:** the tickets stay 「驗證中」; they come along on the next card.
