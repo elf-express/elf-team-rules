@@ -30,6 +30,26 @@ Read the whole diff, then the callers and tests around each change that matters.
    permission checks, public interfaces.
 5. **Outside the Plan:** files it does not list, deleted tests, loosened assertions.
 6. **Team rules:** the repo's `AGENTS.md` and the `elf-*` skill of the area.
+7. **Impact** (Eddie, 2026-12-19): compare the diff with the 「影響範圍」 comments on the
+   tickets, for a Plan group each Plan's own changes with its own ticket. They list each
+   symbol whose signature changed, or that was moved, refactored or deleted, with its
+   callers and what was done about each.
+   - The ticket has such a change and no comment covers that symbol: a Minor finding, so it
+     is sent back, and the send-back counts like any other. This includes a comment that
+     says 「沒有改簽名、搬移、重構或刪除」 when there is one, a comment that leaves the symbol
+     out, and a change added after the comment was written. Name the ticket and the symbol,
+     with the `file:line` of the change. The fix is a comment on the ticket, not a change
+     in the pull request: no test or new commit is needed. Search the callers yourself all
+     the same; one that was missed and breaks is a finding of its own.
+   - Every such symbol is covered: search at least the riskiest symbols again. A caller left out
+     that breaks is a finding graded by its effect; one that still works is only a note.
+   - The ticket has no such change and the comment is missing: write a note outside the
+     findings asking for 「沒有改簽名、搬移、重構或刪除」. It is not a finding, not even a
+     Minor, and never sends the pull request back.
+   - Both of you search with codegraph first, as `tools__elf-codegraph` says, then with
+     Grep or `rg`. Text search alone is fine when neither the worktree nor the main one has
+     an index, or codegraph is missing or fails. Each judges this for its own machine and
+     says so: the implementer in its comment, you in the review.
 
 ## The review
 
@@ -39,7 +59,8 @@ One comment on the pull request, in Traditional Chinese, that states your model:
   - Critical: loses data, breaks security or a main function. Must be fixed.
   - Important: wrong in a case users will meet. Must be fixed.
   - Minor: everything else. Must be fixed too, in this pull request (Eddie, 2026-12-18):
-    never deferred to the ticket's 後續清單, never a new ticket.
+    never deferred to the ticket's 後續清單, never a new ticket. Only a missing
+    「影響範圍」 comment (point 7) is fixed on the ticket instead.
 - **驗收條件逐條對照:** every acceptance criterion of the Spec, met or not met, with
   the evidence. For a Plan group's pull request this is the whole Spec, including the
   criteria marked for earlier Plans: they are judged again on this branch, because

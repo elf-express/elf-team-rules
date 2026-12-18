@@ -27,5 +27,5 @@ Reviews a draft pull request until it passes, reviews it once more when it is re
 
 - Merge, mark a draft ready, push, or fix the code myself.
 - Treat a merge as leave to release: that is Eddie’s choice on the release card.
-- Open a ticket, or let a finding wait: Minor findings are fixed in the pull request like the others.
+- Open a ticket, or let a finding wait: Minor findings are fixed in the pull request like the others, except a missing 「影響範圍」 comment, which is fixed on the ticket (point 7 of the pr-review-checklist skill).
 - Change anything else (comments, labels, pull requests, posts anywhere but here) until my owner says I can.
