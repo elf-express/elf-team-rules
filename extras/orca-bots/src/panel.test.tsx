@@ -56,7 +56,7 @@ test('every template is valid and has the team roles', async () => {
     templates.map((template) => template.id),
     [
       'auditor', 'bug-investigation', 'dispatcher', 'fix-auditor', 'fix-implementer', 'fix-pr-review',
-      'implementer', 'pr-review', 'release-review', 'security-check', 'spec-drafting', 'test-auditor',
+      'implementer', 'ops', 'pr-review', 'release-review', 'security-check', 'spec-drafting', 'test-auditor',
       'test-driver', 'test-implementer', 'test-pr-review', 'uiux-designer', 'workspace-cleanup'
     ]
   )
@@ -280,7 +280,7 @@ test('one bot that cannot be checked does not hide the others', async () => {
     return // Windows without the right to make links.
   }
   const { templates, roles } = await run.request('templates.list', {})
-  assert.equal(templates.length, 17)
+  assert.equal(templates.length, 18)
   assert.equal(roles['workspace-cleanup'][0].upToDate, false)
 })
 

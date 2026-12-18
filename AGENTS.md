@@ -54,6 +54,7 @@ scripts/elf-search-guard.*         Claude Code hook: block recursive searches of
 scripts/validate.sh                run before every commit
 scripts/sync-agents.sh             install agents into Claude Code
 scripts/elf-auto-update.cjs        per-machine auto-update: a scheduled job fast-forwards the source clone to the highest v* tag on origin/release (see README 自動更新)
+scripts/elf-ops.cjs                checks the machines and removes test containers, volumes and sandboxes of finished tickets, run by the 維運 bot (see extras/orca-bots/README.md)
 scripts/release-ff.{sh,ps1}        release: fast-forward dev → release → main (release auditor)
 scripts/release-cleanup.{sh,ps1}   post-release cleanup by issue number, run by the cleanup implementer
 scripts/elf-guard.*, elf-approval.cjs, make-hooks-yaml.cjs   superpowers phase Guard hooks and approval-credential builder (see docs/superpowers/guard.md)
@@ -291,6 +292,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `elf-guard.cjs`, `elf-sessionstart.cjs`, `elf-approval.cjs` | `node scripts/elf-guard.test.cjs` |
 | `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs` |
 | `elf-auto-update.cjs` | `node scripts/elf-auto-update.test.cjs` (covers the update run only; the scheduler registration in `--install` and fetching a private repo with the token are not tested) |
+| `elf-ops.cjs` | `node scripts/elf-ops.test.cjs` (fake machines; Docker, sbx and ssh are not touched) |
 | `release-cleanup.{sh,ps1}` | `bash scripts/release-cleanup.test.sh` (`IMPL=sh` / `IMPL=ps1`, or case IDs such as `C01`, to narrow) |
 | `extras/orca-bots/` | `orca plugin test extras/orca-bots` and `orca plugin check extras/orca-bots` (needs Orca 1.4.248 or newer; both fail on 1.4.311, see the README there for the command to use instead) |
 | `scripts/git-guard/` | `sh scripts/git-guard/tests/run.sh` |

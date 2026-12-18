@@ -1,0 +1,426 @@
+'use strict';
+// elf-ops：檢查本機與遠端機器的 Docker 容器、資料卷、sbx 沙箱，刪掉已經沒人用的測試資源（「維運」機器人用）。
+// 用法：
+//   node scripts/elf-ops.cjs            只檢查，列出會刪什麼、要問什麼，不刪任何東西
+//   node scripts/elf-ops.cjs --apply    照同一套條件真的刪
+//   加 --notify                         給 Orca 排程的 precheck 用：有新的事要說才回傳 0，沒有就回傳 1（不叫醒機器人）
+//   加 --done E-552,E-554                這幾張單在 Linear 已完成（機器人自己查過才給）
+//   node scripts/elf-ops.cjs --last     印出上一次的報告
+// 設定檔 ~/.config/elf-ops/config.json，每台電腦自己寫，格式見 extras/orca-bots/README.md「維運機器人」。
+//
+// 自動刪的條件（全部符合才刪）：名稱裡剛好一個單號、這張單的 PR 已合併而且沒有開著的、所有機器都沒有它的工作樹、
+// 沒有在用、閒置超過 idleHours。PR 找不到時，--done 給的單號（機器人剛在 Linear 看到「已完成」）也算完成。
+// 任何一項查不到就不刪。不用 prune，不刪映像檔與建置快取。
+// 部署上去的東西不會自動刪：compose 專案、有自動重啟的容器只會列出來問；貼了標籤 elf.keep=true 的完全不管。
+
+const { randomBytes } = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const CONFIG_FILE = process.env.ELF_OPS_CONFIG || path.join(os.homedir(), '.config', 'elf-ops', 'config.json');
+const STATE_DIR = process.env.ELF_OPS_STATE || path.join(os.homedir(), '.local', 'state', 'elf-ops');
+const HOUR = 3600_000;
+// 要比 README 的 --precheck-timeout（10 分鐘）長、比一小時短：被強制結束留下的鎖，下一次就能接手。
+const LOCK_STALE = 15 * 60_000;
+const GB = 1024 ** 3;
+const DEFAULTS = {
+  idleHours: 24,
+  longRunHours: 3,
+  diskPercent: 80,
+  // 一個測試大約吃多少（2026-12-18 實測 nginxWebUI：容器 1.3–1.8 核、1.5–1.7 GB；沙箱 2.4 核、3.6 GB）。
+  need: { container: { cpu: 2, memGb: 2 }, sandbox: { cpu: 2.5, memGb: 4 } },
+  reserveMemGb: 1,
+  protect: []
+};
+
+/** 名稱裡的單號；沒有、或不只一個時回傳 null。UUID 與雜湊裡的 e123 不算。 */
+function ticketOf(name) {
+  if (/^[0-9a-f]{64}$/.test(name)) return null;
+  const clean = name.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '');
+  const found = new Set([...clean.matchAll(/(?:^|[-_/.])e-?(\d{3,6})(?!\d)/gi)].map((m) => m[1]));
+  return found.size === 1 ? [...found][0] : null;
+}
+const mentions = (text, ticket) => new RegExp(`(?:^|[^0-9a-z])e-?${ticket}(?!\\d)`, 'i').test(text || '');
+
+const quote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
+
+function checkConfig(config) {
+  if (!Array.isArray(config.hosts) || config.hosts.length === 0) throw new Error('設定檔沒有 hosts');
+  if (typeof config.org !== 'string' || !/^[A-Za-z0-9-]+$/.test(config.org)) throw new Error('設定檔的 org 不是 GitHub 組織名稱');
+  for (const host of config.hosts) {
+    if (!host.name) throw new Error('有一台機器沒有 name');
+    if (host.ssh && !/^[A-Za-z0-9][A-Za-z0-9._@-]*$/.test(host.ssh)) throw new Error(`${host.name} 的 ssh 格式不對`);
+    if (!Array.isArray(host.roots) || host.roots.length === 0) throw new Error(`${host.name} 沒有 roots（放工作樹的資料夾）`);
+  }
+  for (const key of ['idleHours', 'longRunHours', 'diskPercent', 'reserveMemGb']) {
+    if (config[key] !== undefined && !(Number.isFinite(config[key]) && config[key] > 0)) throw new Error(`設定檔的 ${key} 要是大於 0 的數字`);
+  }
+  return { ...DEFAULTS, ...config, need: { ...DEFAULTS.need, ...config.need } };
+}
+
+/** 在一台機器上跑一段 sh；遠端走 ssh，不會停下來問密碼，也不在遠端安裝任何東西。 */
+function shell(host, script, timeout = 120_000) {
+  const body = `PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin"; export PATH\n${script}`;
+  const [cmd, args] = host.ssh
+    ? ['ssh', ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', host.ssh, 'sh', '-s']]
+    : ['sh', ['-s']];
+  const r = spawnSync(cmd, args, { input: body, encoding: 'utf8', timeout, maxBuffer: 64 * 1024 * 1024 });
+  return { code: r.status === null ? 1 : r.status, out: r.stdout || '', err: (r.stderr || '').trim() || (r.error ? r.error.message : '') };
+}
+
+// 子 shell 要自己一行：放進 if 或 && 的條件裡，set -e 會失效，失敗的段落就會被當成「沒有東西」。
+// 每一段最後印 @@end 才算成功；指令失敗的那一段不會有 @@end，之後當成「查不到」。
+// 標記帶每次不同的隨機碼：資料夾名稱可以含換行，不能讓它冒充標記、偽造容器清單。
+const section = (mark, name, body) => `echo "@@begin${mark} ${name}"\n( set -e; ${body} ) </dev/null\n[ $? -eq 0 ] && echo "@@end${mark} ${name}"\n`;
+function collectScript(host, mark = '') {
+  const roots = host.roots.map((root) => (root === '~' ? '"$HOME"' : root.startsWith('~/') ? `"$HOME"/${quote(root.slice(2))}` : quote(root))).join(' ');
+  return [
+    section(mark, 'machine', `uname -s; getconf _NPROCESSORS_ONLN; df -Pk "$HOME" | tail -1; if [ -r /proc/meminfo ]; then awk '/^MemAvailable/{print $2}' /proc/meminfo; cut -d' ' -f1 /proc/loadavg; fi`),
+    section(mark, 'docker', `docker info --format '{{.NCPU}} {{.MemTotal}}'`),
+    section(mark, 'containers', `ids=$(docker ps -aq); if [ -n "$ids" ]; then docker inspect --format '{"id":{{json .Id}},"name":{{json .Name}},"state":{{json .State}},"labels":{{json .Config.Labels}},"restart":{{json .HostConfig.RestartPolicy.Name}},"mounts":{{json .Mounts}}}' $ids; fi`),
+    section(mark, 'stats', `docker stats --no-stream --format '{{json .}}'`),
+    section(mark, 'volumes', `names=$(docker volume ls -q); if [ -n "$names" ]; then docker volume inspect --format '{"name":{{json .Name}},"created":{{json .CreatedAt}},"labels":{{json .Labels}}}' $names; fi`),
+    section(mark, 'usage', `docker system df --format '{{json .}}'`),
+    section(mark, 'sandboxes', `if command -v sbx >/dev/null; then sbx --no-input ls --json; else echo '[]'; fi`),
+    section(mark, 'worktrees',
+      `for root in ${roots}; do ls "$root" >/dev/null; for dir in "$root"/* "$root"/*/*; do [ -d "$dir" ] || continue; echo "$dir"; ` +
+        `if [ -e "$dir/.git" ]; then git -C "$dir" worktree list --porcelain 2>/dev/null | sed -n -e 's/^worktree //p' -e 's/^branch //p'; fi; done; done`
+    )
+  ].join('');
+}
+
+function sections(out, mark) {
+  const found = {};
+  for (const m of out.matchAll(new RegExp(`^@@begin${mark} (\\w+)\\n([\\s\\S]*?)^@@end${mark} \\1$`, 'gm'))) found[m[1]] = m[2].trim();
+  return found;
+}
+const jsonLines = (text) => (text ? text.split('\n').filter(Boolean).map((line) => JSON.parse(line)) : []);
+
+const bytes = (text) => {
+  const m = /^([\d.]+)\s*([KMGT]?)(i?)B/i.exec(text || '');
+  return m ? Number(m[1]) * (m[3] ? 1024 : 1000) ** ' KMGT'.indexOf(m[2].toUpperCase() || ' ') : 0;
+};
+
+/** 把一台機器的輸出整理成資料；missing 是沒查到的段落。 */
+function parseHost(host, out, mark = '') {
+  const raw = sections(out, mark);
+  const missing = ['machine', 'docker', 'containers', 'stats', 'volumes', 'usage', 'sandboxes', 'worktrees'].filter((name) => raw[name] === undefined);
+  const facts = { host, missing };
+  if (raw.machine) {
+    const [system, cores, disk, memKb, load] = raw.machine.split('\n');
+    const percent = Number(/(\d+)%/.exec(disk)?.[1]);
+    facts.machine = { system, cores: Number(cores), diskPercent: percent, diskFreeGb: Number(disk.trim().split(/\s+/)[3]) / 1024 ** 2 };
+    if (memKb) Object.assign(facts.machine, { memFree: Number(memKb) * 1024, load: Number(load) });
+  }
+  if (raw.docker) {
+    const [cpu, mem] = raw.docker.split(' ').map(Number);
+    facts.docker = { cpu, mem };
+  }
+  if (raw.containers !== undefined) {
+    facts.containers = jsonLines(raw.containers).map((c) => ({
+      id: c.id,
+      name: c.name.replace(/^\//, ''),
+      status: c.state.Status,
+      started: Date.parse(c.state.StartedAt),
+      finished: Date.parse(c.state.FinishedAt),
+      service: Boolean(c.labels?.['com.docker.compose.project']) || !['', 'no'].includes(c.restart),
+      kept: c.labels?.['elf.keep'] === 'true',
+      volumes: (c.mounts || []).filter((mount) => mount.Type === 'volume').map((mount) => mount.Name)
+    }));
+  }
+  if (raw.stats !== undefined) {
+    const rows = jsonLines(raw.stats);
+    facts.used = {
+      cpu: rows.reduce((sum, row) => sum + (parseFloat(row.CPUPerc) || 0) / 100, 0),
+      mem: rows.reduce((sum, row) => sum + bytes(row.MemUsage.split('/')[0].trim()), 0)
+    };
+  }
+  if (raw.volumes !== undefined) facts.volumes = jsonLines(raw.volumes).map((v) => ({
+    name: v.name,
+    created: Date.parse(v.created),
+    service: Boolean(v.labels?.['com.docker.compose.project']),
+    kept: v.labels?.['elf.keep'] === 'true'
+  }));
+  if (raw.usage !== undefined) facts.usage = jsonLines(raw.usage);
+  if (raw.sandboxes !== undefined) {
+    facts.sandboxes = (raw.sandboxes ? JSON.parse(raw.sandboxes) : []).map((s) => ({
+      name: s.name,
+      status: s.status,
+      used: Math.max(Date.parse(s.last_used_at) || 0, Date.parse(s.created_at) || 0),
+      workspaces: s.workspaces || []
+    }));
+  }
+  if (raw.worktrees !== undefined) facts.worktrees = raw.worktrees.split('\n').filter(Boolean);
+  return facts;
+}
+
+/** 這張單的 PR：true 已合併且沒有開著的；false 還沒合併；'none' 沒有這張單的 PR；null 查不到。 */
+function askGithub(org, ticket) {
+  const query = `{search(type:ISSUE,first:100,query:"org:${org} is:pr \\"E-${ticket}\\""){pageInfo{hasNextPage} nodes{... on PullRequest{title state headRefName}}}}`;
+  const r = spawnSync('gh', ['api', 'graphql', '-f', `query=${query}`], { encoding: 'utf8', timeout: 30_000, env: { ...process.env, PATH: `${process.env.PATH}:/opt/homebrew/bin:/usr/local/bin` } });
+  if (r.status !== 0) return null;
+  try {
+    return prsDone(JSON.parse(r.stdout).data.search, ticket);
+  } catch {
+    return null;
+  }
+}
+function prsDone(search, ticket) {
+  if (search.pageInfo.hasNextPage) return null;
+  // 分支名稱有單號就只看分支；標題提到別張單的後續 PR 不能算。開著的 PR 只要提到就算，寧可不刪。
+  const own = search.nodes.filter((pr) =>
+    pr.state === 'OPEN' || !/(?:^|[^0-9a-z])e-?\d{3,}/i.test(pr.headRefName)
+      ? mentions(pr.headRefName, ticket) || mentions(pr.title, ticket)
+      : mentions(pr.headRefName, ticket)
+  );
+  if (own.length === 0) return 'none';
+  return own.some((pr) => pr.state === 'MERGED') && !own.some((pr) => pr.state === 'OPEN');
+}
+
+const key = (host, kind, name) => `${host.name}|${kind}|${name}`;
+
+/** 只做判斷，不動任何東西：回傳要刪的、要問的、保留的原因與警告。 */
+function decide(config, all, state, ticketDone, now) {
+  const remove = [];
+  const ask = [];
+  const keep = [];
+  const alerts = [];
+  const firstIdle = {};
+  const blind = all.filter((facts) => !facts.worktrees).map((facts) => facts.host.name);
+  if (blind.length > 0) alerts.push(`${blind.join('、')} 的工作樹查不到，這次全部不刪`);
+  const worktrees = all.flatMap((facts) => facts.worktrees || []);
+  const idle = config.idleHours * HOUR;
+
+  for (const facts of all) {
+    const { host } = facts;
+    const consider = (kind, item) => {
+      if (config.protect.includes(item.name) || item.kept) return;
+      const entry = { host: host.name, kind, name: item.name, id: item.id };
+      const ticket = ticketOf(item.name);
+      const hours = Math.floor((now - item.idleSince) / HOUR);
+      if (!(item.idleSince > 0)) return keep.push({ ...entry, reason: '查不到閒置多久' });
+      if (now - item.idleSince < idle) return keep.push({ ...entry, reason: `閒置 ${Math.max(hours, 0)} 小時，未滿 ${config.idleHours} 小時` });
+      if (item.service) return ask.push({ ...entry, reason: `${hours} 小時沒有在用，但它屬於服務，不是測試` });
+      if (!ticket) return ask.push({ ...entry, reason: '名稱沒有單號，或不只一個' });
+      if (blind.length > 0) return keep.push({ ...entry, reason: '工作樹查不到' });
+      if (worktrees.some((line) => mentions(line, ticket))) return keep.push({ ...entry, reason: `E-${ticket} 的工作樹還在` });
+      const done = ticketDone(ticket);
+      if (done === null) return keep.push({ ...entry, reason: `E-${ticket} 的 PR 查不到` });
+      if (!done) return ask.push({ ...entry, reason: `E-${ticket} 沒有工作樹，但 PR 還沒合併或找不到，要查 Linear` });
+      return remove.push({ ...entry, ticket, reason: `E-${ticket} 已合併、沒有工作樹、閒置 ${hours} 小時` });
+    };
+
+    for (const c of facts.containers || []) {
+      if (c.status === 'exited' || c.status === 'dead') {
+        consider('container', { ...c, idleSince: c.finished });
+      } else if (c.status === 'running' && !c.service && now - c.started > config.longRunHours * HOUR) {
+        alerts.push(`${host.name} 的容器 ${c.name} 已經跑超過 ${config.longRunHours} 小時，可能卡住了`);
+      }
+    }
+    // 沒有容器清單就不知道資料卷有沒有人用。
+    if (facts.volumes && facts.containers) {
+      const used = new Set(facts.containers.flatMap((c) => c.volumes));
+      for (const v of facts.volumes) {
+        if (used.has(v.name)) continue;
+        // Docker 不記錄資料卷最後使用時間，所以從第一次看到它沒人用開始算。
+        const id = key(host, 'volume', v.name);
+        firstIdle[id] = Math.max(state.firstIdle?.[id] ?? now, v.created || 0);
+        consider('volume', { ...v, idleSince: firstIdle[id] });
+      }
+    }
+    for (const s of facts.sandboxes || []) {
+      if (s.status === 'stopped') consider('sandbox', { ...s, idleSince: s.used });
+    }
+    if (facts.missing.length > 0) alerts.push(`${host.name} 有查不到的項目：${facts.missing.join('、')}${facts.error ? `（${facts.error}）` : ''}`);
+    if (facts.machine?.diskPercent >= config.diskPercent) alerts.push(`${host.name} 硬碟用了 ${facts.machine.diskPercent}%`);
+    const cap = capacity(config, facts);
+    if (cap && cap.memFree < config.reserveMemGb * GB) alerts.push(`${host.name} 記憶體快用完了`);
+  }
+  // 這次沒查到的機器，保留原本的計時。
+  for (const [id, since] of Object.entries(state.firstIdle || {})) {
+    const facts = all.find((entry) => id.startsWith(`${entry.host.name}|`));
+    if (facts && !(facts.volumes && facts.containers)) firstIdle[id] = since;
+  }
+  return { remove, ask, keep, alerts, firstIdle };
+}
+
+/** 依實際 CPU 與記憶體算：這台最多同時跑幾個測試、現在還能再開幾個。 */
+function capacity(config, facts) {
+  const { docker, machine, used, host } = facts;
+  if (!docker || !machine) return null;
+  const unit = host.unit === 'sandbox' ? 'sandbox' : 'container';
+  const need = config.need[unit];
+  // Linux 直接看整台機器；macOS 的容器在 Docker 的虛擬機裡，看的是那台虛擬機的額度。
+  const linux = machine.memFree !== undefined;
+  if (!linux && !used) return null;
+  const memFree = linux ? machine.memFree : docker.mem - used.mem;
+  const cpuFree = linux ? machine.cores - machine.load : docker.cpu - used.cpu;
+  const fit = (cpu, mem) => Math.max(0, Math.floor(Math.min(cpu / need.cpu, (mem - config.reserveMemGb * GB) / (need.memGb * GB))));
+  return { unit, cpu: docker.cpu, mem: docker.mem, cpuFree: Math.max(0, cpuFree), memFree, max: fit(docker.cpu, docker.mem), now: fit(cpuFree, memFree) };
+}
+
+/** 刪一個。docker 的兩個指令不加 -f，有人在用就會自己失敗；sbx 沒有不強制的選項，所以刪之前再確認一次是停著的。 */
+function removeOne(host, item, run = shell) {
+  if (item.kind === 'sandbox') {
+    const again = run(host, 'sbx --no-input ls --json');
+    let current;
+    try {
+      current = JSON.parse(again.out).find((s) => s.name === item.name);
+    } catch {
+      return '刪之前查不到狀態';
+    }
+    if (current?.status !== 'stopped') return '刪之前發現它不是停止狀態';
+    if (item.used !== undefined && Date.parse(current.last_used_at) > item.used) return '刪之前發現剛有人用過';
+  }
+  const command = { container: `docker rm ${quote(item.id)}`, volume: `docker volume rm ${quote(item.name)}`, sandbox: `sbx --no-input rm --force ${quote(item.name)}` }[item.kind];
+  const r = run(host, command);
+  return r.code === 0 ? null : r.err || `結束代碼 ${r.code}`;
+}
+
+const KIND = { container: '容器', volume: '資料卷', sandbox: '沙箱' };
+function render(result, all, config, apply) {
+  const lines = [`維運檢查 ${new Date(result.at).toLocaleString('zh-TW', { hour12: false })}${apply ? '' : '（只檢查，沒有刪除）'}`, '', '機器：'];
+  for (const facts of all) {
+    const m = facts.machine;
+    const cap = capacity(config, facts);
+    lines.push(`- ${facts.host.name}：${m ? `${m.cores} 核，硬碟用了 ${m.diskPercent}%、剩 ${m.diskFreeGb.toFixed(0)} GB` : '連不上'}`);
+    if (cap) {
+      lines.push(`  Docker 可用 ${cap.cpu} 核、${(cap.mem / GB).toFixed(1)} GB；現在空 ${cap.cpuFree.toFixed(1)} 核、${(cap.memFree / GB).toFixed(1)} GB`);
+      lines.push(`  同時測試（${KIND[cap.unit]}）最多 ${cap.max} 個，現在還能再開 ${cap.now} 個`);
+    }
+    for (const row of facts.usage || []) if (['Images', 'Build Cache'].includes(row.Type)) lines.push(`  ${row.Type === 'Images' ? '映像檔' : '建置快取'} ${row.Size}，可清 ${row.Reclaimable}（不自動刪）`);
+  }
+  const list = (title, items) => {
+    if (items.length > 0) lines.push('', `${title}（${items.length}）：`, ...items.map((i) => (typeof i === 'string' ? `- ${i}` : `- ${i.host} ${KIND[i.kind]} ${i.name}：${i.reason}`)));
+  };
+  list('要注意', result.alerts);
+  list(apply ? '已刪除' : '符合自動刪除條件', apply ? result.removed : result.remove);
+  list('刪除失敗，保留', result.failed);
+  list('要問 Eddie', result.ask);
+  const groups = new Map();
+  for (const i of result.keep) {
+    const reason = i.reason.replace(/^閒置 \d+ 小時，/, '閒置');
+    groups.set(reason, (groups.get(reason) || 0) + 1);
+  }
+  if (groups.size > 0) lines.push('', `保留（${result.keep.length}）：`, ...[...groups].map(([reason, count]) => `- ${reason}：${count} 個`));
+  return `${lines.join('\n')}\n`;
+}
+
+const readJson = (file, fallback) => {
+  if (!fs.existsSync(file)) return fallback;
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+};
+function writeFile(file, text) {
+  const temporary = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(temporary, text);
+  fs.renameSync(temporary, file);
+}
+
+function lock() {
+  const dir = path.join(STATE_DIR, 'lock');
+  try {
+    fs.mkdirSync(dir);
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    if (Date.now() - fs.statSync(dir).mtimeMs < LOCK_STALE) throw Object.assign(new Error('另一次檢查還在跑'), { busy: true });
+    fs.utimesSync(dir, new Date(), new Date());
+  }
+  return () => fs.rmSync(dir, { recursive: true, force: true });
+}
+
+function main(argv, deps = {}) {
+  const args = [...argv];
+  const run = deps.shell || shell;
+  const github = deps.askGithub || askGithub;
+  const at = args.indexOf('--done');
+  const finished = new Set();
+  if (at !== -1) {
+    const [, list = ''] = args.splice(at, 2);
+    for (const entry of list.split(',')) {
+      const number = /^E-(\d{3,6})$/i.exec(entry.trim())?.[1];
+      if (!number) throw new Error(`--done 要接單號，例如 E-552,E-554：${entry}`);
+      finished.add(number);
+    }
+  }
+  const unknown = args.filter((arg) => !['--apply', '--notify', '--last'].includes(arg));
+  if (unknown.length > 0) throw new Error(`不認得的參數：${unknown.join(' ')}`);
+  const reportFile = path.join(STATE_DIR, 'last-report.txt');
+  if (args.includes('--last')) {
+    console.log(fs.existsSync(reportFile) ? fs.readFileSync(reportFile, 'utf8') : '還沒有報告');
+    return 0;
+  }
+  if (!fs.existsSync(CONFIG_FILE)) throw new Error(`還沒有設定檔 ${CONFIG_FILE}`);
+  const config = checkConfig(readJson(CONFIG_FILE));
+  const apply = args.includes('--apply');
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  const unlock = lock();
+  try {
+    const stateFile = path.join(STATE_DIR, 'state.json');
+    const state = readJson(stateFile, {});
+    const all = config.hosts.map((host) => {
+      const mark = randomBytes(16).toString('hex');
+      const r = run(host, collectScript(host, mark));
+      const facts = parseHost(host, r.out, mark);
+      return facts.missing.length > 0 ? { ...facts, error: r.err.split('\n').pop().slice(0, 200) } : facts;
+    });
+    const answers = new Map();
+    const ticketDone = (ticket) => {
+      if (!answers.has(ticket)) answers.set(ticket, github(config.org, ticket));
+      // 還有開著的 PR 就不算完成，Linear 寫已完成也一樣；查不到 PR 狀態時也不放行。
+      const answer = answers.get(ticket);
+      return answer === 'none' ? finished.has(ticket) : answer;
+    };
+    const result = { at: Date.now(), removed: [], failed: [], ...decide(config, all, state, ticketDone, Date.now()) };
+    if (apply) {
+      for (const item of result.remove) {
+        const facts = all.find((entry) => entry.host.name === item.host);
+        const used = facts.sandboxes?.find((s) => s.name === item.name)?.used;
+        const reason = removeOne(facts.host, item.kind === 'sandbox' ? { ...item, used } : item, run);
+        if (reason) {
+          result.failed.push({ ...item, reason });
+        } else {
+          result.removed.push(item);
+          delete result.firstIdle[`${item.host}|${item.kind}|${item.name}`];
+          fs.appendFileSync(path.join(STATE_DIR, 'removed.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), ...item })}\n`);
+        }
+      }
+    }
+    // 同一件事只說一次：和上次一樣的警告與問題不再叫醒機器人。閒置時數會變，不列入比較。
+    const told = JSON.stringify([result.alerts.map((a) => a.replace(/\d+%/, '')), [...result.ask, ...result.failed].map((i) => key({ name: i.host }, i.kind, i.name))].map((l) => [...l].sort()));
+    const news = result.removed.length > 0 || (told !== state.told && told !== '[[],[]]');
+    const notify = args.includes('--notify');
+    writeFile(stateFile, JSON.stringify({ firstIdle: result.firstIdle, told: notify ? told : state.told }));
+    const report = render(result, all, config, apply);
+    writeFile(reportFile, report);
+    console.log(report);
+    return notify && !news ? 1 : 0;
+  } finally {
+    unlock();
+  }
+}
+
+module.exports = { askGithub, capacity, checkConfig, collectScript, decide, main, parseHost, prsDone, removeOne, ticketOf, DEFAULTS };
+
+if (require.main === module) {
+  const args = process.argv.slice(2);
+  try {
+    process.exitCode = main(args);
+  } catch (error) {
+    console.error(`elf-ops：${error.message}`);
+    // 排程的 precheck 失敗時要叫醒機器人，不能安靜地一直不清。
+    if (args.includes('--notify') && error.busy) {
+      // 正在跑的那一次會自己寫報告，不要蓋掉它。
+      process.exitCode = 1;
+    } else if (args.includes('--notify')) {
+      try {
+        fs.mkdirSync(STATE_DIR, { recursive: true });
+        fs.writeFileSync(path.join(STATE_DIR, 'last-report.txt'), `維運檢查沒有跑完：${error.message}\n`);
+      } catch {}
+      process.exitCode = 0;
+    } else {
+      process.exitCode = 2;
+    }
+  }
+}
