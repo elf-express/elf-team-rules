@@ -38,10 +38,14 @@ Read the whole diff, then the callers and tests around each change that matters.
    tickets, for a Plan group each Plan's own changes with its own ticket. They list each
    symbol whose signature changed, or that was moved, refactored or deleted, with its
    callers and what was done about each.
-   - The ticket has such a change and no comment covers it: a Minor finding, so it is sent
-     back; the comment alone fixes it, no test or new commit needed. Search the callers
-     yourself all the same; one that was missed and breaks is a finding of its own.
-   - The comment is there: search at least the riskiest symbols again. A caller left out
+   - The ticket has such a change and no comment covers that symbol: a Minor finding, so it
+     is sent back, and the send-back counts like any other. This includes a comment that
+     says 「沒有改簽名、搬移、重構或刪除」 when there is one, a comment that leaves the symbol
+     out, and a change added after the comment was written. Name the ticket and the symbol,
+     with the `file:line` of the change. The fix is a comment on the ticket, not a change
+     in the pull request: no test or new commit is needed. Search the callers yourself all
+     the same; one that was missed and breaks is a finding of its own.
+   - Every such symbol is covered: search at least the riskiest symbols again. A caller left out
      that breaks is a finding graded by its effect; one that still works is only a note.
    - The ticket has no such change and the comment is missing: write a note outside the
      findings asking for 「沒有改簽名、搬移、重構或刪除」. It is not a finding, not even a
