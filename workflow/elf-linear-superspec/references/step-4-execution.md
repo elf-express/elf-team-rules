@@ -5,10 +5,10 @@
 **開工**
 
 - 確認工作目錄是本 Plan 的 worktree，且本 Plan 的狀態檔已 commit：第一張 Plan 是 `E-<Spec 編號>.yaml`，同一個 Spec 第二張以後是 `E-<Plan 編號>.yaml`（步驟 2 第 7 項）。沒有就先回步驟 2 把它建好（步驟 2 排在核准之後，到這一步才建是正常順序）。
-- 確認 Plan 有「計畫已核准」留言、之後沒有還沒核准的「計畫已修改」留言；確認核准憑證有效：照步驟 3 第 9 項把 Plan 描述與全部留言寫成暫存 JSON，用建立器跑 `verify --plan E-<Plan 編號> --input <暫存 JSON>`（四個驗證時點之「開工前」）。實作者在這裡只 `verify`，MUST NOT `create` 或恢復憑證（步驟 3 第 9 項）：還沒建立憑證，或結果不是通過，一律停下請規格審計處理。exit 1 時依稽核摘要的建議動作處理：
+- 確認 Plan 有「計畫已核准」留言、之後沒有還沒核准的「計畫已修改」留言（「計畫已核准」是留言，不是標籤：團隊沒有這個標籤，MUST NOT 因為工作單沒有這個標籤就判定未核准；E-622，2026-12-18）；確認核准憑證有效：照步驟 3 第 9 項把 Plan 描述與全部留言寫成暫存 JSON（描述 MUST 取自 Linear MCP 的 `get_issue`，MUST NOT 用 `orca linear issue` 的描述，原因見該項），用建立器跑 `verify --plan E-<Plan 編號> --input <暫存 JSON>`（四個驗證時點之「開工前」）。實作者在這裡只 `verify`，MUST NOT `create` 或恢復憑證（步驟 3 第 9 項）：還沒建立憑證，或結果不是通過，一律停下請規格審計處理。exit 1 時依稽核摘要的建議動作處理：
   - `revoke`（核准已撤回或核准留言不在 Plan 上）→ 用建立器 `revoke`、停止實作、在 Plan 留言
   - `recreate`（已有更新版號的核准）→ 停下，在 Plan 留言請規格審計重建憑證；實作者不 `create`。規格審計重建後，實作者再 `verify` 一次，通過才開工
-  - `stop`（雜湊不符、沒有憑證或憑證損壞）→ 停下，在 Plan 留言請規格審計處理，不開工，也不自行用目前的描述重建憑證；「可能只是格式差異」不是理由，勾選、換行、`<issue>` 連結 `href`、Markdown 散文中的 Linear issue 自動連結與純文字 `E-<n>`（含網址編碼與 slug）的差異建立器已排除；fenced／indented／inline code、blockquote 內 code 與 HTML 字面區塊內的連結及殼層字元一律算修改（checkbox 與 `<issue>` 標籤仍依原規則）
+  - `stop`（雜湊不符、沒有憑證或憑證損壞）→ 停下，在 Plan 留言請規格審計處理，不開工，也不自行用目前的描述重建憑證；留言寫明這次的描述取自哪個來源（Linear MCP 或其他），規格審計先核對建立憑證時是不是用了 `orca linear issue` 的描述，是的話依 Linear MCP 的描述與原核准留言重建，不必重新送審；「可能只是格式差異」不是理由，勾選、換行、`<issue>` 連結 `href`、Markdown 散文中的 Linear issue 自動連結與純文字 `E-<n>`（含網址編碼與 slug）的差異建立器已排除；fenced／indented／inline code、blockquote 內 code 與 HTML 字面區塊內的連結及殼層字元一律算修改（checkbox 與 `<issue>` 標籤仍依原規則）
 
   Guard 擋下而核准目錄只有 E-377 的舊四欄位核准檔時：舊檔一律視為未核准。實作者 MUST NOT 依舊檔或原核准留言 `create`，也不恢復憑證，只 `verify`，停下在 Plan 留言請規格審計判斷並重建。規格審計只有以下三點都能證明，才依原核准留言 `create`：Plan 尚未完成或取消、後續仍會寫實作檔；找得到原核准留言；原核准留言之後沒有未重新核准的實質修改（只有勾選變化）。Plan 的 `updatedAt` 晚於核准留言又無法逐項證明只是勾選時，規格審計不依舊留言建立新憑證，改為要求重新送審（`guard.md`「多台機器與舊格式遷移」）。
 

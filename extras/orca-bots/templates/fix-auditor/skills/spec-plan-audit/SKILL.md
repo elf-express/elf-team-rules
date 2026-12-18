@@ -97,7 +97,10 @@ not approved, hand back only `E-<Plans sent back> 計畫退回（第 N 次）`: 
 send no `可以開工`.
 
 Create the approval credential of each Plan yourself, as step 3 item 9 says, in the
-environment where the implementer works. If the tool refuses, do not work around it:
+environment where the implementer works. Take the Plan description and the comments from
+the Linear MCP (`get_issue`, `list_comments`), never from `orca linear issue`: it rewrites
+issue mentions into Markdown links, so the implementer’s `verify` fails on the hash
+(E-622, 2026-12-18). If the tool refuses, do not work around it:
 report it. Then hand the group back to spec drafting once, with the subject
 `E-<every Plan number of the group> 可以開工`. Once the dispatcher bot exists, hand the group
 to the dispatcher instead, with the same subject. This is the last handover: spec
