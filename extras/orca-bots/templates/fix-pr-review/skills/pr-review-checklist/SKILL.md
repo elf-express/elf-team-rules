@@ -30,6 +30,17 @@ Read the whole diff, then the callers and tests around each change that matters.
    permission checks, public interfaces.
 5. **Outside the Plan:** files it does not list, deleted tests, loosened assertions.
 6. **Team rules:** the repo's `AGENTS.md` and the `elf-*` skill of the area.
+7. **Impact** (Eddie, 2026-12-19): compare the diff with the 「影響範圍」 comments on the
+   tickets. They list each symbol whose signature changed, or that was moved, refactored or
+   deleted, with its callers and what was done about each.
+   - The diff has such a change and no comment covers it: an Important finding. Search the
+     callers yourself with codegraph or Grep all the same, and report any that was missed.
+   - The comment is there: search at least the riskiest symbols again. A caller left out
+     that breaks is a finding graded by its effect; one that still works is only a note.
+   - The diff has no such change and the comment is missing: write a note outside the
+     findings asking for 「沒有改簽名、搬移、重構或刪除」. It is not a finding, not even a
+     Minor, and never sends the pull request back.
+   - 「codegraph 沒有索引」 or a Grep search instead of codegraph is fine when it says so.
 
 ## The review
 
