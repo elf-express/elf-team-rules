@@ -8,6 +8,8 @@
 
 **三項齊備就可以建**：核准、憑證與相依都成立就建，不必再等其他決定（Eddie 決定，2026-10-25）。任一項不成立就停在步驟 3，不建 worktree、不開分支、不 commit 狀態檔；使用者催促、指令已就緒、「只是先開好暖機」都不是例外，要提前建只能由使用者明確推翻本條。為什麼：核准前沒有本 Plan 的 worktree，Guard 沒有保護對象——主目錄的分支不符合 Guard 認得的格式，判斷順序第 5 條一律放行，核准前不在主目錄寫實作檔靠 elf-team-rule 規則 31 與步驟 3 第 1 項；計畫被退回或相依單改了基線時，先建的分支、狀態檔與基線測試都要回頭清掉重做（E-423 審計，2026-10-25）。
 
+**主線派工前先由 Eddie 選模型**（Eddie 2026-12-18 決定）：統籌在建 worktree 與派工之前，MUST 依相依順序把所有待派的 Plan 放進一張「派工模型卡」，一張 Plan 一題，Eddie 一次選到底；還沒選就不派。做法、選項與記錄格式 MUST 先讀 `references/orca-dispatch-model.md`。沒有統籌的情況（統籌未建立、小修正單、hotfix）不適用。
+
 1. 動手前先確認 repo 屬於分支規範的第幾種（看根目錄 `BRANCHING.md` 或 README 開頭），不確定就問。
 2. 分支名稱 `<類型>/e-<Plan 編號>-<英文短名>`，例如 `feat/e-32-fx-rate-sync`。類型：`feat`、`fix`、`docs`、`chore`、`test`、`hotfix`。英文短名小寫 kebab-case。GitHub PR 自動化靠分支名稱裡的編號對應到 Plan。**不要**用 Linear 產生的 `gitBranchName`（會帶中文與全形符號，在 Windows、CI、shell 容易出問題），也不要用個人前綴（如舊的 `tw199501/`）。
 3. 一般分支從最新的 `origin/dev` 開出；hotfix 是單一工作單，用該單編號，從 `origin/release` 開出。Plan 群組（規則 17「疊加分支」）：疊加順序的第一張從 `origin/dev` 開；後一張從前一張 Plan 分支的完成點開，也就是前一張的全部 Task 完成、保險①與保險②「合進 `dev` 前」那段都做完之後，不從 `origin/dev` 開。為什麼：後一張要包含前一張的提交，最後一張的分支才能當唯一的整合 PR。

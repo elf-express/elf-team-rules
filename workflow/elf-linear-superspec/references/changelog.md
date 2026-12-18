@@ -22,6 +22,8 @@
 
 3.10.0（Eddie 2026-12-18）：只搬移、不改流程規則，另加「Orca 機器人只讀自己設定列的檔案」。`orca-roles.md` 拆成 `orca-handoff.md`、`orca-handoff-spec.md`、`orca-handoff-pr.md`、`orca-small-fix.md`、`orca-no-new-tickets.md`、`orca-cleanup.md`、`orca-test-records.md`，本檔留角色分工與對照表；機器人範本的「Read first」改指到確切的檔案。原因：規格審計開工前要讀約 6 萬字，用得到的不到三分之一。巡檢自查一節拿掉已停用的每日自動巡檢。
 
+3.11.0（Eddie 2026-12-18）：主線派工前由 Eddie 選模型。統籌依相依順序出一張「派工模型卡」，一張 Plan 一題、一次選到底；實作者照選的開 worker，用不了就停下重新問，不自行換。新檔 `references/orca-dispatch-model.md`。試車組、修復組照舊。
+
 3.9.6（Eddie 2026-12-18）：步驟 2 第 4、6 項改成「有 Orca 的電腦 MUST 用 `orca worktree create` 建 worktree」：`--branch` 照規則 10 命名、`--base-branch` 用 `origin/dev`（疊加用前一張的分支）、`--linear-issue` 連 Plan、`--no-parent`，setup 會在宿主機跑 Plan 禁止的指令時用 `--setup skip`；沒有 Orca 的電腦才用 `git worktree add` 建在 repo 外同層。不要在 Orca 介面手動新增工作區。原因：只寫「repo 外同層」時，同一個專案的 worktree 有的在 Orca 工作區、有的在主倉庫旁，要找、要清都得看兩個地方；手動補建的分支名稱不符合規則 10。試車實作者、修復實作者用同一個指令自己建；試車員的唯讀 worktree 也從 Orca 建，停在 PR 的提交、刪掉暫時分支。elf-team-rule 1.19.1 規則 31 與統籌、試車實作者、修復實作者、試車員範本同步。
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
