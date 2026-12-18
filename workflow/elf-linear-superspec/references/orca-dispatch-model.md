@@ -41,7 +41,7 @@
 ## 實作者：照選的派
 
 1. 開 worker 時 MUST 明確指定：`orca orchestration worker-start … --agent <代理程式> --model <模型>`。該工具不支援 `--model` 時（`worker-start --help` 有列哪些支援；寫明 zcode 等其他工具用自己的設定）只給 `--agent`，並在單上寫明。handoff 沒有「實作模型：」這一行時，不自己決定：有統籌就退回統籌；**沒有統籌、由規格審計直接通知開工時**，先問 Eddie 這張用哪個模型（他在叫你開工時講過就不問），在單上記同一行「實作模型：」，並照上面的表和 PR 審查比對，再開 worker。
-2. 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，核對 `result.settings.runtime.model` 與選的相同；不同就停掉這個 worker，告訴統籌（沒有統籌就告訴 Eddie）。沒有這個欄位時（實測 `dsh`、`qwen-code` 都沒有），在單上寫「實際模型未確認」並告訴 Eddie，不當成相符。
+2. 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，核對 `result.settings.runtime.model` 與選的相同；不同就停掉這個 worker，告訴統籌（沒有統籌就告訴 Eddie）。沒有這個欄位時（實測 `dsh`、`qwen-code` 都沒有；只給 `--agent` 的工具也照這條），不當成相符：先停掉這個 worker，在單上寫「實際模型未確認」，問 Eddie 那個工具現在用什麼模型、要不要繼續；他回答後記在單上，才重新開 worker。為什麼先停：worker 繼續寫下去，事後才發現和 PR 審查同一個模型，寫好的程式就找不到人審。
 3. 修正 PR 審查的意見、重開 worker，都用同一個選擇。worker 再派的隊友仍照隊友規則的「模型級別」，在同一家裡選；「換更強的模型」也限同一家。
 4. **選的那個用不了**（啟動失敗、額度用完、連續失敗到要換一家）：停下，在單上留言原因並回報統籌。統籌只對這一張重新出題，MUST NOT 自行換一家。換了之後在單上補一行新的「實作模型：」。
 
