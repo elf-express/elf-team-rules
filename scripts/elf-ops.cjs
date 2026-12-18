@@ -35,27 +35,36 @@ const DEFAULTS = {
   protect: []
 };
 
-/** 名稱裡的單號；沒有、或不只一個時回傳 null。UUID 與雜湊裡的 e123 不算。 */
-function ticketOf(name) {
-  if (/^[0-9a-f]{64}$/.test(name)) return null;
-  const clean = name.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '');
-  const found = new Set([...clean.matchAll(/(?:^|[-_/.])e-?(?:(\d{1,6})(?![\da-z])|(\d{3,6})(?!\d))/gi)].map((m) => m[1] || m[2]));
-  return found.size === 1 ? [...found][0] : null;
-}
-const HAS_TICKET = /(?:^|[^0-9a-z])e-?(?:\d{1,6}(?![\da-z])|\d{3,6}(?!\d))/i;
+/** 文字裡看起來像單號的都列出來，寧可多認（只排除 UUID 與 e2e 這個詞）；sure 是寫法明確、可以放行刪除的。 */
+const tickets = (text) =>
+  [...(text || '').replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '').matchAll(/(?:^|[^0-9a-z])e(?!2e(?![0-9a-z]))(-?)(\d+)(?!\d)([0-9a-z]*)/gi)].map(([, dash, number, tail]) => {
+    const hash = !dash && /^[0-9a-f]{7,}$/i.test(`e${number}${tail}`); // e500abc 可能是 Git 短雜湊
+    return { number, sure: !hash && (number.length >= 3 || Boolean(dash && !tail)) };
+  });
+/** 可能提到這張單就算，用來擋下刪除。 */
 const mentions = (text, ticket) => new RegExp(`(?:^|[^0-9a-z])e-?${ticket}(?!\\d)`, 'i').test(text || '');
+/**
+ * 確定屬於哪一張單，用來放行刪除；沒有、或不只一個時回傳 null。
+ * 一、兩位數一定要寫成 e-94：pg-e16、node-e20 多半是版本或序號，當成早就合併的舊單號會誤刪。
+ */
+function ownerOf(text) {
+  const found = tickets(text);
+  return new Set(found.map((t) => t.number)).size === 1 && found.some((t) => t.sure) ? found[0].number : null;
+}
+/** 資源名稱的單號。 */
+const ticketOf = (name) => (/^[0-9a-f]{64}$/.test(name) ? null : ownerOf(name));
 
 const quote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
 
 function checkConfig(config) {
   if (!Array.isArray(config.hosts) || config.hosts.length === 0) throw new Error('設定檔沒有 hosts');
   if (typeof config.org !== 'string' || !/^[A-Za-z0-9-]+$/.test(config.org)) throw new Error('設定檔的 org 不是 GitHub 組織名稱');
-  if (new Set(config.hosts.map((host) => host.name)).size !== config.hosts.length) throw new Error('有兩台機器的 name 一樣');
   for (const host of config.hosts) {
     if (!host.name) throw new Error('有一台機器沒有 name');
     if (host.ssh && !/^[A-Za-z0-9][A-Za-z0-9._@-]*$/.test(host.ssh)) throw new Error(`${host.name} 的 ssh 格式不對`);
     if (!Array.isArray(host.roots) || host.roots.length === 0) throw new Error(`${host.name} 沒有 roots（放工作樹的資料夾）`);
   }
+  if (new Set(config.hosts.map((host) => host.name)).size !== config.hosts.length) throw new Error('有兩台機器的 name 一樣');
   for (const key of ['idleHours', 'longRunHours', 'diskPercent', 'reserveMemGb']) {
     if (config[key] !== undefined && !(Number.isFinite(config[key]) && config[key] > 0)) throw new Error(`設定檔的 ${key} 要是大於 0 的數字`);
   }
@@ -157,6 +166,7 @@ function parseHost(host, out, mark = '') {
     facts.sandboxes = (raw.sandboxes ? JSON.parse(raw.sandboxes) : []).map((s) => ({
       name: s.name,
       status: s.status,
+      created: Date.parse(s.created_at),
       used: Date.parse(s.last_used_at),
       workspaces: s.workspaces || []
     }));
@@ -165,33 +175,67 @@ function parseHost(host, out, mark = '') {
   return facts;
 }
 
-/** 這張單的 PR：true 已合併且沒有開著的；false 還沒合併；'none' 沒有這張單的 PR；null 查不到。 */
-function askGithub(org, ticket, run = github) {
-  const fields = 'pageInfo{hasNextPage} nodes{... on PullRequest{title state headRefName}}';
-  // GitHub 搜尋不比對分支名稱，所以另外把所有開著的 PR 拿來看。
-  const query = `{own:search(type:ISSUE,first:100,query:"org:${org} is:pr \\"E-${ticket}\\""){${fields}} open:search(type:ISSUE,first:100,query:"org:${org} is:pr is:open"){${fields}}}`;
-  try {
-    const { own, open } = JSON.parse(run(query)).data;
-    return prsDone({ pageInfo: { hasNextPage: own.pageInfo.hasNextPage || open.pageInfo.hasNextPage }, nodes: [...own.nodes, ...open.nodes] }, ticket);
-  } catch {
-    return null;
-  }
+/** 超過一頁時拿兩次：翻頁途中一個關掉、一個新開，總數不變也會漏掉，兩次一樣才算數。 */
+function searchPrs(filter, run) {
+  const first = readPrs(filter, run);
+  if (first.length > 100 && JSON.stringify(first) !== JSON.stringify(readPrs(filter, run))) throw new Error('PR 清單翻頁時有變動');
+  return first;
+}
+/** 把符合條件的 PR 全部翻頁拿齊；搜尋最多給 1000 筆，只要對不上就丟錯誤。 */
+function readPrs(filter, run) {
+  const found = new Map();
+  let total;
+  let after = '';
+  do {
+    const query = `{search(type:ISSUE,first:100${after},query:${JSON.stringify(`${filter} is:pr sort:created-asc`)}){issueCount pageInfo{hasNextPage endCursor} nodes{... on PullRequest{id title state headRefName}}}}`;
+    const { search } = JSON.parse(run(query)).data;
+    total ??= search.issueCount;
+    for (const pr of search.nodes) {
+      if (!['id', 'title', 'state', 'headRefName'].every((field) => typeof pr?.[field] === 'string')) throw new Error('PR 清單有看不到內容的');
+      if (found.has(pr.id)) throw new Error('PR 清單翻頁時有變動');
+      found.set(pr.id, pr);
+    }
+    if (search.issueCount !== total) throw new Error('PR 清單翻頁時有變動');
+    if (search.pageInfo.hasNextPage && search.nodes.length === 0) throw new Error('PR 清單翻頁翻不下去');
+    after = search.pageInfo.hasNextPage ? `,after:${JSON.stringify(search.pageInfo.endCursor)}` : '';
+  } while (after);
+  if (found.size !== total) throw new Error(`PR 有 ${total} 個，只拿到 ${found.size} 個`);
+  return [...found.values()];
+}
+
+/**
+ * 回傳查一張單的函式：true 已合併且沒有開著的；false 還沒合併；'none' 沒有這張單的 PR；null 查不到（原因在 problem）。
+ * 開著的 PR 和單號無關，同一個函式只拿一次；要最新的就重新建立。
+ */
+function prLookup(org, run = github) {
+  let open;
+  const ask = (ticket) => {
+    if (ask.problem) return null;
+    try {
+      // GitHub 搜尋不比對分支名稱，所以開著的全部拿來自己看。
+      open ??= searchPrs(`org:${org} is:open`, run);
+      return prsDone([...searchPrs(`org:${org} "E-${ticket}"`, run), ...open], ticket);
+    } catch (error) {
+      ask.problem = error.message.trim().split('\n')[0].slice(0, 200) || '原因不明';
+      return null;
+    }
+  };
+  return ask;
 }
 function github(query) {
   const r = spawnSync('gh', ['api', 'graphql', '-f', `query=${query}`], { encoding: 'utf8', timeout: 30_000, env: { ...process.env, PATH: `${process.env.PATH}:/opt/homebrew/bin:/usr/local/bin` } });
-  if (r.status !== 0) throw new Error(r.stderr);
+  if (r.status !== 0) throw new Error(r.stderr?.trim() || r.error?.message || `gh 結束代碼 ${r.status}`);
   return r.stdout;
 }
-function prsDone(search, ticket) {
-  if (search.pageInfo.hasNextPage) return null;
-  // 分支名稱有單號就只看分支；標題提到別張單的後續 PR 不能算。開著的 PR 只要提到就算，寧可不刪。
-  const own = search.nodes.filter((pr) =>
-    pr.state === 'OPEN' || !HAS_TICKET.test(pr.headRefName)
-      ? mentions(pr.headRefName, ticket) || mentions(pr.title, ticket)
-      : mentions(pr.headRefName, ticket)
-  );
+/** 開著的只要提到就擋；合併的要確定屬於這張單才放行；提到但分不出是誰的，當成還沒合併，不當成沒有 PR。 */
+function prsDone(prs, ticket) {
+  const related = prs.filter((pr) => mentions(pr.headRefName, ticket) || mentions(pr.title, ticket));
+  if (related.some((pr) => pr.state === 'OPEN')) return false;
+  // 分支名稱有單號就只看分支；標題提到別張單的後續 PR 不能算。
+  const owner = (pr) => ownerOf(tickets(pr.headRefName).length > 0 ? pr.headRefName : pr.title);
+  const own = related.filter((pr) => [ticket, null].includes(owner(pr)));
   if (own.length === 0) return 'none';
-  return own.some((pr) => pr.state === 'MERGED') && !own.some((pr) => pr.state === 'OPEN');
+  return own.some((pr) => pr.state === 'MERGED' && owner(pr) === ticket);
 }
 
 const key = (host, kind, name) => `${host.name}|${kind}|${name}`;
@@ -216,6 +260,7 @@ function decide(config, all, state, ticketDone, now) {
       const ticket = ticketOf(item.name);
       const hours = Math.floor((now - item.idleSince) / HOUR);
       if (!(item.idleSince > 0)) return keep.push({ ...entry, reason: '查不到閒置多久' });
+      if (kind !== 'container' && !(item.created > 0)) return keep.push({ ...entry, reason: '查不到建立時間' });
       if (now - item.idleSince < idle) return keep.push({ ...entry, reason: `閒置 ${Math.max(hours, 0)} 小時，未滿 ${config.idleHours} 小時` });
       if (item.service) return ask.push({ ...entry, reason: `${hours} 小時沒有在用，但它屬於服務，不是測試` });
       if (!ticket) return ask.push({ ...entry, reason: '名稱沒有單號，或不只一個' });
@@ -283,6 +328,9 @@ function changed(host, item, run) {
     if (item.kind === 'sandbox') {
       const now = JSON.parse(look('sbx --no-input ls --json')).find((s) => s.name === item.name);
       if (now?.status !== 'stopped') return '刪之前發現它不是停止狀態';
+      const created = Date.parse(now.created_at);
+      if (Number.isNaN(created)) return '刪之前查不到建立時間';
+      if (created !== item.created) return '刪之前發現它是重新建立的';
       return Date.parse(now.last_used_at) === item.idleSince ? null : '刪之前發現剛有人用過';
     }
     if (item.kind === 'container') {
@@ -292,6 +340,7 @@ function changed(host, item, run) {
     }
     const now = asVolume(JSON.parse(look(`${VOLUME} ${quote(item.name)}`)));
     if (now.service || now.kept) return '刪之前發現它要保留';
+    if (Number.isNaN(now.created)) return '刪之前查不到建立時間';
     if (now.created !== item.created) return '刪之前發現它是重新建立的';
     const users = look('ids=$(docker ps -aq --no-trunc) || exit 1; [ -z "$ids" ] || docker inspect --format \'{{json .Mounts}}\' $ids');
     return jsonLines(users).flat().some((mount) => mount?.Name === item.name) ? '刪之前發現有容器在用' : null;
@@ -363,13 +412,12 @@ function lock() {
 function main(argv, deps = {}) {
   const args = [...argv];
   const run = deps.shell || shell;
-  const askPrs = deps.askGithub || askGithub;
   const at = args.indexOf('--done');
   const finished = new Set();
   if (at !== -1) {
     const [, list = ''] = args.splice(at, 2);
     for (const entry of list.split(',')) {
-      const number = /^E-(\d{1,6})$/i.exec(entry.trim())?.[1];
+      const number = /^E-(\d+)$/i.exec(entry.trim())?.[1];
       if (!number) throw new Error(`--done 要接單號，例如 E-552,E-554：${entry}`);
       finished.add(number);
     }
@@ -395,17 +443,33 @@ function main(argv, deps = {}) {
       const facts = parseHost(host, r.out, mark);
       return facts.missing.length > 0 ? { ...facts, error: r.err.split('\n').pop().slice(0, 200) } : facts;
     });
+    let askPrs = deps.askPrs || prLookup(config.org);
     const answers = new Map();
     const ticketDone = (ticket) => {
-      if (!answers.has(ticket)) answers.set(ticket, askPrs(config.org, ticket));
+      if (!answers.has(ticket)) answers.set(ticket, askPrs(ticket));
       // 還有開著的 PR 就不算完成，Linear 寫已完成也一樣；查不到 PR 狀態時也不放行。
       const answer = answers.get(ticket);
       return answer === 'none' ? finished.has(ticket) && 'Linear 已完成' : answer && 'PR 已合併';
     };
     const result = { at: Date.now(), removed: [], failed: [], ...decide(config, all, state, ticketDone, Date.now()) };
+    const reportProblem = () => {
+      const alert = `GitHub 的 PR 沒查完，查不到的單都不刪：${askPrs.problem}`;
+      if (askPrs.problem && !result.alerts.includes(alert)) result.alerts.push(alert);
+    };
+    reportProblem();
     if (apply) {
       for (const item of result.remove) {
         const facts = all.find((entry) => entry.host.name === item.host);
+        // 盤點和刪前面的都要花時間，這中間可能有人開了新的 PR，所以每一個都重新查。
+        answers.clear();
+        askPrs = deps.askPrs || prLookup(config.org);
+        const done = ticketDone(item.ticket);
+        reportProblem();
+        if (!done) {
+          // 資源本身沒有人用過，閒置時間不用重新算。
+          result.failed.push({ ...item, reason: '刪之前發現 PR 還沒合併或查不到' });
+          continue;
+        }
         const reason = removeOne(facts.host, item, run);
         if (reason) {
           result.failed.push({ ...item, reason });
@@ -432,7 +496,7 @@ function main(argv, deps = {}) {
   }
 }
 
-module.exports = { askGithub, capacity, checkConfig, collectScript, decide, main, parseHost, prsDone, removeOne, ticketOf, DEFAULTS };
+module.exports = { capacity, checkConfig, collectScript, decide, main, parseHost, prLookup, prsDone, removeOne, ticketOf, DEFAULTS };
 
 if (require.main === module) {
   const args = process.argv.slice(2);
