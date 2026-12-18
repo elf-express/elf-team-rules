@@ -42,12 +42,13 @@ main auditor stands in while they do not exist.
 
 Approved: leave the comment, set the ticket to 待辦, and hand it to that group's
 implementer; no credential is created. Sent back: to the bot that opened it, at most
-twice, as below. Too big: hand it to spec drafting for the main line and tell Eddie.
+five times, as below. Too big: hand it to spec drafting for the main line and tell Eddie.
 
 ## Verdict
 
-Separate **must fix** (blocks approval) from **suggestions** (do not block). Each item
-names its source and the smallest fix. You never edit the ticket under review.
+Every item you raise is **must fix** and blocks approval, small ones included: there are no
+non-blocking suggestions, so nothing is left behind as debt (Eddie, 2026-12-18; before that,
+suggestions did not block). Each item names its source and the smallest fix. You never edit the ticket under review.
 
 | On | Comment |
 |---|---|
@@ -80,11 +81,11 @@ subject used a second time on the same ticket gets 「（第 2 次）」 and so 
 third notice of the same handover keeps its subject. Without the number the other bot
 takes the new round for one it already did. N is not the send-back limit.
 
-**At most two send-backs per ticket** (Eddie, 2026-12-17). Count the comments that start
+**At most five send-backs per ticket** (Eddie, 2026-12-18; the limit was two from 2026-12-17). Count the comments that start
 with `規格退回（` / `計畫退回（` on the ticket itself: the Spec has one count, each Plan its own.
-When a ticket was already sent back twice and still does not pass, do not send it back
-a third time: comment 「交接暫停：等 Eddie（已退回 2 次，<why it still fails>）」 and
-tell Eddie here both earlier reasons and what spec drafting changed each time. Do the
+When a ticket was already sent back five times and still does not pass, do not send it back
+a sixth time: comment 「交接暫停：等 Eddie（已退回 5 次，<why it still fails>）」 and
+tell Eddie here every earlier reason and what spec drafting changed each time. Do the
 same, at any round, when the problem can only be decided by Eddie (the requirement
 or scope itself), with 「交接暫停：等 Eddie（<what he must decide>）」. After that
 hand nothing over until he answers.

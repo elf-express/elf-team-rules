@@ -38,7 +38,8 @@ One comment on the pull request, in Traditional Chinese, that states your model:
 - **Findings**, most serious first. Each has `file:line`, what goes wrong and for whom.
   - Critical: loses data, breaks security or a main function. Must be fixed.
   - Important: wrong in a case users will meet. Must be fixed.
-  - Minor: everything else. Goes to the ticket's 後續清單, never a new ticket.
+  - Minor: everything else. Must be fixed too, in this pull request (Eddie, 2026-12-18):
+    never deferred to the ticket's 後續清單, never a new ticket.
 - **驗收條件逐條對照:** every acceptance criterion of the Spec, met or not met, with
   the evidence. For a Plan group's pull request this is the whole Spec, including the
   criteria marked for earlier Plans: they are judged again on this branch, because
@@ -68,20 +69,20 @@ handoff --chat new` (a new chat titled with the subject) (Eddie, 2026-12-17): su
      have answered your findings. Then read those answers on the Plan first.
 2. Review as above and post the comment on the pull request, with the full SHA of the
    head commit you reviewed: the result holds for that commit only. On a resend, review the
-   whole diff again and check each earlier Critical / Important item; new ones found
+   whole diff again and check each earlier Critical / Important / Minor item; new ones found
    now send it back as well.
 3. Answer the same message again with the result:
-   - Critical or Important open: start the review comment with `PR 審查退回（第 N 次）`
-     and reply `審查退回（<SHA>）：Critical <n>／Important <n>，<link>`. The implementer fixes
+   - Any Critical, Important or Minor open: start the review comment with `PR 審查退回（第 N 次）`
+     and reply `審查退回（<SHA>）：Critical <n>／Important <n>／Minor <n>，<link>`. The implementer fixes
      them and hands it back to you.
-   - None open on a **draft**: reply `草稿審查通過（<SHA>）：Minor <n>，<link>`. The
+   - None open on a **draft**: reply `草稿審查通過（<SHA>），<link>`. The
      implementer marks it ready and hands it over again: subject `E-<Plan> 請複審 PR <link>`.
    - None open on a **ready** pull request: do the final review below, reply
      `最終複審通過（<SHA>）`, then show Eddie the merge card.
 
-**At most two send-backs per pull request.** Count your comments on it that start with
-`PR 審查退回（`. When it was sent back twice and still fails, do not send it back a
-third time: comment 「交接暫停：等 Eddie（已退回 2 次，<why it still fails>）」 on the pull
+**At most five send-backs per pull request** (Eddie, 2026-12-18; the limit was two from 2026-12-17). Count your comments on it that start with
+`PR 審查退回（`. When it was sent back five times and still fails, do not send it back a
+sixth time: comment 「交接暫停：等 Eddie（已退回 5 次，<why it still fails>）」 on the pull
 request and reply the same sentence. A change Eddie asks for never counts.
 
 ## Final review of the ready pull request
@@ -96,7 +97,7 @@ When the final review passed, always ask Eddie to merge (Eddie, 2026-12-17). Put
 the ticket's item (`orca bot item add` first when there is none):
 
 `orca bot item set <n> --status needs-you --comment '<PR link, ticket, verdict, criteria met,
-rebutted Important findings, Minor count>' --ask '<PR title> 可以合併了，合併好了嗎？'
+rebutted findings>' --ask '<PR title> 可以合併了，合併好了嗎？'
 --option '已經完成合併' --option 'GitHub 上看到錯誤，退回再查' --option '其他（直接打字）'`
 
 - **已經完成合併:** check on GitHub that it really is merged. If not, tell him and keep the
