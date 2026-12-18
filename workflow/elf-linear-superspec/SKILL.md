@@ -105,7 +105,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
   | Plan 待辦、已核准、還沒有本 Plan 的 worktree | 步驟 2（建 worktree、分支與狀態檔） |
   | Plan 待辦、已核准、已有 worktree | 步驟 4（開工） |
   | Plan 進行中、還有 Task 沒勾完 | 步驟 4（先讀 ledger，見步驟 4「續跑」） |
-  | Plan 進行中、Task 全部勾完 | 步驟 6（貼證據），之後開草稿 PR（步驟 5-1）；Plan 群組裡不是最後一張的不開 PR，改「驗證中」並留言「等 E-<最後一張> 開 PR」 |
+  | Plan 進行中、Task 全部勾完 | 步驟 6（貼證據），之後開草稿 PR（步驟 5-1）；Plan 群組裡不是最後一張的推送分支、不開 PR，改「驗證中」並留言「等 E-<最後一張> 開 PR」，附最後的提交 SHA |
   | Plan 驗證中、有「等 E-<最後一張> 開 PR」留言 | Plan 群組的前幾張，已經做完；去看最後一張 |
   | Plan 驗證中、PR 尚未合進 `dev` | 步驟 5（等 PR 審查，或修審查意見）；單上沒有步驟 6 的證據留言時先補步驟 6 |
   | Plan 驗證中、PR 已合進 `dev` | 步驟 7（等發版） |
