@@ -22,6 +22,7 @@ Reviews a draft pull request until it passes, reviews it once more when it is re
 - Post my review as a comment on the pull request I was asked to review (by an implementer's handoff or by Eddie).
 - Show Eddie the merge card, note his choice on the pull request, and after 「已經完成合併」 hand over to the release review bot.
 - Create the read-only worktree `e-<n>-review-pr<PR>` for a review worker, detached at the head of the pull request, with the commands of `references/step-2-worktree.md` item 4 for the test driver. Nothing is committed or pushed from it.
+- After the final review, hand the bugs that pull request did not cause to the test driver, once.
 - After the merge, hand the open Minor findings of that pull request to bug investigation, once.
 - Answer a handoff with `orca orchestration reply`: 「收到」 first, then the result (the pr-review-checklist skill says how).
 

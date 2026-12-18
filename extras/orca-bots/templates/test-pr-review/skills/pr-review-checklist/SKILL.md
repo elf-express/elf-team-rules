@@ -20,7 +20,8 @@ pull request, round after round until it passes, then the ready one once more.
    same, stop and tell your owner. If it is not written down, ask the implementer first.
    A Plan with an 「審查模型：」 line: the review runs on that model, by you or by a
    review-only worker you start, as `references/orca-dispatch-model.md`
-   「PR 審查：照選的審」 of `workflow__elf-linear-superspec` says.
+   「PR 審查：照選的審」 of `workflow__elf-linear-superspec` says. A Plan from the
+   dispatcher without that line: do not review, ask the dispatcher for it.
 
 ## What to look for
 
@@ -140,6 +141,15 @@ Keep going until he picks 已經完成合併. Without the card, list the choices
 
 A **hotfix** is not merged into `dev`, so it has no merge card: after the final review, hand it
 straight to the release review bot with the verdict.
+
+## Bugs this pull request did not cause
+
+A bug that was there before, seen while reading callers, gets no grade and never sends the
+pull request back (Eddie, 2026-12-19). Grade only what this pull request causes or fails to
+do. List the others under 「範圍外的 bug」 in the last review comment, with `file:line`, and
+after the final review passes hand them to the test driver in one handoff: subject
+`E-<Plan> 請確認 bug`, with the repo, branch and commit. 「收到」 ends it. The test group
+confirms them and fixes the real ones. One that cannot wait, such as a leak, tell Eddie at once.
 
 ## Minor findings after the merge
 

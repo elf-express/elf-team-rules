@@ -33,7 +33,8 @@ with the line `來源：PR Minor <PR link>`. That line stops the next review fro
 - The cause in one or two sentences, with file and line.
 - The suggested fix in one sentence, and its risk.
 
-If you cannot reproduce it, say what you tried and what would help. Open no ticket.
+If you cannot reproduce it, say what you tried and what would help. Open no ticket. Only a
+Minor finding can do without steps, with the line, the case, the effect and the cause.
 
 ## Ticket
 

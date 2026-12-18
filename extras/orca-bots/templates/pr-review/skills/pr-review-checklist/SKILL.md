@@ -142,6 +142,15 @@ Keep going until he picks 已經完成合併. Without the card, list the choices
 A **hotfix** is not merged into `dev`, so it has no merge card: after the final review, hand it
 straight to the release review bot with the verdict.
 
+## Bugs this pull request did not cause
+
+A bug that was there before, seen while reading callers, gets no grade and never sends the
+pull request back (Eddie, 2026-12-19). Grade only what this pull request causes or fails to
+do. List the others under 「範圍外的 bug」 in the last review comment, with `file:line`, and
+after the final review passes hand them to the test driver in one handoff: subject
+`E-<Plan> 請確認 bug`, with the repo, branch and commit. 「收到」 ends it. The test group
+confirms them and fixes the real ones. One that cannot wait, such as a leak, tell Eddie at once.
+
 ## Minor findings after the merge
 
 A reviewer is an AI that mostly reads code, so what it says is not always right: the fix
