@@ -25,7 +25,7 @@
      --ask 'E-32（困難）→E-33（簡單）匯率同步與頁面，同一份 PR。誰寫、誰審？' --option 'Claude claude-opus-5-5 寫／DeepSeek deepseek-flash 審 | <理由>' --option 'Codex gpt-6.3-astra 寫／DeepSeek deepseek-flash 審 | <說明>' --recommended 1 \
      --ask 'E-40（中等）匯出報表，等 E-33 合併。誰寫、誰審？' --option 'Codex gpt-6.3-astra 寫／Qwen qwen3.8-max 審 | <理由>' --option 'Claude claude-opus-5-5 寫／Codex gpt-6.3-astra 審 | <說明>' --recommended 1
    ```
-   （廠家與模型只是示範，實際以「可派工清單」為準。）沒有選項卡可用時，用文字依同樣的順序列出，請他寫「單號＋組合」。Eddie 只打廠家、沒寫模型時，那一家在清單裡只有一個模型就用它；有好幾個就問他是哪一個。只回答一部分時，答過的照記，沒答的再問一次。
+   （廠家與模型只是示範，實際以「可派工清單」為準。）沒有選項卡可用時，用文字依同樣的順序列出，請他寫「單號＋組合」。Eddie 只打廠家、沒寫模型時，那一家在清單裡只有一個模型就用它；有好幾個就問他是哪一個。只回答一部分時，答過的照記，沒答的再問一次。一張卡最多 5 題（實際用過的上限），超過就照順序分批，前一張答完再出下一張；同時出兩張時，新的題目會取代還沒答的舊題目。
 8. **記錄**：每張 Plan 的「已派工」留言加兩行；Eddie 選了、還沒輪到派的，先記在統籌自己的項目裡。交給實作者的 handoff 也寫同樣兩行：
    ```
    實作模型：<代理程式>（<模型>），Eddie 選，YYYY-MM-DD HH:mm
@@ -88,7 +88,7 @@ worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，�
 
 - `settings.runtime.model` 是 Orca 啟動時採用的值；供應商端實際回應的模型是否相同，沒有獨立驗證過。
 
-- 一張卡多題在 Orca 實際顯示的樣子，以及只回答一部分時收到的內容（依 Orca 的 `orca bot item set --help`）。
+- 派工模型卡本身還沒出過；只回答一部分時收到的內容也還沒看過。
 - 由 PR 審查開審查 worker（`--worktree current` 在機器人自己的資料夾、只用 `gh` 讀 PR）還沒實際跑過。
 - 難度表的門檻還沒用實際結果校正。
 - zcode 當審查 worker 還沒跑過；依 `worker-start --help` 它用自己的設定決定模型。
