@@ -83,7 +83,7 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 找不到 PR 包含「只有分支名稱寫單號、而且關掉沒合併的 PR」：GitHub 搜尋不比對分支名稱，這時以 Linear 的「已完成」為準。
 一、兩位數的單號要寫成 `e-94` 才算，`pg-e16` 這類名稱不算。
 資料卷沒有最後使用時間，從腳本第一次看到它沒人用開始算，所以第一天不會刪資料卷；那台機器查不到一次就重新計時。沙箱查不到最後使用時間就不刪。
-真的要刪之前再查一次 PR 和那個資源：有新開的 PR、容器或沙箱有人用過、資料卷正掛在某個容器上、重新建立過、容器或資料卷剛貼上保留標籤，就不刪。
+真的要刪之前再查一次 PR 和那個資源（Linear 不再查第二次，每張要 30 秒以上）：有新開的 PR、容器或沙箱有人用過、資料卷正掛在某個容器上、重新建立過、容器或資料卷剛貼上保留標籤，就不刪。
 工作樹不再查第二次；沙箱不能貼標籤，要留的寫進 `protect`。
 資料卷只看得到檢查當下還在的容器：兩次檢查之間用過又把容器刪掉，腳本不會知道；要留的資料卷請貼保留標籤。
 
@@ -103,7 +103,7 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 - `roots`：放工作樹的資料夾，會看兩層。寫錯、讀不到或裡面有 repo 的 `git worktree list` 失敗時全部不刪（例如資料夾屬於別的帳號，git 會拒絕，原因寫在報告的「要注意」）；但漏寫腳本不會知道，會以為工作樹不在，MUST 寫齊。
 - `unit`：那台主要跑容器還是沙箱，用來算能同時跑幾個測試；一個測試吃多少可以用 `need` 改。
 - `protect`：絕對不碰的名稱，例如大家共用的快取。
-- 可選：`linear`（Linear 網址裡的工作區名稱，預設同 `org`）、`idleHours`（24）、`longRunHours`（3）、`diskPercent`（80）、`reserveMemGb`（1）。
+- 可選：`linear`（Linear 網址裡的工作區名稱，只能用小寫；預設是 `org` 轉成小寫）、`idleHours`（24）、`longRunHours`（3）、`diskPercent`（80）、`reserveMemGb`（1）。
 
 **部署上去的專案不會自動刪**：compose 專案與會自動重啟的容器只會列出來問。其他要留的，建立時貼標籤 `elf.keep=true`（容器與資料卷都可以），腳本就完全不管。
 
