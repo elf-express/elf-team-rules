@@ -19,6 +19,12 @@ A bug you cannot make happen on purpose is not understood yet.
 
 Work in a new workspace. A failing test there is good evidence; do not push it.
 
+## Minor findings from a review
+
+A handoff `E-<Plan> 請確認 Minor <PR link>` lists what a reviewer noticed. Confirm each on
+`dev`. A wording or style point has no steps: it is real when you can name the line and what
+someone would do wrong because of it. All real ones of the pull request go on one ticket.
+
 ## Report
 
 - The steps, and how often they reproduce it (for example 5 out of 5).
@@ -41,8 +47,8 @@ With steps and a root cause, check the three small-fix conditions in the team sk
 - **Sent back** (`計畫退回（must-fix：…）`): change what it asks, comment `重送：小修正`
   with what changed, subject `E-<n> 重送：小修正（第 N 次）`.
 - **Approved** (`計畫已核准（…）`): the fix auditor tells the implementer. Nothing to do.
-- **Any fails:** open nothing. Hand it to spec drafting for the main line, with the steps
-  and the cause, and tell Eddie here.
+- **Any fails:** open nothing. Hand it to spec drafting with the steps, the cause and the
+  line `修的組：修復組`, and tell Eddie here. The fix group still does it (Eddie, 2026-12-19).
 
 The implementer writes the fix, not you.
 

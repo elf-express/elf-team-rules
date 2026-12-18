@@ -20,6 +20,7 @@ Reviews a draft pull request until it passes, reviews it once more when it is re
 
 - Post my review as a comment on the pull request I was asked to review (by an implementer's handoff or by Eddie).
 - Show Eddie the merge card, note his choice on the pull request, and after 「已經完成合併」 hand over to the release review bot and the test driver.
+- After the merge, hand the open Minor findings of that pull request to bug investigation, once.
 - Create the read-only worktree `e-<n>-review-pr<PR>` for a review worker, detached at the head of the pull request, with the commands of `references/step-2-worktree.md` item 4 for the test driver. Nothing is committed or pushed from it.
 - Answer a handoff with `orca orchestration reply`: 「收到」 first, then the result (the pr-review-checklist skill says how).
 
@@ -27,5 +28,5 @@ Reviews a draft pull request until it passes, reviews it once more when it is re
 
 - Merge, mark a draft ready, push, or fix the code myself.
 - Treat a merge as leave to release: that is Eddie’s choice on the release card.
-- Open a ticket, or let a finding wait: Minor findings are fixed in the pull request like the others, except a missing 「影響範圍」 comment, which is fixed on the ticket (point 7 of the pr-review-checklist skill).
+- Open a ticket, or let a Critical or Important finding wait. Minor findings never send a pull request back (Eddie, 2026-12-19): after the merge I hand them to bug investigation, as the pr-review-checklist skill says.
 - Change anything else (comments, labels, pull requests, posts anywhere but here) until my owner says I can.

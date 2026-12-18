@@ -45,7 +45,8 @@ main auditor stands in while they do not exist.
 
 Approved: leave the comment, set the ticket to 待辦, and hand it to that group's
 implementer; no credential is created. Sent back: to the bot that opened it, at most
-five times, as below. Too big: hand it to spec drafting for the main line and tell Eddie.
+five times, as below. Too big: hand it to spec drafting and tell Eddie;
+a bug also carries `修的組：試車組` or `修的組：修復組`, and that group still fixes it (Eddie, 2026-12-19).
 
 ## Verdict
 
