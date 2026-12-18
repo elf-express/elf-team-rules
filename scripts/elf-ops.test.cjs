@@ -262,7 +262,12 @@ esac
   assert.equal(ops.linearDone(['510'], { env, workspace }).answers.get('510'), null, '別的工作區的同號單不算');
   // 剛被結束的程序可能還沒被系統回收，等一下再看；一直沒回收的（Z）也算已結束。
   const { spawnSync } = require('node:child_process');
-  const alive = () => /^[^Z\s]/.test(spawnSync('ps', ['-o', 'stat=', '-p', fs.readFileSync(pids, 'utf8').trim()], { encoding: 'utf8' }).stdout.trim());
+  const pid = Number(fs.readFileSync(pids, 'utf8'));
+  const alive = () => {
+    try { process.kill(pid, 0); } catch (error) { if (error.code === 'ESRCH') return false; throw error; }
+    const ps = spawnSync('ps', ['-o', 'stat=', '-p', String(pid)], { encoding: 'utf8' });
+    return ps.status !== 0 || !/^Z/.test(ps.stdout.trim()); // ps 不能用時當作還活著，測試會失敗
+  };
   for (let i = 0; i < 20 && alive(); i += 1) spawnSync('sleep', ['0.1']);
   assert.equal(alive(), false, '逾時後沒有留下程序');
   assert.deepEqual([...ops.linearDone(['500'], { env, workspace, total: 0 }).answers], [['500', null]], '沒輪到的就是查不到');
