@@ -35,9 +35,9 @@ main auditor stands in while they do not exist.
 
 1. The three conditions hold: one obvious way to fix it; at most three Tasks with the
    files listed; no change to table structure, permissions or public interfaces.
-2. The spec part is complete: the problem, the evidence (steps and root cause for a
-   bug; a Minor finding or handed-over bug without steps needs the line, the case in which
-   it goes wrong and the root cause), what is out of scope, and acceptance criteria that can be checked.
+2. The spec part is complete: the problem, the evidence (for a bug: the steps or a
+   failing test, its output and the root cause; only wording that changes no behaviour
+   can do with its file and line), what is out of scope, and acceptance criteria that can be checked.
 3. The plan part is true: the files, functions and commands in 修正方式 exist on `dev`
    and the change would fix the cause, not only the symptom.
 4. The estimate field is set (Eddie, 2026-12-18). A time guess in a comment does not

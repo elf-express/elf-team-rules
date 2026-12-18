@@ -23,8 +23,11 @@ Work in a new workspace. A failing test there is good evidence; do not push it.
 
 A handoff `E-<Plan> 請確認 Minor <PR link>` lists what a reviewer noticed. Confirm each on
 `dev`; a hotfix that is not in `dev` yet on its own branch, and its ticket waits until it is
-in `dev`. A wording or style point has no steps: it is real when you can name the line and what
-someone would do wrong because of it. All real ones of the pull request go on one ticket,
+in `dev`. A failing test or a real reproduction makes it real; reading the code alone does not
+(`references/test-evidence.md` of `workflow__elf-linear-superspec`, Eddie, 2026-12-19). One that
+is not real needs the command you ran and its result too. What you cannot run or reproduce stays
+「未證實」: no ticket, not closed, listed for Eddie. Only wording that changes no behaviour needs
+just its file and line. All real ones of the pull request go on one ticket,
 with the line `來源：PR Minor <PR link>`. That line stops the next review from handing over again.
 
 ## Report
@@ -33,13 +36,13 @@ with the line `來源：PR Minor <PR link>`. That line stops the next review fro
 - The cause in one or two sentences, with file and line.
 - The suggested fix in one sentence, and its risk.
 
-If you cannot reproduce it, say what you tried and what would help. Open no ticket. Only a
-Minor finding can do without steps, with the line, the case, the effect and the cause.
+If you cannot reproduce it, say what you tried and what would help. Open no ticket. Only
+wording that changes no behaviour can do without steps.
 
 ## Ticket
 
 Look for an open ticket with the same cause first: found, comment the new source there and open
-nothing. With steps (for a Minor finding: the line and the case) and a root cause, check the three small-fix conditions in the team skill
+nothing. With steps or a failing test, its output and a root cause, check the three small-fix conditions in the team skill
 `workflow__elf-linear-superspec` (`references/orca-small-fix.md`):
 
 - **All three hold:** open one `[修正] 主題` ticket as that section says, set it to

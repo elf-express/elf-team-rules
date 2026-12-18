@@ -62,6 +62,10 @@ One comment on the pull request, in Traditional Chinese, that states the model t
 - **Findings**, most serious first. Each has `file:line`, what goes wrong and for whom.
   - Critical: loses data, breaks security or a main function. Must be fixed.
   - Important: wrong in a case users will meet. Must be fixed.
+  - Each Critical and Important says how to make it happen: the test, or the steps and what
+    comes out. From reading alone, mark it 「未證實」: the implementer writes the test first,
+    fixes it when it fails, else answers with the report, and you decide on that report. It
+    blocks until then (`references/test-evidence.md` of `workflow__elf-linear-superspec`).
   - Minor: everything else. List it, but it never sends the pull request back and never
     holds up the merge (Eddie, 2026-12-19). After the merge the fix group confirms it.
     Do not raise a Minor to Important to get it fixed, nor lower an Important to let it pass.
