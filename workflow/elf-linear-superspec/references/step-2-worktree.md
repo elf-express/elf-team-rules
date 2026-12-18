@@ -24,7 +24,7 @@
      - `--no-parent`：不要把 worktree 記成呼叫者（例如統籌機器人的資料夾）底下的子工作區。Orca 側邊欄要把 Plan 排在 Spec 的工作區下面時，把 `--no-parent` 換成 `--parent-worktree path:<Spec 工作區的路徑>`（實測可用）。
      - 建好後讀 `--json` 輸出，確認 `path`、`branch`、`head` 符合預期：`head` 等於 `--base-branch` 的 SHA，分支沒有設定上游。
      - **小修正單與 hotfix**：試車實作者、修復實作者自己建，用同一個指令，`<Plan 編號>` 換成該單編號；小修正單從 `origin/dev`、hotfix 從 `origin/release` 開。
-     - **試車員的唯讀 worktree**（只跑 PR，不 commit）：不佔用開發分支，停在 PR 的提交上。先 `git fetch origin pull/<PR>/head` 取得提交 SHA，再建：
+     - **試車員的唯讀 worktree**（只跑 PR，不 commit）：不佔用開發分支，停在 PR 的提交上。先 `git fetch origin pull/<PR>/head`，用 `git rev-parse FETCH_HEAD` 讀出提交 SHA，再建：
        ```bash
        orca worktree create --repo path:<主倉庫路徑> --name e-<單號>-trial-pr<PR> \
          --branch test/e-<單號>-trial-pr<PR> --base-branch <PR 提交的 SHA> \
