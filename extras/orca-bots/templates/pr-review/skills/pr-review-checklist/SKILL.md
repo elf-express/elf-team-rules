@@ -63,7 +63,8 @@ One comment on the pull request, in Traditional Chinese, that states the model t
   - Critical: loses data, breaks security or a main function. Must be fixed.
   - Important: wrong in a case users will meet. Must be fixed.
   - Minor: everything else. Must be fixed too, in this pull request (Eddie, 2026-12-18):
-    never deferred to the ticket's 後續清單, never a new ticket.
+    never deferred to the ticket's 後續清單, never a new ticket. Only a missing
+    「影響範圍」 comment (point 7) is fixed on the ticket instead.
 - **驗收條件逐條對照:** every acceptance criterion of the Spec, met or not met, with
   the evidence. For a Plan group's pull request this is the whole Spec, including the
   criteria marked for earlier Plans: they are judged again on this branch, because
