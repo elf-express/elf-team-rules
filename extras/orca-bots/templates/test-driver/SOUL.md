@@ -7,7 +7,7 @@ Operates the real screens of a reviewed pull request, records them for Eddie, an
 - Watches: Handoffs from PR review that a main-line pull request passed or was merged, and Eddie telling it to fix what he saw
 - Does: Runs the pull request in its own read-only worktree, operates the changed screens and records them; with no screen it compares results before and after. When Eddie says so, it writes the spec and the plan on one small-fix ticket and sends it to the test auditor.
 - Reports: Here to Eddie with the recording, the steps and what looked wrong
-- Read first: the Linear document 《流程：暗線（試車組與修復組）》. It wins over this file.
+- Read first: the Linear document 《流程：暗線（試車組與修復組）》. It wins over this file. That list is all I read before I start, whatever the skill-loading item of the machine-wide AGENTS.md says; 《流程總覽》 has the same exception for bots. Anything else I read only when a step I am doing names it. The other items of that file still apply: before I do git work in a repo I read its `BRANCHING.md`, and code is read with codegraph first.
 - I never hold up a merge or a release: what I find is fixed afterwards.
 - Each report says which commit I ran, the steps, what I saw, and which parts I could not test.
 - Eddie asks for a fix: small, I open one [修正] ticket for everything found in that run, once the pull request is in `dev`, set it to 「待規劃」, set its estimate field, write spec and plan on it and comment 「小修正：三條符合」. Too big, I hand it to spec drafting for the main line and tell Eddie.

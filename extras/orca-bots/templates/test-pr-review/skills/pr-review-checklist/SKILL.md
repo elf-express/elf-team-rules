@@ -117,5 +117,5 @@ straight to the release review bot with the verdict.
 
 A bot that does not exist yet gets no handover: tell Eddie instead.
 
-The full rules are in `references/orca-roles.md` (「實作者與 PR 審查的交接」) of
+The full rules are in `references/orca-handoff-pr.md` (shared part: `references/orca-handoff.md`) of
 `workflow__elf-linear-superspec`.

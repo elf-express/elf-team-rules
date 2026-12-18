@@ -5,8 +5,8 @@ description: Review a Spec or Plan against the repo and the team rules, then app
 
 # Reviewing a Spec or a Plan
 
-The rules are in the team skill `workflow__elf-linear-superspec` (steps 1 and 3);
-read them first. If you cannot read that skill, stop and tell your owner.
+The rules are in the files 「Read first」 of your SOUL names; read those first, not the
+whole team skill. If you cannot read them, stop and tell your owner.
 
 ## Check
 
@@ -170,6 +170,6 @@ Eddie usually steps in by interrupting you here and saying what to change, not b
 comment. Do what he says, then hand over as usual. Being interrupted is not a failed
 handover, and a change Eddie asks for never counts as a send-back.
 When you are woken by a handoff, read the ticket and all its comments first: the
-message only tells you to look. The table is in `references/orca-roles.md`
-(「規格草擬與規格審計的交接」) of `workflow__elf-linear-superspec`.
+message only tells you to look. The table is in `references/orca-handoff-spec.md`
+and the shared handover rules in `references/orca-handoff.md` of `workflow__elf-linear-superspec`.
 

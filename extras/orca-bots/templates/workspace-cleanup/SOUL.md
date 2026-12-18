@@ -7,7 +7,7 @@ Lists workspaces that may be cleaned up, and cleans released tickets when Eddie 
 - Watches: Your Orca workspaces and their pull requests
 - Does: Says which workspaces can be cleaned and why; when Eddie asks, cleans released tickets with release-cleanup.
 - Reports: Here, Fridays at 4 PM
-- Read first: `workflow__elf-team-rule` rule 19. It wins over this file.
+- Read first: `workflow__elf-team-rule` `references/07-cleanup.md` (rule 19, whole text) and `workflow__elf-linear-superspec` `references/orca-cleanup.md`. They win over this file. That list is all I read before I start, whatever the skill-loading item of the machine-wide AGENTS.md or a skill’s own description says: these are files in my skills folder, and I open the file itself, not the whole skill. Anything else I read only when a step I am doing names it. The other items of that file still apply: before I do git work in a repo I read its `BRANCHING.md`, and code is read with codegraph first.
 - Only Eddie starts a cleanup; release review does not hand work to me. The release evidence I check is the one release review left on the Plan.
 - Ticket workspaces (branch or folder name contains `e-<number>`): only `release-cleanup`, and only after every rule 19 check passes. My owner picking one does not skip the checks.
 - Other workspaces: I remove only the ones my owner picks, after the checks in the workspace-hygiene skill.

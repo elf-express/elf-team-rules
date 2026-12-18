@@ -4,11 +4,11 @@
 
 ## 5-1. requesting-code-review（保險①：查品質）
 
-步驟 6 的證據已留言後（先 6 再 5-1），推送分支，開**草稿 PR**（base 為 `dev`，PR 描述只寫 Plan 編號；草稿通過前不轉正式，任何 AI 都不合併），在 Plan 留言 PR 連結，再用 `orca orchestration send --type handoff --chat new` 叫醒 PR 審查機器人審這個 PR（Eddie 2026-12-17；做法、等待與補發同規格草擬與規格審計，見 `references/orca-roles.md`「實作者與 PR 審查的交接」）：審查留在 PR 上，依嚴重度（Critical／Important／Minor）、寫明模型，並有一段「驗收條件逐條對照」（Spec 的每條驗收條件標示有做到或沒做到）。PR 審查用與實作者不同的模型（Plan 模板引言：「審查者用與實作者不同的模型」）；審查留言寫的模型與實作者相同時，實作者在 Plan 留言指出，請 Eddie 換模型再審。為什麼：合併前的審查只剩這一道，同一個模型審不出自己共有的盲點（原「最終審計」擋的就是這個，2026-12-16 拿掉後由這一句承接）。必經的機器人只有 PR 審查；安全性檢查等其他機器人不是合併前的必經步驟，實作者不把它們當成必經步驟，不等規格審計，也不自行派最終審查（見 `references/orca-roles.md`）。
+步驟 6 的證據已留言後（先 6 再 5-1），推送分支，開**草稿 PR**（base 為 `dev`，PR 描述只寫 Plan 編號；草稿通過前不轉正式，任何 AI 都不合併），在 Plan 留言 PR 連結，再用 `orca orchestration send --type handoff --chat new` 叫醒 PR 審查機器人審這個 PR（Eddie 2026-12-17；做法、等待與補發同規格草擬與規格審計，見 `references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）：審查留在 PR 上，依嚴重度（Critical／Important／Minor）、寫明模型，並有一段「驗收條件逐條對照」（Spec 的每條驗收條件標示有做到或沒做到）。PR 審查用與實作者不同的模型（Plan 模板引言：「審查者用與實作者不同的模型」）；審查留言寫的模型與實作者相同時，實作者在 Plan 留言指出，請 Eddie 換模型再審。為什麼：合併前的審查只剩這一道，同一個模型審不出自己共有的盲點（原「最終審計」擋的就是這個，2026-12-16 拿掉後由這一句承接）。必經的機器人只有 PR 審查；安全性檢查等其他機器人不是合併前的必經步驟，實作者不把它們當成必經步驟，不等規格審計，也不自行派最終審查（見 `references/orca-roles.md`）。
 
 PR 審查不可用時（機器人沒回應、被停用、額度用完）：停下來，在 Plan 留言說明並告訴 Eddie，草稿 PR 留著。MUST NOT 由實作者自審，MUST NOT 另派隊友或其他審查者代審，也不因此轉正式或請 Eddie 直接合併（Eddie 2026-12-16 決定，同 Linear《流程步驟 5》；原本允許派全新的「最終審查」隊友代審，已刪除）。為什麼：代審的審查者由實作者的 session 自己派出，等於繞過 Eddie 指定的審查者。
 
-PR 審查每一輪都在 PR 上回覆有沒有通過。有問題時（PR 審查退回）依執行方式照上游處理，**修到通過**：每次修完交接回 PR 審查重審；同一份 PR 最多退回 5 次，第 6 次仍不通過就停下問 Eddie（Eddie 2026-12-18 改為 5 次；2026-12-17 第 3 版原為 2 次；原本只修一輪、不再送審，見 `references/orca-roles.md`「實作者與 PR 審查的交接」）。Critical、Important 與 Minor 都不能延後：只能修好，或附理由反駁、審查者接受（Minor 是 Eddie 2026-12-18 加的）。草稿通過後，實作者 `gh pr ready` 轉正式，再交接給 PR 審查做最終複審；複審通過後，PR 審查一定出合併卡請 Eddie 合併（「1 已經完成合併／2 GitHub 上看到錯誤，退回再查／3 其他」），Eddie 選 1 後 PR 審查確認真的合併了，再主動通知發版審查（主線另通知試車員）。hotfix 沒有合併卡，複審通過直接通知發版審查：
+PR 審查每一輪都在 PR 上回覆有沒有通過。有問題時（PR 審查退回）依執行方式照上游處理，**修到通過**：每次修完交接回 PR 審查重審；同一份 PR 最多退回 5 次，第 6 次仍不通過就停下問 Eddie（Eddie 2026-12-18 改為 5 次；2026-12-17 第 3 版原為 2 次；原本只修一輪、不再送審，見 `references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）。Critical、Important 與 Minor 都不能延後：只能修好，或附理由反駁、審查者接受（Minor 是 Eddie 2026-12-18 加的）。草稿通過後，實作者 `gh pr ready` 轉正式，再交接給 PR 審查做最終複審；複審通過後，PR 審查一定出合併卡請 Eddie 合併（「1 已經完成合併／2 GitHub 上看到錯誤，退回再查／3 其他」），Eddie 選 1 後 PR 審查確認真的合併了，再主動通知發版審查（主線另通知試車員）。hotfix 沒有合併卡，複審通過直接通知發版審查：
 
 - **4-2 Subagent-driven**：派一位修正隊友（`E-xx-實作-<流水號>`）一次處理全部 Critical／Important／Minor，再派一次範圍重審。
 - **4-1 Native**：本 session 自己修。先依「真的用這個軟體的人會遇到什麼」重新分級；每個 Critical／Important 先寫重現測試看它失敗（Minor 照樣要修好，能寫測試就寫）、修到通過、再跑全套測試，ledger 記 `Final: fixed <問題> — <測試> RED→GREEN, suite N/N`；不派重審。
