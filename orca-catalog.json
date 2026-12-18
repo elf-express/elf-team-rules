@@ -19,8 +19,8 @@
       "releases": [
         {
           "version": "1.0.13",
-          "commit": "87c2200fa3e37e672ae6a79834d04fbdb268d8b5",
-          "contentHash": "23b965035e5069db8dea54be4227f790d3b07894c19848e2f46194ab69bf71af",
+          "commit": "51d5b79af3f3d310fe1fc52911b1e4fe3448f0d2",
+          "contentHash": "a75e2bdc288968579ff353944f5878095e8c55a682fde1c579d1e9aaac81cffd",
           "execution": "trusted-worker",
           "minimumOrca": "1.4.248",
           "name": "ELF Bot Templates",

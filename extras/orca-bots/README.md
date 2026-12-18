@@ -113,4 +113,6 @@ node --import file:///Applications/Orca.app/Contents/Resources/app.asar.unpacked
 1. 提交插件的修改（含 `version` 加一號）。
 2. 執行 `orca plugin release-entry extras/orca-bots`，把印出的內容放到 `orca-catalog.json` 的 `releases` 最前面，舊版保留；再執行 `orca plugin validate orca-catalog.json`，然後提交。
 
+這一版還沒隨 `release` 發出去（目錄裡有、但 `origin/release` 的 `orca-catalog.json` 還沒有這個版號）時，可以同版重釘：版號不加，用新印出的內容取代 `releases` 的第一筆。已經發出去的版本不能改，一律加一號。
+
 PR 要用 merge commit 合併：squash 或 rebase 會換掉提交，目錄釘住的那一個就抓不到。

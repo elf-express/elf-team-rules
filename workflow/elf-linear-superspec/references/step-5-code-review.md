@@ -4,7 +4,7 @@
 
 ## 5-1. requesting-code-review（保險①：查品質）
 
-步驟 6 的證據已留言後（先 6 再 5-1），推送分支，開**草稿 PR**（base 為 `dev`，PR 描述只寫 Plan 編號；草稿通過前不轉正式，任何 AI 都不合併），在 Plan 留言 PR 連結，再用 `orca orchestration send --type handoff --chat new` 叫醒 PR 審查機器人審這個 PR，並列出每張 Plan 實際用過的全部模型；PR 審查每一輪開始前先拿自己的模型比對，相同就不審、告訴 Eddie（`references/orca-dispatch-model.md`）（Eddie 2026-12-17；做法、等待與補發同規格草擬與規格審計，見 `references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）：審查留在 PR 上，依嚴重度（Critical／Important／Minor）、寫明模型，並有一段「驗收條件逐條對照」（Spec 的每條驗收條件標示有做到或沒做到）。PR 審查用與實作者不同的模型（Plan 模板引言：「審查者用與實作者不同的模型」）；審查留言寫的模型與實作者相同時，實作者在 Plan 留言指出，請 Eddie 換模型再審。為什麼：合併前的審查只剩這一道，同一個模型審不出自己共有的盲點（原「最終審計」擋的就是這個，2026-12-16 拿掉後由這一句承接）。必經的機器人只有 PR 審查；安全性檢查等其他機器人不是合併前的必經步驟，實作者不把它們當成必經步驟，不等規格審計，也不自行派最終審查（見 `references/orca-roles.md`）。
+步驟 6 的證據已留言後（先 6 再 5-1），推送分支，開**草稿 PR**（base 為 `dev`，PR 描述只寫 Plan 編號；草稿通過前不轉正式，任何 AI 都不合併），在 Plan 留言 PR 連結，再用 `orca orchestration send --type handoff --chat new` 叫醒 PR 審查機器人審這個 PR，寫明單上的「審查模型：」，並列出每張 Plan 實際寫過程式的全部模型；PR 審查照「審查模型：」審（不是它自己時開只審不改的 worker），開始前核對和寫的不同，相同就不審、告訴 Eddie（`references/orca-dispatch-model.md`）（Eddie 2026-12-17；做法、等待與補發同規格草擬與規格審計，見 `references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）：審查留在 PR 上，依嚴重度（Critical／Important／Minor）、寫明模型，並有一段「驗收條件逐條對照」（Spec 的每條驗收條件標示有做到或沒做到）。PR 審查用與實作者不同的模型（Plan 模板引言：「審查者用與實作者不同的模型」）；審查留言寫的模型與實作者相同時，實作者在 Plan 留言指出，請 Eddie 換模型再審。為什麼：合併前的審查只剩這一道，同一個模型審不出自己共有的盲點（原「最終審計」擋的就是這個，2026-12-16 拿掉後由這一句承接）。必經的機器人只有 PR 審查；安全性檢查等其他機器人不是合併前的必經步驟，實作者不把它們當成必經步驟，不等規格審計，也不自行派最終審查（見 `references/orca-roles.md`）。
 
 PR 審查不可用時（機器人沒回應、被停用、額度用完）：停下來，在 Plan 留言說明並告訴 Eddie，草稿 PR 留著。MUST NOT 由實作者自審，MUST NOT 另派隊友或其他審查者代審，也不因此轉正式或請 Eddie 直接合併（Eddie 2026-12-16 決定，同 Linear《流程步驟 5》；原本允許派全新的「最終審查」隊友代審，已刪除）。為什麼：代審的審查者由實作者的 session 自己派出，等於繞過 Eddie 指定的審查者。
 

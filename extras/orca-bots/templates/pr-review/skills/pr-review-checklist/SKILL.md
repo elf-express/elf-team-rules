@@ -16,8 +16,12 @@ pull request, round after round until it passes, then the ready one once more.
    group), only the last Plan opens a pull request, and it is the group's only way
    into `dev`: read every Plan of the group and the evidence on each, not only the
    Plan named in the pull request.
-2. Compare your model with the implementer's, as written on the ticket. If it is the
-   same, stop and tell your owner. If it is not written down, say so in the review.
+2. Read 「審查模型：」 on the ticket: the review runs on that model, by you or by a
+   review-only worker you start (`references/orca-dispatch-model.md` 「PR 審查：照選的審」 of
+   `workflow__elf-linear-superspec`). Compare it with every model that wrote the code. If
+   one is the same, stop and tell your owner. Before every round, check the real model of whoever reviews, yourself or the worker, as
+   「核對實際模型」 in that file says. If a writer's model is not written down, ask
+   the implementer first.
 
 ## What to look for
 
@@ -33,7 +37,7 @@ Read the whole diff, then the callers and tests around each change that matters.
 
 ## The review
 
-One comment on the pull request, in Traditional Chinese, that states your model:
+One comment on the pull request, in Traditional Chinese, that states the model that reviewed:
 
 - **Findings**, most serious first. Each has `file:line`, what goes wrong and for whom.
   - Critical: loses data, breaks security or a main function. Must be fixed.
