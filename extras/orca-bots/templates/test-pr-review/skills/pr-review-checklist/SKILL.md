@@ -79,7 +79,7 @@ handoff --chat new` (a new chat titled with the subject) (Eddie, 2026-12-17): su
    - None open on a **ready** pull request: do the final review below, reply
      `最終複審通過（<SHA>）`, then show Eddie the merge card.
 
-**At most five send-backs per pull request** (Eddie, 2026-12-18; two from 2026-12-17). Count your comments on it that start with
+**At most five send-backs per pull request** (Eddie, 2026-12-18; the limit was two from 2026-12-17). Count your comments on it that start with
 `PR 審查退回（`. When it was sent back five times and still fails, do not send it back a
 sixth time: comment 「交接暫停：等 Eddie（已退回 5 次，<why it still fails>）」 on the pull
 request and reply the same sentence. A change Eddie asks for never counts.

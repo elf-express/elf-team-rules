@@ -80,7 +80,7 @@ subject used a second time on the same ticket gets 「（第 2 次）」 and so 
 third notice of the same handover keeps its subject. Without the number the other bot
 takes the new round for one it already did. N is not the send-back limit.
 
-**At most five send-backs per ticket** (Eddie, 2026-12-18; two from 2026-12-17). Count the comments that start
+**At most five send-backs per ticket** (Eddie, 2026-12-18; the limit was two from 2026-12-17). Count the comments that start
 with `規格退回（` / `計畫退回（` on the ticket itself: the Spec has one count, each Plan its own.
 When a ticket was already sent back five times and still does not pass, do not send it back
 a sixth time: comment 「交接暫停：等 Eddie（已退回 5 次，<why it still fails>）」 and
