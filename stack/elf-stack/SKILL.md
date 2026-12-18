@@ -66,7 +66,7 @@ range 寫法：npm range 除註明外一律用 caret（`^`）；NuGet 套件、`
 | 項目 | v1 | **v2** | 釘選方式 | 備註 |
 |------|----|--------|----------|------|
 | Node.js | 24.18 | **24.22.2**（24 線） | `.nvmrc`（內容 `24.22.2`）＋ `package.json` `"engines": { "node": ">=24.22.2" }` ＋ `pnpm-workspace.yaml` `engineStrict: true` | Node 26 LTS 是 major，要團隊決議並附遷移計畫（第 6 節）；`@types/node` 跟著 Node 維持 24 線。參考專案用 npm，以 `.npmrc` `engine-strict=true` 達成；新專案改由 `pnpm-workspace.yaml` 設定，`.npmrc` 只放 registry / auth |
-| pnpm | 11.x（暫定） | **12.16.1** | `package.json` `"packageManager": "pnpm@12.16.1"`（完整版號）；CI 用 `pnpm/action-setup`（不寫 `version:`，讀 `packageManager`）；Docker 用 `npm install -g pnpm@${PNPM_VERSION}`（值為 `12.16.1`）。**不使用 corepack** | 已決定 12 線。v4.4.0 的 `pnpm/action-setup`（3.5）能否讀 pnpm 12 的 `packageManager` 尚未查到證據，見第 8 節；第一個新 repo 的 CI 要實際確認。參考專案仍用 npm（`package-lock.json`）；新專案用 pnpm |
+| pnpm | 11.x（暫定） | **12.16.1** | `package.json` `"packageManager": "pnpm@12.16.1"`（完整版號）；CI 用 `pnpm/action-setup`（不寫 `version:`，讀 `packageManager`）；Docker 用 `npm install -g pnpm@${PNPM_VERSION}`（值為 `12.16.1`）。**不使用 corepack** | 已決定 12 線。v4.4.0 的 `pnpm/action-setup`（3.5）讀得到 pnpm 12 的 `packageManager`（2026-12-18 實測，E-608，見第 8 節）。參考專案仍用 npm（`package-lock.json`）；新專案用 pnpm |
 | .NET SDK | 10.0（feature band 未定） | **10.0.403** | repo 根目錄 `global.json`：`"version": "10.0.403"`, `"rollForward": "latestFeature"` | 最低 feature band 改為 4xx。CI 以 `global-json-file: global.json` 讀取 |
 | .NET TFM | net10.0 | **net10.0** | `server/Directory.Build.props` 的 `<TargetFramework>net10.0</TargetFramework>` | 參考專案寫在每個 csproj；新專案集中 |
 | ASP.NET Core 套件 | 10.0.12 | **10.0.14** | `Directory.Packages.props`（`Microsoft.AspNetCore.OpenApi` 等） | 與 `Microsoft.AspNetCore.Mvc.Testing`（3.3）同批、同版 |
@@ -379,7 +379,10 @@ services:
 - TypeScript `^7.0.2`：由 Multica E-48（TypeScript 7 解除條件追蹤）追蹤，解除條件同 3.6。
 - Npgsql 10.0.3 顯式引用：由 Multica E-47（Npgsql 10.0.3 `timestamptz` 驗證）驗過才改表。
 - SqlSugarCore 確切 minor（參考專案 5.1.4.221）。
-- `pnpm/action-setup` v4.4.0 能否讀 pnpm 12 的 `packageManager`、`engineStrict`，以及 Linear E-353（pnpm 安裝核准修正單）的 `allowBuilds`，都還沒實測。
+- `pnpm/action-setup` v4.4.0 與 pnpm 12：
+  - `packageManager` 已實測（2026-12-18，E-608）：GitHub-hosted（[run 50154499862](https://github.com/elf-express/elf-team-rules/actions/runs/50154499862)）與 self-hosted（[run 50175881654](https://github.com/elf-express/docs-publish-test-private/actions/runs/50175881654) attempt 3，私有測試 repo）都讀到 `pnpm@12.16.1`，`pnpm install --frozen-lockfile` 成功。
+  - 相依含 esbuild 時（實測為 VitePress 1.6.4 帶入的 `esbuild@0.21.5`），要在 `pnpm-workspace.yaml` 寫 `allowBuilds.esbuild: true`；沒寫時凍結安裝以 `ERR_PNPM_IGNORED_BUILDS` 失敗（[run 50154312928](https://github.com/elf-express/elf-team-rules/actions/runs/50154312928)）。
+  - 待確認：`engineStrict` 遇到不符的 Node 版本時會不會擋下安裝；Linear E-353（pnpm 安裝核准修正單）其餘套件的 `allowBuilds`。
 - 大版本的寫法遷移（Vite 8 config、Pinia 4、vue-router 5、xunit.runner 4、Test.Sdk 18、coverlet 10 與 3.3 的覆蓋率指令）還沒在團隊專案實跑，歸各領域 skill。
 - .NET 的 `packages.lock.json`（`RestorePackagesWithLockFile`、`dotnet restore --locked-mode`）還沒在團隊專案實跑，實跑後另開單。
 - ELF.Studio／ELF.BasicApp 的例外（`references/exceptions.md`）只能由各自產品的 PR 驗證後解除；本表的 peer 查證不代替實跑。
