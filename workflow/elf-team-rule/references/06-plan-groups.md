@@ -18,10 +18,10 @@
 
     **疊加分支**：Plan 群組 MUST 這樣開分支與收尾：
     - (1) 每張 Plan 用自己的分支、repo 外的 worktree 與狀態檔（規則 31、受控拆分 ⑦）；狀態檔第一張用 `E-<Spec 編號>.yaml`，第二張以後用 `E-<Plan 編號>.yaml`，不覆蓋前一張的。分支與 worktree 由「統籌」機器人建好再派工（規則 31）。
-    - (2) 疊加順序的第一張從 `origin/dev` 開；後一張等前一張做完，才從前一張 Plan 分支的完成點開：有 Orca 的電腦用 `orca worktree create … --branch <本 Plan 分支> --base-branch <前一張 Plan 的分支>`，沒有 Orca 用 `git worktree add <repo 外同層路徑> -b <本 Plan 分支> <前一張 Plan 的分支>`（完整參數見 `workflow__elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項）。
+    - (2) 疊加順序的第一張從 `origin/dev` 開；後一張等前一張做完，才從前一張 Plan 分支的完成點開：有 Orca 的電腦用 `orca worktree create … --branch <本 Plan 分支> --base-branch <前一張 Plan 完成點的 SHA>`，沒有 Orca 用 `git worktree add <repo 外同層路徑> -b <本 Plan 分支> <前一張 Plan 完成點的 SHA>`（完整參數見 `workflow__elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項）。
     - (3) 只有最後一張的分支開 PR，PR 描述只寫最後一張的 Plan 編號；前面的 Plan 在自己的單上留言附 PR 連結。
     - (4) 前面 Plan 的修正：最後一張的分支已存在，就在它上面修；還不存在，就在目前最末端、已存在的分支上修，下一張再從修正後的完成點開。已被後續 Plan 當作基線的分支不再加 commit。修正的 commit 訊息寫所屬 Plan 的編號，並在該 Plan 留言。
-    - (5) 狀態回寫：只有最後一張的 PR 會觸發 Linear 自動化，前面的 Plan MUST 手動回寫：每一張做完（Task 全部勾完、步驟 6 的證據已留言、已回報統籌；沒有統籌就不用回報）就由那張的實作者手動改為驗證中，留言「等 E-<最後一張> 開 PR」；PR 開好後由最後一張的實作者到前面每張補 PR 連結（Linear《流程步驟 2》「Plan 群組」2026-12-17；原本寫整合 PR 合進 `dev` 後才改），發版後依規則 10 的三個條件逐張改為已完成並留言證據。三個條件看的是整合 PR 的提交，前面的 Plan 停在進行中或驗證中只是因為沒有自動化，不是還沒完成；條件滿足就從目前狀態直接改為已完成。Spec 沒有自動關閉時手動設定並留言。
+    - (5) 狀態回寫：只有最後一張的 PR 會觸發 Linear 自動化，前面的 Plan MUST 手動回寫：每一張做完（Task 全部勾完、步驟 6 的證據已留言、已回報統籌；沒有統籌就不用回報）就由那張的實作者推送分支（不開 PR）、手動改為驗證中，留言「等 E-<最後一張> 開 PR」；PR 開好後由最後一張的實作者到前面每張補 PR 連結（Linear《流程步驟 2》「Plan 群組」2026-12-17；原本寫整合 PR 合進 `dev` 後才改），發版後依規則 10 的三個條件逐張改為已完成並留言證據。三個條件看的是整合 PR 的提交，前面的 Plan 停在進行中或驗證中只是因為沒有自動化，不是還沒完成；條件滿足就從目前狀態直接改為已完成。Spec 沒有自動關閉時手動設定並留言。
 
     為什麼（疊加）：保留規則 31 的一條分支一張 Plan，又只產生一個 PR；後一張本來就包含前一張的提交，不必逐條往下合併，也不需要 force push。
     **群組的受控拆分與退出**：群組中途要受控拆分時，MUST 先暫停整個群組。後續 Plan 都還沒建 worktree、分支、也沒開工，才可以把新 Plan 插進疊加順序；任一後續 Plan 已有 worktree、分支或 commit，就停下請 Eddie 決定，MUST NOT 自行插入、重排或 rebase。恢復前，全組（含新 Plan）都要寫完，並重新符合 (3) 的核准與憑證條件。群組中途要取消一張 Plan、或某張驗證失敗要退出群組時，也停下問 Eddie。
