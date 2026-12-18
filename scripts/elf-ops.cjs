@@ -4,12 +4,12 @@
 //   node scripts/elf-ops.cjs            只檢查，列出會刪什麼、要問什麼，不刪任何東西
 //   node scripts/elf-ops.cjs --apply    照同一套條件真的刪
 //   加 --notify                         給 Orca 排程的 precheck 用：有新的事要說才回傳 0，沒有就回傳 1（不叫醒機器人）
-//   加 --done E-552,E-554                這幾張單在 Linear 已完成（機器人自己查過才給）
 //   node scripts/elf-ops.cjs --last     印出上一次的報告
 // 設定檔 ~/.config/elf-ops/config.json，每台電腦自己寫，格式見 extras/orca-bots/README.md「維運機器人」。
 //
 // 自動刪的條件（全部符合才刪）：名稱裡剛好一個單號、這張單的 PR 已合併而且沒有開著的、所有機器都沒有它的工作樹、
-// 沒有在用、閒置超過 idleHours。PR 找不到時，--done 給的單號（機器人剛在 Linear 看到「已完成」）也算完成。
+// 沒有在用、閒置超過 idleHours。PR 找不到時，Linear 的單要是「已完成」。
+// 都由腳本自己查（gh 與 orca linear），不接受呼叫的人說「已完成」：2026-12-18 實測，小模型會把進行中的單說成已完成。
 // 任何一項查不到就不刪。不用 prune，不刪映像檔與建置快取。
 // 部署上去的東西不會自動刪：compose 專案、有自動重啟的容器只會列出來問；貼了標籤 elf.keep=true 的完全不管。
 
@@ -59,6 +59,7 @@ const quote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
 function checkConfig(config) {
   if (!Array.isArray(config.hosts) || config.hosts.length === 0) throw new Error('設定檔沒有 hosts');
   if (typeof config.org !== 'string' || !/^[A-Za-z0-9-]+$/.test(config.org)) throw new Error('設定檔的 org 不是 GitHub 組織名稱');
+  if (config.linear !== undefined && !/^[a-z0-9-]+$/.test(config.linear)) throw new Error('設定檔的 linear 不是 Linear 網址裡的工作區名稱');
   for (const host of config.hosts) {
     if (!host.name) throw new Error('有一台機器沒有 name');
     if (host.ssh && !/^[A-Za-z0-9][A-Za-z0-9._@-]*$/.test(host.ssh)) throw new Error(`${host.name} 的 ssh 格式不對`);
@@ -68,7 +69,7 @@ function checkConfig(config) {
   for (const key of ['idleHours', 'longRunHours', 'diskPercent', 'reserveMemGb']) {
     if (config[key] !== undefined && !(Number.isFinite(config[key]) && config[key] > 0)) throw new Error(`設定檔的 ${key} 要是大於 0 的數字`);
   }
-  return { ...DEFAULTS, ...config, need: { ...DEFAULTS.need, ...config.need } };
+  return { ...DEFAULTS, linear: config.org.toLowerCase(), ...config, need: { ...DEFAULTS.need, ...config.need } };
 }
 
 /** 在一台機器上跑一段 sh；遠端走 ssh，不會停下來問密碼，也不在遠端安裝任何東西。 */
@@ -238,6 +239,61 @@ function prsDone(prs, ticket) {
   return own.some((pr) => pr.state === 'MERGED' && owner(pr) === ticket);
 }
 
+// Orca 的指令一次可能要 30 秒以上，所以同時查 4 張；每張最多 90 秒、整批最多 4 分鐘，沒查完的當成查不到。
+// main 是同步的，並行要另開一個 node。每個 orca 自成一個程序群組，逾時整組結束，不留下卡住的程序。
+function linearWorker(tickets, each, total) {
+  const { spawn } = require('node:child_process');
+  const stop = Date.now() + total;
+  const replies = {};
+  const next = () => {
+    const ticket = tickets.shift();
+    const left = Math.min(each, stop - Date.now());
+    if (!ticket || left <= 0) return;
+    const child = spawn('orca', ['linear', 'issue', `E-${ticket}`, '--json'], { detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const reply = (replies[ticket] = { code: null, out: '' });
+    const timer = setTimeout(() => {
+      reply.out = '逾時';
+      try { process.kill(-child.pid, 'SIGKILL'); } catch {}
+    }, left);
+    for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', (text) => { reply.out += text; });
+    child.on('error', (error) => { reply.out = error.message; });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      reply.code = code;
+      next();
+    });
+  };
+  for (let i = 0; i < 4; i += 1) next();
+  process.once('beforeExit', () => process.stdout.write(JSON.stringify(replies)));
+}
+
+/** 沒有 PR 的單去 Linear 看：true 已完成；false 不是已完成，或沒有這張單；null 查不到（原因在 problem）。 */
+function linearDone(tickets, { workspace, env = process.env, each = 90_000, total = 4 * 60_000 } = {}) {
+  const answers = new Map(tickets.map((ticket) => [ticket, null]));
+  if (tickets.length === 0) return { answers };
+  const r = spawnSync(process.execPath, ['-e', `(${linearWorker})(${JSON.stringify(tickets)}, ${each}, ${total})`], {
+    encoding: 'utf8', timeout: total + 10_000, maxBuffer: 64 * 1024 * 1024, env: { ...env, PATH: `${env.PATH}:/opt/homebrew/bin:/usr/local/bin` }
+  });
+  let replies = {};
+  try {
+    replies = JSON.parse(r.stdout);
+  } catch {}
+  let problem;
+  for (const ticket of tickets) {
+    const { code, out = '' } = replies[ticket] || {};
+    try {
+      const reply = JSON.parse(out);
+      const issue = reply.result?.issue;
+      if (code === 0 && reply.ok === true && issue?.identifier === `E-${ticket}` && String(issue.url).startsWith(`https://linear.app/${workspace}/issue/`) && typeof issue.state?.type === 'string') answers.set(ticket, issue.state.type === 'completed');
+      else if (/entity not found/i.test(reply.error?.message)) answers.set(ticket, false);
+      else problem ??= reply.error?.message || '回覆的不是這張單，或指令失敗';
+    } catch {
+      problem ??= out.trim().split('\n')[0] || '沒有回應';
+    }
+  }
+  return { answers, problem: problem?.slice(0, 200) };
+}
+
 const key = (host, kind, name) => `${host.name}|${kind}|${name}`;
 
 /** 只做判斷，不動任何東西：回傳要刪的、要問的、保留的原因與警告。 */
@@ -267,8 +323,8 @@ function decide(config, all, state, ticketDone, now) {
       if (blind.length > 0) return keep.push({ ...entry, reason: '工作樹查不到' });
       if (worktrees.some((line) => mentions(line, ticket))) return keep.push({ ...entry, reason: `E-${ticket} 的工作樹還在` });
       const done = ticketDone(ticket); // 完成的依據，或 false／null
-      if (done === null) return keep.push({ ...entry, reason: `E-${ticket} 的 PR 查不到` });
-      if (!done) return ask.push({ ...entry, reason: `E-${ticket} 沒有工作樹，但 PR 還沒合併或找不到，要查 Linear` });
+      if (done === null) return keep.push({ ...entry, reason: `E-${ticket} 的 PR 或 Linear 查不到` });
+      if (!done) return ask.push({ ...entry, reason: `E-${ticket} 沒有工作樹，但 PR 還沒合併，或沒有 PR 而 Linear 不是「已完成」` });
       return remove.push({ ...entry, ticket, reason: `E-${ticket} ${done}、沒有工作樹、閒置 ${hours} 小時` });
     };
 
@@ -412,16 +468,6 @@ function lock() {
 function main(argv, deps = {}) {
   const args = [...argv];
   const run = deps.shell || shell;
-  const at = args.indexOf('--done');
-  const finished = new Set();
-  if (at !== -1) {
-    const [, list = ''] = args.splice(at, 2);
-    for (const entry of list.split(',')) {
-      const number = /^E-(\d+)$/i.exec(entry.trim())?.[1];
-      if (!number) throw new Error(`--done 要接單號，例如 E-552,E-554：${entry}`);
-      finished.add(number);
-    }
-  }
   const unknown = args.filter((arg) => !['--apply', '--notify', '--last'].includes(arg));
   if (unknown.length > 0) throw new Error(`不認得的參數：${unknown.join(' ')}`);
   const reportFile = path.join(STATE_DIR, 'last-report.txt');
@@ -445,13 +491,24 @@ function main(argv, deps = {}) {
     });
     let askPrs = deps.askPrs || prLookup(config.org);
     const answers = new Map();
+    const askLinear = deps.linearDone || linearDone;
+    let linear = { answers: new Map() };
+    const noPr = new Set();
     const ticketDone = (ticket) => {
       if (!answers.has(ticket)) answers.set(ticket, askPrs(ticket));
-      // 還有開著的 PR 就不算完成，Linear 寫已完成也一樣；查不到 PR 狀態時也不放行。
       const answer = answers.get(ticket);
-      return answer === 'none' ? finished.has(ticket) && 'Linear 已完成' : answer && 'PR 已合併';
+      if (answer !== 'none') return answer && 'PR 已合併'; // 還有開著的 PR 就不算完成，Linear 寫已完成也一樣
+      noPr.add(ticket);
+      const done = linear.answers.get(ticket) ?? null;
+      return done && 'Linear 已完成';
     };
-    const result = { at: Date.now(), removed: [], failed: [], ...decide(config, all, state, ticketDone, Date.now()) };
+    const now = Date.now();
+    // 查完就接著刪，刪之前不再查一次 Linear：每張要 30 秒以上，一次刪幾十個會超過排程的時限。PR 很快，所以每一個都重查。
+    // 先判斷一次，找出哪些單沒有 PR，再一起去 Linear 查，然後用查到的結果重新判斷。
+    decide(config, all, state, ticketDone, now);
+    if (noPr.size > 0) linear = askLinear([...noPr], { workspace: config.linear });
+    const result = { at: now, removed: [], failed: [], ...decide(config, all, state, ticketDone, now) };
+    if (linear.problem) result.alerts.push(`Linear 沒查完，查不到的單都不刪：${linear.problem}`);
     const reportProblem = () => {
       const alert = `GitHub 的 PR 沒查完，查不到的單都不刪：${askPrs.problem}`;
       if (askPrs.problem && !result.alerts.includes(alert)) result.alerts.push(alert);
@@ -496,7 +553,7 @@ function main(argv, deps = {}) {
   }
 }
 
-module.exports = { capacity, checkConfig, collectScript, decide, main, parseHost, prLookup, prsDone, removeOne, ticketOf, DEFAULTS };
+module.exports = { capacity, checkConfig, collectScript, decide, linearDone, main, parseHost, prLookup, prsDone, removeOne, ticketOf, DEFAULTS };
 
 if (require.main === module) {
   const args = process.argv.slice(2);

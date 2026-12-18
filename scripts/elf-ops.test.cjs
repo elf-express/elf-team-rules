@@ -230,15 +230,53 @@ test('查 PR：全部翻頁拿齊、開著的只拿一次；沒拿齊就是查�
   assert.deepEqual([down('500'), down.problem], [null, '沒登入']);
 });
 
-test('整個流程：只檢查不刪、--apply 才刪、--notify 同一件事只說一次、--done 放行', () => {
+test('查 Linear：真的跑假的 orca；只有這張單「已完成」而且指令成功才放行', () => {
+  const bin = path.join(ROOT, 'orca-bin');
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'orca'), `#!/bin/sh
+issue() { echo '{"ok":true,"result":{"issue":{"identifier":"'$1'","url":"https://linear.app/'\${3:-ws}'/issue/'$1'/x","title":"@@begin t9","state":{"name":"x","type":"'$2'"}}}}'; }
+case "$*" in
+  "linear issue E-500 --json") issue E-500 completed;;
+  "linear issue E-501 --json") issue E-501 started;;
+  "linear issue E-502 --json") issue E-502 canceled;;
+  "linear issue E-503 --json") echo '{"ok":false,"error":{"message":"Entity not found: Issue"}}'; exit 1;;
+  "linear issue E-504 --json") issue E-999 completed;;
+  "linear issue E-505 --json") echo 'Orca is not running'; exit 1;;
+  "linear issue E-506 --json") echo '{"ok":false,"error":{"message":"timeout"}}'; exit 1;;
+  "linear issue E-510 --json") issue E-510 completed other;;
+  "linear issue E-508 --json") issue E-508 completed; exit 1;;
+  "linear issue E-509 --json") issue E-509 completed; sleep 30 & echo $! >"$PIDS"; wait;;
+esac
+`, { mode: 0o755 });
+  const pids = path.join(ROOT, 'pids');
+  const env = { PATH: `${bin}:${process.env.PATH}`, PIDS: pids };
+  const workspace = 'ws';
+  const all = ops.linearDone(['500', '501', '502', '503', '504', '505', '506', '507', '508'], { env, workspace });
+  assert.deepEqual([...all.answers], [['500', true], ['501', false], ['502', false], ['503', false], ['504', null], ['505', null], ['506', null], ['507', null], ['508', null]]);
+  assert.match(all.problem, /不是這張單/);
+  assert.equal(ops.linearDone(['505'], { env, workspace }).problem, 'Orca is not running');
+  assert.equal(ops.linearDone(['500', '503'], { env, workspace }).problem, undefined);
+  const stuck = ops.linearDone(['509', '500'], { env, workspace, each: 1500 });
+  assert.deepEqual([...stuck.answers], [['509', null], ['500', true]], '卡住的不影響別張');
+  assert.match(stuck.problem, /逾時/);
+  assert.equal(ops.linearDone(['510'], { env, workspace }).answers.get('510'), null, '別的工作區的同號單不算');
+  assert.throws(() => process.kill(Number(fs.readFileSync(pids, 'utf8')), 0), /ESRCH/, '逾時後沒有留下程序');
+  assert.deepEqual([...ops.linearDone(['500'], { env, workspace, total: 0 }).answers], [['500', null]], '沒輪到的就是查不到');
+  assert.deepEqual(ops.linearDone([]).answers.size, 0);
+});
+
+test('整個流程：只檢查不刪、--apply 才刪、--notify 同一件事只說一次、沒有 PR 就看 Linear', () => {
   fs.writeFileSync(process.env.ELF_OPS_CONFIG, JSON.stringify({ org: 'elf-express', hosts: [HOST] }));
   const log = console.log;
   console.log = () => {};
   try {
     let answer = true;
     let removed = [];
+    let linear = true;
+    const asked2 = [];
     const deps = {
       askPrs: () => answer,
+      linearDone: (tickets, { workspace }) => (assert.equal(workspace, 'elf-express'), asked2.push(tickets), { answers: new Map(tickets.map((t) => [t, linear])), problem: linear === null ? '斷線' : undefined }),
       shell: (host, script) => {
         if (script.startsWith('docker inspect')) return { code: 0, out: container('t-e500-a'), err: '' };
         if (script.startsWith('docker rm')) return removed.push(script), { code: 0, out: '', err: '' };
@@ -254,19 +292,28 @@ test('整個流程：只檢查不刪、--apply 才刪、--notify 同一件事只
     assert.equal(removed.length, 1);
     assert.equal(fs.readFileSync(path.join(process.env.ELF_OPS_STATE, 'removed.jsonl'), 'utf8').trim().split('\n').length, 1);
 
-    removed = [];
+    assert.deepEqual(asked2, [], '有合併的 PR 就不用問 Linear');
+    const last = () => fs.readFileSync(path.join(process.env.ELF_OPS_STATE, 'last-report.txt'), 'utf8');
     answer = 'none';
+    for (const [state, why] of [[false, /Linear 不是「已完成」/], [null, /Linear 沒查完.*斷線/]]) {
+      removed = [];
+      linear = state;
+      ops.main(['--apply'], deps);
+      assert.deepEqual(removed, []);
+      assert.match(last(), why);
+    }
+    linear = true;
     ops.main(['--apply'], deps);
-    assert.deepEqual(removed, [], '沒有 PR 又沒給 --done');
-    ops.main(['--apply', '--done', 'E-500'], deps);
     assert.equal(removed.length, 1);
+    assert.deepEqual(asked2.at(-1), ['500']);
     assert.match(fs.readFileSync(path.join(process.env.ELF_OPS_STATE, 'removed.jsonl'), 'utf8').trim().split('\n').at(-1), /Linear 已完成/);
     for (const blocked of [false, null]) {
       removed = [];
       answer = blocked;
-      ops.main(['--apply', '--done', 'E-500'], deps);
-      assert.deepEqual(removed, [], `--done 蓋不過 ${blocked}`);
+      ops.main(['--apply'], deps);
+      assert.deepEqual(removed, [], `Linear 已完成蓋不過 PR ${blocked}`);
     }
+    answer = true;
     let asked = 0;
     removed = [];
     ops.main(['--apply'], { ...deps, askPrs: () => ++asked === 1 });
@@ -289,7 +336,7 @@ test('整個流程：只檢查不刪、--apply 才刪、--notify 同一件事只
     ops.main(['--apply'], { ...deps, askPrs: Object.assign(() => true, { problem: '限流' }) });
     assert.equal(fs.readFileSync(path.join(process.env.ELF_OPS_STATE, 'last-report.txt'), 'utf8').match(/PR 沒查完/g).length, 1, '同一個原因只寫一次');
     assert.throws(() => ops.main(['--aply'], deps), /不認得/);
-    assert.throws(() => ops.main(['--done'], deps), /單號/);
+    assert.throws(() => ops.main(['--apply', '--done', 'E-500'], deps), /不認得/, '不接受別人說已完成');
   } finally {
     console.log = log;
   }

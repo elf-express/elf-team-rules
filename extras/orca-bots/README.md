@@ -78,7 +78,7 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 
 ## 維運機器人
 
-規則寫死在 `scripts/elf-ops.cjs`，機器人只負責跑它、查 Linear 和回報。刪除條件要全部符合：名稱裡剛好一個單號、那張單的 PR 已合併而且沒有開著的
+規則寫死在 `scripts/elf-ops.cjs`，機器人只負責跑它和回報。PR 用 `gh`、Linear 用 `orca linear issue` 由腳本自己查，不接受機器人說「已完成」，所以用小模型也不會因為講錯而誤刪；Orca 沒開或沒連 Linear 時，沒有 PR 的單就都不刪。刪除條件要全部符合：名稱裡剛好一個單號、那張單的 PR 已合併而且沒有開著的
 （PR 看分支名稱，分支沒有單號才看標題；找不到 PR 時，Linear 要是「已完成」）、所有機器都沒有它的工作樹、沒有在用、閒置滿 24 小時。任何一項查不到就不刪。
 找不到 PR 包含「只有分支名稱寫單號、而且關掉沒合併的 PR」：GitHub 搜尋不比對分支名稱，這時以 Linear 的「已完成」為準。
 一、兩位數的單號要寫成 `e-94` 才算，`pg-e16` 這類名稱不算。
@@ -103,7 +103,7 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 - `roots`：放工作樹的資料夾，會看兩層。寫錯、讀不到或裡面有 repo 的 `git worktree list` 失敗時全部不刪（例如資料夾屬於別的帳號，git 會拒絕，原因寫在報告的「要注意」）；但漏寫腳本不會知道，會以為工作樹不在，MUST 寫齊。
 - `unit`：那台主要跑容器還是沙箱，用來算能同時跑幾個測試；一個測試吃多少可以用 `need` 改。
 - `protect`：絕對不碰的名稱，例如大家共用的快取。
-- 可選：`idleHours`（24）、`longRunHours`（3）、`diskPercent`（80）、`reserveMemGb`（1）。
+- 可選：`linear`（Linear 網址裡的工作區名稱，預設同 `org`）、`idleHours`（24）、`longRunHours`（3）、`diskPercent`（80）、`reserveMemGb`（1）。
 
 **部署上去的專案不會自動刪**：compose 專案與會自動重啟的容器只會列出來問。其他要留的，建立時貼標籤 `elf.keep=true`（容器與資料卷都可以），腳本就完全不管。
 
