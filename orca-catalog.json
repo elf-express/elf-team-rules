@@ -18,6 +18,29 @@
       ],
       "releases": [
         {
+          "version": "1.0.8",
+          "commit": "3336ac31dc756a885e9cf9ddd6b2cdf45fb3a170",
+          "contentHash": "ae3c34645e3294e64617c0f5b2039b2ac97fd4aaa7020385ec22ff17b171c035",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
           "version": "1.0.7",
           "commit": "89e43765e7160c5e6027be85d18ea88e308bdd77",
           "contentHash": "eb093943309e3050ebabc91eee0921ac39732e0230f6bc3cc79433c0f8f3f360",
