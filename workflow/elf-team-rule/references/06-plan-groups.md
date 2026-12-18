@@ -12,7 +12,7 @@
     - (2) Spec 寫一行固定格式的 `疊加順序：E-701 → E-702 → E-703`；彼此沒有相依的 Plan 也排成一條線。
     - (3) 全組每一張都有「計畫已核准」留言與有效的核准憑證（`workflow__elf-linear-superspec` 步驟 3 第 9 項）後，才開始實作任何一張；已核准的那張也要等。
     - (4) 全組各自驗證通過後，只開**一個整合 PR**；不替前面的 Plan 個別開 PR。
-    - (5) PR 審查與 CI／PR 檢查的修復留在同一組、同一個 PR，不另開 Spec 或修正單；修法是該張 Plan 的實質變更時，該張 Plan 留言「計畫已修改 vN」、撤回憑證；規格審計重新核准並 `create` 憑證後，實作者 `verify` 通過才繼續。
+    - (5) PR 審查的 Critical、Important 與 CI／PR 檢查的修復留在同一組、同一個 PR，不另開 Spec 或修正單（Minor 不在這個 PR 修，合併後交修復組確認，Eddie 2026-12-19；見 `workflow__elf-linear-superspec` 的 `references/step-5-code-review.md`「Minor 的去處」）；修法是該張 Plan 的實質變更時，該張 Plan 留言「計畫已修改 vN」、撤回憑證；規格審計重新核准並 `create` 憑證後，實作者 `verify` 通過才繼續。
 
     為什麼（群組）：只核准一張就開工，後面的 Plan 寫到一半才發現要改前面的設計，已做完的那張只能重做；全組一起審，規格審計才看得到整件事的切法與相依。一個 Spec 是一件事，拆 Plan 只是為了讓每次處理的 Task 不要太多，所以審查與發版仍是一次（E-397 第 24 點，Eddie 2026-10-25 決定）。
 

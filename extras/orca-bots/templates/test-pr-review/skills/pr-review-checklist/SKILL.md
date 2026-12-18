@@ -17,7 +17,10 @@ pull request, round after round until it passes, then the ready one once more.
    into `dev`: read every Plan of the group and the evidence on each, not only the
    Plan named in the pull request.
 2. Compare your model with the implementer's, as written on the ticket. If it is the
-   same, stop and tell your owner. If it is not written down, say so in the review.
+   same, stop and tell your owner. If it is not written down, ask the implementer first.
+   A Plan with an 「審查模型：」 line: the review runs on that model, by you or by a
+   review-only worker you start, as `references/orca-dispatch-model.md`
+   「PR 審查：照選的審」 of `workflow__elf-linear-superspec` says.
 
 ## What to look for
 
@@ -53,7 +56,7 @@ Read the whole diff, then the callers and tests around each change that matters.
 
 ## The review
 
-One comment on the pull request, in Traditional Chinese, that states your model:
+One comment on the pull request, in Traditional Chinese, that states the model that reviewed:
 
 - **Findings**, most serious first. Each has `file:line`, what goes wrong and for whom.
   - Critical: loses data, breaks security or a main function. Must be fixed.
@@ -148,7 +151,7 @@ group confirms first and fixes only what is real (Eddie, 2026-12-19).
   subject `E-<Plan> 請確認 Minor <PR link>`. Once per pull request; none open, send nothing.
   「收到」 ends it: do not wait for the result.
 - A hotfix: send it after the handover to the release review bot.
-- A pull request that itself fixes confirmed Minor findings (its ticket says so): its own
+- A pull request that itself fixes confirmed Minor findings (its ticket has the line `來源：PR Minor`): its own
   Minor findings stay in the review comment. Hand over nothing, or it never ends.
 
 A bot that does not exist yet gets no handover: tell Eddie instead.

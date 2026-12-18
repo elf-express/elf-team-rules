@@ -152,7 +152,7 @@ group confirms first and fixes only what is real (Eddie, 2026-12-19).
   subject `E-<Plan> 請確認 Minor <PR link>`. Once per pull request; none open, send nothing.
   「收到」 ends it: do not wait for the result.
 - A hotfix: send it after the handover to the release review bot.
-- A pull request that itself fixes confirmed Minor findings (its ticket says so): its own
+- A pull request that itself fixes confirmed Minor findings (its ticket has the line `來源：PR Minor`): its own
   Minor findings stay in the review comment. Hand over nothing, or it never ends.
 
 A bot that does not exist yet gets no handover: tell Eddie instead.

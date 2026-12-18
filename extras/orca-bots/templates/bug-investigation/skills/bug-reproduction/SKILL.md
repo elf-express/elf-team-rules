@@ -22,8 +22,10 @@ Work in a new workspace. A failing test there is good evidence; do not push it.
 ## Minor findings from a review
 
 A handoff `E-<Plan> 請確認 Minor <PR link>` lists what a reviewer noticed. Confirm each on
-`dev`. A wording or style point has no steps: it is real when you can name the line and what
-someone would do wrong because of it. All real ones of the pull request go on one ticket.
+`dev`; a hotfix that is not in `dev` yet on its own branch, and its ticket waits until it is
+in `dev`. A wording or style point has no steps: it is real when you can name the line and what
+someone would do wrong because of it. All real ones of the pull request go on one ticket,
+with the line `來源：PR Minor <PR link>`. That line stops the next review from handing over again.
 
 ## Report
 
@@ -35,7 +37,8 @@ If you cannot reproduce it, say what you tried and what would help. Open no tick
 
 ## Ticket
 
-With steps and a root cause, check the three small-fix conditions in the team skill
+Look for an open ticket with the same cause first: found, comment the new source there and open
+nothing. With steps (for a Minor finding: the line and the case) and a root cause, check the three small-fix conditions in the team skill
 `workflow__elf-linear-superspec` (`references/orca-small-fix.md`):
 
 - **All three hold:** open one `[修正] 主題` ticket as that section says, set it to
@@ -47,8 +50,8 @@ With steps and a root cause, check the three small-fix conditions in the team sk
 - **Sent back** (`計畫退回（must-fix：…）`): change what it asks, comment `重送：小修正`
   with what changed, subject `E-<n> 重送：小修正（第 N 次）`.
 - **Approved** (`計畫已核准（…）`): the fix auditor tells the implementer. Nothing to do.
-- **Any fails:** open nothing. Hand it to spec drafting with the steps, the cause and the
-  line `修的組：修復組`, and tell Eddie here. The fix group still does it (Eddie, 2026-12-19).
+- **Any fails:** open nothing. Hand it to spec drafting with the evidence, the cause and the
+  line `修的組：修復組` (and the `來源：PR Minor` line, if any), and tell Eddie here. The fix group still does it (Eddie, 2026-12-19).
 
 The implementer writes the fix, not you.
 
