@@ -129,7 +129,7 @@ the ticket's item (`orca bot item add` first when there is none):
 
 `orca bot item set <n> --status needs-you --comment '<PR link, ticket, verdict, criteria met,
 rebutted findings, open Minor count>' --ask '<PR title> 可以合併了，合併好了嗎？'
---option '已經完成合併' --option 'GitHub 上看到錯誤，退回再查' --option '其他（直接打字）'`
+--option '已經完成合併' --option 'GitHub 上看到錯誤，退回再查' --option '其他（直接打字）' --recommended 1`
 
 - **已經完成合併:** check on GitHub that it really is merged. If not, tell him and keep the
   card. If so, note his choice on the pull request and hand over to the release review bot,
