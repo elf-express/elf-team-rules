@@ -45,6 +45,19 @@ if not table:
     print(f"ERR\taction pin table not found in {table_path}")
 
 
+# Skip quoted values (including YAML's doubled single quotes and backslash
+# escapes) when looking for a comment marker at line start or after whitespace.
+yaml_token = re.compile(r"""'(?:[^']|'')*'|"(?:[^"\\]|\\.)*"|(?P<comment>(?<!\S)#)""")
+
+
+def has_workflow_call(line):
+    for token in yaml_token.finditer(line):
+        if token.lastgroup == "comment":
+            line = line[:token.start()]
+            break
+    return re.search(r"\bworkflow_call\b", line)
+
+
 def paths():
     for d in args.dirs:
         for root, subdirs, files in os.walk(d):
@@ -66,7 +79,7 @@ def paths():
             path = os.path.join(directory, name)
             try:
                 with open(path, encoding="utf-8") as workflow:
-                    if any(re.search(r"\bworkflow_call\b", line.partition("#")[0]) for line in workflow):
+                    if any(has_workflow_call(line) for line in workflow):
                         found = True
                         yield path
             except OSError as exc:
