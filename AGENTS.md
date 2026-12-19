@@ -61,7 +61,8 @@ scripts/elf-guard.*, elf-approval.cjs, make-hooks-yaml.cjs   superpowers phase G
 scripts/elf-sessionstart.cjs       Guard SessionStart hook (see docs/superpowers/guard.md)
 scripts/git-guard/                 git hook that blocks pushes to release / main / dev (see its README.md)
 orca.yaml                          Orca project defaults: worktree setup script and the per-workspace environment recipes (Vercel Sandbox, SSH host)
-scripts/orca-setup.sh              Orca worktree setup: checks tools and writes a per-worktree skillshare config in the git dir
+scripts/orca-setup.sh              Orca worktree setup: checks tools, writes a per-worktree skillshare config in the git dir, and fails when Orca's workspace cleanup is on for the repo
+scripts/orca-cleanup-check.cjs     checks that Orca's automatic workspace cleanup can remove nothing in a repo (elf-team-rule rule 19)
 scripts/orca-vm/                   lifecycle scripts for those recipes, run by Orca on the user's machine (see its README.md)
 docs/                              screenshots and docs/superpowers/ (Guard doc, state files) — not a skill
 evals/<flattened-skill-name>/      pressure scenarios and their RED / GREEN records per skill — not a skill (see Evals)
@@ -291,6 +292,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 |---|---|
 | `elf-guard.cjs`, `elf-sessionstart.cjs`, `elf-approval.cjs` | `node scripts/elf-guard.test.cjs` |
 | `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs` |
+| `orca-cleanup-check.cjs` | `node scripts/orca-cleanup-check.test.cjs` (covers the decision only; reading the live preview needs Orca running) |
 | `elf-auto-update.cjs` | `node scripts/elf-auto-update.test.cjs` (covers the update run only; the scheduler registration in `--install` and fetching a private repo with the token are not tested) |
 | `elf-ops.cjs` | `node scripts/elf-ops.test.cjs` (fake machines; Docker, sbx and ssh are not touched) |
 | `release-cleanup.{sh,ps1}` | `bash scripts/release-cleanup.test.sh` (`IMPL=sh` / `IMPL=ps1`, or case IDs such as `C01`, to narrow) |

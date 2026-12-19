@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.19.6
+  version: 1.20.0
   owner: Elf Express
 ---
 
@@ -125,6 +125,7 @@ metadata:
     - 這些關卡不適用規則 13 的「請使用者確認是否例外」：使用者要求跳過也 MUST NOT 照做。
     - 已取消的 Plan：AI MUST NOT 刪除，也 MUST NOT 給出刪除指令，由 Eddie 自己刪。沒有 `release` 的 repo 一律不清理，使用者說「刪吧」不算授權。
     - `pr/` 在原作者合併或拒絕後、`merge/conflict-*` 合回 `dev` 後，連同 worktree 由負責的 session 刪除。
+    - Orca 的自動清理 MUST 對團隊 repo 關閉（專案設定的「工作區清理」選「關閉」，MUST NOT「使用全域」）；`orca workspace cleanup preview --json` 裡這個 repo 有任何一列不是 `keep` 時，MUST 停下告訴 Eddie，MUST NOT 建 worktree 或派工。為什麼：Orca 的規則不讀 Linear、不看發版，2026-12-18 到 12-20 刪掉 E-634 與多張已合併未發版單的 worktree 和本機分支。
 
 **分支保護**
 
@@ -313,6 +314,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - MUST NOT 在 check runs 未全部通過、或沒有 CI 且使用者未明確同意例外時快轉 `release`（規則 28）。
 - MUST NOT 由發版審計員以外的 session，或在沒有「允許發版」之前，為發版快轉 `release`（第 3 種含接著快轉 `main`）或跑派發；repo 的 AGENTS.md 規定 AI 不推時，發版審計員也不推（規則 39）。
 - MUST NOT 拿掉或放寬規則 19 的清理關卡（先 `--dry-run`、群組全部已完成、清理實作者自己輸入 `yes`、發版完成前不刪、發版審計員不刪），也 MUST NOT 拿掉或放寬規則 39 的發版角色分離與「允許發版」（含只有發版審查能依 Eddie 在它自己對話裡的選擇或原話記下該留言、其他 AI 不得代記或轉述、AI 推 `dev` 只有規則 18 上游同步與規則 26 hotfix 合回兩種的限制）。
+- MUST NOT 把團隊 repo 的 Orca 工作區清理改回「使用全域」或打開任何刪除規則，也 MUST NOT 拿掉 `orca-setup.sh` 與統籌派工前的清理預覽檢查（規則 19）。
 - MUST NOT 以 squash 或 rebase 合併開發分支 PR，一律用「Create a merge commit」（規則 37）。
 - 已開 PR 後 MUST NOT 改寫歷史，一律新增 commit 修正（規則 38）。
 
@@ -341,6 +343,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 同一專案有兩組以上未完成的單時，Spec 定案前已在「## 並行」寫好並行標註（規則 32）
 - [ ] 發佈後依 `references/05` 確認 `release`、`main` 與來源對齊
 - [ ] `pr/`、`merge/conflict-*` 已刪除；開發分支與 worktree 沒有在發版完成前刪除、沒有由發版審計員刪除，發版完成後由清理實作者（「工作區清理」機器人）依規則 19 清理，實作者沒有自己清
+- [ ] 這台電腦的 Orca 對本 repo 關閉了工作區清理：`orca workspace cleanup preview --json` 裡本 repo 每一列都是 `keep`（規則 19）
 - [ ] session 收尾時自己的暫存檔已清理，本單的 worktree 與分支（含沒用到的 `.ocrca/…`）已列在收尾留言（規則 36）
 - [ ] 刪除 superpowers 工作區或移除 worktree 之前，已在 Plan 留言「Rulings I made」總表（規則 36）
 - [ ] 單一 Plan 的 Task 數不超過 10；6–10 個時已考慮依估點或交付邊界拆（規則 16）
@@ -358,6 +361,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 | worktree 簽出成 CRLF | repo 沒有 `.gitattributes`，行尾交給各機器的 `core.autocrlf`；Git for Windows 安裝時預設設為 `true`（系統層 `C:/Program Files/Git/etc/gitconfig`），簽出時把 LF 轉成 CRLF | 依 §3「新 repo 補上 BRANCHING.md」第 5 步放入 `assets/gitattributes`，以獨立 commit 提交 |
 | 合併狀態一直 pending | 安裝的 GitHub App 建了 check suite 卻從不回報 | 回報使用者，由管理員決定移除 App 或調整必要檢查 |
 | `release` 快轉後 `main` 推不上去 | 有 bot 或人直接在 `main` 提交（例如舊的 `version.yml` 自動 bump 版號） | 停下來回報；舊專案依 `elf-cicd-versioning` 3.4 遷移 |
+| 開發中的 worktree 與本機分支不見了，`orca workspace cleanup report` 有一筆 `removed` | Orca 的自動清理對這個 repo 開著（「使用全域」，或機器人頁的 Delete finished bot workspaces），它不看 Linear 與發版 | 依規則 19 把這個 repo 的工作區清理設為「關閉」；遠端分支還在就從遠端重建 worktree，提交沒推送過就停下回報 |
 | 合進 `dev` 後 Plan 被自動標成已完成 | Linear 的 PR 自動化設定被改動，或沒有套用到這個 repo（正常是合進 `dev` → 驗證中） | 依規則 10：Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」 |
 
 ## 7. 待確認
