@@ -47,7 +47,12 @@ if not table:
 
 # Skip quoted values (including YAML's doubled single quotes and backslash
 # escapes) when looking for a comment marker at line start or after whitespace.
-yaml_token = re.compile(r"""'(?:[^']|'')*'|"(?:[^"\\]|\\.)*"|(?P<comment>(?<!\S)#)""")
+# Only begin a quoted scalar at a node boundary. An apostrophe inside a
+# plain value like "What's new" must not pair with one in the comment.
+yaml_token = re.compile(
+    r"""(?:^|[:{,\[]|(?<!\S)[?-](?=\s))\s*(?:'(?:[^']|'')*'|"(?:[^"\\]|\\.)*")"""
+    r"""|(?P<comment>(?<!\S)#)"""
+)
 
 
 def has_workflow_call(line):

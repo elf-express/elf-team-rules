@@ -95,6 +95,15 @@ mkdir "$workflows"
 printf 'on:\n  workflow_call:\nsteps:\n  - uses: actions/checkout@v5\n' > "$workflows/shared.yaml"
 printf 'on: push\nsteps:\n  - uses: actions/checkout@v5\n' > "$workflows/push.yml"
 printf 'on: push # workflow_call\nsteps:\n  - uses: actions/checkout@v5\n' > "$workflows/comment.yml"
+cat > "$workflows/plain.yml" <<'YAML'
+name: What's new # don't enable workflow_call
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+YAML
 cat > "$workflows/tag.yml" <<'YAML'
 on: {push: {branches: ["issue#123"]}, workflow_call: {}}
 jobs:
