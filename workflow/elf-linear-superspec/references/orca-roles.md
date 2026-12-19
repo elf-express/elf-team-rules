@@ -20,7 +20,7 @@
 
 ## 機器人分工
 
-機器人的團隊範本在 elf-team-rules 的 `extras/orca-bots/templates/`（18 份），用 `extras/orca-bots/` 插件套用；在 Orca 是否已建立以 `orca bot list` 為準。**角色一定要先補齊**（Eddie 2026-12-20，Linear《流程總覽》）：不走替代路線。要交接的角色不在 `orca bot list`，就通知文件維護 `缺角色 <角色名> E-<單號>`、停在原地等；建角色的卡一律由文件維護出（插件有範本的，請 Eddie 在 ELF Bot Templates 面板建；沒有範本的，用 `orca bot create --offer` 出建立卡），建好後它回 `<角色名> 已建立`，再照原路線交接。
+機器人的團隊範本在 elf-team-rules 的 `extras/orca-bots/templates/`（19 份），用 `extras/orca-bots/` 插件套用；在 Orca 是否已建立以 `orca bot list` 為準。**角色一定要先補齊**（Eddie 2026-12-20，Linear《流程總覽》）：不走替代路線。要交接的角色不在 `orca bot list`，就通知文件維護 `缺角色 <角色名> E-<單號>`、停在原地等；建角色的卡一律由文件維護出（插件有範本的，請 Eddie 在 ELF Bot Templates 面板建；沒有範本的，用 `orca bot create --offer` 出建立卡），建好後它回 `<角色名> 已建立`，再照原路線交接。
 
 **主線**
 
@@ -59,7 +59,7 @@
 | 角色 | 做什麼 | 狀態 |
 |---|---|---|
 | 文件維護 | 建角色卡一律由它出：收到 `缺角色 <角色名> E-<單號>`，出卡請 Eddie 建立（插件有範本的請他在面板建，沒有的用 `orca bot create --offer`），建好回 `<角色名> 已建立`；另外比對合併的程式與文件 | 已建立 |
-| 資料庫守門員 | 非必經，Eddie 需要時才叫，不擋流程 | 要用時先請文件維護出卡建立 |
+| 資料庫守門員 | 非必經，Eddie 叫才出場，不擋流程（範本 `db-gatekeeper`，Eddie 2026-12-20）：PostgreSQL 與 SQL Server 都查，先判斷是哪一種；在測試資料庫連跑兩次確認冪等、確認沒有刪資料表／欄位／資料、SQL Server 說明對 AG 複寫的影響、寫回復腳本並實測，結果留「資料庫檢查」；不在正式環境執行，不改腳本 | 插件有範本，建好以 `orca bot list` 為準 |
 | 維運巡檢員 | 固定檢查項目異常時開維運單，同一異常不重複開；第 3 版要加 W8、W9，R13 也要查小修正單（規則內容以 Linear《Linear 巡檢規則》為準） | 見《隊友規範》 |
 | 實作負責人與隊友 | 實作者的 session 裡：subagent-driven 的控制者（原稱「統籌」，顯示名稱 `E-xx-實作負責人`）與它派的隊友；實作、貼測試證據、回寫 Linear；不開新單 | — |
 
