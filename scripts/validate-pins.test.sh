@@ -88,3 +88,20 @@ if [[ -n $errors || $count -lt 3 ]]; then
     exit 1
 fi
 printf 'PASS %s\n' "$name"
+
+name='P10 --shared-dir checks every reusable workflow'
+workflows="$fixture/workflows"
+mkdir "$workflows"
+printf 'on:\n  workflow_call:\nsteps:\n  - uses: actions/checkout@v5\n' > "$workflows/shared.yaml"
+printf 'on: push\nsteps:\n  - uses: actions/checkout@v5\n' > "$workflows/push.yml"
+printf 'on: push # workflow_call\nsteps:\n  - uses: actions/checkout@v5\n' > "$workflows/comment.yml"
+scan --shared-dir "$workflows"
+expect 1 "$workflows/shared.yaml:4 actions/checkout@v5 — tag reference; write \"<action> vN（SHA 見 elf-stack 3.5）\" or pin the SHA
+$workflows/shared.yaml:4 uses actions/checkout@v5 — not a 40-char commit SHA"
+printf 'PASS %s\n' "$name"
+
+name='P11 --shared-dir without a reusable workflow fails'
+rm "$workflows/shared.yaml"
+scan --shared-dir "$workflows"
+expect 0 "$workflows: no reusable workflow found"
+printf 'PASS %s\n' "$name"

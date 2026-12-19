@@ -2,7 +2,7 @@
 name: elf-cicd-docs
 description: 當自有專案導入 VitePress 技術文件、設定隨發版發布文件的 GitHub Actions，或排查公開與內部文件站未更新時使用。
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   owner: Elf Express
 ---
 
@@ -10,7 +10,7 @@ metadata:
 
 ## 何時使用
 
-公開專案發布到 GitHub Pages，私有專案發布到內部文件站。共用 workflow 依 repo 可見性選擇目標。工具版本依 elf-stack 3.1，Actions 引用依 elf-stack 3.5。
+公開專案發布到 GitHub Pages，私有專案發布到內部文件站。共用 workflow 依 repo 可見性選擇目標。工具版本依 elf-stack 3.1、3.2，Actions 引用依 elf-stack 3.5。
 
 ## 固定規則
 
@@ -20,6 +20,8 @@ metadata:
 4. 公開文件 MUST NOT 寫入內部主機名稱、IP、內部網址或帳號，因為原始碼與產物都能被下載。改用可公開的虛構範例，範例位址逐行列進 `docs/leak-allowlist.txt`，只列精確字串。掃描命中時先移除敏感資料，經審查後發下一個版本。
 5. MUST 依程式碼撰寫概述、架構、開發與執行、部署、設定與 API。AI 初稿須經 PR 由人核對正確性與敏感資訊後才能進 `dev`，掃描無法辨識所有機密。
 6. MUST 保留本機搜尋並將圖片、字型及腳本放在站內，避免內網讀者無法連外時失去內容或搜尋功能。搜尋的切詞檔 `docs/.vitepress/search-tokenize.mts` 不可刪，其中的函式不可引用外部變數：VitePress 會把函式轉成文字送到瀏覽器，外部變數到了瀏覽器就不存在，搜尋句中的中文詞會壞掉。
+7. 專案建置 MUST NOT 依賴 secret、內網或自架 runner 上的檔案。只有 GitHub 託管的 `build` job 執行專案程式，它只有 `contents: read`，拿不到 secret 或內部站文件根目錄 `DOCS_ROOT`。發布 job 下載建置產物，不執行專案程式。公開站的 `public` 使用 GitHub 託管的 runner，私有站的 `internal` 使用自架的 `docs` runner。
+8. 每次 `git push` MUST 最多推送 3 個 tag，超過就分批推送，否則不會觸發 tag 發布。建置產物只保留 3 天，過期後只重跑失敗的發布 job 會找不到產物，MUST 重跑全部 job 或用 `workflow_dispatch` 指定原 tag 重新建置。
 
 ## 前置條件
 
@@ -92,9 +94,31 @@ docker run --rm -v "$PWD":/w -w /w -e PNPM_CONFIG_STORE_DIR=/tmp/pnpm-store \
 
 ### 私有專案人工步驟
 
-1. 請管理員把 repo 加入 `docs` runner group，確認可用 runner 同時具備 `self-hosted`、`docs` 標籤，且環境變數 `DOCS_ROOT` 已指向內部站根目錄。
+1. 管理員 MUST 只把信任所有寫入者的 repo 加入 `docs` runner group，並在 group 限定只有 `elf-express/elf-team-rules/.github/workflows/docs-publish.yml@refs/heads/release` 能使用。若組織方案不支援此限定，已知限制是 group 內任一 repo 的 workflow 編輯者都能直接使用這台 runner。確認可用 runner 同時具備 `self-hosted`、`docs` 標籤，且環境變數 `DOCS_ROOT` 已指向內部站根目錄。
 2. 向管理員詢問內部站的站台網址，首個穩定版上線後在 About 的 Website 填入 `<站台網址>/<project>/latest/`。若只有預發布版，先連到 `<站台網址>/<project>/<tag>/`，穩定版上線後同步更新 About 和 README。
 3. 私有專案不做洩漏掃描，但 caller 寫法與公開專案相同，仍照範本傳 `DOCS_INTERNAL_DOMAINS`，不改寫成沒有 secret 的版本；repo 之後改成公開時就會用到。
+
+### 內部站專案歸屬
+
+`project` 歸第一個發布它的 repo，依 `projects.json` 的 `repositoryId` 辨識。其他 repo 使用相同代號會被拒絕。要移轉代號或原 repo 已重建，須先由管理員確認可移除舊站，執行 `remove-project` 移除專案與歸屬，再由新 repo 發布。
+
+舊專案沒有歸屬時，由管理員查原發布 run 確認所屬 repo，再用 `gh api repos/<repo> --jq .id` 取得 `repositoryId`（`<repo>` 含組織與 repo 名）。無法確認就不補登，維持拒絕發布。`claim-project` 不能覆寫現有歸屬，補登後不可再用會清掉歸屬的舊流程發布。
+
+管理員在發布主機設定 `DOCS_ROOT`、`TEAM_RULES`（受信任的團隊 release checkout）及 `PROJECT`（代號），依目的擇一執行，與發布共用同一把檔案鎖。
+
+移轉或重建時移除舊專案
+
+```sh
+flock -w 600 "${DOCS_ROOT:?}/.lock" node "${TEAM_RULES:?}/scripts/docs-publish/cli.cjs" remove-project \
+  --root "$DOCS_ROOT" --project "${PROJECT:?}"
+```
+
+只補登舊專案時，先將查證過的數字 ID 設為 `REPOSITORY_ID`
+
+```sh
+flock -w 600 "${DOCS_ROOT:?}/.lock" node "${TEAM_RULES:?}/scripts/docs-publish/cli.cjs" claim-project \
+  --root "$DOCS_ROOT" --project "${PROJECT:?}" --repository-id "${REPOSITORY_ID:?}"
+```
 
 ### README 連結
 

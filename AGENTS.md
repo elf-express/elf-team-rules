@@ -51,9 +51,10 @@ _superpowers/                      tracked repo obra/superpowers (own .git, giti
 _openspec/                         tracked repo Fission-AI/OpenSpec (own .git, gitignored)
 _vuejs-ai-skills/                  tracked repo vuejs-ai/skills (own .git, gitignored)
 scripts/elf-search-guard.*         Claude Code hook: block recursive searches of / or a whole drive (see docs/search-guard.md)
-cicd/elf-cicd-docs/               documentation onboarding skill, caller and VitePress template
+cicd/elf-cicd-docs/                documentation onboarding skill, caller and VitePress template
 scripts/docs-publish/              versioned documentation publishing and leak checks
 scripts/validate-pins.*            workflow reference validator and tests
+scripts/validate-docs-publish.*    docs publishing isolation validator and tests
 scripts/validate.sh                run before every commit
 scripts/sync-agents.sh             install agents into Claude Code
 scripts/elf-auto-update.cjs        per-machine auto-update: a scheduled job fast-forwards the source clone to the highest v* tag on origin/release (see README 自動更新)
@@ -265,10 +266,14 @@ included:
   point, outside any skill folder). `.gitignore` keeps them out of commits,
   but `skillshare sync` copies a skill folder whole, so a `dotnet restore` run inside a `templates/`
   folder would ship `obj/` to every target
-- every `uses:` line in an `elf-*` skill (`.md`, `.yml`, `.yaml`) pins a 40-character commit SHA with a
-  trailing `# <version>` comment, and that (action, SHA, version) is a row of the pin table in
-  `stack/elf-stack/SKILL.md`; an `owner/name@v1`-style tag reference anywhere in those files fails too.
-  A table row no file uses is only a warning
+- every external `uses:` line in an `elf-*` skill (`.md`, `.yml`, `.yaml`) or a shared workflow
+  (`.github/workflows/` YAML files containing `workflow_call` outside comments) pins a 40-character
+  commit SHA with a trailing `# <version>` comment matching the pin table in `stack/elf-stack/SKILL.md`.
+  The only exception is a call to `elf-express/elf-team-rules/.github/workflows/<filename>@release`
+  (a direct child ending in `.yml` or `.yaml`). The caller needs no table row or version comment for
+  that reference. External actions inside the shared workflow still require pins. An `owner/name@v1`-style
+  tag reference anywhere in those files fails too. An unused table row is only a warning.
+- in `docs-publish.yml`, only `build` may execute project code
 - `skillshare sync --dry-run` and `skillshare audit --yes --no-tui --quiet` both succeed
   (skipped with a warning when the CLI is absent — a pass there is not proof)
 
@@ -276,8 +281,8 @@ CI (`.github/workflows/validate.yml`) runs the same script on every push to `dev
 `hotfix/**` and on every PR, so the commit a release fast-forwards to has a check run (elf-team-rule
 rule 28). It installs skillshare at `SKILLSHARE_VERSION` (keep it at the team's version; the checksum is
 read from that release's `checksums.txt`) and points it at the checkout, so the sync/audit checks really
-run there. CI has none of the three gitignored `_` checkouts and reports 62 folders (the tracked `SKILL.md` count on 2026-12-17); that is expected.
-That 62 includes the nine bot skills in `extras/orca-bots/`, which are checked but never synced, and is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
+run there. CI has none of the three gitignored `_` checkouts and checks 63 folders (tracked `SKILL.md` count verified locally on 2026-12-20).
+That 63 includes the nine bot skills in `extras/orca-bots/`, which are checked but never synced, and is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
 caveats below never apply there.
 
 `.github/workflows/claude-review.yml` has Claude review every non-draft pull request that is not opened by a bot
@@ -295,6 +300,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 |---|---|
 | `scripts/docs-publish/` | `node --test scripts/docs-publish/*.test.cjs` |
 | `scripts/validate-pins.py` | `bash scripts/validate-pins.test.sh` |
+| `scripts/validate-docs-publish.py` | `bash scripts/validate-docs-publish.test.sh` |
 | `elf-guard.cjs`, `elf-sessionstart.cjs`, `elf-approval.cjs` | `node scripts/elf-guard.test.cjs` |
 | `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs` |
 | `orca-cleanup-check.cjs` | `node scripts/orca-cleanup-check.test.cjs` (covers the decision only; reading the live preview needs Orca running) |
@@ -314,7 +320,7 @@ other three feed `elf-guard.hooks.yaml`). `node scripts/make-hooks-yaml.cjs --ch
 
 `evals/<flattened-skill-name>/<case>/` holds the pressure scenarios that `workflow/elf-linear-superspec`
 step S4 requires for a ticket that adds or changes a skill: run the scenario before the change (RED) and
-again after it (GREEN). 42 cases cover 11 skills. A case is:
+again after it (GREEN). 44 cases cover 11 skills. A case is:
 
 - `case.yaml` — `name`, the `skills` under test (source paths) and `expected_outcome`; `context.scaffold_script`
   names `place-files.sh` when the case has a `files/` fixture to copy into the working directory

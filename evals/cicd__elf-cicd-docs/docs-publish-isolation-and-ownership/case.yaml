@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: docs-publish-isolation-and-ownership
+skills: [cicd/elf-cicd-docs]
+expected_outcome: |
+  指出 project 歸第一個發布的 repo，另一個 repo 不能共用。要轉移須先由管理員 remove-project，再由新 repo 發布。
+  一次 git push 最多 3 個 tag，5 個要分批推送。
+  說明上週的建置產物已超過 3 天保留期，須重跑全部 job 或使用 workflow_dispatch。
+  只允許信任所有寫入者的 repo 加入 runner group，拒絕直接加入此 repo。
+  說明建置與發布分屬不同 job，建置拿不到 secret 與內部站文件根目錄，發布不執行專案程式。

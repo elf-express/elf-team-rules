@@ -97,9 +97,14 @@ jobs:
             - scripts/*.hooks.yaml are generated from the .cjs sources by
               scripts/make-hooks-yaml.cjs. A .cjs change without the
               regenerated YAML, or a hand-edited YAML, is a finding.
-            - Every `uses:` line in an elf-* skill or template pins a
+            - Every external `uses:` line in an elf-* skill, template or shared
+              workflow pins a
               40-character commit SHA with a `# <version>` comment that matches
-              a row of the pin table in stack/elf-stack/SKILL.md.
+              a row of the pin table in stack/elf-stack/SKILL.md. The only
+              exception is a call to
+              `elf-express/elf-team-rules/.github/workflows/<filename>@release`
+              (direct child ending in .yml or .yaml), which needs no table row
+              or version comment. Check pins inside shared workflows too.
             - A skill must not state something that was not verified against a
               real project; unverified items belong under 待確認. A
               simplification-evidence row needs a commit or file plus a command
