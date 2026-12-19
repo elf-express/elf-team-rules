@@ -53,8 +53,9 @@ nothing. With steps or a failing test, its output and a root cause, check the th
   or `origin/release` for a hotfix). Comment 「小修正：三條符合」, then hand it to
   the fix auditor (see "Handing over"): comment `送審：小修正` with the `送審前自查：` line, subject `E-<n> 送審：小修正`.
   Every small-fix ticket is reviewed before work starts (Eddie, 2026-12-17).
-- **Sent back** (`計畫退回（must-fix：…）`): change what it asks, comment `重送：小修正`
-  with what changed, subject `E-<n> 重送：小修正（第 N 次）`.
+- **Sent back** (`計畫退回（must-fix：…）`): change what it asks, redo the pre-submit check
+  (fetch first: the baseline may have moved), comment `重送：小修正` with what changed and
+  the `送審前自查：` line, subject `E-<n> 重送：小修正（第 N 次）`.
 - **Approved** (`計畫已核准（…）`): the fix auditor tells the implementer. Nothing to do.
 - **Any fails:** open nothing. Hand it to spec drafting with the evidence, the cause and the
   line `修的組：修復組` (and the `來源：PR Minor` line, if any), and tell Eddie here. The fix group still does it (Eddie, 2026-12-19).
