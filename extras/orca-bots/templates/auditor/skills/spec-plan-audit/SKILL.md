@@ -31,8 +31,8 @@ whole team skill. If you cannot read them, stop and tell your owner.
 ## Small-fix ticket
 
 Every `[修正]` ticket is reviewed before work starts, like a Spec and a Plan in one
-(Eddie, 2026-12-17). The test auditor and the fix auditor do this for their group; the
-main auditor stands in while they do not exist.
+(Eddie, 2026-12-17). The test auditor and the fix auditor do this for their group; when one
+is missing from `orca bot list` it is created first (via 文件維護), never stood in for.
 
 1. The three conditions hold: one obvious way to fix it; at most three Tasks with the
    files listed; no change to table structure, permissions or public interfaces.
