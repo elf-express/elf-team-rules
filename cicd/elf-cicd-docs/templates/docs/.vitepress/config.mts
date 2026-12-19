@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import { tokenize } from './search-tokenize.mts'
 
 const chapters = [
   { text: '概述', link: '/overview' },
@@ -27,6 +28,7 @@ export default defineConfig({
     search: {
       provider: 'local',
       options: {
+        miniSearch: { options: { tokenize } },
         translations: {
           button: { buttonText: '搜尋', buttonAriaLabel: '搜尋文件' },
           modal: {
