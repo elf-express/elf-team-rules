@@ -57,7 +57,7 @@ const cases = [
   ],
   ['C07 Orca 不認得這個 repo', [row('dev', '/repos/other', { action: 'keep', cause: 'not-removable' }, 'r2')], 'unknown'],
   ['C08 預覽沒有 rows', undefined, 'unknown'],
-  ['C10 只有主工作樹：看不出規則，不能當成已關閉', [row('dev', MAIN, { action: 'keep', cause: 'not-removable' })], 'unknown']
+  ['C09 只有主工作樹：看不出規則，不能當成已關閉', [row('dev', MAIN, { action: 'keep', cause: 'not-removable' })], 'unknown']
 ];
 
 let failed = 0;
@@ -77,10 +77,10 @@ const bad = evaluate(
 ).bad;
 try {
   assert.deepStrictEqual(bad, [{ name: 't', evaluation: { action: 'delete', reason: 'bot-workspace' } }]);
-  console.log('ok   C09 列出會被刪的 worktree 與規則');
+  console.log('ok   C10 列出會被刪的 worktree 與規則');
 } catch (e) {
   failed += 1;
-  console.log(`FAIL C09: ${e.message}`);
+  console.log(`FAIL C10: ${e.message}`);
 }
 
 console.log(failed ? `${failed} failed` : `all ${cases.length + 1} passed`);

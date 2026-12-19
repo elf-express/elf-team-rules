@@ -30,7 +30,7 @@
 **執行中**
 
 - 每個 Task 開始前、每個 Task 完成準備 commit 或勾選前，各重讀 Plan 描述與全部留言跑一次 `verify`（四個驗證時點的後兩個），結果不通過時照「開工」的建議動作處理（`revoke` 由實作者執行；`recreate`、`stop` 與其他不是通過的結果，實作者不 `create`，停下請規格審計處理）；看到「核准撤回」就照步驟 3 第 9 項撤回。為什麼：核准後改計畫或撤回，Guard 本身看不到。
-- 每個 Task 完成（ledger 寫下 `Task N: complete`）時做兩件事：
+- 每個 Task 完成（ledger 寫下 `Task N: complete`）時做三件事：
   1. 用 `save_issue` 的 `patch`（op `replace`）把該 Task 的每一行 `- [ ] 步驟 N.M` 改為 `- [x] 步驟 N.M`，只改這些行，不重送整份描述。Linear 會存成 `- [X]`，兩者都代表已完成。
   2. 在 Plan 留言一則：`Task N 完成（commits <a>..<b>）`、驗證結果（4-1：`task-done` 的測試結果；4-2：Task 審查的規格與品質結論、修正了幾輪）、本 Task 期間 ledger 的 `Ruling:` 行原文（開工前掃描計畫時的裁決併入 Task 1 這則）、隊友換人與原因、本 Task 的用時（寫法見下一條）。
   3. 把本單的開發分支推到 `origin`（`git push -u origin <分支>`，MUST NOT `--force`）。疊加 Plan 中不是最後一張的也照推，只是照舊不開 PR。為什麼：worktree 或本機分支被刪時，推過的提交還在遠端；2026-12-20 00:49 E-635 的 worktree 被移除時，最後幾個提交還沒推送，幸好本機分支留了下來（elf-team-rule 規則 19「Orca 的自動清理」）。

@@ -125,7 +125,7 @@ metadata:
     - 這些關卡不適用規則 13 的「請使用者確認是否例外」：使用者要求跳過也 MUST NOT 照做。
     - 已取消的 Plan：AI MUST NOT 刪除，也 MUST NOT 給出刪除指令，由 Eddie 自己刪。沒有 `release` 的 repo 一律不清理，使用者說「刪吧」不算授權。
     - `pr/` 在原作者合併或拒絕後、`merge/conflict-*` 合回 `dev` 後，連同 worktree 由負責的 session 刪除。
-    - Orca 的自動清理 MUST 對團隊 repo 關閉（專案設定的「工作區清理」選「關閉」，MUST NOT「使用全域」）；`orca workspace cleanup preview --json` 裡這個 repo 有任何一列不是 `keep` 時，MUST 停下告訴 Eddie，MUST NOT 建 worktree 或派工。為什麼：Orca 的規則不讀 Linear、不看發版，2026-12-18 到 12-20 刪掉 E-634 與多張已合併未發版單的 worktree 和本機分支。
+    - Orca 的自動清理 MUST 對團隊 repo 關閉（專案設定的「工作區清理」選「關閉」，MUST NOT「使用全域」）。建好 worktree 後、派工或開工前檢查：`orca workspace cleanup preview --json` 裡這個 repo 的每一列都要是 `keep`，而且 `cause` 是 `project-off`、`rules-off` 或 `not-removable`；`bot-work-active`、`recently-active` 這類保留只是延後刪除，不算。不符合或無法檢查時 MUST 停下告訴 Eddie，MUST NOT 派工或開工；已建好的 worktree 保留不刪，Eddie 設好後再檢查一次。為什麼：Orca 的規則不讀 Linear、不看發版，2026-12-18 到 12-20 刪掉 E-634 與多張已合併未發版單的 worktree 和本機分支。
 
 **分支保護**
 
@@ -343,7 +343,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 同一專案有兩組以上未完成的單時，Spec 定案前已在「## 並行」寫好並行標註（規則 32）
 - [ ] 發佈後依 `references/05` 確認 `release`、`main` 與來源對齊
 - [ ] `pr/`、`merge/conflict-*` 已刪除；開發分支與 worktree 沒有在發版完成前刪除、沒有由發版審計員刪除，發版完成後由清理實作者（「工作區清理」機器人）依規則 19 清理，實作者沒有自己清
-- [ ] 這台電腦的 Orca 對本 repo 關閉了工作區清理：`orca workspace cleanup preview --json` 裡本 repo 每一列都是 `keep`（規則 19）
+- [ ] 這台電腦的 Orca 對本 repo 關閉了工作區清理：`orca workspace cleanup preview --json` 裡本 repo 每一列都是 `keep`，而且 `cause` 是 `project-off`、`rules-off` 或 `not-removable`（規則 19）
 - [ ] session 收尾時自己的暫存檔已清理，本單的 worktree 與分支（含沒用到的 `.ocrca/…`）已列在收尾留言（規則 36）
 - [ ] 刪除 superpowers 工作區或移除 worktree 之前，已在 Plan 留言「Rulings I made」總表（規則 36）
 - [ ] 單一 Plan 的 Task 數不超過 10；6–10 個時已考慮依估點或交付邊界拆（規則 16）
