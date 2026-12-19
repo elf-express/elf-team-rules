@@ -2,15 +2,19 @@
 # Orca worktree setup (orca.yaml scripts.setup). Runs in a new worktree, on a
 # teammate's machine or inside a per-workspace environment.
 #
-# This repo has no build step, so setup does three things only:
+# This repo has no build step, so setup does four things only:
 #   1. fail when a tool that validate.sh or the script tests need is missing;
 #   2. write a throwaway skillshare config for THIS worktree (targets: {}), so
 #      validate.sh checks this tree instead of the machine's skillshare source
 #      (AGENTS.md, "Validation" caveats and "Gotchas").
 #   3. fail when Orca's automatic workspace cleanup is on for this repo
-#      (scripts/orca-cleanup-check.cjs; elf-team-rule rule 19).
-# It never runs `skillshare sync`, never touches a target, and writes nothing
-# into the working tree: the config lives in the worktree's own git dir.
+#      (scripts/orca-cleanup-check.cjs; elf-team-rule rule 19);
+#   4. install CodeGraph at the stack/elf-stack version when it is missing and npm
+#      is there, then build this worktree's index (tools/elf-codegraph rules 6, 8);
+#      a failure there is only a warning.
+# It never runs `skillshare sync` and never touches a target. The skillshare config
+# lives in the worktree's own git dir; the only thing written into the working tree
+# is .codegraph/, which git ignores.
 #
 # Must stay bash 3.2 compatible (macOS /bin/bash).
 set -euo pipefail
@@ -71,6 +75,26 @@ if [ "$cleanup_status" -eq 1 ]; then
   exit 1
 elif [ "$cleanup_status" -ne 0 ]; then
   echo "orca-setup: warning: Orca cleanup not checked; confirm it is off for this project (rule 19)" >&2
+fi
+
+# CodeGraph (tools/elf-codegraph rules 6 and 8). Installs the version pinned in
+# stack/elf-stack when the CLI is missing and npm is there, warns when another version
+# is installed, then builds this worktree's index (--local-only keeps .codegraph/ out of
+# git). Never fails setup: CodeGraph only speeds up reading code.
+codegraph_pin=$(sed -n 's/^| CodeGraph CLI |[^|]*| \*\*\([0-9][0-9.]*\)\*\* |.*/\1/p' "$worktree/stack/elf-stack/SKILL.md" | head -n 1)
+if ! command -v codegraph >/dev/null 2>&1 && [ -n "$codegraph_pin" ] && command -v npm >/dev/null 2>&1; then
+  echo "orca-setup: installing CodeGraph $codegraph_pin (npm install -g @colbymchenry/codegraph@$codegraph_pin)"
+  npm install -g "@colbymchenry/codegraph@$codegraph_pin" >/dev/null 2>&1 ||
+    echo "orca-setup: warning: could not install CodeGraph $codegraph_pin; install it by hand (README, step 8-1)" >&2
+  hash -r
+fi
+if command -v codegraph >/dev/null 2>&1; then
+  codegraph_have=$(codegraph --version 2>/dev/null | head -n 1)
+  if [ -n "$codegraph_pin" ] && [ "$codegraph_have" != "$codegraph_pin" ]; then
+    echo "orca-setup: warning: CodeGraph $codegraph_have is installed, the team pins $codegraph_pin (stack/elf-stack)" >&2
+  fi
+  codegraph init -y --local-only "$worktree" >/dev/null ||
+    echo "orca-setup: warning: codegraph init failed; run codegraph init -y --local-only by hand" >&2
 fi
 
 for tracked in _superpowers _openspec _vuejs-ai-skills; do
