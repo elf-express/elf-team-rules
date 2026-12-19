@@ -34,6 +34,8 @@
 
 3.13.2（2026-12-19，PR #178 自動審查的意見）：疊加 Plan 的前一張做完要推送分支並附提交 SHA，後一張從那個 SHA 開，換電腦做才找得到基線；`elf-team-rule` 1.19.6、插件 1.0.20 同步（1.0.20 另補：主線實作者在統籌不同機器時自己建 worktree、三個實作者開工前建 Guard 狀態檔，都是步驟 2 既有規定，範本漏寫）。補記 3.13.1 沒寫的兩件事：① `test-evidence.md` 的「不排除檔案」改成「不為了過門檻新增排除檔案」，因為各專案本來就有固定排除（例如產生的程式碼），照字面會要求把它們加回來；上游專案的門檻由 Linear 的專屬補充決定。② `SKILL.md`「原則」交給規格審計的兩個例外，來源是 Linear《流程總覽》「還沒建立的角色」與 `orca-handoff-spec.md`，不是新規定。
 
+3.15.0（Eddie 2026-12-20）：有畫面變更時，Eddie 要在合併前看得到實測影片。實作者用 Playwright MCP 實測時要錄影並截圖（啟動 MCP 時加 `--caps devtools`，才有 `browser_start_video`），上傳成單上的附件，留「畫面實測」（`references/step-6-verification.md`）。有畫面變更的主線 PR，複審通過後 PR 審查先交試車員，收到「試車完成」才出合併卡；卡上附「畫面實測」與「試車報告」兩則留言的連結，試車結果仍不擋合併（`references/orca-handoff-pr.md`）。試車員一律在 Orca 內建瀏覽器的可見分頁實測，錄影用 `orca exec --page <id> --command "record start <路徑>"`，報告上傳到單上（機器人範本插件 1.0.23）。上傳用 Linear 工具的 `PrepareFileUpload`、HTTP PUT、`CreateAttachmentFromUpload`；2026-12-20 用 E-667 實測，`.webm` 可以在 Linear 播放。Playwright MCP 錄影用 `@playwright/mcp` 0.0.88 實測。Linear《流程步驟 5》《流程步驟 6》《流程：暗線》同一天同步。
+
 3.14.0（Eddie 2026-12-20）：步驟 4 每個 Task 完成時多一件事：把分支推到 `origin`（不 force），疊加 Plan 中不是最後一張的也推。原因：2026-12-20 00:49 E-635 的 worktree 被移除時最後幾個提交還沒推送；Orca 的自動清理也刪過 E-634 的 worktree 與分支。同時 elf-team-rule 1.20.0 規則 19 規定團隊 repo 的 Orca 工作區清理要關閉，統籌派工前、實作者自己建 worktree 後用 `scripts/orca-cleanup-check.cjs` 檢查（插件 1.0.21）。Linear《流程步驟 4》已於 2026-12-20 同步（在「每個 Task 完成時」加為第 4 件事，第 3 件是記用時；`step-4-execution.md` 把用時寫成另一條，推送是第 3 件，只有編號不同，內容一致）：機器人以 Linear 為準。
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）

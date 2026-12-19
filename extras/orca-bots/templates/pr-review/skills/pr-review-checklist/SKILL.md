@@ -125,7 +125,21 @@ result on the pull request. A problem goes back to the implementer as above.
 ## The merge card
 
 When the final review passed, always ask Eddie to merge (Eddie, 2026-12-17). Put it on
-the ticket's item (`orca bot item add` first when there is none):
+the ticket's item (`orca bot item add` first when there is none).
+
+**A main-line pull request that changes a screen is test-driven first** (Eddie, 2026-12-20):
+before the card, hand it to the test driver, subject `E-<Plan> 請試車 <PR link>`, and wait
+for `E-<Plan> 試車完成 <link to its 「試車報告」 comment>` (set the item Waiting, with a
+wake-up). The card's comment then links both the implementer's 「畫面實測」 comment
+(its Playwright recording and screenshots, uploaded to the ticket) and the 「試車報告」
+comment, so Eddie can watch them before he merges; link the comments, never the file
+URLs, which expire in minutes. What the test drive found still does not block the merge:
+list it on the card in one line and let Eddie decide. No test driver in `orca bot list`:
+do not wait, write 「試車員未建立，沒有試車報告」 on the card. No reply after three
+sends: post the card anyway and say the report has not arrived. No 「畫面實測」 comment,
+or one without a recording: say so on the card (「影片未上傳」). A pull request with no
+screen change, and those of the test and fix groups, get the card at once as before.
+
 
 `orca bot item set <n> --status needs-you --comment '<PR link, ticket, verdict, criteria met,
 rebutted findings, open Minor count>' --ask '<PR title> 可以合併了，合併好了嗎？'
