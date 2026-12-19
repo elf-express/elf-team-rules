@@ -1,0 +1,24 @@
+name: Publish documentation
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 重跑既有 tag；只用於與 tag 內容無關的失敗
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  docs:
+    uses: elf-express/elf-team-rules/.github/workflows/docs-publish.yml@release
+    with:
+      project: '<專案代號>'
+      name: '<顯示名稱>'
+    secrets:
+      DOCS_INTERNAL_DOMAINS: ${{ secrets.DOCS_INTERNAL_DOMAINS }}

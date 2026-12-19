@@ -7,7 +7,7 @@ description: |
   與 crate／Tauri plugin 版本、MSRV 或版本升級要誰核准、CI 的 setup-* 或任何 `uses:` 行、審查 Dependabot PR、
   審查 PR 時比對既有專案與團隊版本的差距、使用者要求「用最新版」、例外登記，或需要回答「團隊用哪一版」時觸發。
 metadata:
-  version: 2.2.1
+  version: 2.3.0
   owner: Elf Express
 ---
 
@@ -52,8 +52,8 @@ elf-cicd-backend…）只引用這張表，不自行寫版本號。表上沒有�
 6. **MUST** 提交 lockfile（Node 專案 `pnpm-lock.yaml`、Rust／Tauri 專案 `Cargo.lock`），CI 以鎖定模式安裝（`pnpm install --frozen-lockfile`、`cargo build --locked`）。WHY：lockfile 被 git 忽略時，每個「解析版本」都只是本機快照，不是 repo 的事實。.NET 的 `packages.lock.json` 見第 8 節待確認。
 7. **MUST NOT** 使用 `latest`、`*` 或浮動 docker tag。比該映像完整版本短的 tag（如 `mcr.microsoft.com/dotnet/sdk:10.0` 這類 `major.minor` 簡寫、`postgres:18`）與 `alpine`／`stable`／`mainline` 這類滾動別名（如 `nginx:alpine`）都算浮動；映像一律寫 3.1 容器映像表或 PostgreSQL 列的完整 tag。WHY：浮動 tag 每次 pull 可能拿到不同映像，同一份 Dockerfile 今天與下週建出來的不一樣；表上的 tag 有查證紀錄（`references/docker-images.md`）。既有專案的現值是浮動 tag 時，規則 1 的「是否跨 major」**MUST** 這樣比：`major.minor` 簡寫直接比 tag 上的 major；滾動別名比 `references/docker-images.md`「浮動別名查證日指向」記錄的完整 tag（例 `nginx:alpine` 指向 `1.31.8-alpine`，與表值同 major），並寫明比的是別名在查證日的指向、不是已部署映像的實際版本；**MUST NOT** 沒查過部署映像就說它是哪一版。WHY：滾動別名本身沒有版號，不給比較對象時只能答「無法判定」，規則 1 的五欄就缺一欄。
 8. 升級流程見第 6 節：**先改本表，再改專案**。
-9. **MUST** 範本與文件中的 `uses:` 一律釘 40 碼 commit SHA 並在行尾註解版本，SHA 與版本逐字取自 3.5 節對照表；升版先改本表再改範本。WHY：tag 可被改指；tj-actions/changed-files 於 2025-03 被改指 tag，外洩使用者 CI secrets（CVE-2025-30066，`gh api advisories/GHSA-mrrh-fwg8-r2c3`）；elf-cicd-desktop 的 release.yml 把自動更新簽章金鑰交給未釘的 action（Linear E-302 稽核）。證據見 `references/simplification-evidence.md` E1–E3。
-10. **MUST NOT** 把 `uses:` 改回 `@vN`／`@stable`／分支名，或新增未列在 3.5 對照表的 action。WHY：同規則 9。
+9. **MUST** 範本與文件中的 `uses:` 一律釘 40 碼 commit SHA 並在行尾註解版本，SHA 與版本逐字取自 3.5 節對照表；升版先改本表再改範本。WHY：tag 可被改指；tj-actions/changed-files 於 2025-03 被改指 tag，外洩使用者 CI secrets（CVE-2025-30066，`gh api advisories/GHSA-mrrh-fwg8-r2c3`）；elf-cicd-desktop 的 release.yml 把自動更新簽章金鑰交給未釘的 action（Linear E-302 稽核）。證據見 `references/simplification-evidence.md` E1–E3。例外見規則 10。
+10. **MUST NOT** 把 `uses:` 改回 `@vN`／`@stable`／分支名，或新增未列在 3.5 對照表的 action。WHY：同規則 9。說明跨 repo 引用時，須明列例外範圍：只有 `elf-express/elf-team-rules/.github/workflows/` 直下一層的 `.yml` 或 `.yaml` 共用 workflow 可用 `@release`，不含子目錄或其他 repo。唯一例外是 action 完整符合 `^elf-express/elf-team-rules/\.github/workflows/[A-Za-z0-9._-]+\.ya?ml$` 且 ref 恰為 `release` 的共用 workflow（例如 `elf-express/elf-team-rules/.github/workflows/docs-publish.yml@release`），呼叫端免列入 3.5 表、免註解版本，共用 workflow 內的外部 action 仍須釘 40 碼 commit SHA 並註解版本。說明內部步驟（如 `actions/checkout`）時，須明示 SHA 與版本逐字取自 3.5 表，並附完整寫法。WHY：與 skill 本身跟著 `release` 發佈是同一個信任邊界（Eddie 決定，2026-12-18，E-607）。
 11. **MUST** 下游 repo 啟用 Dependabot 的 `package-ecosystem: github-actions` 更新。WHY：釘 SHA 後 action 的安全修補不會自動進來，沒有更新機制等於把舊版凍結。Dependabot 對 SHA 釘選發 PR 並同步更新同一行的版本註解（GitHub 官方文件已確認，連結見 `references/simplification-evidence.md`）。下游 `dependabot.yml` 的 `github-actions` 區塊 **MUST** 忽略主版本升級：`ignore: - dependency-name: "*"` 加 `update-types: ["version-update:semver-major"]`（寫法同 `mcp/elf-mcp-gateway` 的 `semver-major` ignore）。WHY：規則 3 禁止未經明確要求就升級，主版本升級要先改 3.5 對照表（見 6）再動專案，Dependabot 不該自行跨主版本。主版本升級不是永遠不做：要開單、規劃後再升，否則舊的主版本總有一天會停止提供安全修補。下游 repo 收到 Dependabot PR 就是通知：先更新 3.5 節，3.5 與該 PR 的 SHA／版本一致後才可合併；團隊不採用該版本就關閉 PR。
 12. **MUST** 把 peer 範圍相容和產品驗收分開說。「A 的 peer 範圍包含 B 的版本」只表示這個組合被允許，不代表 repo 的 lint、typecheck、測試、build、E2E 會過；回報時寫明實際跑了哪幾項。WHY：peer 相容常被當成「已驗證」，結果升級到產品才壞。
 
@@ -66,7 +66,7 @@ range 寫法：npm range 除註明外一律用 caret（`^`）；NuGet 套件、`
 | 項目 | v1 | **v2** | 釘選方式 | 備註 |
 |------|----|--------|----------|------|
 | Node.js | 24.18 | **24.22.2**（24 線） | `.nvmrc`（內容 `24.22.2`）＋ `package.json` `"engines": { "node": ">=24.22.2" }` ＋ `pnpm-workspace.yaml` `engineStrict: true` | Node 26 LTS 是 major，要團隊決議並附遷移計畫（第 6 節）；`@types/node` 跟著 Node 維持 24 線。參考專案用 npm，以 `.npmrc` `engine-strict=true` 達成；新專案改由 `pnpm-workspace.yaml` 設定，`.npmrc` 只放 registry / auth |
-| pnpm | 11.x（暫定） | **12.16.1** | `package.json` `"packageManager": "pnpm@12.16.1"`（完整版號）；CI 用 `pnpm/action-setup`（不寫 `version:`，讀 `packageManager`）；Docker 用 `npm install -g pnpm@${PNPM_VERSION}`（值為 `12.16.1`）。**不使用 corepack** | 已決定 12 線。v4.4.0 的 `pnpm/action-setup`（3.5）能否讀 pnpm 12 的 `packageManager` 尚未查到證據，見第 8 節；第一個新 repo 的 CI 要實際確認。參考專案仍用 npm（`package-lock.json`）；新專案用 pnpm |
+| pnpm | 11.x（暫定） | **12.16.1** | `package.json` `"packageManager": "pnpm@12.16.1"`（完整版號）；CI 用 `pnpm/action-setup`（不寫 `version:`，讀 `packageManager`）；Docker 用 `npm install -g pnpm@${PNPM_VERSION}`（值為 `12.16.1`）。**不使用 corepack** | 已決定 12 線。v4.4.0 的 `pnpm/action-setup`（3.5）讀得到 pnpm 12 的 `packageManager`（2026-12-18 實測，E-608，見第 8 節）。參考專案仍用 npm（`package-lock.json`）；新專案用 pnpm |
 | .NET SDK | 10.0（feature band 未定） | **10.0.403** | repo 根目錄 `global.json`：`"version": "10.0.403"`, `"rollForward": "latestFeature"` | 最低 feature band 改為 4xx。CI 以 `global-json-file: global.json` 讀取 |
 | .NET TFM | net10.0 | **net10.0** | `server/Directory.Build.props` 的 `<TargetFramework>net10.0</TargetFramework>` | 參考專案寫在每個 csproj；新專案集中 |
 | ASP.NET Core 套件 | 10.0.12 | **10.0.14** | `Directory.Packages.props`（`Microsoft.AspNetCore.OpenApi` 等） | 與 `Microsoft.AspNetCore.Mvc.Testing`（3.3）同批、同版 |
@@ -144,7 +144,7 @@ dotnet test server/<App>.slnx -c Release \
 
 ### 3.5 GitHub Actions 釘選（commit SHA）
 
-`uses:` 一律寫 40 碼 commit SHA，行尾以 `# <版本>` 註解版本；SHA 與版本以本表為準（規則 9–11）。SHA 取得方式：`gh api repos/<owner>/<repo>/commits/<版本> --jq .sha`（取 commit，不取 annotated tag 物件）。
+`uses:` 一律寫 40 碼 commit SHA，行尾以 `# <版本>` 註解版本；SHA 與版本以本表為準（規則 9–11，共用 workflow 例外見規則 10）。SHA 取得方式：`gh api repos/<owner>/<repo>/commits/<版本> --jq .sha`（取 commit，不取 annotated tag 物件）。
 
 這張表沒有 v2 裁定，維持 v1 SHA；各 major 各自開單，Dependabot 的 patch／minor PR 要等本表改成同一 SHA 才合併。「2026-10-29 最新」欄取自 Eddie 的盤點，只供規劃，不是核准的版本。
 
@@ -379,7 +379,10 @@ services:
 - TypeScript `^7.0.2`：由 Multica E-48（TypeScript 7 解除條件追蹤）追蹤，解除條件同 3.6。
 - Npgsql 10.0.3 顯式引用：由 Multica E-47（Npgsql 10.0.3 `timestamptz` 驗證）驗過才改表。
 - SqlSugarCore 確切 minor（參考專案 5.1.4.221）。
-- `pnpm/action-setup` v4.4.0 能否讀 pnpm 12 的 `packageManager`、`engineStrict`，以及 Linear E-353（pnpm 安裝核准修正單）的 `allowBuilds`，都還沒實測。
+- `pnpm/action-setup` v4.4.0 與 pnpm 12：
+  - `packageManager` 已實測（2026-12-18，E-608）：GitHub-hosted（[run 50154499862](https://github.com/elf-express/elf-team-rules/actions/runs/50154499862)）與 self-hosted（[run 50175881654](https://github.com/elf-express/docs-publish-test-private/actions/runs/50175881654) attempt 3，私有測試 repo）都讀到 `pnpm@12.16.1`，`pnpm install --frozen-lockfile` 成功。
+  - 相依含 esbuild 時（實測為 VitePress 1.6.4 帶入的 `esbuild@0.21.5`），要在 `pnpm-workspace.yaml` 寫 `allowBuilds.esbuild: true`；沒寫時凍結安裝以 `ERR_PNPM_IGNORED_BUILDS` 失敗（[run 50154312928](https://github.com/elf-express/elf-team-rules/actions/runs/50154312928)）。
+  - 待確認：`engineStrict` 遇到不符的 Node 版本時會不會擋下安裝；Linear E-353（pnpm 安裝核准修正單）其餘套件的 `allowBuilds`。
 - 大版本的寫法遷移（Vite 8 config、Pinia 4、vue-router 5、xunit.runner 4、Test.Sdk 18、coverlet 10 與 3.3 的覆蓋率指令）還沒在團隊專案實跑，歸各領域 skill。
 - .NET 的 `packages.lock.json`（`RestorePackagesWithLockFile`、`dotnet restore --locked-mode`）還沒在團隊專案實跑，實跑後另開單。
 - ELF.Studio／ELF.BasicApp 的例外（`references/exceptions.md`）只能由各自產品的 PR 驗證後解除；本表的 peer 查證不代替實跑。

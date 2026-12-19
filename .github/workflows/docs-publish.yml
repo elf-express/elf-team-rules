@@ -1,0 +1,299 @@
+name: Publish documentation
+
+on:
+  workflow_call:
+    inputs:
+      project:
+        type: string
+        required: true
+      name:
+        type: string
+        required: true
+      docs-dir:
+        type: string
+        default: docs
+    secrets:
+      DOCS_INTERNAL_DOMAINS:
+        required: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.validate.outputs.tag }}
+      target: ${{ steps.validate.outputs.target }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - name: Verify workflow source
+        env:
+          REPOSITORY: ${{ job.workflow_repository }}
+          SHA: ${{ job.workflow_sha }}
+        run: |
+          {
+            echo "workflow_repository=$REPOSITORY"
+            echo "workflow_sha=$SHA"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$REPOSITORY" == elf-express/elf-team-rules && "$SHA" =~ ^[0-9a-fA-F]{40}$ ]]
+
+      - name: Checkout publishing scripts
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: elf-express/elf-team-rules
+          ref: ${{ job.workflow_sha }}
+          path: .team-rules
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .team-rules/scripts/docs-publish/.nvmrc
+      - name: Validate event and inputs
+        id: validate
+        env:
+          DELETED: ${{ github.event.deleted }}
+          MANUAL_TAG: ${{ github.event.inputs.tag }}
+          VISIBILITY: ${{ github.event.repository.visibility }}
+          PROJECT: ${{ inputs.project }}
+          DISPLAY_NAME: ${{ inputs.name }}
+          DOCS_DIR: ${{ inputs.docs-dir }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/tags/* && "$DELETED" != true ]]; then
+            tag=${GITHUB_REF#refs/tags/}
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            tag=$MANUAL_TAG
+          else
+            echo '只接受 v* tag push 與 workflow_dispatch' >&2
+            exit 1
+          fi
+          node .team-rules/scripts/docs-publish/cli.cjs check \
+            --tag="$tag" --project="$PROJECT" --name="$DISPLAY_NAME" --docs-dir="$DOCS_DIR"
+          target=internal
+          if [[ "$VISIBILITY" == public ]]; then target=public; fi
+          printf 'tag=%s\ntarget=%s\n' "$tag" "$target" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: refs/tags/${{ steps.validate.outputs.tag }}
+          fetch-depth: 0
+          path: src
+      - name: Verify release ancestry
+        id: release
+        env:
+          TAG: ${{ steps.validate.outputs.tag }}
+        run: |
+          git -C src fetch origin release
+          git -C src merge-base --is-ancestor "refs/tags/$TAG^{commit}" origin/release
+          sha=$(git -C src rev-parse "refs/tags/$TAG^{commit}")
+          [[ "$(git -C src rev-parse HEAD)" == "$sha" ]]
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$sha" == "$GITHUB_SHA" ]]
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  public:
+    needs: check
+    if: needs.check.outputs.target == 'public'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    concurrency:
+      group: docs-pages-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - name: Confirm repository is still public
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VISIBILITY: ${{ github.event.repository.visibility }}
+        run: |
+          [[ "$VISIBILITY" == public ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" == public ]]
+
+      - name: Checkout publishing scripts
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: elf-express/elf-team-rules
+          ref: ${{ job.workflow_sha }}
+          path: .team-rules
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: refs/tags/${{ needs.check.outputs.tag }}
+          path: src
+          persist-credentials: false
+      - name: Verify checked commit and docs directory
+        env:
+          EXPECTED_SHA: ${{ needs.check.outputs.sha }}
+          DOCS: src/${{ inputs.docs-dir }}
+        run: |
+          [[ "$(git -C src rev-parse HEAD)" == "$EXPECTED_SHA" ]]
+          [[ "$(realpath -e "$DOCS")" == "$PWD/$DOCS" ]]
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          package_json_file: src/${{ inputs.docs-dir }}/package.json
+          run_install: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: src/${{ inputs.docs-dir }}/.nvmrc
+      - name: Install dependencies
+        env:
+          DOCS: src/${{ inputs.docs-dir }}
+        run: |
+          pnpm --version
+          pnpm --dir "$DOCS" install --frozen-lockfile
+      - name: Build documentation
+        env:
+          DOCS: src/${{ inputs.docs-dir }}
+          DOCS_BASE: /${{ github.event.repository.name }}/${{ needs.check.outputs.tag }}/
+          DOCS_VERSION: ${{ needs.check.outputs.tag }}
+        run: pnpm --dir "$DOCS" exec vitepress build
+
+      - name: Scan source and output for leaks
+        env:
+          DOCS_INTERNAL_DOMAINS: ${{ secrets.DOCS_INTERNAL_DOMAINS }}
+          DOCS: src/${{ inputs.docs-dir }}
+        run: |
+          node .team-rules/scripts/docs-publish/cli.cjs leak-scan \
+            --src "$DOCS" --dist "$DOCS/.vitepress/dist" --allowlist "$DOCS/leak-allowlist.txt"
+
+      - name: Find Pages branch
+        id: pages
+        run: |
+          if git -C src ls-remote --exit-code --heads origin gh-pages; then
+            echo 'exists=true' >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            [[ "$status" == 2 ]] || exit "$status"
+            echo 'exists=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ steps.pages.outputs.exists == 'true' && 'refs/heads/gh-pages' || '' }}
+          path: site
+      - name: Initialize Pages branch
+        if: steps.pages.outputs.exists == 'false'
+        run: |
+          git -C site checkout --orphan gh-pages
+          git -C site rm -rf --quiet .
+      - name: Publish to Pages
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+          DIST: src/${{ inputs.docs-dir }}/.vitepress/dist
+        run: |
+          node .team-rules/scripts/docs-publish/cli.cjs publish-pages \
+            --site site --dist "$DIST" --tag "$TAG"
+          git -C site add -A
+          if git -C site diff --cached --quiet; then
+            echo "No change for $TAG"
+            exit 0
+          else
+            [[ $? == 1 ]] || exit 1
+          fi
+          git -C site config user.name 'github-actions[bot]'
+          git -C site config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C site commit -m "docs: publish $TAG"
+          git -C site push origin gh-pages
+      # A rerun must also request a build when the site commit did not change.
+      - name: Request and verify the Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node .team-rules/scripts/docs-publish/cli.cjs pages-build \
+            --repo "$GITHUB_REPOSITORY" --site-sha "$(git -C site rev-parse HEAD)"
+
+  internal:
+    needs: check
+    if: needs.check.outputs.target == 'internal'
+    runs-on: [self-hosted, docs]
+    concurrency:
+      group: docs-internal-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - name: Capture runner root before running project code
+        id: runner_root
+        run: |
+          : "${DOCS_ROOT:?runner 必須設定 DOCS_ROOT}"
+          [[ "$DOCS_ROOT" == /* && "$DOCS_ROOT" != / && -d "$DOCS_ROOT" ]]
+          [[ "$DOCS_ROOT" != *$'\n'* && "$DOCS_ROOT" != *$'\r'* ]]
+          [[ "$(realpath -e "$DOCS_ROOT")" == "$DOCS_ROOT" ]]
+          echo "root=$DOCS_ROOT" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout publishing scripts
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: elf-express/elf-team-rules
+          ref: ${{ job.workflow_sha }}
+          path: .team-rules
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: refs/tags/${{ needs.check.outputs.tag }}
+          path: src
+          persist-credentials: false
+      - name: Verify checked commit and docs directory
+        env:
+          EXPECTED_SHA: ${{ needs.check.outputs.sha }}
+          DOCS: src/${{ inputs.docs-dir }}
+        run: |
+          [[ "$(git -C src rev-parse HEAD)" == "$EXPECTED_SHA" ]]
+          [[ "$(realpath -e "$DOCS")" == "$PWD/$DOCS" ]]
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          package_json_file: src/${{ inputs.docs-dir }}/package.json
+          run_install: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: src/${{ inputs.docs-dir }}/.nvmrc
+      - name: Install dependencies
+        env:
+          DOCS: src/${{ inputs.docs-dir }}
+        run: |
+          pnpm --version
+          pnpm --dir "$DOCS" install --frozen-lockfile
+      - name: Build documentation
+        env:
+          DOCS: src/${{ inputs.docs-dir }}
+          DOCS_BASE: /${{ inputs.project }}/${{ needs.check.outputs.tag }}/
+          DOCS_VERSION: ${{ needs.check.outputs.tag }}
+        run: pnpm --dir "$DOCS" exec vitepress build
+
+      - name: Stage and publish internal documentation
+        id: publish
+        env:
+          DOCS_ROOT: ${{ steps.runner_root.outputs.root }}
+          PROJECT: ${{ inputs.project }}
+          DISPLAY_NAME: ${{ inputs.name }}
+          TAG: ${{ needs.check.outputs.tag }}
+          DIST: src/${{ inputs.docs-dir }}/.vitepress/dist
+        run: |
+          [[ -n "$DOCS_ROOT" && "$(realpath -e "$DOCS_ROOT")" == "$DOCS_ROOT" ]]
+          [[ ! -L "$DOCS_ROOT/.tmp" && ! -L "$DOCS_ROOT/.lock" ]]
+          [[ -d "$DIST" && "$(realpath -e "$DIST")" == "$PWD/$DIST" ]]
+          mkdir -p "$DOCS_ROOT/.tmp"
+          staging="$DOCS_ROOT/.tmp/$PROJECT-$TAG-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir "$staging"
+          identity=$(stat -c '%d:%i' "$staging")
+          echo "identity=$identity" >> "$GITHUB_OUTPUT"
+          cp -a "$DIST/." "$staging/"
+          flock -w 600 "$DOCS_ROOT/.lock" node .team-rules/scripts/docs-publish/cli.cjs publish-internal \
+            --root "$DOCS_ROOT" --project "$PROJECT" --name="$DISPLAY_NAME" --staging "$staging" --tag "$TAG"
+
+      - name: Clean up this run's staging directory
+        if: always()
+        env:
+          DOCS_ROOT: ${{ steps.runner_root.outputs.root }}
+          PROJECT: ${{ inputs.project }}
+          TAG: ${{ needs.check.outputs.tag }}
+          IDENTITY: ${{ steps.publish.outputs.identity }}
+        run: |
+          [[ -n "$IDENTITY" && -n "$DOCS_ROOT" ]] || exit 0
+          staging="$DOCS_ROOT/.tmp/$PROJECT-$TAG-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          [[ -d "$staging" ]] || exit 0
+          [[ "$(realpath -e "$staging")" == "$staging" ]]
+          [[ "$(stat -c '%d:%i' "$staging")" == "$IDENTITY" ]]
+          rm -rf -- "$staging"
