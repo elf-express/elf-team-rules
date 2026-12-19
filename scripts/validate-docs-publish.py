@@ -6,6 +6,9 @@ import sys
 
 TOOLS = re.compile(r"\b(pnpm|npm|npx|yarn|corepack|vitepress)\b", re.I)
 SECRET = re.compile(r"\bsecrets\b", re.I)
+BLOCK_SCALAR = re.compile(r"(?:^|[:?-])\s+[|>][1-9+-]*(?:\s+#.*)?$")
+REFERENCE = re.compile(r"(?:^\s*|[:?-]\s+|[\[,{]\s*)[&*][^\s\[\],{}]+")
+REFERENCE_ERROR = "unsupported YAML anchor or alias"
 SHA = "${{ needs.check.outputs.sha }}"
 
 
@@ -72,19 +75,38 @@ def check_job(job, lines):
         steps = fields.get("steps")
         if not steps or steps[0] != "    steps:" or not valid_checkouts(job, steps[1:]):
             yield f"project checkout must use {SHA} at src"
+            return
+    if any(REFERENCE.search(line) for line in lines):
+        yield REFERENCE_ERROR
+
+
+def workflow_lines(source):
+    """Only drop full-line YAML comments. A block scalar's indented text is data."""
+    scalar_parent = None
+    for raw in source.splitlines():
+        line = raw.rstrip()
+        if not line:
+            continue
+        indent = len(line) - len(line.lstrip())
+        if scalar_parent is not None and indent > scalar_parent:
+            yield line
+            continue
+        scalar_parent = None
+        if line.lstrip().startswith("#"):
+            continue
+        if BLOCK_SCALAR.search(line):
+            scalar_parent = indent + (2 if line.lstrip().startswith("- ") else 0)
+        yield line
 
 
 def validate(source):
-    lines = []
-    for raw in source.splitlines():
-        # A # inside a quoted string can precede a live expression.
-        line = raw.rstrip()
-        if line and not line.lstrip().startswith("#"):
-            lines.append(line)
+    lines = workflow_lines(source)
     jobs = {}
     found = False
     for section in blocks(lines, 0):
         if section[0] != "jobs:":
+            if any(REFERENCE.search(line) for line in section):
+                yield "workflow", REFERENCE_ERROR
             if not re.fullmatch(r"[\w-]+:(?: .*)?", section[0]) or section[0].startswith("jobs:"):
                 yield "workflow", "unsupported workflow syntax"
             for i, line in enumerate(section):

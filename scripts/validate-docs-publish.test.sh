@@ -12,17 +12,23 @@ source = Path(".github/workflows/docs-publish.yml").read_text(encoding="utf-8")
 checker = [sys.executable, "scripts/validate-docs-publish.py"]
 
 
-def verify(content, expected=""):
+failures = []
+
+
+def verify(content, expected="", *additional):
     with tempfile.TemporaryDirectory(prefix="t3-") as tmp:
         path = Path(tmp) / "workflow.yml"
         path.write_bytes(content.encode())
         result = subprocess.run(checker + [str(path)], capture_output=True, text=True)
         lines = result.stdout.splitlines()
-        if result.stderr or result.returncode != int(bool(expected)) or (
-            expected and (len(lines) != 1 or not lines[0].startswith(f"ERR\t{path} job {expected}"))
-        ) or (not expected and lines):
-            sys.exit(f"FAIL {expected or 'clean workflow'}: {result}")
-        print("PASS", expected or "clean workflow")
+        expected_lines = (expected, *additional) if expected else ()
+        if (result.stderr or result.returncode != int(bool(expected))
+                or len(lines) != len(expected_lines)
+                or any(not line.startswith(f"ERR\t{path} job {reason}")
+                       for line, reason in zip(lines, expected_lines))):
+            failures.append(f"FAIL {expected_lines or 'clean workflow'}: {result}")
+        else:
+            print("PASS", expected_lines or "clean workflow")
 
 
 def reject(job, before, after, reason):
@@ -62,4 +68,24 @@ for job in ["build", "public"]:
     reject(job, "ref: ${{ needs.check.outputs.sha }}", "ref: refs/tags/${{ needs.check.outputs.tag }}",
            "project checkout must use")
     reject(job, "path: src\n", "path: elsewhere\n", "project checkout must use")
+
+for scalar in ["|", ">- # folded value"]:
+    reject("build", "    steps:", f"    env:\n      NOTE: {scalar}\n        # {secret}\n    steps:",
+           "must not use secrets")
+    reject("", "\njobs:\n", f"\nenv:\n  NOTE: {scalar}\n    # {secret}\njobs:\n", "secret used outside a job")
+
+unsupported = "unsupported YAML anchor or alias"
+for job in ["check", "build", "public", "internal"]:
+    reject(job, "    steps:", "    env:\n      VALUE: &setting hello\n    steps:", unsupported)
+    reject(job, "    steps:", "    env:\n      VALUE: *setting\n    steps:", unsupported)
+changed = source
+for job, command in [("build", "&install pnpm install"), ("internal", "*install")]:
+    head, marker, tail = changed.partition(f"\n  {job}:\n")
+    if not marker or "    steps:" not in tail:
+        sys.exit(f"missing steps: {job}")
+    changed = head + marker + tail.replace("    steps:", f"    steps:\n      - run: {command}", 1)
+verify(changed, f"build — {unsupported}", f"internal — {unsupported}")
+
+if failures:
+    sys.exit("\n".join(failures))
 PY
