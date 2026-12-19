@@ -81,7 +81,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 | S2 | systematic-debugging | 按需 | Plan | — | 現象、根因、修法、新測試留言 |
 | S3 | dispatching-parallel-agents | 按需 | Plan | — | 只用在彼此獨立的問題調查；同一張 Plan 的實作 Task 不並行；並行清單與整合結果留言 |
 | S4 | writing-skills | 必經（新增或修改 skill 的單） | Plan | — | 每個要改的 skill 先跑壓力情境（RED），改完用同一組情境再跑（GREEN）；兩次的結果留言 |
-| 6 | verification-before-completion | 必經・保險② | Plan＋Spec | 維持進行中 | 所有 Task 勾完後不手動改狀態（Plan 群組裡不是最後一張的例外，見步驟 6）；實作者自己跑驗證、貼證據，開草稿 PR 之前完成；有前端畫面變更時用 Playwright MCP 實測，錄影並截圖，上傳成單上的附件（「畫面實測」留言）；證據分兩段留言：程式本身的證據合進 `dev` 前必須完成，與 `release` 有關的證據發版完成前補齊；勾 Spec 驗收條件 |
+| 6 | verification-before-completion | 必經・保險② | Plan＋Spec | 維持進行中 | 所有 Task 勾完後不手動改狀態（Plan 群組裡不是最後一張的例外，見步驟 6）；實作者自己跑驗證、貼證據，開草稿 PR 之前完成；有前端畫面變更時在 Orca 內建瀏覽器實測，錄影並截圖，用 `scripts/linear-upload.cjs` 上傳成單上的附件（「畫面實測」留言）；證據分兩段留言：程式本身的證據合進 `dev` 前必須完成，與 `release` 有關的證據發版完成前補齊；勾 Spec 驗收條件 |
 | 5-1 | requesting-code-review | 必經・保險① | Plan | 進行中 → 驗證中（開草稿 PR 時自動；沒有變才手動改） | 推送分支、開草稿 PR（base `dev`，描述只寫 Plan 編號）、在 Plan 留言 PR 連結；實作者用交接叫醒 PR 審查審，修到草稿通過後轉正式、交最終複審，審查留言含驗收條件逐條對照；PR 審查不可用時停下來告訴 Eddie；結果依嚴重度留言；審查後留言「Rulings I made」總表 |
 | 5-2 | receiving-code-review | 必經 | Plan | 維持驗證中 | 逐項處理方式留言；修到通過（4-2 派修正隊友＋範圍重審；4-1 自己修、用測試驗證），每次修完交接回 PR 審查重審，同一份 PR 最多退回 5 次，之後由使用者決定；Critical／Important 不能延後；Minor 不擋合併，合併後交修復組確認（Eddie 2026-12-19） |
 | 7 | finishing-a-development-branch | 必經 | Plan →（自動）Spec | 開草稿 PR／開 PR／合進 `dev` → 驗證中（自動）；發版完成 → 已完成（手動）；或 已取消 | 草稿 PR 已在 5-1 開出；最終複審通過後 PR 審查出合併卡，Eddie 合進 `dev` 並實測，合併前不經過規格審計；發版審查出發版卡，Eddie 選「發版」後由發版審查記錄並快轉（規則 39）；巡檢全規則自查；收尾選項與結果留言；已完成的三個條件見 elf-team-rule 規則 10 |
@@ -179,7 +179,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 - 在開草稿 PR 之前完成；Plan 維持進行中，不手動改狀態（例外：Plan 群組裡不是最後一張的，證據留言後手動改「驗證中」）。
 - 沒有證據（指令、exit code、通過／失敗數）不說完成；測試全綠不等於做完，還要對照 Spec 查完整性、正確性、一致性。
-- 有前端畫面變更時用 Playwright MCP 實測，錄影並截圖，上傳成單上的附件（「畫面實測」留言，見 `references/step-6-verification.md`）。
+- 有前端畫面變更時在 Orca 內建瀏覽器實測，錄影並截圖，用 `scripts/linear-upload.cjs` 上傳成單上的附件（「畫面實測」留言，見 `references/step-6-verification.md`）。
 - AI 不在正式環境執行變更。
 
 ### 7. finishing-a-development-branch
