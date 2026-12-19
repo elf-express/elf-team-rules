@@ -19,7 +19,11 @@ metadata:
 3. MUST 在專案的 `docs/` 自備 `package.json`、`pnpm-workspace.yaml`，並產生及提交 `docs/pnpm-lock.yaml`。CI 用 frozen lockfile 安裝，不能依賴根目錄的套件或鎖檔。
 4. 公開文件 MUST NOT 寫入內部主機名稱、IP、內部網址或帳號，因為原始碼與產物都能被下載。改用可公開的虛構範例，範例位址逐行列進 `docs/leak-allowlist.txt`，只列精確字串。掃描命中時先移除敏感資料，經審查後發下一個版本。
 5. MUST 依程式碼撰寫概述、架構、開發與執行、部署、設定與 API。AI 初稿須經 PR 由人核對正確性與敏感資訊後才能進 `dev`，掃描無法辨識所有機密。
-6. MUST 保留本機搜尋並將圖片、字型及腳本放在站內，避免內網讀者無法連外時失去內容或搜尋功能。
+6. MUST 保留本機搜尋並將圖片、字型及腳本放在站內，避免內網讀者無法連外時失去內容或搜尋功能。搜尋的切詞檔 `docs/.vitepress/search-tokenize.mts` 不可刪，其中的函式不可引用外部變數：VitePress 會把函式轉成文字送到瀏覽器，外部變數到了瀏覽器就不存在，搜尋句中的中文詞會壞掉。
+
+## 前置條件
+
+導入前專案 MUST 已有 `dev`、`release` 分支與 `BRANCHING.md`。缺任一個就先停下，依團隊分支規範（`workflow__elf-team-rule`）補好再導入；補好之前不執行導入（包含複製範本）；仍要先把 caller、容器指令與完整步驟給使用者，並註明補好分支後才能執行。沒有 `release` 時，共用 workflow 的 `check` 會因為取不到 `origin/release` 而失敗，所以推了 tag 也不會發布文件。
 
 ## 標準範本
 
@@ -38,13 +42,45 @@ metadata:
 )
 ```
 
-將 caller 的 `project` 換成唯一代號（小寫英數字，以單一連字號分隔），`name` 填單行顯示名稱，同步替換 `docs/.vitepress/config.mts` 的 `PROJECT_NAME`。依 elf-stack 在容器內執行下列指令，將產生的 lockfile 和樣板一起提交。
+將 caller 的 `project` 換成唯一代號，`name` 填單行顯示名稱，同步替換 `docs/.vitepress/config.mts` 的 `PROJECT_NAME`。
+
+- `project` 只用小寫英數字，以單一連字號分隔：把 repo 名轉成小寫，`.`、`_` 等其他字元換成連字號（`ELF.Sample` 為 `elf-sample`），內部站內不可與其他專案重複。
+- 公開站網址由 repo 名決定：`https://elf-express.github.io/<repo>/`。
+- 內部站網址由 `project` 決定：`<站台網址>/<project>/<版本>/`，有穩定版後才有 `latest/`（共用 workflow 以 `project` 當內部站根目錄下的資料夾與網址路徑）。定下 `project` 時 MUST 向使用者說明這一點。WHY：`project` 就是網址的一段，之後改名等於換網址；舊網址不會轉址，會停在舊版，入口首頁也會同時列出新舊兩個專案，要請管理員移除舊的，所以改名前要先確認。
+- `<站台網址>` 向管理員取得。
+
+依 elf-stack 在容器內執行下列指令（Node 版本讀 `docs/.nvmrc`，pnpm 版本讀 `docs/package.json` 的 `packageManager`，store 放容器內 `/tmp`，不會寫進專案）。第一次安裝產生 lockfile，第二次用 frozen lockfile 驗證它，最後建置。
 
 ```sh
-pnpm --dir docs install
-pnpm --dir docs install --frozen-lockfile
-pnpm --dir docs exec vitepress build
+docker run --rm -v "$PWD":/w -w /w -e PNPM_CONFIG_STORE_DIR=/tmp/pnpm-store \
+  "node:$(cat docs/.nvmrc)-alpine" sh -euc '
+  npm install -g "$(node -p "require(\"./docs/package.json\").packageManager")" >/dev/null
+  pnpm --dir docs install
+  pnpm --dir docs install --frozen-lockfile
+  pnpm --dir docs exec vitepress build'
 ```
+
+將產生的 lockfile 和樣板一起提交。提交前 `git status --porcelain -uall` 不得出現 `.pnpm-store/`、`node_modules/`、`.vitepress/dist/`，否則先修 `.gitignore` 再提交。容器產生的檔案在 Linux 主機上的擁有者見「待確認」。
+
+### 推送前檢查
+
+1. 上面的容器建置 exit 0。
+2. 公開專案先用團隊 repo 的 `cli.cjs leak-scan` 掃一次私有 IP（`TEAM_RULES` 為團隊 repo 的本機 clone，已 checkout 到要用的 `release`）。真實內部網域只有 CI 的 secret 掃得到，這裡用虛構網域，只檢查私有 IP 與允許清單；容器內專案與腳本都以唯讀掛載。命中時 exit 非 0，先移除內容，重新執行上面的容器建置，再重掃（掃描也會掃 `dist`）。
+
+   與 CI 一致，只掃 `docs` 目錄，產品原始碼不在範圍內。
+
+   ```sh
+   docker run --rm -v "$PWD":/src:ro -v "${TEAM_RULES:?}/scripts/docs-publish":/scan:ro -w /src \
+     -e DOCS_INTERNAL_DOMAINS=docs-probe.invalid \
+     "node:$(cat docs/.nvmrc)-alpine" \
+     node /scan/cli.cjs leak-scan --src docs --dist docs/.vitepress/dist --allowlist docs/leak-allowlist.txt
+   ```
+
+3. 用容器預覽建置結果。`node_modules` 是在 Linux 容器裡裝的，原生套件與 macOS、Windows 主機不同，所以預覽也在容器內跑，不用主機的 pnpm。用瀏覽器開 `http://127.0.0.1:4173/`，在開發工具封鎖外部網域（或斷網）後瀏覽，並搜尋一個句中的中文詞，確認有結果。按 Ctrl+C 結束。
+
+   ```sh
+   docker run --rm --init -p 127.0.0.1:4173:4173 -v "$PWD":/w -w /w "node:$(cat docs/.nvmrc)-alpine" node docs/node_modules/vitepress/bin/vitepress.js preview docs --host 0.0.0.0
+   ```
 
 ### 公開專案人工步驟
 
@@ -57,9 +93,27 @@ pnpm --dir docs exec vitepress build
 ### 私有專案人工步驟
 
 1. 請管理員把 repo 加入 `docs` runner group，確認可用 runner 同時具備 `self-hosted`、`docs` 標籤，且環境變數 `DOCS_ROOT` 已指向內部站根目錄。
-2. 在 About 的 Website 填入管理員提供的內部文件站專案網址。
+2. 向管理員詢問內部站的站台網址，首個穩定版上線後在 About 的 Website 填入 `<站台網址>/<project>/latest/`。若只有預發布版，先連到 `<站台網址>/<project>/<tag>/`，穩定版上線後同步更新 About 和 README。
+3. 私有專案不做洩漏掃描，但 caller 寫法與公開專案相同，仍照範本傳 `DOCS_INTERNAL_DOMAINS`，不改寫成沒有 secret 的版本；repo 之後改成公開時就會用到。
 
-所有專案都在 README 放入同一個文件連結。
+### README 連結
+
+所有專案都在 README 放入同一個文件連結（與 About 相同），依下表處理：
+
+| 情況 | README 寫法 |
+| -- | -- |
+| 第一版就是穩定版 | 先寫 `latest/`，註明發版後生效 |
+| 只有預發布版 | 先連該版，穩定版上線後改成 `latest/` |
+| 內部站網址不知道 | 向管理員詢問；不猜、不留假連結，也不把內部站網址寫進公開 repo |
+
+### 發布後檢查
+
+這幾項要等第一個 tag 發布成功才能做，推送前做不到。交付導入步驟時 MUST 把「推送前檢查」與「發布後檢查」兩組分開列出，避免把還沒驗過的項目當成已完成。
+
+1. 網站：開啟該版網址。公開站回應 200；內部站登入後能瀏覽，未登入會被擋下。
+2. 版本選單：從巢狀頁切換版本能回到該版首頁，預發布及目前版本有標示。
+3. Pages 建置（只限公開專案）：比對方式見「檢查清單」。
+4. README 與 About 的連結都能開到文件站。
 
 ## 禁止簡化
 
@@ -68,8 +122,14 @@ pnpm --dir docs exec vitepress build
 
 ## 檢查清單
 
-- [ ] 五章已人工核對，README 與 About 已連結，已提交 docs 的 lockfile，未提交建置產物。
-- [ ] 禁止連外後仍能瀏覽及搜尋。從巢狀頁切換版本能回到該版首頁，預發布及目前版本有標示。
+推送前（前面「推送前檢查」的三項也要做完，第 2 項限公開專案）：
+
+- [ ] 五章已人工核對，已提交 docs 的 lockfile，未提交建置產物。
+- [ ] 禁止連外後仍能瀏覽及搜尋。
+
+發布後（要有已發布的網站才能查，公開站另需 Pages 建置，推送前做不到）：
+
+- [ ] README 與 About 已連結；網站可開啟，從巢狀頁切換版本能回到該版首頁，預發布及目前版本有標示。
 - [ ] 公開站先執行 `git fetch origin gh-pages` 與 `git fetch origin release`。確認建置 commit 等於 `origin/gh-pages` HEAD 且不同於 `origin/release` HEAD，release 沒有 `versions.json`。
 - [ ] 站台回應 HTTP 200，下載的 `versions.json` 與 `git show origin/gh-pages:versions.json` 逐位元組相同。手動補建及下一次自動發布都要等 CDN 更新後重試比對。
 
@@ -77,7 +137,8 @@ pnpm --dir docs exec vitepress build
 
 - API 回應 201 只表示受理。來源不符、建置被拒、建置失敗或逾時時，依 Actions 記錄排查 Pages 設定及權限。
 - 本機沒有 `versions.json` 時選單會隱藏。已發布站點則檢查 `DOCS_BASE` 是否指到該版本根目錄。
+- Dependabot 不屬於導入項目：caller 用 `@release`，沒有要更新的 SHA。專案自己的 Dependabot 設定照 elf-stack 規則 11。
 
 ## 待確認
 
-首次接入時向管理員確認內部站網址、runner group 存取及組織 secret 的可用範圍。實站建置來源與權限不足時的行為須以測試 repo 驗證。
+首次接入時向管理員確認內部站網址、runner group 存取及組織 secret 的可用範圍。實站建置來源與權限不足時的行為須以測試 repo 驗證。容器產生的檔案在 Linux 主機上的擁有者還沒驗過。
