@@ -111,8 +111,8 @@ test('publishPagesPrereleaseOnlyHasNoLatest', t => {
   assert.equal(JSON.parse(read('site/versions.json')).latest, null);
 });
 
-const internal = (id, tag) => ['publish-internal', '--root', 'root', '--project', id,
-  '--name', id, '--staging', 'root/.tmp/build', '--tag', tag];
+const internal = (id, tag, repo = '100') => ['publish-internal', '--root', 'root', '--project', id,
+  '--name', id, '--staging', 'root/.tmp/build', '--tag', tag, '--repository-id', repo];
 
 test('publishInternalUpdatesRootFiles', t => {
   const { mkdir, file, write, read, run } = fixture(t);
@@ -270,3 +270,99 @@ test('pagesBuildCliOutputs', async t => {
   await run(2, token, '../repo');
   await run(2, token, 'owner/repo', 'abc');
 });
+
+function ownershipFixture(t) {
+  const f = fixture(t);
+  function stage() {
+    f.mkdir('root/.tmp/build');
+    f.write('root/.tmp/build/index.html', 'docs');
+  }
+  function snapshot() {
+    const files = {};
+    function walk(dir) {
+      for (const entry of fs.readdirSync(f.file(dir), { withFileTypes: true })) {
+        const name = dir + '/' + entry.name;
+        if (name === 'root/.tmp') continue;
+        if (entry.isDirectory()) walk(name);
+        else files[name] = fs.readFileSync(f.file(name));
+      }
+    }
+    walk('root');
+    return files;
+  }
+  function refuse(args, expected, message) {
+    stage();
+    const before = snapshot();
+    const result = f.run(args, expected);
+    if (message) assert.match(result.stderr, message);
+    assert.deepEqual(snapshot(), before);
+  }
+  function publish(id, tag, repo) {
+    stage();
+    f.run(internal(id, tag, repo), 0);
+  }
+  const json = name => JSON.parse(f.read('root/' + name));
+  return { ...f, stage, refuse, publish, json };
+}
+
+test('owner: only the registered repository publishes', t => {
+  const f = ownershipFixture(t);
+  f.publish('alpha', 'v1.0.0');
+  f.refuse(internal('alpha', 'v2.0.0', '200'), 1, /其他 repo/);
+  f.publish('alpha', 'v2.0.0');
+  f.run(['remove-project', '--root', 'root', '--project', 'alpha'], 0);
+  f.publish('alpha', 'v1.0.0', '200');
+  assert.equal(f.json('projects.json').projects[0].repositoryId, '200');
+});
+
+test('owner: unclaimed legacy projects are refused until claimed', t => {
+  const f = ownershipFixture(t);
+  const claim = (id, repo) => ['claim-project', '--root', 'root', '--project', id, '--repository-id', repo];
+  f.publish('beta', 'v1.0.0');
+  const registry = f.json('projects.json');
+  delete registry.projects[0].repositoryId;
+  f.write('root/projects.json', JSON.stringify(registry));
+  f.mkdir('root/gamma');
+  for (const repo of ['100', '200']) f.refuse(internal('beta', 'v2.0.0', repo), 1, /補登/);
+  f.refuse(internal('gamma', 'v2.0.0', '200'), 1, /補登/);
+  f.run(claim('beta', '100'), 0);
+  f.refuse(internal('beta', 'v2.0.0', '200'), 1, /其他 repo/);
+  f.publish('beta', 'v2.0.0');
+  assert.equal(f.read('root/beta/v1.0.0/index.html'), 'docs');
+  assert.equal(f.json('beta/versions.json').versions.length, 2);
+  f.refuse(claim('beta', '200'), 1, /不可覆寫/);
+  f.refuse(claim('unknown', '100'), 1, /找不到專案代號/);
+  f.refuse(claim('gamma', 'x'), 2);
+  f.run(claim('gamma', '100'), 0);
+  f.publish('gamma', 'v1.0.0');
+});
+
+for (const [step, label] of [[1, 'reservation'], [2, 'version swap']]) {
+  test('owner: interrupted after ' + label, t => {
+    const f = ownershipFixture(t);
+    f.publish('alpha', 'v1.0.0');
+    const index = f.read('root/index.html');
+    f.stage();
+    f.write('interrupt.cjs', [
+      "const fs = require('node:fs');",
+      'const rename = fs.renameSync;',
+      'let count = 0;',
+      'fs.renameSync = (...args) => {',
+      '  rename(...args);',
+      '  if (++count === ' + step + ') process.exit(9);',
+      '};',
+    ].join('\n'));
+    const result = spawnSync(process.execPath, ['--require', f.file('interrupt.cjs'),
+      path.join(__dirname, 'cli.cjs'), ...internal('delta', 'v1.0.0')], { cwd: f.file('.') });
+    assert.ifError(result.error);
+    assert.equal(result.status, 9);
+    assert.equal(f.read('root/index.html'), index);
+    f.refuse(internal('delta', 'v1.0.0', '200'), 1, /其他 repo/);
+    f.publish('alpha', 'v2.0.0');
+    assert.doesNotMatch(f.read('root/index.html'), /delta/);
+    f.publish('delta', 'v1.0.0');
+    assert.equal(f.json('delta/versions.json').latest, 'v1.0.0');
+    assert.equal(f.json('projects.json').projects.find(p => p.id === 'delta').newest, 'v1.0.0');
+    assert.match(f.read('root/index.html'), /href="\/delta\/v1\.0\.0\/"/);
+  });
+}

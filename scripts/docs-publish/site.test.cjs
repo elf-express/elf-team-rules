@@ -46,10 +46,10 @@ test('updateProjectsAndIndex', () => {
   const third = updateProjects(second, { id: 'c', name: 'C', versions: preview });
   assert.ok(renderIndex(third).includes('<a href="/c/v3.0.0-rc/">'));
   assert.ok(renderIndex(third).includes('預發布'));
-  const fourth = updateProjects(third, { id: 'c', name: 'D', versions: updateVersions(preview, 'v2.0.0') });
+  const fourth = updateProjects(third, { id: 'c', name: 'D', repositoryId: '100', versions: updateVersions(preview, 'v2.0.0') });
   assert.equal(fourth.projects.length, 3);
   assert.deepEqual(fourth.projects[2], {
-    id: 'c', name: 'D', latest: 'v2.0.0', newest: 'v3.0.0-rc', prerelease: false,
+    id: 'c', name: 'D', repositoryId: '100', latest: 'v2.0.0', newest: 'v3.0.0-rc', prerelease: false,
   });
   assert.ok(renderIndex(fourth).includes('<a href="/c/v2.0.0/">'));
   assert.ok(renderIndex(updateProjects(null, { id: 'x"<&', name: 'X', versions })).includes('x&quot;&lt;&amp;'));

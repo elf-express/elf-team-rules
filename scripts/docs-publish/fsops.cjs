@@ -3,7 +3,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { validateInputs } = require('./version.cjs');
-const { readJson, renderIndex, writeFileAtomic } = require('./site.cjs');
+const { PublishError, findProject, putProject, reserveProject, updateProjects,
+  readJson, renderIndex, writeFileAtomic } = require('./site.cjs');
 
 function isDirectory(dir) {
   const info = fs.lstatSync(dir, { throwIfNoEntry: false });
@@ -51,7 +52,7 @@ function replaceVersionDir(staging, target, trashDir) {
   if (replacing || interrupted) fs.rmSync(backup, { recursive: true });
 }
 
-function removeProject(root, id) {
+function projectState(root, id) {
   const errors = validateInputs({ project: id, name: 'docs', docsDir: 'docs' });
   if (errors.length) throw new TypeError(errors[0]);
   root = path.resolve(root);
@@ -62,6 +63,32 @@ function removeProject(root, id) {
   const info = fs.lstatSync(file, { throwIfNoEntry: false });
   if (info && !info.isFile()) throw new Error('projects.json 必須是一般檔案');
   const current = readJson(file, { projects: [] });
+  return { root, projectDir, exists, file, current };
+}
+
+function claimProject(root, id, repositoryId) {
+  const { projectDir, exists, file, current } = projectState(root, id);
+  const entry = findProject(current, id);
+  let next;
+  if (entry) {
+    if (Object.hasOwn(entry, 'repositoryId')) {
+      throw new PublishError(`專案代號 ${id} 已登記所屬 repo，不可覆寫`);
+    }
+    next = putProject(current, { ...entry, repositoryId });
+  } else {
+    if (!exists) throw new PublishError(`找不到專案代號 ${id}`);
+    const versionFile = path.join(projectDir, 'versions.json');
+    const stat = fs.lstatSync(versionFile, { throwIfNoEntry: false });
+    if (stat && !stat.isFile()) throw new Error('versions.json 必須是一般檔案');
+    const project = { id, name: id, repositoryId };
+    next = stat ? updateProjects(current, { ...project, versions: readJson(versionFile, null) })
+      : reserveProject(current, project);
+  }
+  writeFileAtomic(file, JSON.stringify(next, null, 2) + '\n');
+}
+
+function removeProject(root, id) {
+  const { projectDir, exists, file, current } = projectState(root, id);
   const next = { projects: current.projects.filter(project => project.id !== id) };
   const index = renderIndex(next);
   if (exists) fs.rmSync(projectDir, { recursive: true });
@@ -69,4 +96,4 @@ function removeProject(root, id) {
   writeFileAtomic(path.join(root, 'index.html'), index);
 }
 
-module.exports = { replaceVersionDir, removeProject };
+module.exports = { replaceVersionDir, removeProject, claimProject };
