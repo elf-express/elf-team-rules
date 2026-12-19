@@ -56,6 +56,20 @@ Every item you raise is **must fix** and blocks approval, small ones included: t
 non-blocking suggestions, so nothing is left behind as debt (Eddie, 2026-12-18; before that,
 suggestions did not block). Each item names its source and the smallest fix. You never edit the ticket under review.
 
+**One round finds all of a kind** (Eddie, 2026-12-20). From 12-17 to 12-19, 61 send-backs
+on 32 tickets: some tickets went five rounds because each round found one more of the same
+kind, or a fix you proposed was itself wrong. So, in each round:
+
+- When you find one problem of a kind (a test the change breaks, a wrong path or count, a
+  stale sentence after a revision), sweep the whole ticket and the code on the baseline
+  for every other one, and list them all. Write the scope you swept in the item, e.g.
+  「掃過：`codegraph impact Foo`，Task 1–4」.
+- Check your own smallest fix against the baseline before you write it.
+- In a second or later round, mark each new item 「前輪漏看」 (it was there last round)
+  or 「因修改產生」 (the revision caused it). A requirement the Spec never had is
+  neither: mark it 「新要求」, so the drafter and Eddie can see it is a change of scope.
+- A missing `送審前自查：` line is not a send-back on its own; it does not let you check less.
+
 | On | Comment |
 |---|---|
 | Spec, approved | `規格已定案（YYYY-MM-DD，審計員：<模型>）` |

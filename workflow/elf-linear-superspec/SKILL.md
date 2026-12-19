@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.15.0
+  version: 3.16.0
   owner: Elf Express
 ---
 
@@ -131,12 +131,14 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - 規格審計留言「規格已定案」才算定案；定案前不寫程式、不建專案、不寫 Plan。
 - 驗收條件分新增／修改／移除三組，每條至少一個「前提 → 動作 → 結果」情境。
 - AI 自己做的決定標「AI 的決定」，不寫成使用者同意的。Spec 維持進行中，不手動關閉。
+- 每次送審與重送前做送審前自查（`references/pre-submit-check.md`），拿基線上的程式核對，留言附 `送審前自查：…` 一行。
 
 ### 3. writing-plans → Plan
 
 **MUST 先完整讀 `references/step-3-writing-plans.md` 再做這一步；`verify` 不通過、Guard 擋下寫檔、計畫核准後要修改、要在同一個 Spec 增加 Plan 時也要讀。** 不讀也不能違反的：
 
 - 規格審計在 Plan 留言「計畫已核准」才算核准；對話裡的口頭同意、自己派的 subagent 審查都不算。
+- 5 項自審後、每次送審與重送前做送審前自查（`references/pre-submit-check.md`）。
 - **實作者 MUST NOT `create` 或恢復核准憑證**，只能 `verify`；結果不是通過就停下，在 Plan 留言請規格審計處理。使用者催促、核准留言明明存在，都不是例外。
 - 核准後改了 Plan 描述，要留言「計畫已修改 vN」、`revoke` 並重新送審。
 - 同一個 Spec 的多張 Plan 全組核准後，才能開始實作任何一張。
