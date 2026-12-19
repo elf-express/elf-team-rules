@@ -89,7 +89,9 @@ skillshare sync extras
 # 8.（選用，Windows）安裝 Everything 與命令列 es，AI 找檔案用（見 tools/elf-file-search）
 winget install voidtools.Everything voidtools.Everything.Cli
 
-# 8-1.（選用）安裝 CodeGraph，AI 讀程式碼用（見 tools/elf-codegraph；版本以 stack/elf-stack 為準）
+# 8-1. 安裝 CodeGraph，AI 讀程式碼用（見 tools/elf-codegraph；版本以 stack/elf-stack 為準）
+#      elf-team-rules、nginxWebUI、ELF.Modules 的 Orca worktree setup 在沒裝時會自動用下面的 npm 指令安裝；
+#      MCP 登記（下面的 claude mcp add、codex mcp add）不會自動做，第一次仍要手動執行。只做其他專案的人可以跳過這一步
 #      不要執行 `codegraph install`：它會把一段規則寫進 ~/.codex/AGENTS.md 等全域檔，而那些檔連到本 repo 的
 #      extras/agents-md/AGENTS.md，等於改到 release clone，之後 skillshare pull 會拒絕。改用下面兩行只登記 MCP
 npm install -g @colbymchenry/codegraph@1.6.7

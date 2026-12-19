@@ -61,7 +61,7 @@ scripts/elf-guard.*, elf-approval.cjs, make-hooks-yaml.cjs   superpowers phase G
 scripts/elf-sessionstart.cjs       Guard SessionStart hook (see docs/superpowers/guard.md)
 scripts/git-guard/                 git hook that blocks pushes to release / main / dev (see its README.md)
 orca.yaml                          Orca project defaults: worktree setup script and the per-workspace environment recipes (Vercel Sandbox, SSH host)
-scripts/orca-setup.sh              Orca worktree setup: checks tools, writes a per-worktree skillshare config in the git dir, and fails when Orca's workspace cleanup is on for the repo
+scripts/orca-setup.sh              Orca worktree setup: checks tools, writes a per-worktree skillshare config in the git dir, fails when Orca's workspace cleanup is on for the repo, and builds the worktree's CodeGraph index
 scripts/orca-cleanup-check.cjs     checks that Orca's automatic workspace cleanup can remove nothing in a repo (elf-team-rule rule 19)
 scripts/orca-vm/                   lifecycle scripts for those recipes, run by Orca on the user's machine (see its README.md)
 docs/                              screenshots and docs/superpowers/ (Guard doc, state files) — not a skill

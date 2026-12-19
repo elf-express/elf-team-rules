@@ -53,7 +53,8 @@ Read the whole diff, then the callers and tests around each change that matters.
      sends the pull request back.
    - Both of you search with codegraph first, as `tools__elf-codegraph` says, then with
      Grep or `rg`. Text search alone is fine when neither the worktree nor the main one has
-     an index, or codegraph is missing or fails. Each judges this for its own machine and
+     an index, or codegraph is missing and cannot be installed (`tools__elf-codegraph`
+     rule 8), or fails. Each judges this for its own machine and
      says so: the implementer in its comment, you in the review.
 
 ## The review
