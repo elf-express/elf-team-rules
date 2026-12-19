@@ -2,15 +2,18 @@
 # Orca worktree setup (orca.yaml scripts.setup). Runs in a new worktree, on a
 # teammate's machine or inside a per-workspace environment.
 #
-# This repo has no build step, so setup does three things only:
+# This repo has no build step, so setup does four things only:
 #   1. fail when a tool that validate.sh or the script tests need is missing;
 #   2. write a throwaway skillshare config for THIS worktree (targets: {}), so
 #      validate.sh checks this tree instead of the machine's skillshare source
 #      (AGENTS.md, "Validation" caveats and "Gotchas").
 #   3. fail when Orca's automatic workspace cleanup is on for this repo
-#      (scripts/orca-cleanup-check.cjs; elf-team-rule rule 19).
-# It never runs `skillshare sync`, never touches a target, and writes nothing
-# into the working tree: the config lives in the worktree's own git dir.
+#      (scripts/orca-cleanup-check.cjs; elf-team-rule rule 19);
+#   4. build this worktree's CodeGraph index when the codegraph CLI is there
+#      (tools/elf-codegraph rule 6); a failure there is only a warning.
+# It never runs `skillshare sync` and never touches a target. The skillshare config
+# lives in the worktree's own git dir; the only thing written into the working tree
+# is .codegraph/, which git ignores.
 #
 # Must stay bash 3.2 compatible (macOS /bin/bash).
 set -euo pipefail
@@ -71,6 +74,12 @@ if [ "$cleanup_status" -eq 1 ]; then
   exit 1
 elif [ "$cleanup_status" -ne 0 ]; then
   echo "orca-setup: warning: Orca cleanup not checked; confirm it is off for this project (rule 19)" >&2
+fi
+
+# CodeGraph index for this worktree (tools/elf-codegraph rule 6). --local-only keeps
+# .codegraph/ out of git. Never fails setup: the index only speeds up reading code.
+if command -v codegraph >/dev/null 2>&1; then
+  codegraph init -y --local-only "$worktree" >/dev/null || echo "orca-setup: warning: codegraph init failed; run codegraph init -y --local-only by hand" >&2
 fi
 
 for tracked in _superpowers _openspec _vuejs-ai-skills; do
