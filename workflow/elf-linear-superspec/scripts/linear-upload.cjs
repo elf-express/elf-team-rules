@@ -17,6 +17,11 @@
 //
 // key 依序取自環境變數 LINEAR_API_KEY、檔案 ~/.config/elf-linear/api-key（權限 600）。
 // 結束碼：0 成功；1 失敗（訊息在 stderr）；2 用法錯誤。
+//
+// CodeQL 的「File data in outbound network request」（medium）在這支會報兩處，都是用途本身，改不掉：
+// 上傳時把使用者指定的檔案送到 Linear 給的上傳網址；把 key 檔裡的 key 放進 Linear API 的 Authorization。
+// key 不改成只讀環境變數：Orca 啟動機器人時不一定帶到使用者 shell 設的變數，機器人會拿不到 key
+// （2026-12-20 決定照現狀，Eddie 交由 AI 判斷）。檔案只在開頭讀一次（readRegularFile），避免先查再讀的競爭。
 
 const fs = require('node:fs');
 const os = require('node:os');
