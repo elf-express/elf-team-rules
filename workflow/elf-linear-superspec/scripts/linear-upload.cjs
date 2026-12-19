@@ -81,9 +81,19 @@ async function findIssue(key, identifier) {
   return data.issue;
 }
 
-async function uploadOne(key, issue, file) {
-  const stat = fs.statSync(file);
-  if (!stat.isFile()) throw new Error(`${file} 不是檔案`);
+// 開檔一次，用同一個 fd 判斷是不是一般檔案並讀出內容：先 stat 路徑再讀路徑，中間檔案可能被換掉。
+function readRegularFile(file) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    if (!fs.fstatSync(fd).isFile()) throw new Error(`${file} 不是檔案`);
+    return fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+async function uploadOne(key, issue, file, content) {
+  const stat = { size: content.length };
   const name = path.basename(file);
   const type = contentType(file);
   const data = await gql(
@@ -99,7 +109,7 @@ async function uploadOne(key, issue, file) {
   if (!data.fileUpload.success || !up) throw new Error(`${name}：Linear 沒有給上傳位置`);
   const headers = { 'Content-Type': type, 'Cache-Control': 'public, max-age=31536000' };
   for (const h of up.headers || []) headers[h.key] = h.value;
-  const put = await fetch(up.uploadUrl, { method: 'PUT', headers, body: fs.readFileSync(file) });
+  const put = await fetch(up.uploadUrl, { method: 'PUT', headers, body: content });
   if (!put.ok) throw new Error(`${name}：上傳失敗，HTTP ${put.status}`);
   const att = await gql(
     key,
@@ -142,9 +152,12 @@ async function upload(argv) {
     console.error('--comment 要給開頭字，例如「畫面實測」');
     return 2;
   }
+  const contents = [];
   for (const f of files) {
-    if (!fs.existsSync(f)) {
-      console.error(`找不到檔案：${f}`);
+    try {
+      contents.push(readRegularFile(f));
+    } catch (err) {
+      console.error(err.code === 'ENOENT' ? `找不到檔案：${f}` : err.message);
       return 2;
     }
   }
@@ -155,7 +168,7 @@ async function upload(argv) {
   }
   const issue = await findIssue(key, identifier.toUpperCase());
   const uploads = [];
-  for (const f of files) uploads.push(await uploadOne(key, issue, f));
+  for (let i = 0; i < files.length; i += 1) uploads.push(await uploadOne(key, issue, files[i], contents[i]));
   let comment = null;
   if (heading) {
     const body = bodyFile ? fs.readFileSync(bodyFile, 'utf8') : '';

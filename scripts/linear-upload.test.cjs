@@ -196,6 +196,7 @@ test('U08 usage errors: exit 2', async () => {
   assert.equal((await run(['not-a-ticket', shot], { LINEAR_API_KEY: 'k' })).code, 2);
   assert.equal((await run(['E-9', path.join(tmp, 'nope.png')], { LINEAR_API_KEY: 'k' })).code, 2);
   assert.equal((await run(['E-9', shot, '--comment'], { LINEAR_API_KEY: 'k' })).code, 2);
+  assert.equal((await run(['E-9', tmp], { LINEAR_API_KEY: 'k' })).code, 2, 'a folder is not a file');
 });
 
 test('U09 --set-key from a pipe writes a 600 file; --check uses it; --clear-key removes it', async () => {
