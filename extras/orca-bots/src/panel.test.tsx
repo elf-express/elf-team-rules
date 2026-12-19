@@ -79,6 +79,35 @@ test('a share link must be one that Orca makes', () => {
   }
 })
 
+test('the Team skills line and teamSkills must list the same names', () => {
+  const dir = join(root, 'templates')
+  cpSync(fileURLToPath(new URL('../templates/auditor', import.meta.url)), join(dir, 'auditor'), { recursive: true })
+  const file = join(dir, 'auditor', 'template.json')
+  const soulFile = join(dir, 'auditor', 'SOUL.md')
+  const template = JSON.parse(readFileSync(file, 'utf8'))
+  const soul = readFileSync(soulFile, 'utf8')
+  const LINE = 'the Team skills line of SOUL.md does not list exactly teamSkills'
+  assert.deepEqual(templateProblems('auditor', dir), [])
+  writeFileSync(file, JSON.stringify({ ...template, teamSkills: template.teamSkills.slice(1) }))
+  assert.deepEqual(templateProblems('auditor', dir), [LINE])
+  writeFileSync(file, JSON.stringify(template))
+  writeFileSync(soulFile, soul.replace('`tools__elf-codegraph`', '`tools__elf-codegraph`, `testing__elf-unit`'))
+  assert.deepEqual(templateProblems('auditor', dir), [LINE])
+  writeFileSync(soulFile, soul.replace('`tools__elf-codegraph`', '`Tools Codegraph`'))
+  writeFileSync(file, JSON.stringify({ ...template, teamSkills: template.teamSkills.map((name: string) => name === 'tools__elf-codegraph' ? 'Tools Codegraph' : name) }))
+  assert.deepEqual(templateProblems('auditor', dir), ['teamSkills: Tools Codegraph is not a synced skill name'])
+})
+
+test('a bot still called by the English name of the card is asked to be renamed', async () => {
+  addBot('dispatcher', 'Dispatcher')
+  shown = ['workspace-cleanup', 'dispatcher']
+  const view = await mountPanel('zh-Hant')
+  assert.ok(view.find({ type: 'Badge', text: '名稱未改' }))
+  await view.press({ type: 'ListItem', testId: 'dispatcher' })
+  assert.ok(view.find({ type: 'Text', text: '這個機器人還是卡片上的英文名稱。交棒和缺角色檢查照團隊名稱找人，沒改會找不到。到 Orca 把名稱改成「統籌」，資料夾不會變。' }))
+  assert.deepEqual(view.errors, [])
+})
+
 test('a plan writes nothing; an install writes only its own files and backs up', async () => {
   const { files } = await run.request('templates.plan', CHOICE)
   assert.deepEqual(files.map((file) => [file.path, file.status]), [['SOUL.md', 'replace'], [SKILL, 'add']])

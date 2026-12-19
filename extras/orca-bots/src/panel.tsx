@@ -137,11 +137,19 @@ const showPicture = (template: Template): Promise<void> =>
     set(picture, (await plugin.request('templates.picture', { template: template.id })).path)
   })
 
+/** Still called by the English name the card used: handovers and the missing-role check look for the Chinese one. */
+const keepsCardName = (template: Template, bot: RoleBot): boolean =>
+  template.translations['zh-Hant'].name !== template.name &&
+  bot.name.trim().toLowerCase() === template.name.toLowerCase()
+
 function Status({ template }: { template: Template }) {
   const t = words()
   const found = roleBots(template)
   if (found.length === 0) {
     return <Badge>{t.missing}</Badge>
+  }
+  if (found.some((bot) => keepsCardName(template, bot))) {
+    return <Badge tone="warning">{t.renameBadge}</Badge>
   }
   return found.every((bot) => bot.upToDate) ? (
     <Badge tone="success">{t.ready}</Badge>
@@ -347,6 +355,11 @@ function Use({ template }: { template: Template }) {
       ) : (
         <Text>{found[0].name}</Text>
       )}
+      {found.some((entry) => keepsCardName(template, entry)) ? (
+        <Callout tone="warning">
+          <Text>{`${t.renameHelp}「${template.translations['zh-Hant'].name}」${t.renameTail}`}</Text>
+        </Callout>
+      ) : null}
       {bot && files ? (
         <Plan template={template} bot={bot} files={files} />
       ) : bot?.upToDate ? (

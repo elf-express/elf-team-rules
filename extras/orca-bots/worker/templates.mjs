@@ -71,9 +71,14 @@ export function templateProblems(id, dir = TEMPLATES_DIR) {
     need(existsSync(join(home, 'skills', skill, 'SKILL.md')), `skills/${skill} has no SKILL.md`)
   }
   need(Array.isArray(template.teamSkills), 'teamSkills is not a list')
+  const line = soul.split('\n').find((entry) => entry.startsWith('- Team skills'))
+  const named = [...(line ?? '').split('. These')[0].matchAll(/`([^`]+)`/g)].map((match) => match[1])
+  need(
+    JSON.stringify(named) === JSON.stringify(template.teamSkills ?? []),
+    'the Team skills line of SOUL.md does not list exactly teamSkills'
+  )
   for (const name of template.teamSkills ?? []) {
     need(TEAM_SKILL.test(name), `teamSkills: ${name} is not a synced skill name`)
-    need(soul.includes(`\`${name}\``), `SOUL.md does not name the team skill ${name}`)
     const source = join(ROOT, '..', '..', ...name.split('__'))
     if (dir === TEMPLATES_DIR && existsSync(join(ROOT, '..', '..', 'workflow')) && !name.startsWith('_')) {
       need(existsSync(join(source, 'SKILL.md')), `teamSkills: ${name} has no SKILL.md in this repo`)
