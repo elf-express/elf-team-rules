@@ -6,7 +6,7 @@ description: |
   當任務涉及看懂既有程式碼、「這段誰在用」、「改了會影響哪裡」、追呼叫路徑、重構、改函式簽名、刪除疑似沒用的程式碼、
   PR 審查時查影響範圍、開新 worktree 後要讀程式，或提到 codegraph、`.codegraph/` 時觸發。
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   owner: Elf Express
 ---
 
@@ -40,8 +40,8 @@ CodeGraph 把專案的函式、類別、呼叫關係建成本機索引，一次�
    為什麼：索引不會跟著 worktree 走，不建就等於整張單都沒用到工具。主工作樹有索引，代表使用者已決定這個專案要用；codegraph 訊息裡的「不要自行建索引」指的是使用者還沒決定的專案。
 7. 主工作樹也沒有 `.codegraph/` 時，MUST NOT 自行建索引；照常用 Grep／Read 工作，專案大時可以建議使用者建一次。
    為什麼：要不要在專案用這個工具由使用者決定。
-8. 沒裝 codegraph、命令失敗，或角色沒有命令列與 MCP 工具（例如唯讀的 `elf-reviewer`）時，MUST 改用 Grep／Read 把工作做完，不得因此停工，也不得自行安裝。
-   為什麼：這是加速工具，不是前置條件。
+8. 沒裝 codegraph 時，有 `npm` 就裝 `stack__elf-stack` 3.1 釘的版本：`npm install -g @colbymchenry/codegraph@<版本>`，不必再問使用者（Eddie 2026-12-20）。Orca 建 worktree 時，有加這段的 repo 的 setup 會先裝好（elf-team-rules 的 `scripts/orca-setup.sh`，nginxWebUI、ELF.Modules 的 `orca.yaml`）。MUST NOT 用 `codegraph install`，也不得裝別的版本；已經裝了別的版本只回報，不自行改版。裝不起來、命令失敗，或角色沒有命令列與 MCP 工具（例如唯讀的 `elf-reviewer`）時，MUST 改用 Grep／Read 把工作做完，不得因此停工。
+   為什麼：沒裝就等於整張單都沒用到工具，而釘好的版本由團隊決定，所以照版本裝不必再問；`codegraph install` 會寫進全域的 AGENTS.md 等檔，那些檔連到 skillshare 的來源 clone，改了之後 `skillshare pull` 會拒絕（README 第 8-1 步）。這仍是加速工具，不是前置條件。
 9. `.codegraph/` MUST NOT 提交。
    為什麼：索引是每台電腦自己的資料庫，提交只會造成雜訊與衝突。
 10. codegraph 的結果 MUST NOT 當成驗證證據；測試、型別檢查與 PR 審查照舊。

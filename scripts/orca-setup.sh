@@ -9,8 +9,9 @@
 #      (AGENTS.md, "Validation" caveats and "Gotchas").
 #   3. fail when Orca's automatic workspace cleanup is on for this repo
 #      (scripts/orca-cleanup-check.cjs; elf-team-rule rule 19);
-#   4. build this worktree's CodeGraph index when the codegraph CLI is there
-#      (tools/elf-codegraph rule 6); a failure there is only a warning.
+#   4. install CodeGraph at the stack/elf-stack version when it is missing and npm
+#      is there, then build this worktree's index (tools/elf-codegraph rules 6, 8);
+#      a failure there is only a warning.
 # It never runs `skillshare sync` and never touches a target. The skillshare config
 # lives in the worktree's own git dir; the only thing written into the working tree
 # is .codegraph/, which git ignores.
@@ -76,10 +77,24 @@ elif [ "$cleanup_status" -ne 0 ]; then
   echo "orca-setup: warning: Orca cleanup not checked; confirm it is off for this project (rule 19)" >&2
 fi
 
-# CodeGraph index for this worktree (tools/elf-codegraph rule 6). --local-only keeps
-# .codegraph/ out of git. Never fails setup: the index only speeds up reading code.
+# CodeGraph (tools/elf-codegraph rules 6 and 8). Installs the version pinned in
+# stack/elf-stack when the CLI is missing and npm is there, warns when another version
+# is installed, then builds this worktree's index (--local-only keeps .codegraph/ out of
+# git). Never fails setup: CodeGraph only speeds up reading code.
+codegraph_pin=$(sed -n 's/^| CodeGraph CLI |[^|]*| \*\*\([0-9][0-9.]*\)\*\* |.*/\1/p' "$worktree/stack/elf-stack/SKILL.md" | head -n 1)
+if ! command -v codegraph >/dev/null 2>&1 && [ -n "$codegraph_pin" ] && command -v npm >/dev/null 2>&1; then
+  echo "orca-setup: installing CodeGraph $codegraph_pin (npm install -g @colbymchenry/codegraph@$codegraph_pin)"
+  npm install -g "@colbymchenry/codegraph@$codegraph_pin" >/dev/null 2>&1 ||
+    echo "orca-setup: warning: could not install CodeGraph $codegraph_pin; install it by hand (README, step 8-1)" >&2
+  hash -r
+fi
 if command -v codegraph >/dev/null 2>&1; then
-  codegraph init -y --local-only "$worktree" >/dev/null || echo "orca-setup: warning: codegraph init failed; run codegraph init -y --local-only by hand" >&2
+  codegraph_have=$(codegraph --version 2>/dev/null | head -n 1)
+  if [ -n "$codegraph_pin" ] && [ "$codegraph_have" != "$codegraph_pin" ]; then
+    echo "orca-setup: warning: CodeGraph $codegraph_have is installed, the team pins $codegraph_pin (stack/elf-stack)" >&2
+  fi
+  codegraph init -y --local-only "$worktree" >/dev/null ||
+    echo "orca-setup: warning: codegraph init failed; run codegraph init -y --local-only by hand" >&2
 fi
 
 for tracked in _superpowers _openspec _vuejs-ai-skills; do
