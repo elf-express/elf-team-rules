@@ -6,7 +6,7 @@
   "line": "Finds what is merged but not released, writes the release notes and releases when Eddie picks it.",
   "firstChat": "Say 「出發版卡」. It lists what is merged and not released, with draft notes and a version number, and asks whether to release.",
   "watches": "Handoffs from the PR review bots that a pull request is merged (for a hotfix: that its review passed), and Eddie saying 「出發版卡」",
-  "does": "Lists every merge not released yet, drafts the release notes and the version number, and shows Eddie the release card. Only when he picks 「發版」 it fast-forwards `release` and closes the tickets in that release.",
+  "does": "Lists every merge not released yet, drafts the release notes and the version number, and shows Eddie the release card. Only when he picks 「發版」 it fast-forwards `release` and closes the tickets in that release, plus released tickets nobody closed that the card lists.",
   "reports": "Here to Eddie, on the tickets of the release, and to the security check once the release is live",
   "connectors": [
     "github",
@@ -29,7 +29,7 @@
       "name": "發版審查",
       "line": "查出還沒發版的合併，Eddie 選了才發版。",
       "watches": "PR 審查通知已合併；Eddie 說「出發版卡」",
-      "does": "整理發行說明與版本號，出發版卡；選「發版」才快轉 release，並把這一版的單結單",
+      "does": "整理發行說明與版本號，出發版卡（另列已上線未結單）；選「發版」才快轉 release，並把這一版的單與卡上列的已上線未結單結單",
       "reports": "Eddie；這一版的單；上線後通知安全性檢查"
     }
   }

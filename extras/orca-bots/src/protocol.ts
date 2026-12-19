@@ -37,6 +37,12 @@ export type PlannedFile = {
   next: string
 }
 
+export type UpdateResult = {
+  updated: { folder: string; name: string; backup: string | null }[]
+  /** Left as they were, or only partly written; `reason` says why. */
+  failed: { folder: string; name: string; reason: string }[]
+}
+
 type Choice = { template: string; bot: string }
 
 declare module 'orca' {
@@ -49,6 +55,8 @@ declare module 'orca' {
     /** Asks the bot `asker` to show Orca's card for a new bot of this role. */
     'templates.create': { input: { template: string; asker: string }; output: { asked: string } }
     'templates.picture': { input: { template: string }; output: { path: string } }
+    /** Updates every bot whose role files differ from the template; creates none. */
+    'templates.updateAll': { input: Record<string, never>; output: UpdateResult }
     'templates.install': { input: Choice; output: { changed: string[]; backup: string | null } }
   }
 }

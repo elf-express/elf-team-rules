@@ -60,13 +60,14 @@ function publish(c, files, message = 'change') {
 function runUpdate(c) {
   const r = spawnSync(process.execPath, [SCRIPT], {
     encoding: 'utf8',
-    env: { ...process.env, ELF_AUTO_UPDATE_TOKEN_FILE: path.join(c.dir, 'no-token'), ELF_AUTO_UPDATE_SOURCE: c.clone, ELF_AUTO_UPDATE_STATE: c.state, ELF_AUTO_UPDATE_SKILLSHARE: c.fake, CLAUDE_AGENTS_DIR: c.agents, ELF_AUTO_UPDATE_NO_NOTIFY: '1' },
+    env: { ...process.env, ELF_AUTO_UPDATE_TOKEN_FILE: path.join(c.dir, 'no-token'), ELF_AUTO_UPDATE_SOURCE: c.clone, ELF_AUTO_UPDATE_STATE: c.state, ELF_AUTO_UPDATE_SKILLSHARE: c.fake, CLAUDE_AGENTS_DIR: c.agents, ELF_AUTO_UPDATE_NO_NOTIFY: '1', ELF_AUTO_UPDATE_NOTIFY_LOG: path.join(c.dir, 'notify.log') },
   });
   assert.strictEqual(r.status, 0, r.stderr);
   return JSON.parse(fs.readFileSync(path.join(c.state, 'last-result.json'), 'utf8'));
 }
 
 const calls = (c) => (fs.existsSync(c.calls) ? fs.readFileSync(c.calls, 'utf8').trim().split('\n') : []);
+const notices = (c) => (fs.existsSync(path.join(c.dir, 'notify.log')) ? fs.readFileSync(path.join(c.dir, 'notify.log'), 'utf8').trim().split('\n') : []);
 const read = (c, rel) => fs.readFileSync(path.join(c.clone, rel), 'utf8');
 
 const tests = {
@@ -234,7 +235,7 @@ const tests = {
     publish(c, { '.metadata.json': JSON.stringify(meta) + '\n' });
     const r = runUpdate(c);
     assert.strictEqual(r.status, 'updated');
-    assert.deepStrictEqual(r.manual, ['安裝 _missing（README「新同事：第一次安裝」第 2 步）']);
+    assert.deepStrictEqual(r.manual, ['安裝 _missing（README「新同事：第一次安裝」第 2-1～2-3 步裡對應那一小步的全部指令），再跑 skillshare sync']);
   },
   'T18 已是最新但追蹤倉庫還沒裝：仍列為需手動；裝好後清單清空'() {
     const c = setup();
@@ -252,6 +253,33 @@ const tests = {
     const r = runUpdate(c);
     assert.strictEqual(r.status, 'updated');
     assert.deepStrictEqual(r.manual, []);
+  },
+  'T20 需手動清單的通知：同一份清單只通知一次，清空不通知，改變再通知；fetch 失敗後再通知一次'() {
+    const c = setup();
+    publish(c, { '.metadata.json': JSON.stringify({ entries: { _missing: { tracked: true } } }) + '\n' });
+    runUpdate(c); // updated：已更新，另需手動
+    assert.strictEqual(notices(c).length, 1);
+    assert.ok(notices(c)[0].startsWith('已更新，另需手動：安裝 _missing'));
+    assert.strictEqual(runUpdate(c).status, 'current'); // 清單和上次相同：不通知
+    runUpdate(c);
+    assert.strictEqual(notices(c).length, 1);
+    fs.mkdirSync(path.join(c.clone, '_missing'));
+    assert.deepStrictEqual(runUpdate(c).manual, []); // 清單清空：不通知
+    assert.strictEqual(notices(c).length, 1);
+    fs.rmdirSync(path.join(c.clone, '_missing'));
+    runUpdate(c); // 清單又出現：通知
+    assert.strictEqual(notices(c).length, 2);
+    assert.ok(notices(c)[1].startsWith('另需手動：安裝 _missing'));
+    // 決定：fetch 失敗的結果沒有 manual，之後恢復成 current 時會再通知一次清單（加上失敗本身的一次通知）。
+    const url = sh(c.clone, 'remote', 'get-url', 'origin');
+    sh(c.clone, 'remote', 'set-url', 'origin', path.join(c.dir, 'no-such-origin'));
+    assert.strictEqual(runUpdate(c).status, 'failed');
+    sh(c.clone, 'remote', 'set-url', 'origin', url);
+    assert.strictEqual(runUpdate(c).status, 'current');
+    const n = notices(c);
+    assert.strictEqual(n.length, 4);
+    assert.ok(n[2].startsWith('自動更新失敗'));
+    assert.ok(n[3].startsWith('另需手動：安裝 _missing'));
   },
   'T11 git-guard 與 hooks 變動：列為需手動'() {
     const c = setup();

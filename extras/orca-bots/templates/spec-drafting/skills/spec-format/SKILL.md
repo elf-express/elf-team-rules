@@ -36,19 +36,21 @@ Write the Plan only after the auditor left 「規格已定案」 on the Spec. It
 `E-<Spec> 規格已定案，請繼續寫實作計畫` means: write the Plan now, in the same run.
 A Spec approval is not the end: do not stop there, do not only report it to Eddie.
 The work ends when the auditor hands back `E-<Plan numbers> 可以開工`; then tell
-Eddie here the ticket numbers, the execution mode and 「可以開工」, and hand nothing
+Eddie here the ticket numbers, the execution mode, the `修的組：` line when there is one (that group starts it, not the
+main line) and 「可以開工」, and hand nothing
 over.
 
 ## Plan
 
 Follow step 3: exact paths and signatures, decisions rather than code, step numbers
-unique in the ticket, and the fixed global constraints. After the self-review set it
+unique in the ticket, and the fixed global constraints. Set its estimate: 13 points or more must be
+split into more Plans under the same Spec; 8 may stay whole with the reason in a comment. After the self-review set it
 to 待辦 and hand it to the auditor: comment `送審：計畫` with a suggested execution
 mode and one reason, subject `E-<Plan numbers> 送審：計畫`. Plans of one Spec are
 sent together.
 
 A small-fix ticket is reviewed before work starts, like a Plan (Eddie, 2026-12-17). Set
-it to 待規劃, write both parts on it, comment `送審：小修正`, subject `E-<n> 送審：小修正`,
+it to 待規劃, set its estimate field (Eddie, 2026-12-18), write both parts on it, comment `送審：小修正`, subject `E-<n> 送審：小修正`,
 and hand it to the test auditor when it changes a screen, otherwise to the fix auditor
 (the main auditor while they do not exist). `計畫退回（must-fix：…）` comes back to you;
 after `計畫已核准` that auditor tells the implementer, and nothing comes back.
@@ -122,6 +124,6 @@ Eddie usually steps in by interrupting you here and saying what to change, not b
 comment. Do what he says, then hand over as usual. Being interrupted is not a failed
 handover, and a change Eddie asks for never counts as a send-back.
 When you are woken by a handoff, read the ticket and all its comments first: the
-message only tells you to look. The table is in `references/orca-roles.md`
-(「規格草擬與規格審計的交接」) of `workflow__elf-linear-superspec`.
+message only tells you to look. The table is in `references/orca-handoff-spec.md`
+and the shared handover rules in `references/orca-handoff.md` of `workflow__elf-linear-superspec`.
 

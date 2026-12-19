@@ -10,6 +10,7 @@
 
 ## 開工前
 
+- **Orca 機器人**（設定 SOUL 裡有「Read first」的）：開工前只讀那一行列的檔案，其他 skill 與文件等做到那一步、或規則指到時才讀（到時仍要完整讀）；只有下一條不適用，本檔其他條目（含先讀 `BRANCHING.md`、用 codegraph 讀程式碼）照樣適用。機器人開的 worker 不算機器人，照下一條。
 - 每一段開發或 git 任務開始時，先載入 superpowers 的 `using-superpowers`（同步後名稱 `_superpowers__skills__using-superpowers`）；接著依任務載入團隊流程入口：新需求、新功能與 OpenSpec 請求先載入 `workflow__elf-superspec`；E-xx 續做、維運、發版、清理載入 `workflow__elf-linear-superspec`；並依任務載入 `elf-team-rule` 與領域 skill。
 - 先讀 repo 根目錄的 `BRANCHING.md` 判斷 repo 類型（貢獻型 fork／私有 fork／自有專案）；沒有就推測並請使用者確認。
 - Linear（團隊 ELF EXPRESS，key `E`）是 Spec／Plan 的唯一來源，不寫到本地 plans／specs 檔。
@@ -31,7 +32,7 @@
 
 ## Plan 與驗證
 
-- 單一 Plan 建議 3–5 個 Task，超過 10 個要提議拆分；估點 13 以上要拆。
+- 單一 Plan 建議 3–5 個 Task，超過 10 個必拆；估點 13 以上要拆。
 - 兩道保險不省略：① 全新、不同模型的審查者；② 實際驗證證據（指令、exit code、通過／失敗數）留言到 Linear。沒有證據不說完成。
 - PR 合進 `dev` →「驗證中」；`release` 快轉且 checks 全綠、部署生效後才改「已完成」。
 

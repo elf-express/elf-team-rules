@@ -5,8 +5,8 @@ description: Review a Spec or Plan against the repo and the team rules, then app
 
 # Reviewing a Spec or a Plan
 
-The rules are in the team skill `workflow__elf-linear-superspec` (steps 1 and 3);
-read them first. If you cannot read that skill, stop and tell your owner.
+The rules are in the files 「Read first」 of your SOUL names; read those first, not the
+whole team skill. If you cannot read them, stop and tell your owner.
 
 ## Check
 
@@ -17,7 +17,8 @@ read them first. If you cannot read that skill, stop and tell your owner.
    empty group says 「無」, never an invented item) with a scenario for every criterion,
    and AI decisions marked as such.
 4. **Plan:** covers the whole Spec, each Task can be tested on its own, the global
-   constraints are there, and an implementer would not get stuck.
+   constraints are there, and an implementer would not get stuck. One Plan of 13 points
+   or more must be split; 8 points unsplit needs its reason in a comment on the Plan.
 5. Plans of one Spec are a group: review them together and approve them together.
    If any Plan of the group fails, approve none of them this round and create no
    credential: comment `計畫退回（must-fix：…）` on each Plan that has a must-fix item
@@ -35,19 +36,25 @@ main auditor stands in while they do not exist.
 
 1. The three conditions hold: one obvious way to fix it; at most three Tasks with the
    files listed; no change to table structure, permissions or public interfaces.
-2. The spec part is complete: the problem, the evidence (steps and root cause for a
-   bug), what is out of scope, and acceptance criteria that can be checked.
+2. The spec part is complete: the problem, the evidence (for a bug: the steps or a
+   failing test, its output and the root cause; only wording that changes no behaviour
+   can do with its file and line), what is out of scope, and acceptance criteria that can be checked.
 3. The plan part is true: the files, functions and commands in 修正方式 exist on `dev`
    and the change would fix the cause, not only the symptom.
+4. The estimate field is set (Eddie, 2026-12-18). A time guess in a comment does not
+   count. Missing is a must-fix: send the ticket back to the bot that opened it; do not
+   set it yourself.
 
 Approved: leave the comment, set the ticket to 待辦, and hand it to that group's
 implementer; no credential is created. Sent back: to the bot that opened it, at most
-twice, as below. Too big: hand it to spec drafting for the main line and tell Eddie.
+five times, as below. Too big: hand it to spec drafting and tell Eddie;
+a bug also carries `修的組：試車組` or `修的組：修復組` (and its `來源：PR Minor` line), and that group still fixes it (Eddie, 2026-12-19).
 
 ## Verdict
 
-Separate **must fix** (blocks approval) from **suggestions** (do not block). Each item
-names its source and the smallest fix. You never edit the ticket under review.
+Every item you raise is **must fix** and blocks approval, small ones included: there are no
+non-blocking suggestions, so nothing is left behind as debt (Eddie, 2026-12-18; before that,
+suggestions did not block). Each item names its source and the smallest fix. You never edit the ticket under review.
 
 | On | Comment |
 |---|---|
@@ -80,11 +87,11 @@ subject used a second time on the same ticket gets 「（第 2 次）」 and so 
 third notice of the same handover keeps its subject. Without the number the other bot
 takes the new round for one it already did. N is not the send-back limit.
 
-**At most two send-backs per ticket** (Eddie, 2026-12-17). Count the comments that start
+**At most five send-backs per ticket** (Eddie, 2026-12-18; the limit was two from 2026-12-17). Count the comments that start
 with `規格退回（` / `計畫退回（` on the ticket itself: the Spec has one count, each Plan its own.
-When a ticket was already sent back twice and still does not pass, do not send it back
-a third time: comment 「交接暫停：等 Eddie（已退回 2 次，<why it still fails>）」 and
-tell Eddie here both earlier reasons and what spec drafting changed each time. Do the
+When a ticket was already sent back five times and still does not pass, do not send it back
+a sixth time: comment 「交接暫停：等 Eddie（已退回 5 次，<why it still fails>）」 and
+tell Eddie here every earlier reason and what spec drafting changed each time. Do the
 same, at any round, when the problem can only be decided by Eddie (the requirement
 or scope itself), with 「交接暫停：等 Eddie（<what he must decide>）」. After that
 hand nothing over until he answers.
@@ -96,8 +103,20 @@ not approved, hand back only `E-<Plans sent back> 計畫退回（第 N 次）`: 
 send no `可以開工`.
 
 Create the approval credential of each Plan yourself, as step 3 item 9 says, in the
-environment where the implementer works. If the tool refuses, do not work around it:
-report it. Then hand the group back to spec drafting once, with the subject
+environment where the implementer works. Take the Plan description and the comments from
+the Linear MCP (`get_issue`, `list_comments`), never from `orca linear issue`: it rewrites
+issue mentions into Markdown links, so the implementer’s `verify` fails on the hash
+(E-622, 2026-12-18). If the tool refuses, do not work around it:
+report it.
+
+A credential that was built from the `orca linear issue` description fails the
+implementer’s `verify`. A hash that differs is how a change after approval is found, so
+prove there was none before rebuilding (step 4, 「來源不同時的重建」): first run `verify` on
+the existing credential with the `orca linear issue --json` description; only on exit 0,
+`create` it again from the Linear MCP description and the original approval comment, run
+`verify` with the Linear MCP description, and comment both audit summaries on the Plan.
+If that first `verify` fails, or you cannot tell which source was used, do not rebuild:
+the Plan is reviewed again. Then hand the group back to spec drafting once, with the subject
 `E-<every Plan number of the group> 可以開工`. Once the dispatcher bot exists, hand the group
 to the dispatcher instead, with the same subject. This is the last handover: spec
 drafting reports it to Eddie and the loop ends.
@@ -154,6 +173,6 @@ Eddie usually steps in by interrupting you here and saying what to change, not b
 comment. Do what he says, then hand over as usual. Being interrupted is not a failed
 handover, and a change Eddie asks for never counts as a send-back.
 When you are woken by a handoff, read the ticket and all its comments first: the
-message only tells you to look. The table is in `references/orca-roles.md`
-(「規格草擬與規格審計的交接」) of `workflow__elf-linear-superspec`.
+message only tells you to look. The table is in `references/orca-handoff-spec.md`
+and the shared handover rules in `references/orca-handoff.md` of `workflow__elf-linear-superspec`.
 

@@ -14,6 +14,7 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 | `pr-review` | PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | `pr-review` |
 | `release-review` | 發版審查：查出還沒發版的合併，Eddie 選了才發版。 | 發布與 CI | `release-notes` |
 | `workspace-cleanup` | 工作區清理：Eddie 叫它時，清掉已發版的工作樹與分支。 | 維運 | `workspace-cleanup` |
+| `ops` | 維運：檢查機器資源，清掉沒人用的測試容器、資料卷與沙箱。 | 維運 | 無 |
 | `test-driver` | 試車員：實際操作畫面錄影給 Eddie 看，要修就自己開單。 | 程式設計 | 無 |
 | `test-auditor` | 試車審計員：審試車組的小修正單，通過才開工。 | 規劃與文件 | 無 |
 | `test-implementer` | 試車實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
@@ -28,7 +29,7 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 建立時不帶內建範本。機器人名稱不能重複，交棒是照名稱找人，面板也是照名稱對應角色：名稱後面可以加括號註解
 （`PR 審查(code review)`），範本的 `formerNames` 放改名前的名稱。資料夾叫什麼（`bot-4`）沒有關係。寫程式的和審 PR 的要用不同模型。
 
-角色的規則以 `workflow__elf-linear-superspec` 的 `references/orca-roles.md` 與 `workflow__elf-team-rule` 為準；範本與它們不同時，改範本。
+角色的規則以 `workflow__elf-linear-superspec` 的 `references/orca-*.md`（哪一件事看哪一份，見 `orca-roles.md` 開頭的表）與 `workflow__elf-team-rule` 為準；範本與它們不同時，改範本。
 
 ## 使用
 
@@ -56,6 +57,8 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 1. **尚未建立**：選一個機器人出卡 → **建立機器人** → 到它最新的對話，在 Orca 的卡片上按建立 → 回面板按 **重新整理**。
    Orca 只讓主人從自己的視窗或這張卡建立機器人，插件不能代勞。
 2. **可更新**：**套用範本…** → 看會變更的檔案 → **安裝**。面板只會裝進同角色的機器人，不會裝到別的角色上。
+   要一次更新全部，按搜尋框右邊的 **一鍵更新**：它當場重新檢查，只更新已建立、角色相符而且和範本不同的機器人，不會建立新的；
+   一個失敗不影響其他的，做完列出更新了誰、舊檔備份在哪、誰沒有更新與原因。它不先顯示預覽，更新的是機器人，不是插件本身。
 3. 頭像：插件不能設定機器人的頭像。按 **顯示頭像檔案**，圖會複製到 `~/.orca/elf-bot-pictures/`，把它拖到機器人設定的頭像上（macOS 會在 Finder 顯示；其他系統只顯示路徑）。
 
 只認 Orca 側欄看得到的機器人；移除機器人後留在 `~/.orca/bots/` 的資料夾不算。
@@ -70,8 +73,49 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 第一行列出範本與這台的 bot 資料夾（含已移除的機器人留下的）；第二行最後一個名稱是 bot 資料夾，拿掉 `--dry-run` 才會寫入。角色與機器人名稱不符時會拒絕，確定要裝才加 `--force`。
 
 只寫 `SOUL.md` 與範本的 `skills/<名稱>/SKILL.md`；`bot.json`、`AGENTS.md`、`CLAUDE.md`（Orca 管理）、`MEMORY.md`、`memory/` 與 bot 的其他能力不動。
-被取代的檔案先備份到 `~/.orca/elf-bot-backups/<bot>/`。bot 自己改過的 `SOUL.md` 會被蓋掉，安裝前先看預覽。
+被取代的檔案先備份到 `~/.orca/elf-bot-backups/<bot>/`。bot 自己改過的 `SOUL.md` 會被蓋掉，安裝前先看預覽；**一鍵更新** 沒有預覽，要找回就從備份拿。
 排程與連接器（GitHub、Linear）帶不過去，要在 Orca 設定。Orca 在下一輪對話帶入新的 `SOUL.md`（依原始碼，未實測）；Windows 未實測。
+
+## 維運機器人
+
+規則寫死在 `scripts/elf-ops.cjs`，機器人只負責跑它和回報。PR 用 `gh`、Linear 用 `orca linear issue` 由腳本自己查，不接受機器人說「已完成」，所以用小模型也不會因為講錯而誤刪；Orca 沒開或沒連 Linear 時，沒有 PR 的單就都不刪。刪除條件要全部符合：名稱裡剛好一個單號、那張單的 PR 已合併而且沒有開著的
+（PR 看分支名稱，分支沒有單號才看標題；找不到 PR 時，Linear 要是「已完成」）、所有機器都沒有它的工作樹、沒有在用、閒置滿 24 小時。任何一項查不到就不刪。
+找不到 PR 包含「只有分支名稱寫單號、而且關掉沒合併的 PR」：GitHub 搜尋不比對分支名稱，這時以 Linear 的「已完成」為準。
+一、兩位數的單號要寫成 `e-94` 才算，`pg-e16` 這類名稱不算。
+資料卷沒有最後使用時間，從腳本第一次看到它沒人用開始算，所以第一天不會刪資料卷；那台機器查不到一次就重新計時。沙箱查不到最後使用時間就不刪。
+真的要刪之前再查一次 PR 和那個資源（Linear 不再查第二次，每張要 30 秒以上）：有新開的 PR、容器或沙箱有人用過、資料卷正掛在某個容器上、重新建立過、容器或資料卷剛貼上保留標籤，就不刪。
+工作樹不再查第二次；沙箱不能貼標籤，要留的寫進 `protect`。
+資料卷只看得到檢查當下還在的容器：兩次檢查之間用過又把容器刪掉，腳本不會知道；要留的資料卷請貼保留標籤。
+
+設定檔 `~/.config/elf-ops/config.json` 每台電腦自己寫，不進 repo。遠端用 SSH 金鑰登入，不在遠端安裝東西：
+
+```json
+{
+  "org": "elf-express",
+  "hosts": [
+    { "name": "Mac", "roots": ["~/Documents/reop", "~/orca/workspaces"], "unit": "container" },
+    { "name": "遠端測試機", "ssh": "<帳號>@<主機>", "roots": ["~"], "unit": "sandbox" }
+  ],
+  "protect": ["nwui-m2"]
+}
+```
+
+- `roots`：放工作樹的資料夾，會看兩層。寫錯、讀不到或裡面有 repo 的 `git worktree list` 失敗時全部不刪（例如資料夾屬於別的帳號，git 會拒絕，原因寫在報告的「要注意」）；但漏寫腳本不會知道，會以為工作樹不在，MUST 寫齊。
+- `unit`：那台主要跑容器還是沙箱，用來算能同時跑幾個測試；一個測試吃多少可以用 `need` 改。
+- `protect`：絕對不碰的名稱，例如大家共用的快取。
+- 可選：`linear`（Linear 網址裡的工作區名稱，只能用小寫；預設是 `org` 轉成小寫）、`idleHours`（24）、`longRunHours`（3）、`diskPercent`（80）、`reserveMemGb`（1）。
+
+**部署上去的專案不會自動刪**：compose 專案與會自動重啟的容器只會列出來問。其他要留的，建立時貼標籤 `elf.keep=true`（容器與資料卷都可以），腳本就完全不管。
+
+Eddie 看過清單、同意自動刪之後，才建立每小時的排程。腳本放在排程的 precheck，沒事時不會叫醒機器人，不花 token：
+
+```bash
+orca automations create --bot 維運 --name "每小時清理" --trigger hourly \
+  --precheck "node <elf-team-rules>/scripts/elf-ops.cjs --apply --notify" --precheck-timeout 600 \
+  --prompt "維運檢查剛跑完。讀 elf-ops.cjs --last，照你的規則回報。"
+```
+
+刪過什麼記在 `~/.local/state/elf-ops/removed.jsonl`。排程與 precheck 的搭配還沒有在 Orca 實際跑過；Windows 未測（腳本用 `sh`）。
 
 ## 修改或新增範本
 
@@ -85,7 +129,7 @@ assets/bots/<範本>.jpg       角色圖，512×512（面板與機器人頭像�
 
 - 英文是原文，`zh-Hant` 只影響面板顯示；Orca 介面是中文時顯示繁中，其他語言顯示英文。`SOUL.md` 有寫明用繁中回答。
 - `SOUL.md` 必須逐字包含 `template.json` 的 `line`、`watches`、`does`、`reports`。欄位缺漏、翻譯不齊或兩邊不一致時，範本載入會失敗並說明原因。
-- `shareUrl` 放 Orca 的分享連結。連結由擁有者在 Orca 分享 bot 產生，有連結的人都能複製；沒有就填 `null`，面板不顯示。
+- `shareUrl` 放 Orca 的分享連結（`https://share.orca.dev/bots/share/<代碼>`；也接受 `app.orca.dev`、`share.onorca.dev`）。連結由擁有者在 Orca 分享 bot 產生，有連結的人都能複製；沒有就填 `null`，面板不顯示。
 - MUST NOT 放金鑰、token、`.mcp.json` 或個人記憶。
 - 不用 skillshare extras 同步到 `~/.orca/bots`（2026-12-16 以 0.38.6 實測）：`merge` 建的是 symlink，Orca 不載入本身是 symlink 的 `SKILL.md`（依原始碼）；`copy` 遇到內容不同的既有檔會略過，`--force` 會覆寫但不備份。
 - `.skillignore` 的 `/extras` 讓這裡的 `SKILL.md` 不會變成團隊 skill，MUST NOT 移除。
@@ -112,5 +156,7 @@ node --import file:///Applications/Orca.app/Contents/Resources/app.asar.unpacked
 
 1. 提交插件的修改（含 `version` 加一號）。
 2. 執行 `orca plugin release-entry extras/orca-bots`，把印出的內容放到 `orca-catalog.json` 的 `releases` 最前面，舊版保留；再執行 `orca plugin validate orca-catalog.json`，然後提交。
+
+這一版還沒隨 `release` 發出去（目錄裡有、但 `origin/release` 的 `orca-catalog.json` 還沒有這個版號）時，可以同版重釘：版號不加，用新印出的內容取代 `releases` 的第一筆。已經發出去的版本不能改，一律加一號。
 
 PR 要用 merge commit 合併：squash 或 rebase 會換掉提交，目錄釘住的那一個就抓不到。

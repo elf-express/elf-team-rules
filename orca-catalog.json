@@ -18,6 +18,420 @@
       ],
       "releases": [
         {
+          "version": "1.0.21",
+          "commit": "ec39e7e6c9b6a6bdfb8e32c2f2c4b08ec6d8dcd2",
+          "contentHash": "fcce032236a8a7cbedcf2eea2220bc90c666fea9c237956f99624fa78825f15c",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.20",
+          "commit": "5219598657ff08dc710b1d7cf167fc9e3dc8290e",
+          "contentHash": "bad4a866ca0bd3b36e2ab0fc76fcff48600fd08840336dcbe00b930510c7b7d2",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.19",
+          "commit": "77bd2074dc65fa0aa378f4efcc06fb0e5f379094",
+          "contentHash": "8bf0b032c6dcb8e77b95ed083eb0666a48501e8c378ceedb115cf685e86ac6df",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.18",
+          "commit": "c3ce91dac456b25d5a31f3ab3870a088c60f5cf2",
+          "contentHash": "e9dc753c6566cbb8836f5d04dfc9d9205578e6040312537400645cd7292c70d1",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.17",
+          "commit": "ca81d0f3b0a149cf2d730943d73da1851596003f",
+          "contentHash": "998c81776a11f774bf8674582e02cd7dd149b03e0043a2d5893287b7e7b1f19d",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.16",
+          "commit": "e1e69b75ed683b490bbb5f28da2c05e4ad85e7e5",
+          "contentHash": "b76058766ecbb13a9ef5d2adb595a946a68352d0275fe47119fd767e38d51c4f",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.15",
+          "commit": "49f090c0f49364444442c7052ee76733a6a04721",
+          "contentHash": "967225e231ac56c0c971f22498ac6b147f6374a3ad1050780c67a286d94774a4",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.14",
+          "commit": "d993354c5ff8f02ea5ba14a6fa0d1db522791ee3",
+          "contentHash": "0ddfeac4c8005d919c2284b24c4c65120f6c97d6bc60e711faa3dde0c3ed1fe9",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.13",
+          "commit": "51d5b79af3f3d310fe1fc52911b1e4fe3448f0d2",
+          "contentHash": "a75e2bdc288968579ff353944f5878095e8c55a682fde1c579d1e9aaac81cffd",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.12",
+          "commit": "594c1cb25f6187400a1dc111b2b4a202d5266c49",
+          "contentHash": "2dc60378407c61f5d68e70056ab372c65034c208a471ce34e8a558afc35622e1",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.11",
+          "commit": "062f31d05256a5b65bebc8be64bae9fedf442930",
+          "contentHash": "256e6e7eb31abd2e8baa51ba1b77df5a6e9b9763595fc994d6d32ec2f6806168",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.10",
+          "commit": "9ebc538b2007be0e547cbab6ed5c3dc3cc378746",
+          "contentHash": "e316b23db1b8f427d98191bee1c5ee77522dea6eaeb07d8e0201eddad088a150",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.9",
+          "commit": "4a82da4702463d9ac504dd6441ce403720b17d37",
+          "contentHash": "b648a47225d4d061d4788f71e796236eb69901e92f0a87c9224c44fb0486b712",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.8",
+          "commit": "97850b462c91ff7c46acd2f657a01d30be3bcf90",
+          "contentHash": "4cfd495c68ab6235dfbea3ac33aaf22c29055879700636feef35b98fe1653349",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.7",
+          "commit": "89e43765e7160c5e6027be85d18ea88e308bdd77",
+          "contentHash": "eb093943309e3050ebabc91eee0921ac39732e0230f6bc3cc79433c0f8f3f360",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.6",
+          "commit": "f5224293d5f9cef0a4f0197f6e583bf932b15076",
+          "contentHash": "26b8f8e39862bfe5f6bef9a68bd260bc0fa42d52779684b4cc1bfb2de8ed568a",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.5",
+          "commit": "fe97f7091e709b3b512081330233054544147035",
+          "contentHash": "75a0cc34259d5fa7b06d724e1ac19d38443c6929dd9d00f10df7d97f05999f24",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
+          "version": "1.0.4",
+          "commit": "64cfe6b6633cd290fa83853eec1022d2262e7073",
+          "contentHash": "ffd09bda5d2971e31deab19701662607eb1d45a5f7dd72d1167f25220817d8b9",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
           "version": "1.0.3",
           "commit": "ed5ab911ffa93af1cdc52e9154f4f008da17d1c5",
           "contentHash": "f650f25a3fcb6de4a642c8e0093fb13b44dc77e44abd8fdc26a19866d10f9006",
