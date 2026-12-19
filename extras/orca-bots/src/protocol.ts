@@ -19,6 +19,7 @@ export type Template = TemplateText & {
   connectors: string[]
   schedules: { id: string; when: string; what: string; rrule: string }[]
   skills: string[]
+  teamSkills: string[]
   /** Names this role had before, so a bot that still has one is found. */
   formerNames?: string[]
   /** The link Orca made when the owner shared the bot; null until then. */

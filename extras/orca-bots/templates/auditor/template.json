@@ -16,6 +16,12 @@
   "skills": [
     "spec-plan-audit"
   ],
+  "teamSkills": [
+    "workflow__elf-linear-superspec",
+    "workflow__elf-superspec",
+    "workflow__elf-team-rule",
+    "tools__elf-codegraph"
+  ],
   "example": [
     "E-32 sent back: step 2.3 names a method that does not exist in src/rate.ts.",
     "E-31 approved. Execution: Native. The approval credential is in place."

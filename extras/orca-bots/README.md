@@ -28,7 +28,9 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 
 上表依主線、試車組（`test-*`）、暗線修復組（安全性檢查、錯誤調查、`fix-*`）、其他（資料庫守門員）排列。內建範本寫「無」的，
 建立時不帶內建範本。機器人名稱不能重複，交棒是照名稱找人，面板也是照名稱對應角色：名稱後面可以加括號註解
-（`PR 審查(code review)`），範本的 `formerNames` 放改名前的名稱。資料夾叫什麼（`bot-4`）沒有關係。寫程式的和審 PR 的要用不同模型。
+（`PR 審查(code review)`），範本的 `formerNames` 放改名前的名稱。資料夾叫什麼（`bot-4`）不影響運作，但不好認：Orca 照建立當下的名稱取資料夾名，中文名稱會變成 `bot-N`，所以面板出的卡用英文名稱，建立後再改成中文，資料夾不會跟著改（Eddie 2026-12-20 測過）。已經建好的資料夾不要手動改名：Orca 的資料庫與對話紀錄記著完整路徑。寫程式的和審 PR 的要用不同模型。
+
+每份範本的 `teamSkills` 列出這個角色會用到的團隊 skill（同步後的名稱），面板在範本頁顯示，SOUL 的「Team skills」一行逐字列出同一批名稱，`templateProblems` 會核對兩邊列的名稱與順序完全一樣、名稱在 repo 裡找得到 `SKILL.md`（`_` 開頭的追蹤 repo 不核對）。`skills` 是機器人自己帶的 skill，不一樣。寫程式的 worker 與 PR 審查另外依改到的檔案載入領域 skill（`workflow__elf-linear-superspec` 的 `references/domain-skills.md`）。
 
 角色的規則以 `workflow__elf-linear-superspec` 的 `references/orca-*.md`（哪一件事看哪一份，見 `orca-roles.md` 開頭的表）與 `workflow__elf-team-rule` 為準；範本與它們不同時，改範本。
 

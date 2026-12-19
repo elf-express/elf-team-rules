@@ -16,6 +16,12 @@
   "skills": [
     "spec-plan-audit"
   ],
+  "teamSkills": [
+    "workflow__elf-linear-superspec",
+    "workflow__elf-superspec",
+    "workflow__elf-team-rule",
+    "tools__elf-codegraph"
+  ],
   "example": [
     "E-801 approved. The implementer has been told to start.",
     "E-802 sent back: the file in 修正方式 does not exist on dev."

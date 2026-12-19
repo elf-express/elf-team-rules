@@ -14,6 +14,11 @@
   ],
   "schedules": [],
   "skills": [],
+  "teamSkills": [
+    "workflow__elf-linear-superspec",
+    "workflow__elf-team-rule",
+    "cicd__elf-cicd-versioning"
+  ],
   "example": [
     "3 merges are not released: E-580, E-582, E-604. Proposed version v5.9.2.",
     "v5.9.2 is live. 3 tickets closed; the security check has been told."

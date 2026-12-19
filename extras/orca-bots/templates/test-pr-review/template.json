@@ -16,6 +16,11 @@
   "skills": [
     "pr-review-checklist"
   ],
+  "teamSkills": [
+    "workflow__elf-linear-superspec",
+    "workflow__elf-team-rule",
+    "tools__elf-codegraph"
+  ],
   "example": [
     "Important: the retry counter is never reset (src/retry.ts:42), so a second outage stops retries.",
     "Acceptance criteria: 5 of 6 met. “Export keeps the old columns” is not."

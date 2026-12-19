@@ -23,6 +23,10 @@
   "skills": [
     "workspace-hygiene"
   ],
+  "teamSkills": [
+    "workflow__elf-linear-superspec",
+    "workflow__elf-team-rule"
+  ],
   "example": [
     "E-582: not removable, its commits are not in release yet.",
     "E-560 and E-561: ready for cleanup. Say so and I will start with a dry run."
