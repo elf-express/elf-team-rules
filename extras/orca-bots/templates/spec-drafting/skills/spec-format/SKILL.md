@@ -48,8 +48,8 @@ over.
 Follow step 3: exact paths and signatures, decisions rather than code, step numbers
 unique in the ticket, and the fixed global constraints. Set its estimate: 13 points or more must be
 split into more Plans under the same Spec; 8 may stay whole with the reason in a comment. After the self-review and the
-pre-submit check (above; item 1, the existing tests your change breaks, is the one most
-often missed) set it to 待辦 and hand it to the auditor: comment `送審：計畫` with a
+pre-submit check (above; items 9 and 1, step order and commands and the existing tests
+your change breaks, were missed most often) set it to 待辦 and hand it to the auditor: comment `送審：計畫` with a
 suggested execution mode, one reason and the `送審前自查：` line, subject `E-<Plan numbers> 送審：計畫`. Plans of one Spec are
 sent together.
 
