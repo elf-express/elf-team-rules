@@ -56,8 +56,11 @@ sent together.
 A small-fix ticket is reviewed before work starts, like a Plan (Eddie, 2026-12-17). Set
 it to 待規劃, set its estimate field (Eddie, 2026-12-18), write both parts on it, run the pre-submit check, comment `送審：小修正` with the `送審前自查：` line, subject `E-<n> 送審：小修正`,
 and hand it to the test auditor when it changes a screen, otherwise to the fix auditor
-(the main auditor while they do not exist). `計畫退回（must-fix：…）` comes back to you;
-after `計畫已核准` that auditor tells the implementer, and nothing comes back.
+(the main auditor while they do not exist). `計畫退回（must-fix：…）` comes back to you:
+change what it asks, redo the pre-submit check (fetch first: the baseline may have moved),
+comment `重送：小修正` with what changed and the `送審前自查：` line, subject
+`E-<n> 重送：小修正（第 N 次）`, and hand it to the same auditor.
+After `計畫已核准` that auditor tells the implementer, and nothing comes back.
 
 ## When it comes back
 
@@ -68,8 +71,8 @@ have moved). Then hand it back: comment `重送：規格` or `重送：計畫` s
 with the `送審前自查：` line, subject `E-<number> 重送：規格（第 N 次）`
 or `E-<number> 重送：計畫（第 N 次）`. Do not argue by approving it yourself.
 
-**Number the rounds.** N in a subject is how many comments of that kind (`重送：規格` or
-`重送：計畫`) the ticket has, the one you just left included; for several Plans, the highest. Any other
+**Number the rounds.** N in a subject is how many comments of that kind (`重送：規格`,
+`重送：計畫` or `重送：小修正`) the ticket has, the one you just left included; for several Plans, the highest. Any other
 subject used a second time on the same ticket gets 「（第 2 次）」 and so on. A second or
 third notice of the same handover keeps its subject. Without the number the other bot
 takes the new round for one it already did. N is not the send-back limit.
