@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.20.0
+  version: 1.20.1
   owner: Elf Express
 ---
 
@@ -166,7 +166,7 @@ metadata:
 
 **多 AI 並行**
 
-31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Eddie 2026-12-17 決定，Linear《流程步驟 2》）；統籌還沒建立、或不在實作者同一台電腦時，由實作者自己建。小修正單沒有統籌，由該組的實作者自己建，一次一張。建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱，worktree 放在 Orca 的工作區目錄（`~/orca/workspaces/<repo>/`），MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增；沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `workflow__elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（repo 外、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
+31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Eddie 2026-12-17 決定，Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立，Eddie 2026-12-20）。小修正單沒有統籌，由該組的實作者自己建，一次一張。建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱，worktree 放在 Orca 的工作區目錄（`~/orca/workspaces/<repo>/`），MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增；沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `workflow__elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（repo 外、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
     本條的 worktree 要求從 `workflow__elf-linear-superspec` 步驟 2 起適用：Spec 討論（步驟 1）與寫計畫（步驟 3）階段還沒有 worktree，MUST 在主目錄唯讀探索，MUST NOT 為了符合本條提前建 worktree 或分支。為什麼：worktree、分支與狀態檔要等 Plan 取得「計畫已核准」之後才建（E-424，2026-10-25），核准前就要求 session 待在 worktree 裡會自相矛盾。
     為什麼：E-302（2026-10-17）停在 Orca 建的中文分支目錄，後來另開 worktree，舊的那個因為正是當下的工作目錄而刪不掉。
     為什麼（用 `orca worktree create`）：原本只寫「repo 外同層」，2026-12-18 同一個專案的 worktree 就放在兩種地方（Orca 工作區與主倉庫旁），要找、要清都得看兩個地方；手動在 Orca 介面補建的工作區分支是 `e-624`，不符合規則 10。`orca worktree create --branch` 可以照規則 10 命名（Orca 1.4.313 實測）。

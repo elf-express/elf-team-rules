@@ -126,7 +126,22 @@ result on the pull request. A problem goes back to the implementer as above.
 ## The merge card
 
 When the final review passed, always ask Eddie to merge (Eddie, 2026-12-17). Put it on
-the ticket's item (`orca bot item add` first when there is none):
+the ticket's item (`orca bot item add` first when there is none).
+
+**A main-line pull request that changes a screen is test-driven first** (Eddie, 2026-12-20):
+before the card, hand it to the test driver, subject `E-<Plan> 請試車 <PR link>`, and wait
+for `E-<Plan> 試車完成 <link to its 「試車報告」 comment>` (set the item Waiting, with a
+wake-up). The card's comment then links both the implementer's 「畫面實測」 comment
+(its recording in Orca's built-in browser and screenshots, uploaded to the ticket) and the 「試車報告」
+comment, so Eddie can watch them before he merges; link the comments, never the file
+URLs, which expire in minutes. What the test drive found still does not block the merge:
+list it on the card in one line and let Eddie decide. No test driver in `orca bot list`:
+no card yet; hand docs upkeep 文件維護 `缺角色 試車員 E-<Plan>` and hand over when it
+answers 「試車員 已建立」 (roles come first, Eddie 2026-12-20). No reply after three
+sends: post the card anyway and say the report has not arrived. No 「畫面實測」 comment,
+or one without a recording: say so on the card (「影片未上傳」). A pull request with no
+screen change, and those of the test and fix groups, get the card at once as before.
+
 
 `orca bot item set <n> --status needs-you --comment '<PR link, ticket, verdict, criteria met,
 rebutted findings, open Minor count>' --ask '<PR title> 可以合併了，合併好了嗎？'
@@ -170,7 +185,8 @@ group confirms first and fixes only what is real (Eddie, 2026-12-19).
 - A pull request that itself fixes confirmed Minor findings (its ticket has the line `來源：PR Minor`): its own
   Minor findings stay in the review comment. Hand over nothing, or it never ends.
 
-A bot that does not exist yet gets no handover: tell Eddie instead.
+A bot missing from `orca bot list` gets no handover yet: hand 文件維護 `缺角色 <role> E-<n>`
+and wait for 「<role> 已建立」 (Eddie, 2026-12-20).
 
 The full rules are in `references/orca-handoff-pr.md` (shared part: `references/orca-handoff.md`) of
 `workflow__elf-linear-superspec`.
