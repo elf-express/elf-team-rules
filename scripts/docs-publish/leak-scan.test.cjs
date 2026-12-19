@@ -98,3 +98,21 @@ test('finding paths cannot expose sensitive names or inject log lines', t => {
   assert.match(output, /:1 私有 IP$/);
   assert.doesNotMatch(output, /corp\.example|10\.0\.0\.1|::warning::|[\r\n]/i);
 });
+
+test('scanTree rejects file symlinks and pipes', t => {
+  const { execFileSync } = require('node:child_process');
+  const root = fixture(t);
+  fs.writeFileSync(path.join(root, 'guide.md'), 'docs');
+  const link = path.join(root, 'link');
+  fs.symlinkSync('guide.md', link);
+  assert.throws(() => scanTree(root, opts, { exclude: [] }));
+  fs.unlinkSync(link);
+
+  execFileSync('mkfifo', [path.join(root, 'pipe')]);
+  // Bound a blocking open in a separate process, even if scanTree regresses.
+  execFileSync(process.execPath, ['-e', `
+    const { scanTree } = require('./leak-scan.cjs');
+    const opts = { domains: [], allow: new Set() };
+    require('node:assert/strict').throws(() => scanTree(process.argv[1], opts, { exclude: [] }));
+  `, root], { cwd: __dirname, timeout: 5000 });
+});

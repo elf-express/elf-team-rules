@@ -38,6 +38,7 @@ try:
             if m:
                 table[(m.group(1), m.group(3))] = m.group(2)
 except OSError:
+    # The empty-table check below reports an unreadable pin table.
     pass
 if not table:
     print(f"ERR\taction pin table not found in {table_path}")

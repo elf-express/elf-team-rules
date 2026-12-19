@@ -60,10 +60,14 @@ for (const key of ['staging', 'target', 'trash', 'backup']) {
       const { root, staging, target, trash } = paths;
       const bad = paths[key];
       const saved = join(root, 'saved');
-      if (fs.existsSync(bad)) fs.renameSync(bad, saved);
-      else fs.mkdirSync(saved);
+      try {
+        fs.renameSync(bad, saved);
+      } catch (err) {
+        if (err.code !== 'ENOENT') throw err;
+        fs.mkdirSync(saved);
+      }
       if (key === 'backup') fs.mkdirSync(trash);
-      if (kind === 'file') fs.writeFileSync(bad, 'keep');
+      if (kind === 'file') fs.writeFileSync(bad, 'keep', { flag: 'wx' });
       else fs.symlinkSync(saved, bad, 'dir');
       assert.throws(() => replaceVersionDir(staging, target, trash));
       assert.equal(fs.lstatSync(bad).isSymbolicLink(), kind === 'symlink');

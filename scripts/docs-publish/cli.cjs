@@ -93,6 +93,7 @@ function json(value) {
 
 function validateTree(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    requireValid(entry.name.toLowerCase() !== '.git');
     if (entry.isDirectory()) validateTree(path.join(dir, entry.name));
     else requireValid(entry.isFile());
   }

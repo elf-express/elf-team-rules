@@ -366,3 +366,59 @@ for (const [step, label] of [[1, 'reservation'], [2, 'version swap']]) {
     assert.match(f.read('root/index.html'), /href="\/delta\/v1\.0\.0\/"/);
   });
 }
+
+function checkRejectedArtifact(t, addEntry) {
+  const { mkdir, write, file, run } = fixture(t);
+  const stage = 'root/.tmp/build';
+  const publicArgs = tag => ['publish-pages', '--site', 'site', '--dist', dist, '--tag', tag];
+  function prepare(content) {
+    for (const dir of [dist, stage]) {
+      mkdir(dir);
+      write(dir + '/index.html', content);
+    }
+  }
+  function snapshot() {
+    const entries = new Map();
+    for (const site of ['site', 'root']) {
+      for (const name of fs.readdirSync(file(site), { recursive: true })) {
+        const key = site + '/' + name;
+        if (key === 'root/.tmp' || key.startsWith('root/.tmp/')) continue;
+        const stat = fs.lstatSync(file(key));
+        if (stat.isDirectory()) entries.set(key, null);
+        else {
+          assert.ok(stat.isFile(), key);
+          entries.set(key, fs.readFileSync(file(key)));
+        }
+      }
+    }
+    return entries;
+  }
+
+  mkdir('site');
+  prepare('original');
+  run(publicArgs('v1.0.0'), 0);
+  run(internal('alpha', 'v1.0.0'), 0);
+  const before = snapshot();
+  prepare('replacement');
+  for (const dir of [dist, stage]) addEntry(file(dir));
+  run(publicArgs('v2.0.0'), 1);
+  run(internal('alpha', 'v2.0.0'), 1);
+  assert.deepEqual(snapshot(), before);
+}
+
+for (const name of ['.git', '.GIT', 'assets/.git']) {
+  for (const type of ['directory', 'file']) {
+    test(`artifact: ${name} ${type} is refused`, t => {
+      checkRejectedArtifact(t, dir => {
+        const entry = path.join(dir, name);
+        fs.mkdirSync(path.dirname(entry), { recursive: true });
+        if (type === 'directory') fs.mkdirSync(entry);
+        else fs.writeFileSync(entry, 'plain text');
+      });
+    });
+  }
+}
+
+test('artifact: symlink is refused by both publishers', t => {
+  checkRejectedArtifact(t, dir => fs.symlinkSync('index.html', path.join(dir, 'link')));
+});
