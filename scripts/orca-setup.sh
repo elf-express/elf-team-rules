@@ -2,11 +2,13 @@
 # Orca worktree setup (orca.yaml scripts.setup). Runs in a new worktree, on a
 # teammate's machine or inside a per-workspace environment.
 #
-# This repo has no build step, so setup does two things only:
+# This repo has no build step, so setup does three things only:
 #   1. fail when a tool that validate.sh or the script tests need is missing;
 #   2. write a throwaway skillshare config for THIS worktree (targets: {}), so
 #      validate.sh checks this tree instead of the machine's skillshare source
 #      (AGENTS.md, "Validation" caveats and "Gotchas").
+#   3. fail when Orca's automatic workspace cleanup is on for this repo
+#      (scripts/orca-cleanup-check.cjs; elf-team-rule rule 19).
 # It never runs `skillshare sync`, never touches a target, and writes nothing
 # into the working tree: the config lives in the worktree's own git dir.
 #
@@ -57,6 +59,20 @@ if [ -n "$bash4" ]; then
 else
   echo "orca-setup: warning: no bash 4+ found; validate.sh cannot run here (macOS: brew install bash)" >&2
 fi
+# Orca's automatic cleanup must be off for this repo (elf-team-rule rule 19): its rules
+# delete worktrees and local branches before release. Exit 1 stops here; 3 means the
+# check could not run (no orca CLI, e.g. a per-workspace VM), which is only a warning.
+set +e
+node "$worktree/scripts/orca-cleanup-check.cjs" "$worktree"
+cleanup_status=$?
+set -e
+if [ "$cleanup_status" -eq 1 ]; then
+  echo "orca-setup: turn Orca's workspace cleanup off for this project, then run setup again" >&2
+  exit 1
+elif [ "$cleanup_status" -ne 0 ]; then
+  echo "orca-setup: warning: Orca cleanup not checked; confirm it is off for this project (rule 19)" >&2
+fi
+
 for tracked in _superpowers _openspec _vuejs-ai-skills; do
   [ -d "$tracked" ] || echo "orca-setup: note: $tracked/ is not checked out in this worktree (gitignored; only needed when changing tracked content, see AGENTS.md)"
 done

@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.13.2
+  version: 3.14.0
   owner: Elf Express
 ---
 
@@ -154,7 +154,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 **MUST 先完整讀 `references/step-4-execution.md` 再開工或續跑。** 不讀也不能違反的：
 
 - 開工前、每個 Task 開始前、每個 Task 完成準備 commit 或勾選前，都要重讀 Plan 與留言跑 `verify`；不通過就停。
-- 必須親眼看到測試失敗、再親眼看到通過才能勾。每個 Task 完成時勾步驟並在 Plan 留言。
+- 必須親眼看到測試失敗、再親眼看到通過才能勾。每個 Task 完成時勾步驟、在 Plan 留言，並把分支推到 `origin`（不 force）。
 - 計畫與實際不符時以 Spec 為準自己裁決、記下理由後繼續。MUST 停下來問的：不可逆或破壞性的操作、安全相關的動作、worktree 以外的副作用（合併、推送共用分支、發佈）、計畫壞到每條路都只能猜、需要改規格、git 停止條件（elf-team-rule 規則 13）、基線測試不乾淨、連續 3 次修不好。
 - 改簽名、搬移、重構或刪除前，先照 `tools__elf-codegraph` 查影響範圍；第一次交給 PR 審查前，在單上留言「影響範圍」。
 - Spec 沒涵蓋的新需求不做，寫進「後續清單」留言，不開新單。看到範圍外的 bug 也不修，交給試車員確認（`references/orca-no-new-tickets.md` 第 4 點）。

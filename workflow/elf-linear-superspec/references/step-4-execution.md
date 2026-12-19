@@ -33,6 +33,7 @@
 - 每個 Task 完成（ledger 寫下 `Task N: complete`）時做兩件事：
   1. 用 `save_issue` 的 `patch`（op `replace`）把該 Task 的每一行 `- [ ] 步驟 N.M` 改為 `- [x] 步驟 N.M`，只改這些行，不重送整份描述。Linear 會存成 `- [X]`，兩者都代表已完成。
   2. 在 Plan 留言一則：`Task N 完成（commits <a>..<b>）`、驗證結果（4-1：`task-done` 的測試結果；4-2：Task 審查的規格與品質結論、修正了幾輪）、本 Task 期間 ledger 的 `Ruling:` 行原文（開工前掃描計畫時的裁決併入 Task 1 這則）、隊友換人與原因、本 Task 的用時（寫法見下一條）。
+  3. 把本單的開發分支推到 `origin`（`git push -u origin <分支>`，MUST NOT `--force`）。疊加 Plan 中不是最後一張的也照推，只是照舊不開 PR。為什麼：worktree 或本機分支被刪時，推過的提交還在遠端；2026-12-20 00:49 E-635 的 worktree 被移除時，最後幾個提交還沒推送，幸好本機分支留了下來（elf-team-rule 規則 19「Orca 的自動清理」）。
 - 每個 Task 記用時，寫進上面那則完成留言。時間一律用 `TZ=Asia/Taipei date '+%Y-%m-%d %H:%M'` 的輸出（下面寫成 `<時間>`）：
   1. **記在哪裡**：有 ledger 的 Plan 記在 ledger。單一開發工作單（含小修正單）不匯出、沒有 ledger，記在該 worktree 的 `"$(git rev-parse --git-dir)/elf-task-times"`，這個檔在 git 目錄裡，不會被提交。ledger 還不存在時（4-1 的第一個 Task，上游要到第一次 `task-done` 才建立），先建立並寫第一行 `# SDD ledger — plan: <PLAN_FILE>`，再加時間行；第一行不是這一行，上游會當成別張 Plan 的 ledger。之後 `task-done` 看到 ledger 已存在就只往檔尾附加，不會覆寫（2026-12-18 讀 `executing-plans/scripts/task-done` 確認：`[ -f "$ledger" ] ||` 才建立，寫入用 `>>`）。
   2. **起點**：開始做一個 Task 時（4-1 的 `task-start` 之後、4-2 派出實作隊友之前、單一開發工作單開始寫該 Task 的測試之前）加一行 `Task N: start <時間>`。上游的 `task-start` 只印 brief 與 BASE，不記時間（2026-12-18 讀 `_superpowers` 的 `executing-plans/scripts/task-start` 確認）。
