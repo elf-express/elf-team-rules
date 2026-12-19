@@ -8,6 +8,10 @@ TOOLS = re.compile(r"\b(pnpm|npm|npx|yarn|corepack|vitepress)\b", re.I)
 SECRET = re.compile(r"\bsecrets\b", re.I)
 BLOCK_SCALAR = re.compile(r"(?:^|[:?-])\s+[|>][1-9+-]*(?:\s+#.*)?$")
 REFERENCE = re.compile(r"(?:^\s*|[:?-]\s+|[\[,{]\s*)[&*][^\s\[\],{}]+")
+# Reject explicit node tags rather than trying to resolve types or properties
+# after them. Exclude shell [[ ! ... ]] tests from flow sequence detection.
+YAML_TAG = re.compile(r"(?:^\s*|[:?-]\s+|(?:[,{]|(?<!\[)\[)\s*)!")
+TAG_ERROR = "unsupported YAML tag"
 REFERENCE_ERROR = "unsupported YAML anchor or alias"
 SHA = "${{ needs.check.outputs.sha }}"
 
@@ -76,6 +80,8 @@ def check_job(job, lines):
         if not steps or steps[0] != "    steps:" or not valid_checkouts(job, steps[1:]):
             yield f"project checkout must use {SHA} at src"
             return
+    if any(YAML_TAG.search(line) for line in lines):
+        yield TAG_ERROR
     if any(REFERENCE.search(line) for line in lines):
         yield REFERENCE_ERROR
 
@@ -105,6 +111,8 @@ def validate(source):
     found = False
     for section in blocks(lines, 0):
         if section[0] != "jobs:":
+            if any(YAML_TAG.search(line) for line in section):
+                yield "workflow", TAG_ERROR
             if any(REFERENCE.search(line) for line in section):
                 yield "workflow", REFERENCE_ERROR
             if not re.fullmatch(r"[\w-]+:(?: .*)?", section[0]) or section[0].startswith("jobs:"):

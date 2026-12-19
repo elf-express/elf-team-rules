@@ -86,6 +86,13 @@ for job, command in [("build", "&install pnpm install"), ("internal", "*install"
     changed = head + marker + tail.replace("    steps:", f"    steps:\n      - run: {command}", 1)
 verify(changed, f"build — {unsupported}", f"internal — {unsupported}")
 
+tag_error = "unsupported YAML tag"
+for tag in ["!!str", "!<tag:yaml.org,2002:str>", "!local", "!"]:
+    reject("build", "    steps:", f"    env:\n      NOTE: {tag} |\n        # {secret}\n    steps:", tag_error)
+    reject("", "\njobs:\n", f"\nenv:\n  NOTE: {tag} >-\n    # {secret}\njobs:\n", tag_error)
+for job in ["check", "build", "public", "internal"]:
+    reject(job, "    steps:", "    steps:\n      - run: !!str &command echo hello", tag_error)
+
 if failures:
     sys.exit("\n".join(failures))
 PY
