@@ -147,6 +147,19 @@ while IFS=$'\t' read -r kind msg; do
 done <<< "$pin_out"
 [ "$pin_bad" -eq 0 ] && pass "all elf-* and docs-publish.yml uses: are pinned to the elf-stack table ($pin_count lines)"
 
+section "docs-publish isolation"
+isolation_out=$("$PY" scripts/validate-docs-publish.py .github/workflows/docs-publish.yml 2>&1)
+isolation_status=$?
+if [ -n "$isolation_out" ]; then
+  while IFS= read -r line; do
+    err "$line"
+  done <<< "$isolation_out"
+elif [ "$isolation_status" -ne 0 ]; then
+  err "docs-publish isolation checker exited $isolation_status"
+else
+  pass "docs-publish build and publishing jobs are isolated"
+fi
+
 section "skillshare CLI checks"
 if command -v skillshare >/dev/null; then
   if skillshare sync --dry-run >/dev/null 2>&1; then
