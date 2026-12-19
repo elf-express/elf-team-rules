@@ -14,6 +14,11 @@
   ],
   "schedules": [],
   "skills": [],
+  "teamSkills": [
+    "workflow__elf-linear-superspec",
+    "backend__elf-postgresql",
+    "backend__elf-sqlsugar"
+  ],
   "example": [
     "E-512: ran twice on the test database, second run changed nothing. No DROP. Rollback script tested. Ready.",
     "E-530: line 14 is DROP COLUMN legacy_code, which loses data. Not ready; the column must stay."

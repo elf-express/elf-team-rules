@@ -13,6 +13,10 @@
   ],
   "schedules": [],
   "skills": [],
+  "teamSkills": [
+    "tools__elf-codegraph",
+    "stack__elf-stack"
+  ],
   "example": [
     "#4133 logs the full request headers, including the auth token. Rotate it first.",
     "The path check in that finding already runs on both branches: not a problem."

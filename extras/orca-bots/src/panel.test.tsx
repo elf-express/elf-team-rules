@@ -216,7 +216,7 @@ test('a role without a bot offers to create one, never to overwrite another', as
   await view.press({ type: 'Button', text: '建立機器人' })
   const sent = calls.find((args) => args[1] === 'send') ?? []
   assert.ok(sent.includes('bot:工作區清理'))
-  assert.ok(sent.at(-1)?.includes("orca bot create --offer --name '統籌'"))
+  assert.ok(sent.at(-1)?.includes("orca bot create --offer --name 'Dispatcher'"))
   assert.deepEqual(calls.at(-1), ['terminal', 'close', '--terminal', 'term_test'])
   assert.equal(read('SOUL.md'), 'old soul')
   assert.deepEqual(view.errors, [])

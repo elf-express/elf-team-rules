@@ -1,5 +1,7 @@
 # 步驟 5：code review（5-1 requesting、5-2 receiving）
 
+審 diff 前，依改到的檔案載入對應的領域 skill（`references/domain-skills.md`），審查留言寫 `領域 skill：…` 一行（Eddie 2026-12-20）。
+
 （原文自 `SKILL.md` 搬出；文中的「步驟 N」「與上游 superpowers 的分工」「待確認」等名稱，對照 `SKILL.md` 同名標題下寫的檔案。）
 
 ## 5-1. requesting-code-review（保險①：查品質）

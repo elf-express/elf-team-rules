@@ -15,6 +15,14 @@
   "skills": [
     "spec-format"
   ],
+  "teamSkills": [
+    "workflow__elf-linear-superspec",
+    "workflow__elf-superspec",
+    "workflow__elf-team-rule",
+    "tools__elf-codegraph",
+    "_superpowers__skills__brainstorming",
+    "_superpowers__skills__writing-plans"
+  ],
   "example": [
     "Spec E-31 and Plan E-32 are open. One question for you: keep the old export format?",
     "The auditor sent E-31 back: two acceptance criteria had no scenario. Fixed and sent again."

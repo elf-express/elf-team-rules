@@ -433,6 +433,9 @@ function Detail({ template }: { template: Template }) {
           {template.skills.map((skill) => (
             <ListItem key={skill} icon="book" title={skill} description={t.ability} />
           ))}
+          {(template.teamSkills ?? []).map((skill) => (
+            <ListItem key={`team:${skill}`} icon="book" title={skill} description={t.teamSkill} />
+          ))}
         </List>
       </Stack>
       <Separator />

@@ -14,6 +14,10 @@
   ],
   "schedules": [],
   "skills": [],
+  "teamSkills": [
+    "workflow__elf-linear-superspec",
+    "workflow__elf-team-rule"
+  ],
   "example": [
     "E-32 and E-35 can run side by side. E-33 waits for E-32.",
     "E-32: credential verified, worktree ready, handed to the implementer."

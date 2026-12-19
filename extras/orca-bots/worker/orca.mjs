@@ -33,11 +33,12 @@ export async function shownBots(call = orca) {
 
 /** The official way to a new bot: a bot proposes it, and Orca's card creates it when the owner accepts. */
 export function offerCommand(template) {
-  const zh = template.translations['zh-Hant']
+  // The English name: Orca names the bot's folder after the name on the card, and a Chinese name
+  // gives bot-2, bot-3… Renaming the bot later keeps the folder (Eddie, 2026-12-20).
   const quote = (value) => `'${value.replaceAll("'", `'\\''`)}'`
   return [
     'orca bot create --offer',
-    `--name ${quote(zh.name)}`,
+    `--name ${quote(template.name)}`,
     `--purpose ${quote(template.line)}`,
     ...(template.basedOn ? [`--template ${template.basedOn}`] : []),
     `--watches ${quote(template.watches)}`,
