@@ -63,6 +63,7 @@ async function requestPagesBuild({
     throw new PagesError('讀取上次 Pages 建置失敗（HTTP ' + previous.status + '）');
   }
   const post = await request('POST', '/builds');
+  log('pages build request HTTP ' + post.status);
   if (post.status !== 201) throw new PagesError('要求 Pages 建置失敗（HTTP ' + post.status + '）');
 
   for (;;) {

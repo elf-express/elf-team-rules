@@ -66,7 +66,9 @@ test('pagesBuildFailsOnConfigError', async () => {
 
 test('pagesBuildFailsWhenRequestRejected', async () => {
   for (const status of [422, 403]) {
-    await rejects(api(config, 404, status).run(), new RegExp('HTTP ' + status));
+    const { run, logs } = api(config, 404, status);
+    await rejects(run(), new RegExp('HTTP ' + status));
+    assert.deepEqual(logs, ['pages build request HTTP ' + status]);
   }
 });
 
@@ -75,8 +77,8 @@ test('pagesBuildWaitsForMatchingBuild', async () => {
     { ...built, status: 'building' }, built);
   assert.deepEqual(await run(), { result: 'built', buildUrl: 'new' });
   assert.deepEqual(sleeps, [10000, 10000, 10000]);
-  assert.deepEqual(logs, ['built commit=aaaaaaa', 'built commit=bbbbbbb',
-    'building commit=aaaaaaa', 'built commit=aaaaaaa'].map(s => 'pages build status=' + s));
+  assert.deepEqual(logs, ['pages build request HTTP 201', ...['built commit=aaaaaaa', 'built commit=bbbbbbb',
+    'building commit=aaaaaaa', 'built commit=aaaaaaa'].map(s => 'pages build status=' + s)]);
   const root = 'https://api.github.com/repos/owner/repo/pages';
   assert.deepEqual(calls.map(([url, opts]) => opts.method + ' ' + url),
     ['GET ' + root, 'GET ' + root + '/builds/latest', 'POST ' + root + '/builds', ...Array(4).fill('GET ' + root + '/builds/latest')]);
