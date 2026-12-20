@@ -2,7 +2,7 @@
   "id": "auditor",
   "basedOn": null,
   "category": "planning",
-  "name": "Auditor",
+  "name": "Spec auditor",
   "line": "Reviews Specs and Plans and approves the start of work.",
   "firstChat": "Give it a Spec or Plan number. It checks the ticket against the repo and the team rules, then approves it or sends it back with reasons.",
   "watches": "Handoffs from spec drafting (a Spec or Plan sent or sent again for review) and from the dispatcher (a credential that fails, or a plan that must change)",
@@ -27,6 +27,7 @@
     "E-31 approved. Execution: Native. The approval credential is in place."
   ],
   "formerNames": [
+    "Auditor",
     "審計員"
   ],
   "shareUrl": null,

@@ -7,7 +7,7 @@
 交出的一方在這一棒的最後 MUST 依序做完四步，對方回了「收到」才算交出：
 
 1. 在單上留下表中的留言（`orca-handoff-spec.md`、`orca-handoff-pr.md` 的表）（紀錄）。
-2. 叫醒對方：`orca orchestration send --to "bot:<對方名稱>" --type handoff --chat new --subject "<subject，見 orca-handoff-spec.md 或 orca-handoff-pr.md 的表>" --body "<單的連結，以及要對方做什麼>"`。對方名稱以 `orca bot list` 列出的為準（例：`bot:規格審計`、`bot:規格草擬`）。每次交接 MUST 用 `--chat new`，在對方開一個以 subject 為標題的新對話（Eddie 2026-12-17）：不送進對方的 Home Chat，因為 Home Chat 可能正在做別的單，交接會插進進行中的對話。
+2. 叫醒對方：`orca orchestration send --to "bot:<對方的英文名稱>" --type handoff --chat new --subject "<subject，見 orca-handoff-spec.md 或 orca-handoff-pr.md 的表>" --body "<單的連結，以及要對方做什麼>"`。對方名稱以 `orca bot list` 列出的為準（例：`bot:Spec auditor`、`bot:Spec drafting`）。每次交接 MUST 用 `--chat new`，在對方開一個以 subject 為標題的新對話（Eddie 2026-12-17）：不送進對方的 Home Chat，因為 Home Chat 可能正在做別的單，交接會插進進行中的對話。（名稱照 `references/orca-roles.md`「Orca 上的名稱」，大小寫與空格照抄）
 3. 確認指令回傳了 message ID。
 4. 等對方回應：`orca orchestration check --wait --timeout-ms 300000`，等對方對這則訊息的回覆。5 分鐘內沒有回覆，就再送一次同樣的 handoff（同一個 subject，body 開頭加「第 2 次通知」），送進第 1 次開出的那個對話：用 `orca bot chats --bot <對方名稱>` 找標題等於這個 subject 的對話，以 `--chat <它的 id>` 送；找不到才再用 `--chat new`，再等 5 分鐘；仍沒有就送第 3 次。連續通知 3 次、第 3 次之後 5 分鐘仍沒有回覆，就不再送，改在自己的 Orca 對話通知 Eddie「E-<編號> 交接無回應：已通知 <對方> 3 次」並停下（Eddie 2026-12-17）。
 

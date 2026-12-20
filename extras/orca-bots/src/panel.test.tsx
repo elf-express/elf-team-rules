@@ -14,7 +14,7 @@ let home: string
 const read = (path: string): string => readFileSync(join(home, path), 'utf8')
 const KEPT = ['AGENTS.md', 'CLAUDE.md', 'MEMORY.md', 'memory/a.md', 'skills/own/SKILL.md']
 const CLI = fileURLToPath(new URL('../cli.mjs', import.meta.url))
-const BOT = '{"id":"workspace-cleanup","name":"工作區清理"}'
+const BOT = '{"id":"workspace-cleanup","name":"Workspace cleanup"}'
 const CHOICE = { template: 'workspace-cleanup', bot: 'workspace-cleanup' }
 /** Bots Orca shows; a folder that is not here belongs to a removed bot. */
 let shown: string[]
@@ -98,14 +98,28 @@ test('the Team skills line and teamSkills must list the same names', () => {
   assert.deepEqual(templateProblems('auditor', dir), ['teamSkills: Tools Codegraph is not a synced skill name'])
 })
 
-test('a bot still called by the English name of the card is asked to be renamed', async () => {
-  addBot('dispatcher', 'Dispatcher')
+test('a bot not called by its English name is asked to be renamed', async () => {
+  addBot('dispatcher', '統籌')
   shown = ['workspace-cleanup', 'dispatcher']
   const view = await mountPanel('zh-Hant')
-  assert.ok(view.find({ type: 'Badge', text: '名稱未改' }))
+  assert.ok(view.find({ type: 'Badge', text: '名稱不對' }))
   await view.press({ type: 'ListItem', testId: 'dispatcher' })
-  assert.ok(view.find({ type: 'Text', text: '這個機器人還是卡片上的英文名稱。交棒和缺角色檢查照團隊名稱找人，沒改會找不到。到 Orca 把名稱改成「統籌」，資料夾不會變。' }))
+  assert.ok(view.find({ type: 'Text', text: '交棒照英文名稱找人，一個字都不能差。到 Orca 把這個機器人的名稱改成「Dispatcher」，大小寫與空格照抄；資料夾不會變。' }))
   assert.deepEqual(view.errors, [])
+})
+
+test('every bot a SOUL names in Who is who is a template, by its English name', () => {
+  const dir = fileURLToPath(new URL('../templates', import.meta.url))
+  const templates = readdirSync(dir).map((id) => JSON.parse(readFileSync(join(dir, id, 'template.json'), 'utf8')))
+  // Docs upkeep comes from Orca's own template, not from this plugin.
+  const known = new Set([...templates.map((template) => template.name), 'Docs upkeep'])
+  for (const template of templates) {
+    const soul = readFileSync(join(dir, template.id, 'SOUL.md'), 'utf8')
+    const line = soul.split('\n').find((entry) => entry.startsWith('- Who is who in Orca'))
+    if (!line) continue
+    const named = [...line.split('. A handover')[0].matchAll(/`([^`]+)`/g)].map((match) => match[1]).slice(1)
+    assert.deepEqual(new Set(named), known, template.id)
+  }
 })
 
 test('a plan writes nothing; an install writes only its own files and backs up', async () => {
@@ -155,7 +169,7 @@ test('the command line lists, previews without writing, installs, and fails on b
     spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env: process.env })
   const list = cli()
   assert.equal(list.status, 0, list.stderr)
-  assert.ok(list.stdout.includes('workspace-cleanup  工作區清理'))
+  assert.ok(list.stdout.includes('workspace-cleanup  Workspace cleanup'))
 
   const choice = ['install', CHOICE.template, CHOICE.bot]
   assert.equal(cli(...choice, '--dry-run').status, 0)
@@ -244,7 +258,7 @@ test('a role without a bot offers to create one, never to overwrite another', as
   assert.equal(view.find({ type: 'Button', text: '套用範本…' }), null)
   await view.press({ type: 'Button', text: '建立機器人' })
   const sent = calls.find((args) => args[1] === 'send') ?? []
-  assert.ok(sent.includes('bot:工作區清理'))
+  assert.ok(sent.includes('bot:Workspace cleanup'))
   assert.ok(sent.at(-1)?.includes("orca bot create --offer --name 'Dispatcher'"))
   assert.deepEqual(calls.at(-1), ['terminal', 'close', '--terminal', 'term_test'])
   assert.equal(read('SOUL.md'), 'old soul')

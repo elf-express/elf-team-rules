@@ -136,8 +136,8 @@ wake-up). The card's comment then links both the implementer's 「畫面實測�
 comment, so Eddie can watch them before he merges; link the comments, never the file
 URLs, which expire in minutes. What the test drive found still does not block the merge:
 list it on the card in one line and let Eddie decide. No test driver in `orca bot list`:
-no card yet; hand docs upkeep 文件維護 `缺角色 試車員 E-<Plan>` and hand over when it
-answers 「試車員 已建立」 (roles come first, Eddie 2026-12-20). No reply after three
+no card yet; hand `Docs upkeep` `缺角色 Test driver E-<Plan>` and hand over when it
+answers 「Test driver 已建立」 (roles come first, Eddie 2026-12-20). No reply after three
 sends: post the card anyway and say the report has not arrived. No 「畫面實測」 comment,
 or one without a recording: say so on the card (「影片未上傳」). A pull request with no
 screen change, and those of the test and fix groups, get the card at once as before.
@@ -185,7 +185,7 @@ group confirms first and fixes only what is real (Eddie, 2026-12-19).
 - A pull request that itself fixes confirmed Minor findings (its ticket has the line `來源：PR Minor`): its own
   Minor findings stay in the review comment. Hand over nothing, or it never ends.
 
-A bot missing from `orca bot list` gets no handover yet: hand 文件維護 `缺角色 <role> E-<n>`
+A bot missing from `orca bot list` gets no handover yet: hand `Docs upkeep` `缺角色 <role> E-<n>`
 and wait for 「<role> 已建立」 (Eddie, 2026-12-20).
 
 The full rules are in `references/orca-handoff-pr.md` (shared part: `references/orca-handoff.md`) of

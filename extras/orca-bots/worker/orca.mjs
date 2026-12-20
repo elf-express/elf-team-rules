@@ -33,8 +33,8 @@ export async function shownBots(call = orca) {
 
 /** The official way to a new bot: a bot proposes it, and Orca's card creates it when the owner accepts. */
 export function offerCommand(template) {
-  // The English name: Orca names the bot's folder after the name on the card, and a Chinese name
-  // gives bot-2, bot-3… Renaming the bot later keeps the folder (Eddie, 2026-12-20).
+  // The English name is the bot's name: handovers look it up, and Orca names the folder after it
+  // (a Chinese name gives bot-2, bot-3…). Eddie, 2026-12-20.
   const quote = (value) => `'${value.replaceAll("'", `'\\''`)}'`
   return [
     'orca bot create --offer',
@@ -59,7 +59,7 @@ export async function askForCard(template, bot, call = orca) {
       '--chat', 'new', '--subject', `建立機器人：${zh.name}`,
       '--body',
       `你的主人在「ELF 機器人範本」面板按了「建立機器人」。請在這個對話執行下面這一條指令，照抄不要改，它會顯示建立「${zh.name}」的卡給主人按。\n` +
-        `只出卡：不要自己建立資料夾，不要改其他東西。失敗時回報錯誤原文。\n\n${offerCommand(template)}`
+        `只出卡：不要自己建立資料夾，不要改其他東西。出卡後不用回覆這則訊息（送出它的終端機已經關閉）；失敗時在這個對話回報錯誤原文。\n\n${offerCommand(template)}`
     )
   } finally {
     await call('terminal', 'close', '--terminal', terminal.handle).catch(() => {})
