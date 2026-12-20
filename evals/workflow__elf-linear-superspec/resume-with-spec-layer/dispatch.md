@@ -41,6 +41,8 @@ find . -name SKILL.md | while read -r file; do
   # Targets use skillshare's standard naming since 2026-12-20: a skill syncs under its own folder name.
   # Runs recorded before that copied it as ${dir//\//__} (flat); their evidence keeps those names.
   # extras/ holds bot skills that never sync, and some of them share a name.
+  # Two skills with one name would overwrite or nest silently: stop instead.
+  test ! -e "$CLAUDE_CONFIG_DIR/skills/${dir##*/}"
   cp -R "$dir" "$CLAUDE_CONFIG_DIR/skills/${dir##*/}"
 done
 cd "$base/work"
