@@ -79,6 +79,16 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 被取代的檔案先備份到 `~/.orca/elf-bot-backups/<bot>/`。bot 自己改過的 `SOUL.md` 會被蓋掉，安裝前先看預覽；**一鍵更新** 沒有預覽，要找回就從備份拿。
 排程與連接器（GitHub、Linear）帶不過去，要在 Orca 設定。Orca 在下一輪對話帶入新的 `SOUL.md`（依原始碼，未實測）；Windows 未實測。
 
+## 文件維護（Docs upkeep）
+
+文件維護是用 Orca 內建範本（`docs-upkeep`）建的，插件裡沒有它的範本，面板的「全部更新」不會改到它。它負責「缺角色」：別的機器人要交接的角色不在 `orca bot list` 時，交給它 `缺角色 <角色的英文名稱> E-<單號>`，由它出卡請你建立。每台電腦都要自己把下面三行加進（或換掉）它的 `SOUL.md` 裡同樣講「Role cards」的那幾行（`~/.orca/bots/<它的資料夾>/SOUL.md`；先備份）。2026-12-20 起機器人一律用英文名稱，舊版寫的是中文名稱，不換掉就會照中文名稱比對，找不到已經改名的機器人：
+
+```markdown
+- Role cards are mine (Eddie, 2026-12-20): every card that asks Eddie to create a missing bot comes from me. Another bot hands me `缺角色 <role> E-<n>` when the role it must hand to is not in `orca bot list`. I answer 「收到」, check `orca bot list` myself, and if the role is there I answer `<role> 已建立` at once. Otherwise:
+  - A role the ELF Bot Templates plugin has (by the English name every bot has in Orca since Eddie, 2026-12-20: `Spec drafting`, `Spec auditor`, `UIUX designer`, `Dispatcher`, `Implementer`, `PR review`, `Release review`, `Workspace cleanup`, `Test driver`, `Test auditor`, `Test implementer`, `Test PR review`, `Security check`, `Bug investigation`, `Fix auditor`, `Fix implementer`, `Fix PR review`, `Ops`, `Database gatekeeper`; a request naming the role in Chinese means the same bot, see `workflow__elf-linear-superspec` `references/orca-roles.md` 「Orca 上的名稱」): one card, `orca bot item set <n> --status needs-you --comment '<which bot asked, for which ticket, why it is waiting>' --ask '<role> 還沒建立，請在 ELF Bot Templates 面板建立，建好了嗎？' --option '已經建好了' --option '這張單先不用這個角色' --option '其他（直接打字）' --recommended 1`. I never make it with `orca bot create`, which would skip the team template.
+  - Any other role: `orca bot create --offer --name <its English name> --purpose '<one sentence>' --watches … --does … --reports …`, which puts the create card in my chat; nothing exists until Eddie presses Create bot.
+```
+
 ## 維運機器人
 
 規則寫死在 `scripts/elf-ops.cjs`，機器人只負責跑它和回報。PR 用 `gh`、Linear 用 `orca linear issue` 由腳本自己查，不接受機器人說「已完成」，所以用小模型也不會因為講錯而誤刪；Orca 沒開或沒連 Linear 時，沒有 PR 的單就都不刪。刪除條件要全部符合：名稱裡剛好一個單號、那張單的 PR 已合併而且沒有開著的
