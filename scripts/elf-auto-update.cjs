@@ -120,6 +120,25 @@ function missingTrackedRepos() {
     .map((name) => `安裝 ${name}（README「新同事：第一次安裝」第 2-1～2-3 步裡對應那一小步的全部指令），再跑 skillshare sync`);
 }
 
+// agents 由 skillshare 同步，來源要是本 clone 的 agents/（README 第 5 步）。來源還指向別處的電腦，
+// skillshare sync agents 一樣回報成功，團隊 agent 卻不會更新，所以每次檢查都比對一次，不一致就列為「另需手動」。
+// 查不到來源（skillshare 沒裝、輸出不是 JSON、沒有 agents.source）時不列：無法判斷就不亂提醒。
+function agentsSourceProblem() {
+  const r = skillshare('status', '--json');
+  if (r.code !== 0) return [];
+  let source;
+  try { source = JSON.parse(r.out).agents.source; } catch { return []; }
+  if (typeof source !== 'string' || !source) return [];
+  const real = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+  const want = real(path.join(SOURCE, 'agents'));
+  if (real(source) === want) return [];
+  return [`把 skillshare 設定檔的 sources.agents 改成 ${want}，再跑 skillshare sync agents --force（README 第 5 步）`];
+}
+
+function manualSteps() {
+  return [...missingTrackedRepos(), ...agentsSourceProblem()];
+}
+
 function update() {
   if (!fs.existsSync(path.join(SOURCE, '.git'))) return finish({ status: 'skipped', message: `${SOURCE} 不是 git clone` });
   const branch = git('rev-parse', '--abbrev-ref', 'HEAD').out;
@@ -135,7 +154,7 @@ function update() {
   const label = version || target.slice(0, 7);
   // 本機已經在目標版本，或比它新（例如剛開始打 tag 時，本機先前跟的是 release 的最新提交）。
   if (before === target || git('merge-base', '--is-ancestor', target, before).code === 0) {
-    return finish({ status: 'current', message: `已是最新（${label}）`, head: before, version, manual: missingTrackedRepos() });
+    return finish({ status: 'current', message: `已是最新（${label}）`, head: before, version, manual: manualSteps() });
   }
 
   // 新電腦安裝 _openspec 時會改到 .metadata.json（README 第 2-2 步）；只有它被改動時照 README 還原，其他改動一律不碰。
@@ -177,7 +196,7 @@ function update() {
   }
   if (paths.some((p) => p.startsWith('scripts/git-guard/'))) manual.push('重跑 sh scripts/git-guard/install.sh');
   if (paths.some((p) => p.endsWith('.hooks.yaml'))) manual.push('重裝團隊 hook（README 第 7 步）');
-  manual.push(...missingTrackedRepos());
+  manual.push(...manualSteps());
 
   const status = warnings.length ? 'failed' : 'updated';
   const message = `${before.slice(0, 7)} → ${label}（${changes.length} 個檔案）` + (steps.length ? `；${steps.join('、')}` : '') + (warnings.length ? `；${warnings.join('；')}` : '');

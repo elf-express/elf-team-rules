@@ -62,7 +62,8 @@ skillshare sync
 #    打開 skillshare 的設定檔 ~/.config/skillshare/config.yaml（Windows 的位置還沒確認，找不到先問 Eddie），把 sources 底下的 agents 改成：
 #      sources:
 #        agents: <clone 下來的 repo 路徑>/agents
-#    Windows：再執行 skillshare target claude --agent-mode copy（理由見下方說明）
+#    Windows：再執行 skillshare target claude --agent-mode copy（理由見下方說明），
+#    並先跑 skillshare sync agents --dry-run，確認輸出沒有要刪除（pruned）不是團隊的 agent，有就停下問 Eddie
 skillshare sync agents
 #    確認：skillshare status 的 Source 區 agents 那一行是 <clone 路徑>/agents
 #    之前用 scripts/sync-agents.sh 裝過的電腦，第一次改成：skillshare sync agents --force
@@ -119,6 +120,8 @@ node scripts/elf-auto-update.cjs --set-token
 > merge 與 copy 兩種模式都不會刪掉目標資料夾裡不是 skillshare 管的 agent 檔。
 > Windows 還沒有用新版重測（2026-09-27 的舊結果是連結形式讀不到），所以 Windows 先用 copy 模式；
 > copy 模式改檔後要再跑一次 `skillshare sync agents`（自動更新會代跑）。
+> 待確認（Windows）：copy 模式遇到 plugin 裝的 agent 會不會刪，這次只在 macOS 用一個普通檔案測過；設定檔在 Windows 的位置也還沒確認。
+> 沒把 `sources.agents` 改過來的電腦，自動更新每次檢查都會提醒「另需手動」。
 > `skillshare sync` 不帶參數時只同步 skills，agents 要用 `skillshare sync agents` 或 `skillshare sync --all`。
 
 確認：`skillshare status` 每個啟用的目標都顯示 `✓ N linked`（N 為數字），底部顯示 `all use merge`（skillshare 0.38 的輸出）；若還沒同步過，先跑 `skillshare sync`。新開 Claude Code 輸入 `/agents` 應看到 `elf-*` 開頭的 agent。
