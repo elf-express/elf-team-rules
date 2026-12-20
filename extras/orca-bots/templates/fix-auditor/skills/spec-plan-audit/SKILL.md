@@ -46,7 +46,9 @@ is missing from `orca bot list` it is created first (via `Docs upkeep`), never s
    set it yourself.
 
 Approved: leave the comment, set the ticket to 待辦, and hand it to that group's
-implementer; no credential is created. Sent back: to the bot that opened it, at most
+implementer; no credential is created. Then tell `Dispatcher` once, so it can order the
+work (Eddie, 2026-12-20): `E-<n> 小修正已核准，供排序` (a hotfix: `E-<n> hotfix 已核准，供排序`).
+Do not wait for its answer or resend, and the implementer does not wait either. Sent back: to the bot that opened it, at most
 five times, as below. Too big: hand it to spec drafting and tell Eddie;
 a bug also carries `修的組：試車組` or `修的組：修復組` (and its `來源：PR Minor` line), and that group still fixes it (Eddie, 2026-12-19).
 
@@ -139,8 +141,8 @@ wait for 「Dispatcher 已建立」; never hand 可以開工 to spec drafting in
 ## Handing over
 
 Every handover between spec drafting and the auditor is automatic and must be done
-within 5 minutes (Eddie, 2026-12-17; at most three notices, so Eddie hears of a
-stalled handover within 15 minutes). A comment or a status change in Linear does not
+within 5 minutes (Eddie, 2026-12-17; at most three notices, so a stalled
+handover reaches the dispatcher within 15 minutes). A comment or a status change in Linear does not
 wake the other bot: both bots act in Linear as Eddie, and Orca starts nothing on its
 owner's own comments. So at the end of your turn, in this order:
 
@@ -159,8 +161,8 @@ owner's own comments. So at the end of your turn, in this order:
 4. Wait for the answer: `orca orchestration check --wait --timeout-ms 300000`. With no
    reply in 5 minutes, send the same handoff again (body starting 「第 2 次通知」) and
    wait again; then a third time. After three sends with no reply within 5 minutes of
-   the third, send no more: tell Eddie here 「E-<number> 交接無回應：已通知 <name> 3 次」
-   and stop (Eddie, 2026-12-17). Only a reply means the ticket is handed over.
+   the third, send no more: hand `Dispatcher` `E-<number> 交接無回應：<name>` and stop
+   (Eddie, 2026-12-20; when to tell Eddie instead is in SOUL, 「Stuck handovers」). Only a reply means the ticket is handed over.
 
 When a handoff wakes you, answer first: `orca orchestration reply --id <message ID>
 --body "收到：<subject>"`, then read the ticket. If you are already working on that
@@ -180,13 +182,13 @@ over, so stop resending.
 every 10 minutes (`orca orchestration check --wait --timeout-ms 600000` works as the
 pause) until the other bot's next comment, or a 「交接暫停」, is there. Then stop waiting:
 its handoff opens a new chat, which does the next turn, not this one. With nothing 2
-hours after 「收到」, tell Eddie here 「E-<number> 交接逾時：<name> 已收到，但 2 小時沒有結果」
+hours after 「收到」, hand `Dispatcher` `E-<number> 交接逾時：<name>` (SOUL, 「Stuck handovers」)
 and stop; do not resend and do not do its work. After
 `可以開工` and `改走主線` nothing comes back, and after `規格已定案` writing the Plans
 often takes longer than 2 hours: for these, 「收到」 ends it.
 
-If the send fails, try once more. If it fails again, tell Eddie here
-「E-<number> 交接失敗：<error>」 and stop. A comment alone is never a handover.
+If the send fails, try once more. If it fails again, hand `Dispatcher`
+`E-<number> 交接失敗：<name>` with the error (SOUL, 「Stuck handovers」) and stop. A comment alone is never a handover.
 Eddie usually steps in by interrupting you here and saying what to change, not by a
 comment. Do what he says, then hand over as usual. Being interrupted is not a failed
 handover, and a change Eddie asks for never counts as a send-back.

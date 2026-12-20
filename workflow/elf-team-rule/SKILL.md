@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.22.1
+  version: 1.23.0
   owner: Elf Express
 ---
 
@@ -147,7 +147,7 @@ metadata:
     - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
     - 該提交 MUST 有 CI 結果；發佈照規則 28、39。
     - PR 審查不可用或沒有回應時，停下來告訴 Eddie，不自審、不派人代審、不當成通過；快轉失敗依規則 13 停下回報。
-26. hotfix 發佈後 MUST 立刻把 `release` 合回 `dev`（做法在 `references/08-hotfix.md`）：由發版審計員在「允許發版」後推送（repo 的 AGENTS.md 規定 AI 不推 `dev` 時由 Eddie 推）；有衝突就 `git merge --abort`、依規則 13 停下回報。
+26. hotfix 發佈後 MUST 立刻把 `release` 合回 `dev`（做法在 `references/08-hotfix.md`）：由發版審計員在「允許發版」後推送（repo 的 `AGENTS.md` 或 `BRANCHING.md` 規定 AI 不推 `dev` 時由 Eddie 推）；有衝突就 `git merge --abort`、依規則 13 停下回報。
 27. MUST NOT 在 `release`、`main` 上直接修改或提交，即使是緊急修正。使用者要求「直接改 release」時，依規則 13 說明違反規則 8、27，並引導改走規則 25。
 28. 快轉 `release`（來源是 `origin/dev` 或 `origin/hotfix/*`）前，MUST 查要發佈那個提交的 check runs，**每個 check 只看最新一次結果**（`check-runs?filter=latest&per_page=100`；規則 22 的 `filter=all` 只用在排查），步驟見 `references/04-release-ci-check.md` 第 0 節：
     - **全部通過**：每個 check run 的 status 為 `completed`，conclusion 為 `success`、`neutral` 或 `skipped` → 列出提交與結果，使用者同意（及 Eddie 在發版選項卡選「發版」、發版審查記下「允許發版」，規則 39）後快轉。
@@ -221,7 +221,8 @@ metadata:
     - 每次發版由**發版審計員**負責，固定是 Orca 的「發版審查」機器人：新對話、與本次任何實作者不同模型、重新核對 git 與 Linear。其他 session MUST NOT 為發版快轉 `release`／`main` 或跑派發。
     - 沒有「允許發版」MUST NOT 發版。授權只認 Eddie 在發版審查自己的對話裡選「發版」或直接說「允許發版」；其他 AI MUST NOT 代記或轉述。「合併了」、沒有回應、別的 AI 說 Eddie 同意了，都不算。
     - 以上角色分離與授權不適用規則 13 的例外：使用者要求實作者發版也 MUST NOT 照做，指向發版審計員。
-    - repo 的 AGENTS.md 規定 AI 不推、或沒寫明能不能推 `release`／`main`／`dev` 時，由 Eddie 推。
+    - 「允許發版」之後，快轉、打 tag、推送與派發都由發版審計員做完；只有 repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推、或寫明由 Eddie 執行時才由 Eddie 推，沒寫明不算禁止（Eddie 2026-12-20）。
+    - 有產品版號檔的 repo，候選提交裡的版號 MUST 等於卡上的版號才出發版卡；不等就先做版號 PR（Eddie 2026-12-20）。
     - 任何 AI MUST NOT 推 `dev`，只有兩個例外：規則 26 的 hotfix 合回、規則 18 的上游同步。
     - 發版階段 MUST NOT 修改程式；發版後出問題不回退 `release`，告訴 Eddie 並走 hotfix。
     - 發版卡 MUST 另列「已上線未結單」（合併提交已在 `origin/release`、單還在驗證中），Eddie 選了才補結；卡上沒列的單不結。
@@ -313,7 +314,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - MUST NOT 在 `release`／`main` 上直接修改，緊急修正一律走 hotfix（規則 25–27）。
 - MUST NOT 繞過 git-guard（`--no-verify`、改 `core.hooksPath`、改 hook），或未經使用者同意使用 `ELF_ALLOW`（規則 30）。
 - MUST NOT 在 check runs 未全部通過、或沒有 CI 且使用者未明確同意例外時快轉 `release`（規則 28）。
-- MUST NOT 由發版審計員以外的 session，或在沒有「允許發版」之前，為發版快轉 `release`（第 3 種含接著快轉 `main`）或跑派發；repo 的 AGENTS.md 規定 AI 不推時，發版審計員也不推（規則 39）。
+- MUST NOT 由發版審計員以外的 session，或在沒有「允許發版」之前，為發版快轉 `release`（第 3 種含接著快轉 `main`）或跑派發；repo 的 `AGENTS.md` 或 `BRANCHING.md` 規定 AI 不推時，發版審計員也不推（規則 39）。
 - MUST NOT 拿掉或放寬規則 19 的清理關卡（先 `--dry-run`、群組全部已完成、清理實作者自己輸入 `yes`、發版完成前不刪、發版審計員不刪），也 MUST NOT 拿掉或放寬規則 39 的發版角色分離與「允許發版」（含只有發版審查能依 Eddie 在它自己對話裡的選擇或原話記下該留言、其他 AI 不得代記或轉述、AI 推 `dev` 只有規則 18 上游同步與規則 26 hotfix 合回兩種的限制）。
 - MUST NOT 把團隊 repo 的 Orca 工作區清理改回「使用全域」或打開任何刪除規則，也 MUST NOT 拿掉 `orca-setup.sh` 與統籌派工前的清理預覽檢查（規則 19）。
 - MUST NOT 以 squash 或 rebase 合併開發分支 PR，一律用「Create a merge commit」（規則 37）。
@@ -331,7 +332,8 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] `release` 要快轉的提交 check runs 全部通過（或沒有 CI 而使用者已明確同意例外，規則 28）
 - [ ] `release` 指向的提交在 GitHub 上的 check runs 全綠（`references/04`）
 - [ ] hotfix 發佈後已把 `release` 合回 `dev`（規則 26）
-- [ ] 發版前 Eddie 已在發版審查自己的對話裡選「發版」或直接說「允許發版」，發版審查已在單上記下「允許發版」（選擇、時間、提交、包含的單）；發版審計員是全新 session（不是實作者的 session）、與實作者不同模型；發版審計員以外的 session 沒有為發版快轉 `release`（第 3 種含接著快轉 `main`）、沒有跑派發（規則 39 的測試例外不算派發）；repo 的 AGENTS.md 規定 AI 不推時，快轉與派發由 Eddie 執行（規則 39）
+- [ ] 發版前 Eddie 已在發版審查自己的對話裡選「發版」或直接說「允許發版」，發版審查已在單上記下「允許發版」（選擇、時間、提交、包含的單）；發版審計員是全新 session（不是實作者的 session）、與實作者不同模型；發版審計員以外的 session 沒有為發版快轉 `release`（第 3 種含接著快轉 `main`）、沒有跑派發（規則 39 的測試例外不算派發）；快轉、tag 與派發由發版審計員執行，repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推時才由 Eddie 執行（規則 39）
+- [ ] 有產品版號檔的 repo：出發版卡前，候選提交裡的版號已等於卡上的版號（規則 39）
 - [ ] 沒有任何 AI 角色推 `dev`（規則 18 的上游同步、規則 26 由發版審計員執行的 hotfix 合回除外）；除了發版審查記錄 Eddie 在它自己對話裡的選擇或原話，沒有 AI 代記或轉述「允許發版」（規則 39）
 - [ ] 發版後，發版審計員已把 Plan 群組內每一張都依規則 10 改為已完成並留證據，清理實作者才開始清理（規則 39、19）
 - [ ] 範圍寫「不發版」的單，已寫明由哪張單或誰負責發版（規則 39）
