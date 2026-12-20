@@ -26,6 +26,8 @@ const EN = {
     `worktree location is not .orca/worktrees (now: ${found ?? 'not set, follows the global setting'})`,
   cleanupOn: (found: string | null) =>
     `workspace cleanup is not off (now: ${found ?? 'follows the global rules'}). In the project's settings in Orca, set Workspace cleanup to Off`,
+  sharedNodeModules: (found: string | null) =>
+    `this worktree's node_modules is a link to another place (${found}), so installing packages in one worktree changes them in the main checkout and in the other worktrees. In the project's settings in Orca, take node_modules out of the shared paths; if worktree.sharedDirectories in the repo's orca.yaml lists it, open a ticket to take it out there too. Delete this link (the link only), then install the packages again in this worktree`,
   agentsSource: (found: string | null) =>
     `skillshare's agents source is not the agents/ folder of the team repo (now: ${found}). Set sources.agents in the skillshare config to that folder, then run the command`,
   all: 'All',
@@ -98,6 +100,8 @@ const ZH: typeof EN = {
   worktreeLocation: (found: string | null) => `工作樹位置沒有設成 .orca/worktrees（目前：${found ?? '沒設，沿用全域'}）`,
   cleanupOn: (found: string | null) =>
     `工作區清理沒有關閉（目前：${found ?? '使用全域'}）。到 Orca 的專案設定把「工作區清理」選「關閉」`,
+  sharedNodeModules: (found: string | null) =>
+    `這個工作樹的 node_modules 連到別的地方（${found}），一個工作樹安裝套件，會改到主目錄和其他工作樹的套件。到 Orca 的專案設定，把 node_modules 從「工作樹共用路徑」拿掉；repo 的 orca.yaml 的 worktree.sharedDirectories 有列它的話，也要開單拿掉。這個連結刪掉（只刪連結本身）後，在這個工作樹重新安裝套件`,
   agentsSource: (found: string | null) =>
     `skillshare 的 agents 來源不是團隊 repo 的 agents/（目前：${found}）。先把 skillshare 設定檔的 sources.agents 改成那個資料夾，再執行指令`,
   all: '全部',

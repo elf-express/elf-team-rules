@@ -38,16 +38,17 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 
 **面板**：載入插件後開啟。它用自己的 Node 程式讀寫 `~/.orca/bots/` 並執行 `orca` 指令，權限等同你的帳號，所以 Orca 會先列出權限並要求核准。
 
-**檢查設定**：面板上方的「檢查設定」拿這台電腦的設定對照團隊規範，只讀不改，全部用工具自己的指令讀（`orca project setups`、`orca repo list`、`skillshare status --json`、`git check-ignore`），不讀它們的設定檔。目前檢查四件事，只看本機上 `elf-express` 組織的專案：
+**檢查設定**：面板上方的「檢查設定」拿這台電腦的設定對照團隊規範，只讀不改，全部用工具自己的指令讀（`orca project setups`、`orca repo list`、`orca worktree list`、`skillshare status --json`、`git check-ignore`），不讀它們的設定檔；唯一直接看磁碟的是工作樹裡的 `node_modules` 是不是連結，看的是設定造成的結果，不是設定本身。目前檢查五件事，只看本機上 `elf-express` 組織的專案：
 
 | 檢查 | 要求 | 不符時 |
 |---|---|---|
 | `.orca/` 有沒有被忽略 | 專案的 repo 用 `git check-ignore .orca/` 查得到 | 先在那個 repo 的 `.gitignore` 加一行 `.orca/` 並合併，再改工作樹位置；沒有指令可以改 |
 | 工作樹位置 | 專案設定是 `.orca/worktrees`（elf-team-rule 規則 31） | 列出修正指令 `orca project setup-update --setup <id> --worktree-base-path .orca/worktrees`；repo 還沒忽略 `.orca/` 時不給指令，先處理上一列；git 讀不到那個 repo 時也不給，原因列在「沒檢查到」 |
 | 工作區清理 | 專案設定是「關閉」，不是「使用全域」（規則 19） | 請到 Orca 的專案設定改，沒有指令可以改 |
+| `node_modules` 有沒有被共用 | 主目錄以外的工作樹，最上層與往下兩層的 `node_modules` 都不是連結（Eddie 2026-12-20：不共用）。Orca 的「工作樹共用路徑」與 `orca.yaml` 的 `worktree.sharedDirectories` 都是建連結到主目錄，沒有指令讀得到這兩個設定，所以看結果 | 每個連結列一行。到 Orca 的專案設定把 `node_modules` 從共用路徑拿掉；`orca.yaml` 有列的話開單拿掉；刪掉連結本身後在那個工作樹重新安裝。沒有指令可以改 |
 | skillshare 的 agents 來源 | 來源 clone 的 `agents/` | 先改設定檔的 `sources.agents`，再跑 `skillshare sync agents --force` |
 
-工具叫不到、或這台電腦上一個 `elf-express` 專案都沒有時，列在「沒檢查到」，不當成通過。讀不到的：Orca 的全域「工作區資料夾」沒有指令可以讀，所以規定寫在專案設定（專案設定優先於全域，2026-12-20 用暫存專案測過）；其他主機上的專案不檢查。切換工作樹位置前，那個 repo 的 `.gitignore` 要先有 `.orca/`。
+工具叫不到、或這台電腦上一個 `elf-express` 專案都沒有時，列在「沒檢查到」，不當成通過。讀不到的：Orca 的全域「工作區資料夾」沒有指令可以讀，所以規定寫在專案設定（專案設定優先於全域，2026-12-20 用暫存專案測過）；其他主機上的專案不檢查。`node_modules` 只能在已經有工作樹時查到：設了共用但還沒建工作樹的專案查不出來；`orca worktree list` 回報資料被截斷時列在「沒檢查到」。為什麼不共用：2026-12-20 用暫存的 pnpm 專案實測，一個工作樹執行 `pnpm install`，沒有終端機時中止（`ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`）；加 `CI=true` 會先刪掉共用的套件連結，主目錄與其他工作樹都找不到套件；安裝成功時，主目錄與其他工作樹的版本被一起換掉而且不報錯。pnpm 的套件本來就存在全機共用的倉庫，每個工作樹自己安裝也只要建連結。切換工作樹位置前，那個 repo 的 `.gitignore` 要先有 `.orca/`。
 
 用連結安裝（Orca 官方的插件散布方式，repo 根目錄的 `orca-catalog.json` 就是團隊的插件目錄）：
 

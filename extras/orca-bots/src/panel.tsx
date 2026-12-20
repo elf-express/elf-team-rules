@@ -212,7 +212,9 @@ function settingText(found: SettingProblem): string {
       ? `${t.worktreeLocation(found.found)}${found.waits === 'ignore' ? t.locationWaits : found.waits === 'unchecked' ? t.locationUnchecked : ''}`
       : found.kind === 'cleanup-on'
         ? t.cleanupOn(found.found)
-        : t.agentsSource(found.found)
+        : found.kind === 'shared-node-modules'
+          ? t.sharedNodeModules(found.found)
+          : t.agentsSource(found.found)
   return found.project ? t.settingOf(found.project, message) : message
 }
 
@@ -230,7 +232,7 @@ function Settings() {
         <Callout tone="warning" title={`${t.settingsWrong} (${problems.length})`}>
           <Stack gap="xs">
             {problems.map((found) => (
-              <Stack key={`${found.kind}:${found.project}`} gap="xs">
+              <Stack key={`${found.kind}:${found.project}:${found.found}`} gap="xs">
                 <Text>{settingText(found)}</Text>
                 {found.fix ? <CodeView code={found.fix} language="bash" label={t.settingFix} wrap /> : null}
               </Stack>

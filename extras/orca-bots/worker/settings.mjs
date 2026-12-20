@@ -1,8 +1,9 @@
 // Whether this computer's Orca and skillshare are set the way the team rules say.
-// Everything is read with the tools' own commands (`orca project setups`, `orca repo list`,
+// Everything is read with the tools' own commands (`orca project setups`, `orca repo list`, `orca worktree list`,
 // `skillshare status --json`, `git check-ignore`), never from their files: the files move and change, the commands do not.
+// The one thing read from disk is what a setting did, not the setting: whether a worktree's node_modules is a link.
 import { execFile } from 'node:child_process'
-import { realpathSync } from 'node:fs'
+import { lstatSync, readdirSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 
@@ -43,6 +44,36 @@ function sameFolder(one, other) {
   }
   const key = (path) => (process.platform === 'win32' ? real(path).toLowerCase() : real(path))
   return key(one) === key(other)
+}
+
+/** How deep below a worktree's root a node_modules is looked for: `apps/web/node_modules` is two folders down. */
+const DEPTH = 2
+
+/**
+ * The node_modules in `folder` and the folders below it that are links. Orca's shared directories
+ * (`worktree.sharedDirectories` in orca.yaml, or the project's own list in Orca's settings) are links to the
+ * main checkout, and no command reports them, so the result is checked instead of the setting.
+ * Dot folders (.git, .orca) and node_modules itself are not walked: what is inside them is not the worktree's install.
+ */
+function linkedNodeModules(folder, depth = DEPTH) {
+  let entries
+  try {
+    entries = readdirSync(folder, { withFileTypes: true })
+  } catch (error) {
+    // A worktree Orca still lists after its folder was removed holds nothing to share.
+    if (error?.code === 'ENOENT' && depth === DEPTH) return []
+    throw error
+  }
+  const found = []
+  for (const entry of entries) {
+    const path = join(folder, entry.name)
+    if (entry.name === 'node_modules') {
+      if (lstatSync(path).isSymbolicLink()) found.push(path)
+    } else if (depth > 0 && entry.isDirectory() && !entry.name.startsWith('.')) {
+      found.push(...linkedNodeModules(path, depth - 1))
+    }
+  }
+  return found
 }
 
 const reason = (error) => (error instanceof Error ? error.message : String(error)).split('\n')[0]
@@ -96,6 +127,21 @@ export async function checkSettings(call, status = skillshareStatus, ignores = g
       const mode = cleanup.get(setup.repoId) ?? null
       if (mode !== 'off') {
         problems.push({ kind: 'cleanup-on', project: setup.displayName, found: mode, fix: null })
+      }
+      // node_modules is not shared between worktrees (Eddie, 2026-12-20): measured that day, one worktree's
+      // pnpm install removed or swapped the packages of the main checkout and of every other worktree, silently.
+      try {
+        const list = await call('worktree', 'list', '--repo', `path:${setup.path}`, '--limit', '100000')
+        if (list.truncated) throw new Error('worktree list was cut short')
+        for (const worktree of list.worktrees ?? []) {
+          if (worktree.isMainWorktree || (worktree.hostId ?? 'local') !== 'local') continue
+          for (const path of linkedNodeModules(worktree.path)) {
+            problems.push({ kind: 'shared-node-modules', project: setup.displayName, found: path, fix: null })
+          }
+        }
+        checked += 1
+      } catch (error) {
+        unchecked.push(`orca: ${setup.displayName}: ${reason(error)}`)
       }
     }
   } catch (error) {
