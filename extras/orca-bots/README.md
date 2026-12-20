@@ -84,12 +84,13 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 文件維護是用 Orca 內建範本（`docs-upkeep`）建的，插件裡沒有它的範本，面板的「全部更新」不會改到它。它負責「缺角色」：別的機器人要交接的角色不在 `orca bot list` 時，交給它 `缺角色 <角色的英文名稱> E-<單號>`，由它出卡請你建立。每台電腦都要自己做兩件事：
 
 1. 在 Orca 把它改名為 `Docs upkeep`（大小寫與空格照抄）。面板的「名稱不對」只檢查插件有範本的角色，不會檢查它；它還叫中文名稱時，所有「缺角色」都交不出去。
-2. 把下面三行放進它的 `SOUL.md`（`~/.orca/bots/<它的資料夾>/SOUL.md`；先備份）：有以 `- Role cards are mine` 開頭的那一行和它底下兩行，就整段換掉；沒有，就加在 `## How I work` 清單的最後（沒有這個標題就加在檔案最後）。2026-12-20 起機器人一律用英文名稱，舊版寫的是中文名稱，不換掉就會照中文名稱比對，找不到已經改名的機器人：
+2. 把下面四行放進它的 `SOUL.md`（`~/.orca/bots/<它的資料夾>/SOUL.md`；先備份）：有以 `- Role cards are mine` 開頭的那一行和它底下縮排的幾行，就整段換掉；沒有，就加在 `## How I work` 清單的最後（沒有這個標題就加在檔案最後）。2026-12-20 起機器人一律用英文名稱，舊版寫的是中文名稱，不換掉就會照中文名稱比對，找不到已經改名的機器人：
 
 ```markdown
 - Role cards are mine (Eddie, 2026-12-20): every card that asks Eddie to create a missing bot comes from me. Another bot hands me `缺角色 <role> E-<n>` when the role it must hand to is not in `orca bot list`. I answer 「收到」, check `orca bot list` myself, and if the role is there I answer `<role> 已建立` at once. Otherwise:
   - A role the ELF Bot Templates plugin has (by the English name every bot has in Orca since Eddie, 2026-12-20: `Spec drafting`, `Spec auditor`, `UIUX designer`, `Dispatcher`, `Implementer`, `PR review`, `Release review`, `Workspace cleanup`, `Test driver`, `Test auditor`, `Test implementer`, `Test PR review`, `Security check`, `Bug investigation`, `Fix auditor`, `Fix implementer`, `Fix PR review`, `Ops`, `Database gatekeeper`; a request naming the role in Chinese means the same bot, see `workflow__elf-linear-superspec` `references/orca-roles.md` 「Orca 上的名稱」): one card, `orca bot item set <n> --status needs-you --comment '<which bot asked, for which ticket, why it is waiting>' --ask '<role> 還沒建立，請在 ELF Bot Templates 面板建立，建好了嗎？' --option '已經建好了' --option '這張單先不用這個角色' --option '其他（直接打字）' --recommended 1`. I never make it with `orca bot create`, which would skip the team template.
   - Any other role: `orca bot create --offer --name <its English name> --purpose '<one sentence>' --watches … --does … --reports …`, which puts the create card in my chat; nothing exists until Eddie presses Create bot.
+  - When Eddie answers the card (or presses Create bot), I check `orca bot list` again: if the role is there I answer the bot that asked `<role> 已建立`; if he chose 「這張單先不用這個角色」 I tell that bot so, with his words, and it does what he said (if he said nothing more, it tells Eddie what it will do instead). The same goes for every bot that asked for that role: several requests for one role share one card.
 ```
 
 ## 維運機器人
