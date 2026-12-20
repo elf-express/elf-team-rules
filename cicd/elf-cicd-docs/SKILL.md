@@ -84,7 +84,7 @@ docker run --rm -v "$PWD":/w -w /w -e PNPM_CONFIG_STORE_DIR=/tmp/pnpm-store \
 
 ### 公開專案人工步驟
 
-1. 確認 repo 可使用組織 secret `DOCS_INTERNAL_DOMAINS`（內部網域以逗號或空白分隔），未設定會阻擋發布。依發版流程逐步取得 Eddie 確認後，在 release 上建立並推送第一個符合規則的 tag。workflow 建出 `gh-pages`，首次預期僅有「Pages 尚未啟用」警告。
+1. 確認 repo 可使用組織 secret `DOCS_INTERNAL_DOMAINS`（內部網域以半形逗號或空白分隔；每項是 ASCII 主機名稱，例如 `corp.example`，只含英文字母（大小寫皆可）、數字、`-` 與半形點，每一段不以 `-` 開頭或結尾、不可有連續的點；不加 `https://`、`*.`、引號、結尾點或全形標點），未設定會阻擋發布；格式不合也會擋下發布，並印「DOCS_INTERNAL_DOMAINS 格式不合法，公開文件不發布」。依發版流程逐步取得 Eddie 確認後，在 release 上建立並推送第一個符合規則的 tag。workflow 建出 `gh-pages`，首次預期僅有「Pages 尚未啟用」警告。
 2. 到 Settings → Pages 啟用 Pages，來源選 Deploy from a branch、`gh-pages`、`/ (root)`。
 3. 到 Actions 選 Publish documentation，用 `workflow_dispatch` 填入同一個 tag 重跑。即使文件沒有差異也會補建。
 4. 確認 `gh-pages` 不設分支保護，以免後續推送被拒。
@@ -138,6 +138,7 @@ docker run --rm -v "$PWD":/w -w /w -e PNPM_CONFIG_STORE_DIR=/tmp/pnpm-store \
 - API 回應 201 只表示受理。來源不符、建置被拒、建置失敗或逾時時，依 Actions 記錄排查 Pages 設定及權限。
 - 本機沒有 `versions.json` 時選單會隱藏。已發布站點則檢查 `DOCS_BASE` 是否指到該版本根目錄。
 - Dependabot 不屬於導入項目：caller 用 `@release`，沒有要更新的 SHA。專案自己的 Dependabot 設定照 elf-stack 規則 11。
+- 看到「DOCS_INTERNAL_DOMAINS 格式不合法，公開文件不發布」時，檢查組織 secret `DOCS_INTERNAL_DOMAINS`；Actions 記錄不會印出原值。每項要是 ASCII 主機名稱（例如 `corp.example`），只含英文字母（大小寫皆可）、數字、`-` 與半形點，用半形逗號或空白分隔；不能有 `https://`、`*.`、引號、結尾點或全形標點，每一段不以 `-` 開頭或結尾，也不可有連續的點。修正 secret 後重跑，仍失敗就依這些限制逐項檢查。
 
 ## 待確認
 
