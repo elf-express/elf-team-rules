@@ -25,7 +25,7 @@
   4. 把匯出 Plan 的「**Spec：**」整行換成 `**Spec：** .superpowers/sdd/E-<Spec 編號>-spec.md`，讓執行者讀得到規格。
   5. 一律以這個相對路徑當 `PLAN_FILE`（ledger 第一行靠它對應本 Plan）；ledger 在 `.superpowers/sdd/E-<Plan 編號>-plan/progress.md`。
   6. repo 的格式化或 lint 工具（例如 prettier）會掃到 `.superpowers/` 時，把它加進該工具的忽略清單，用一個 `chore` commit 提交到本分支，並當成裁決記進 ledger（E-268 遇過）。不提交的話 worktree 會一直有未提交的變更，收尾時移除不了。
-- **上游腳本的路徑**：`sdd-workspace`、`task-brief`、`review-package`、`task-start`、`task-done` 一律用 skillshare 來源樹的路徑、以 `bash` 執行，例如 `bash <skillshare 來源>/_superpowers/skills/subagent-driven-development/scripts/sdd-workspace .superpowers/sdd/E-<Plan 編號>-plan.md`（來源路徑看 `skillshare status` 的 Source；上游 6.4.1 起不保證腳本有執行權限）。不用 `~/.claude/skills/_superpowers__skills__*/scripts/`：`task-start`／`task-done` 用相對路徑找 subagent-driven-development 的腳本，在 skillshare 攤平的目錄可能找不到。
+- **上游腳本的路徑**：`sdd-workspace`、`task-brief`、`review-package`、`task-start`、`task-done` 一律用 skillshare 來源樹的路徑、以 `bash` 執行，例如 `bash <skillshare 來源>/_superpowers/skills/subagent-driven-development/scripts/sdd-workspace .superpowers/sdd/E-<Plan 編號>-plan.md`（來源路徑看 `skillshare status` 的 Source；上游 6.4.1 起不保證腳本有執行權限）。不用同步後的 `~/.claude/skills/<skill>/scripts/`：`task-start`／`task-done` 用相對路徑找 subagent-driven-development 的腳本，同步後每個 skill 是一個最上層資料夾、沒有上游的 `skills/` 結構，可能找不到。
 - 審查包的 `MERGE_BASE` 用 `git merge-base origin/dev HEAD`（hotfix 用 `origin/release`），不用上游範例的 `main`。
 
 **執行中**

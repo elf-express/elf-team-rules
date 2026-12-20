@@ -160,6 +160,9 @@ const tests = {
     assert.deepStrictEqual(runUpdate(c).manual, []);
     fs.writeFileSync(c.targetsFile, targets([['claude', 'flat'], ['codex', 'standard'], ['qwen', 'prefixed']]));
     assert.deepStrictEqual(runUpdate(c).manual, ['把這些目標改成 standard 命名：claude、qwen（每一個執行 skillshare target <名稱> --target-naming standard，再跑 skillshare sync；README 第 4 步）']);
+    // 沒有 targetNaming 欄位：讀不到命名，不當成 standard（與插件「檢查設定」相同）。
+    fs.writeFileSync(c.targetsFile, JSON.stringify({ targets: [{ name: 'claude', mode: 'merge' }, { name: 'codex', targetNaming: 'standard' }] }));
+    assert.deepStrictEqual(runUpdate(c).manual, ['把這些目標改成 standard 命名：claude（命名未知）（每一個執行 skillshare target <名稱> --target-naming standard，再跑 skillshare sync；README 第 4 步）']);
     fs.writeFileSync(c.targetsFile, targets([['claude', 'standard'], ['codex', 'standard']]));
     assert.deepStrictEqual(runUpdate(c).manual, []);
     fs.writeFileSync(c.targetsFile, 'not json');

@@ -2,7 +2,7 @@
 
 ## E-517 對照（2.8.0）
 
-2026-12-09 由 GPT-6.2 Sol 獨立對照技能樹 `526ad351471ec235e9531d3b6f1e406fa5ba1f92` 的兩個 frontmatter 及適用步驟，上游 OpenSpec 取自 `7413e4142d8e1639f03dd718f654b771cc2b874d`。兩個團隊 skill 的 frontmatter 經比對，在修正版 `d5d0e613c92d1fa97c77ce8a59972d2d1034b6b6` 逐位元相同。判讀依單句語境與明示的步驟，未測工具的自動載入。新舊入口完整對照、兩句 OpenSpec 提示在有／無目錄的四格判讀，見 [SuperSpec description 對照](../elf-superspec/description-check.md)。
+2026-12-09 由 GPT-6.2 Sol 獨立對照技能樹 `526ad351471ec235e9531d3b6f1e406fa5ba1f92` 的兩個 frontmatter 及適用步驟，上游 OpenSpec 取自 `7413e4142d8e1639f03dd718f654b771cc2b874d`。兩個團隊 skill 的 frontmatter 經比對，在修正版 `d5d0e613c92d1fa97c77ce8a59972d2d1034b6b6` 逐位元相同。判讀依單句語境與明示的步驟，未測工具的自動載入。新舊入口完整對照、兩句 OpenSpec 提示在有／無目錄的四格判讀，見 [SuperSpec description 對照](../workflow__elf-superspec/description-check.md)。
 
 ```yaml
 description: 把 superpowers 生命週期（brainstorming → using-git-worktrees → writing-plans → executing-plans / subagent-driven-development → requesting/receiving-code-review → verification-before-completion → finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。當使用者提到 Linear issue 編號（E-xx）、說「照 E-xx 做」、要開維運工作，或要執行任何 superpowers 步驟時使用；也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
@@ -31,7 +31,7 @@ description: 把 superpowers 生命週期（brainstorming → using-git-worktree
 
 ### 逐字短提示實跑（E-517 Plan 4.1）
 
-2026-12-09，四個獨立的 `claude-sonnet-5-5` session 各收到 `openspec` 或 `OpenSpec 下一步是什麼？`，兩句各跑一次有 `openspec/` 與一次無目錄的 fixture。既有 Linear 與兩個 OpenSpec 入口的 description 同時可見。四個 trace 都先讀 SuperSpec，均未開啟既有 Linear skill 正文，但回覆都指向既有 brainstorming 流程。有目錄時從待討論的 E-9603 與 `session` 現況規格開始，無目錄時從純 Linear 需求釐清開始。四次 exit code 0，fixture 比對無變更。這次透過 descriptions 模擬技能發現，詳細輸入、SHA、限制與觀察見 [SuperSpec 逐字短提示實跑](../elf-superspec/description-check.md#逐字短提示實跑e-517-plan-41)。
+2026-12-09，四個獨立的 `claude-sonnet-5-5` session 各收到 `openspec` 或 `OpenSpec 下一步是什麼？`，兩句各跑一次有 `openspec/` 與一次無目錄的 fixture。既有 Linear 與兩個 OpenSpec 入口的 description 同時可見。四個 trace 都先讀 SuperSpec，均未開啟既有 Linear skill 正文，但回覆都指向既有 brainstorming 流程。有目錄時從待討論的 E-9603 與 `session` 現況規格開始，無目錄時從純 Linear 需求釐清開始。四次 exit code 0，fixture 比對無變更。這次透過 descriptions 模擬技能發現，詳細輸入、SHA、限制與觀察見 [SuperSpec 逐字短提示實跑](../workflow__elf-superspec/description-check.md#逐字短提示實跑e-517-plan-41)。
 
 ## 歷史對照（2.7.0）
 

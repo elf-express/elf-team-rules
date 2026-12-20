@@ -30,7 +30,7 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 建立時不帶內建範本。機器人名稱不能重複，交棒是照名稱找人，面板也是照名稱對應角色。**機器人在 Orca 上一律用範本的英文名稱**（`template.json` 的 `name`，例如 `Spec auditor`、`PR review`；Eddie 2026-12-20），中文只在面板依語言顯示（`translations.zh-Hant`），
 對照表在 `elf-linear-superspec` 的 `references/orca-roles.md`「Orca 上的名稱」。面板出的卡就用英文名稱，Orca 照它取資料夾名（中文名稱會變成 `bot-N`）；名稱不是英文名稱的機器人，面板標「名稱不對」並寫出要改成什麼。改名不會動到資料夾（Eddie 2026-12-20 測過）。範本的 `formerNames` 放改名前的名稱，面板靠它與中文名稱認出還沒改名的機器人。已經建好的資料夾不要手動改名：Orca 的資料庫與對話紀錄記著完整路徑。寫程式的和審 PR 的要用不同模型。
 
-每份範本的 `teamSkills` 列出這個角色會用到的團隊 skill（同步後的名稱），面板在範本頁顯示，SOUL 的「Team skills」一行逐字列出同一批名稱，`templateProblems` 會核對兩邊列的名稱與順序完全一樣、名稱是 skill 自己的名稱（目標用 standard 命名，例如 `elf-team-rule`），`elf-` 開頭的在 repo 裡要有同名資料夾與 `SKILL.md`；其他名稱（superpowers 等上游 skill）只在這台電腦有那些上游 checkout 時核對。`skills` 是機器人自己帶的 skill，不一樣。寫程式的 worker 與 PR 審查另外依改到的檔案載入領域 skill（`elf-linear-superspec` 的 `references/domain-skills.md`）。
+每份範本的 `teamSkills` 列出這個角色會用到的團隊 skill（同步後的名稱），面板在範本頁顯示，SOUL 的「Team skills」一行逐字列出同一批名稱，`templateProblems` 會核對兩邊列的名稱與順序完全一樣、名稱是 skill 自己的名稱（目標用 standard 命名，例如 `elf-team-rule`），`elf-` 開頭的在 repo 裡要有同名資料夾與 `SKILL.md`；其他名稱（superpowers 等上游 skill）只在這台電腦三個上游 checkout（`_superpowers`、`_openspec`、`_vuejs-ai-skills`）都在時核對：少一個時，找不到的名稱可能屬於沒裝的那一個。`skills` 是機器人自己帶的 skill，不一樣。寫程式的 worker 與 PR 審查另外依改到的檔案載入領域 skill（`elf-linear-superspec` 的 `references/domain-skills.md`）。
 
 角色的規則以 `elf-linear-superspec` 的 `references/orca-*.md`（哪一件事看哪一份，見 `orca-roles.md` 開頭的表）與 `elf-team-rule` 為準；範本與它們不同時，改範本。
 

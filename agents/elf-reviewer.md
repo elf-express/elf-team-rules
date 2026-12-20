@@ -18,7 +18,7 @@ color: red
    | 前後端契約、DTO、`types.ts` | `elf-api-contract`、`elf-api-design` |
    | `server/` 後端 | `elf-dotnet`、`elf-sqlsugar`、`elf-postgresql`、`elf-domain-modeling` |
    | 測試 | `elf-unit`、`elf-integration`、`elf-e2e` |
-   | `.github/workflows`、docker | 對應的 `cicd__elf-cicd-*` |
+   | `.github/workflows`、docker | 對應的 `elf-cicd-*` |
    | `src-tauri/` | `elf-tauri` |
    | MCP / 語料 | `elf-mcp-knowledge`、`elf-mcp-server`、`elf-mcp-gateway` |
    | 版本、套件 | `elf-stack` |

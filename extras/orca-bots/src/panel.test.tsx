@@ -422,6 +422,11 @@ test('a skillshare target without standard naming is listed with the command tha
     { kind: 'target-naming', project: null, found: 'claude: flat', fix: 'skillshare target \'claude\' --target-naming standard' },
     { kind: 'target-naming', project: null, found: "it's: prefixed", fix: "skillshare target 'it'\\''s' --target-naming standard" }
   ])
+  // No targetNaming field: the naming cannot be read, so it is not taken as standard (the auto-update does the same).
+  skillshareTargets = async () => ({ targets: [{ name: 'claude' }] })
+  assert.deepEqual((await run.request('settings.check', {})).problems, [
+    { kind: 'target-naming', project: null, found: 'claude: unknown', fix: "skillshare target 'claude' --target-naming standard" }
+  ])
   skillshareTargets = async () => { throw new Error('command not found') }
   const unread = await run.request('settings.check', {})
   assert.deepEqual(unread.problems, [])

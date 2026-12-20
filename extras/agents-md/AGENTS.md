@@ -11,7 +11,7 @@
 ## 開工前
 
 - **Orca 機器人**（設定 SOUL 裡有「Read first」的）：開工前只讀那一行列的檔案，其他 skill 與文件等做到那一步、或規則指到時才讀（到時仍要完整讀）；只有下一條不適用，本檔其他條目（含先讀 `BRANCHING.md`、用 codegraph 讀程式碼）照樣適用。機器人開的 worker 不算機器人，照下一條。
-- 每一段開發或 git 任務開始時，先載入 superpowers 的 `using-superpowers`（同步後名稱 `using-superpowers`）；接著依任務載入團隊流程入口：新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`；並依任務載入 `elf-team-rule` 與領域 skill。
+- 每一段開發或 git 任務開始時，先載入 superpowers 的 `using-superpowers`；接著依任務載入團隊流程入口：新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`；並依任務載入 `elf-team-rule` 與領域 skill。
 - 先讀 repo 根目錄的 `BRANCHING.md` 判斷 repo 類型（貢獻型 fork／私有 fork／自有專案）；沒有就推測並請使用者確認。
 - Linear（團隊 ELF EXPRESS，key `E`）是 Spec／Plan 的唯一來源，不寫到本地 plans／specs 檔。
 - 讀程式碼：repo（或它的主工作樹）有 `.codegraph/` 時，看懂程式、找呼叫者、查修改影響範圍，先用 codegraph（MCP `codegraph_explore` 或命令列 `codegraph explore`）再用 Grep；新 worktree 沒有索引時先建一份。改簽名、重構或刪除程式前必查影響範圍。細節見 `elf-codegraph`。

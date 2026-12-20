@@ -111,8 +111,9 @@ export function templateProblems(id, dir = TEMPLATES_DIR) {
     need(TEAM_SKILL.test(name), `teamSkills: ${name} is not a synced skill name`)
     const top = join(ROOT, '..', '..')
     if (dir === TEMPLATES_DIR && existsSync(join(top, 'workflow'))) {
-      // A team skill is always in the repo; an upstream one only where its checkout is.
-      const upstream = UPSTREAM.some((folder) => existsSync(join(top, folder)))
+      // A team skill is always in the repo. An upstream name is checked only when all three checkouts are here:
+      // with one missing, a name not found may belong to the missing one, so it cannot be called wrong.
+      const upstream = UPSTREAM.every((folder) => existsSync(join(top, folder)))
       need(
         (repoSkills ??= skillNames(top)).has(name) || (!name.startsWith('elf-') && !upstream),
         `teamSkills: ${name} has no SKILL.md in this repo`

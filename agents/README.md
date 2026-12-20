@@ -81,7 +81,7 @@
 
 ## 驗證紀錄
 
-2026-09-27 以新的 Claude 程序派出子代理實測：`skills:` 寫 `elf-stack` 或 `elf-stack` 都能在子代理啟動時載入完整 SKILL.md 內容（不需呼叫工具即可引用 elf-stack 版本表）。
+2026-09-27 以新的 Claude 程序派出子代理實測：`skills:` 寫 `stack__elf-stack` 或 `elf-stack` 都能在子代理啟動時載入完整 SKILL.md 內容（不需呼叫工具即可引用 elf-stack 版本表）。當時目標用 flat 命名，`stack__elf-stack` 是同步後的資料夾名稱；2026-12-20 起目標改用 standard 命名，只有 `elf-stack` 這個名稱，這筆紀錄保留原樣。
 以 `claude --agent <name>` 讓 agent 當**主工作階段**時，`skills:` 不會預先載入。
 
 連結形式的 agent 檔：新工作階段列不出來；改成實體檔案複製後，10 個 agent 全部可用（同日實測，Windows）。
