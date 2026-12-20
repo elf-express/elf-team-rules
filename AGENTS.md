@@ -380,7 +380,10 @@ Tested 2026-12-20 on macOS with skillshare 0.38.7 and Claude Code 2.1.352, again
 
 Not retested on Windows: the 2026-09-27 result there was that symlinked agent files were not listed, so
 Windows machines use `skillshare target claude --agent-mode copy`, where an edit needs another
-`skillshare sync agents`.
+`skillshare sync agents`. The copy-mode test used one plain file as the unmanaged agent, not a real
+plugin's agents, so Windows machines run `--dry-run` first. `elf-auto-update.cjs` compares
+`agents.source` from `skillshare status --json` with the clone's `agents/` on every check and lists a
+machine that was not switched under 「另需手動」.
 
 Frontmatter contract (full table and rationale: [agents/README.md](agents/README.md)):
 
