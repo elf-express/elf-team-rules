@@ -31,7 +31,11 @@ async function skillshareTargets() {
   return JSON.parse(stdout)
 }
 
-/** Whether the repo at `path` ignores `.orca/`; `git check-ignore` exits 0 for ignored and 1 for not. */
+/**
+ * Whether the repo at `path` ignores `.orca/`; `git check-ignore` exits 0 for ignored and 1 for not.
+ * `path` is the project's main checkout, where `.orca/worktrees` sits, so the answer comes from the branch
+ * checked out there (usually `main`): a `.gitignore` line merged into `dev` only counts after the release.
+ */
 async function gitIgnores(path) {
   try {
     await run('git', ['-C', path, 'check-ignore', '-q', '.orca/'], { timeout: 30_000 })

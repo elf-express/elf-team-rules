@@ -42,14 +42,14 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 
 | 檢查 | 要求 | 不符時 |
 |---|---|---|
-| `.orca/` 有沒有被忽略 | 專案的 repo 用 `git check-ignore .orca/` 查得到 | 先在那個 repo 的 `.gitignore` 加一行 `.orca/` 並合併，再改工作樹位置；沒有指令可以改 |
+| `.orca/` 有沒有被忽略 | 在專案的主工作樹（Orca 專案設定的路徑）執行 `git check-ignore .orca/` 查得到 | 先在那個 repo 的 `.gitignore` 加一行 `.orca/` 並合併；發版後把主工作樹更新到那一版，再改工作樹位置。查的是主工作樹目前簽出的分支（通常是 `main`），只合進 `dev` 還查不到；沒有指令可以改 |
 | 工作樹位置 | 專案設定是 `.orca/worktrees`（elf-team-rule 規則 31） | 列出修正指令 `orca project setup-update --setup <id> --worktree-base-path .orca/worktrees`；repo 還沒忽略 `.orca/` 時不給指令，先處理上一列；git 讀不到那個 repo 時也不給，原因列在「沒檢查到」 |
 | 工作區清理 | 專案設定是「關閉」，不是「使用全域」（規則 19） | 請到 Orca 的專案設定改，沒有指令可以改 |
 | `node_modules` 有沒有被共用 | 主目錄以外的工作樹，最上層與往下兩層的 `node_modules` 都不是連結（Eddie 2026-12-20：不共用）。`orca.yaml` 的 `worktree.sharedDirectories` 會建連結到主目錄（2026-12-20 實測）；Orca 專案設定的「工作樹共用路徑」也是連結還是複製，沒有實測，見下方待確認。沒有指令讀得到這兩個設定，所以看結果 | 每個連結列一行，附刪連結的指令：macOS／Linux 是 `rm '<路徑>'`，Windows 是在 PowerShell 執行 `(Get-Item -LiteralPath '<路徑>' -Force).Delete()`（Windows 沒實跑過）。路徑由 repo 決定，所以兩者都把路徑寫成單引號字串、引號重複一次，`$(...)` 之類的內容不會被執行。兩者都只刪連結，不碰主目錄的套件；不要用 `rm -r`、不要在路徑後加 `/`、Windows 不要用 `rmdir /s` 或 `Remove-Item -Recurse`（PR #199 審查指出 Windows PowerShell 5.1 對 junction 這樣做會刪到目標裡的內容，沒有實測），那樣會刪掉主目錄的套件。先到 Orca 的專案設定把 `node_modules` 從共用路徑拿掉，`orca.yaml` 有列的話開單拿掉，再刪連結，然後在那個工作樹重新安裝 |
 | skillshare 的 agents 來源 | 來源 clone 的 `agents/` | 先改設定檔的 `sources.agents`，再跑 `skillshare sync agents --force` |
 | skillshare 每個目標的命名 | `standard`：skill 用自己的名稱，規範、agent 和這些範本都寫這個名稱（AGENTS.md「Targets use standard naming」，Eddie 2026-12-20） | 每個沒設好的目標一列，指令 `skillshare target '<目標>' --target-naming standard`，再跑 `skillshare sync`；也可以在 skillshare UI 的目標「命名」選 standard |
 
-工具叫不到、或這台電腦上一個 `elf-express` 專案都沒有時，列在「沒檢查到」，不當成通過。讀不到的：Orca 的全域「工作區資料夾」沒有指令可以讀，所以規定寫在專案設定（專案設定優先於全域，2026-12-20 用暫存專案測過）；其他主機上的專案不檢查。`node_modules` 只能在已經有工作樹時查到：設了共用但還沒建工作樹的專案查不出來；`orca worktree list` 回報資料被截斷、或工作樹裡有讀不到的資料夾（例如權限不足）時，那個專案列在「沒檢查到」、不算通過，讀不到之前已找到的連結照樣列出。**待確認**：Orca 專案設定的「工作樹共用路徑」沒有實測。Orca 文件寫它和 `orca.yaml` 的清單合在一起、都建成連結，但如果實際是複製，這項檢查不會列出，會靜靜通過。為什麼不共用：2026-12-20 用暫存的 pnpm 專案實測，一個工作樹執行 `pnpm install`，沒有終端機時中止（`ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`）；加 `CI=true` 會先刪掉共用的套件連結，主目錄與其他工作樹都找不到套件；安裝成功時，主目錄與其他工作樹的版本被一起換掉而且不報錯。pnpm 的套件本來就存在全機共用的倉庫，每個工作樹自己安裝也只要建連結。切換工作樹位置前，那個 repo 的 `.gitignore` 要先有 `.orca/`。
+工具叫不到、或這台電腦上一個 `elf-express` 專案都沒有時，列在「沒檢查到」，不當成通過。讀不到的：Orca 的全域「工作區資料夾」沒有指令可以讀，所以規定寫在專案設定（專案設定優先於全域，2026-12-20 用暫存專案測過）；其他主機上的專案不檢查。`node_modules` 只能在已經有工作樹時查到：設了共用但還沒建工作樹的專案查不出來；`orca worktree list` 回報資料被截斷、或工作樹裡有讀不到的資料夾（例如權限不足）時，那個專案列在「沒檢查到」、不算通過，讀不到之前已找到的連結照樣列出。**待確認**：Orca 專案設定的「工作樹共用路徑」沒有實測。Orca 文件寫它和 `orca.yaml` 的清單合在一起、都建成連結，但如果實際是複製，這項檢查不會列出，會靜靜通過。為什麼不共用：2026-12-20 用暫存的 pnpm 專案實測，一個工作樹執行 `pnpm install`，沒有終端機時中止（`ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`）；加 `CI=true` 會先刪掉共用的套件連結，主目錄與其他工作樹都找不到套件；安裝成功時，主目錄與其他工作樹的版本被一起換掉而且不報錯。pnpm 的套件本來就存在全機共用的倉庫，每個工作樹自己安裝也只要建連結。切換工作樹位置前，那個 repo 主工作樹簽出的 `.gitignore` 要先有 `.orca/`。
 
 用連結安裝（Orca 官方的插件散布方式，repo 根目錄的 `orca-catalog.json` 就是團隊的插件目錄）：
 
@@ -176,7 +176,7 @@ orca plugin validate .
 orca plugin inspect .   # 看插件要的權限（目前是 trusted-worker，沒有另外的 capabilities）
 ```
 
-`tsc` 的版本照 `stack/elf-stack` 的 TypeScript（目前 `^6.0.3`，實際要 `<6.1.0`），所以用 `npx -p typescript@<版本>` 寫死版本：插件沒有 `package.json`，官方要求不提交 `node_modules/`，而電腦上另外裝的 `tsc` 可能是別的版本（例如 7），`tsc -p .` 不會發現。elf-stack 的 TypeScript 改了，這一行跟著改。2026-12-20 在 Orca 1.4.315、TypeScript 6.0.3 實測，上面六個指令都 exit 0，`orca plugin test` 34 pass（1.0.33）；其他 Orca 版本沒測。
+`tsc` 的版本照 `stack/elf-stack` 的 TypeScript（目前 `^6.0.3`，實際要 `<6.1.0`），所以用 `npx -p typescript@<版本>` 寫死版本：插件沒有 `package.json`，官方要求不提交 `node_modules/`，而電腦上另外裝的 `tsc` 可能是別的版本（例如 7），`tsc -p .` 不會發現。elf-stack 的 TypeScript 改了，這一行跟著改。2026-12-20 在 Orca 1.4.315、TypeScript 6.0.3 實測，上面六個指令都 exit 0，`orca plugin test` 34 pass（1.0.34）；其他 Orca 版本沒測。
 
 Orca 1.4.311 的 `test`、`check` 找不到自己的測試檔（路徑寫死成打包機的位置），macOS 先用這行代替 `orca plugin test`（Windows、Linux 的安裝路徑待確認），在 `extras/orca-bots` 執行：
 
