@@ -14,7 +14,7 @@
 | 計畫在對話裡核准 | 規格審計在 Plan 留言「計畫已核准（YYYY-MM-DD，審計員：<模型>）」才算核准 | 對話不留紀錄 |
 | using-git-worktrees 優先用原生 worktree 工具 | 不用 `EnterWorktree` 建 worktree（它不經 Orca）；有 Orca 的電腦用 `orca worktree create` 建，位置照 Orca 的專案設定，沒有 Orca 才用 `git worktree add` 建在 repo 外同層（規則 31），再切進去（見步驟 2 第 4 項） | 不碰主目錄 |
 | 計畫和實際不符時只有四種情況停下來 | 另加兩種：需要改規格（裁決不能改 Spec）；elf-team-rule 規則 13 列的 git 停止條件（`--ff-only` 失敗、衝突、push 被拒等），一律照規則 13 停下，不適用裁決制 | 規格變更要使用者核准；git 異常一律先回報 |
-| 最終審查後殘留的問題，到 finishing-a-development-branch 列選項時才告訴使用者 | 殘留的 Critical 不進步驟 7（不請 Eddie 轉正式、合併）：先在 Plan 留言列出，由使用者決定修或停 | 合併與發版前先處理嚴重問題 |
+| 最終審查後殘留的問題，到 finishing-a-development-branch 列選項時才告訴使用者 | 殘留的 Critical 或 Important 不進步驟 7（不請 Eddie 轉正式、合併）：先在 Plan 留言列出，由使用者決定修或停 | 合併與發版前先處理嚴重問題 |
 | finishing-a-development-branch 選單有「本地合併」 | 開發分支只開 PR 合進 `dev`；本地合併只用於規則 18、26 的情況 | 分支規範 |
 | 使用者打字 `discard` 後，finishing-a-development-branch 執行 `git branch -D` 與 `git worktree remove` | `discard` 只改 Linear 狀態（Plan → 已取消，見步驟 7），不刪分支，也不移除 worktree；要刪由 Eddie 個案決定並自己刪，AI 不刪、不給刪除指令（規則 19「已取消的 Plan」） | 刪除不可逆，已取消的 Plan 沒有發版證據可核對（E-391，Eddie 2026-10-25 決定） |
 | finishing-a-development-branch 會清理 `.worktrees/`、`worktrees/` 底下的 worktree；v7.1.0 起也清理指示裡宣告的 worktree 目錄 | 本單的 worktree 不由 finishing-a-development-branch 清理，一律等發版後由清理實作者用 `release-cleanup` 清（規則 19）。上游 Step 2 對未提交檔案的檢查照做：步驟 7 開始時在本單的 worktree 跑 `git status --porcelain -uall`，有輸出就把檔案清單列進收尾留言並問使用者怎麼處理，不刪、不 `git clean`、不 `git stash` | 清理時點與關卡由規則 19 決定；Orca 專案設定的工作樹位置（團隊專案是 `.orca/worktrees`）與沒有 Orca 時的 repo 外同層都是本 skill 宣告的 worktree 位置，上游新版會把它當成可清理的目錄 |

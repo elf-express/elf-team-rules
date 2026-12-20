@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.22.0
+  version: 1.22.1
   owner: Elf Express
 ---
 
@@ -41,7 +41,7 @@ metadata:
 **Skill 載入（Superpower 開發方式）**
 
 1. 每一段開發或 git 任務開始時，MUST 先載入 superpowers 的 `using-superpowers`；接著依任務載入團隊流程入口：新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`。
-   沒有安裝這些 skill 的 AI，照 Linear『開發流程規範』與『流程總覽（給所有 AI）』操作；『開發流程規範』是 Linear 團隊文件「開發流程規範：Spec／Plan × superpowers」。
+   沒有安裝這些 skill 的 AI，照 Linear『開發流程規範』與『流程總覽（給所有 AI）』操作；『開發流程規範』是 Linear 團隊文件「開發流程規範：SuperSpec（superpowers＋OpenSpec）× Linear」。
    為什麼：superpowers 決定「先設計、再計畫、再實作、再驗證」的順序，沒先載入就會直接動手寫，跳過設計與兩道驗證。
 2. 之後 MUST 依任務再載入本 skill 與對應的領域 skill（例如 `elf-dotnet`、`elf-cicd-versioning`）。
 3. MUST 在動手前確認必要的 skill 都已載入；不確定需要哪些時，先列出來給使用者看。

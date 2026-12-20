@@ -176,7 +176,7 @@ orca plugin validate .
 orca plugin inspect .   # 看插件要的權限（目前是 trusted-worker，沒有另外的 capabilities）
 ```
 
-`tsc` 的版本照 `stack/elf-stack` 的 TypeScript（目前 `^6.0.3`，實際要 `<6.1.0`），所以用 `npx -p typescript@<版本>` 寫死版本：插件沒有 `package.json`，官方要求不提交 `node_modules/`，而電腦上另外裝的 `tsc` 可能是別的版本（例如 7），`tsc -p .` 不會發現。elf-stack 的 TypeScript 改了，這一行跟著改。2026-12-20 在 Orca 1.4.315、TypeScript 6.0.3 實測，上面六個指令都 exit 0，`orca plugin test` 34 pass（1.0.34）；其他 Orca 版本沒測。
+`tsc` 的版本照 `stack/elf-stack` 的 TypeScript（目前 `^6.0.3`，實際要 `<6.1.0`），所以用 `npx -p typescript@<版本>` 寫死版本：插件沒有 `package.json`，官方要求不提交 `node_modules/`，而電腦上另外裝的 `tsc` 可能是別的版本（例如 7），`tsc -p .` 不會發現。elf-stack 的 TypeScript 改了，這一行跟著改。2026-12-20 在 Orca 1.4.315、TypeScript 6.0.3 實測，上面六個指令都 exit 0，`orca plugin test` 34 pass（1.0.35）；其他 Orca 版本沒測。
 
 Orca 1.4.311 的 `test`、`check` 找不到自己的測試檔（路徑寫死成打包機的位置），macOS 先用這行代替 `orca plugin test`（Windows、Linux 的安裝路徑待確認），在 `extras/orca-bots` 執行：
 
@@ -189,7 +189,7 @@ node --import file:///Applications/Orca.app/Contents/Resources/app.asar.unpacked
 目錄裡的每一版都釘住一個提交，所以要分兩個提交：
 
 1. 提交插件的修改（含 `version` 加一號）。
-2. 執行 `orca plugin release-entry extras/orca-bots`，把印出的內容放到 `orca-catalog.json` 的 `releases` 最前面，舊版保留；再執行 `orca plugin validate orca-catalog.json`，然後提交。
+2. 執行 `orca plugin release-entry extras/orca-bots`，把印出的內容放到 `orca-catalog.json` 的 `releases` 最前面，舊版保留，但 Orca 最多只收 32 版（2026-12-20 第 33 版時 `validate` 回 `must be at most 32 items`），超過就拿掉最舊的一版；再執行 `orca plugin validate orca-catalog.json`，然後提交。
 
 這一版還沒隨 `release` 發出去（目錄裡有、但 `origin/release` 的 `orca-catalog.json` 還沒有這個版號）時，可以同版重釘：版號不加，用新印出的內容取代 `releases` 的第一筆。已經發出去的版本不能改，一律加一號。
 
