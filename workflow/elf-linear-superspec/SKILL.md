@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.21.0
+  version: 3.22.0
   owner: Elf Express
 ---
 
@@ -12,7 +12,7 @@ metadata:
 
 **續做 E-xx 必讀。** 先依步驟 0 決定要載入的指引，不能因工作單只剩收尾而省略。回覆前逐項核對下列交接內容，缺資料寫「未確認」及補查方式，不把工作單留言當成給使用者的回覆。
 
-- 根目錄有 `openspec/`：先載入 `workflow__elf-superspec`，回覆須包含它的「續做回覆」適用各行。沒有該目錄就不載入。此時仍須完成適用的巡檢，但給使用者的回覆只寫原流程，連巡檢摘要也不提該目錄或規格層。
+- 根目錄有 `openspec/`：先載入 `elf-superspec`，回覆須包含它的「續做回覆」適用各行。沒有該目錄就不載入。此時仍須完成適用的巡檢，但給使用者的回覆只寫原流程，連巡檢摘要也不提該目錄或規格層。
 - 開發工作單進到步驟 7 時，回覆必列「步驟 6 原驗證留言〈日期與結果〉。巡檢〈已查範圍、結果與待補項〉。收尾留言〈位置或待留〉。開 PR〈前置條件及下一步〉。」Spec／Plan 的草稿 PR 在步驟 5-1 就開（步驟 6 的證據先貼好）；合併前不經過規格審計，草稿通過後由實作者轉正式、PR 審查複審並出合併卡，合併由 Eddie 做。本次重測另列。缺原留言時寫「未確認」，依步驟 6 補驗並留新證據，不得把重測寫成先前的驗證結果。
 
 > **正本在 Linear。** 本 skill 是 Linear 團隊文件的執行摘要，兩邊衝突時以 Linear 文件為準，並提醒使用者更新本 skill。「允許發版」記錄（發版審查依 Eddie 在它對話裡的選擇或原話記下）、工作單狀態、交接、取消、發版與清理證據都依本流程記錄在 Linear。
@@ -92,7 +92,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 ### 0. 找到或建立工作單
 
-**先看 repo 根目錄有沒有 `openspec/`。** 有就 MUST 在判斷下表的步驟之前讀 `workflow__elf-superspec` 的 `SKILL.md`（單一開發工作單、hotfix 也要讀，由它判斷走不走規格層）；之後每一步的規格層動作照它的 `references/openspec-spec-layer.md`。沒有 `openspec/` 時照原流程，回覆也不提規格層。
+**先看 repo 根目錄有沒有 `openspec/`。** 有就 MUST 在判斷下表的步驟之前讀 `elf-superspec` 的 `SKILL.md`（單一開發工作單、hotfix 也要讀，由它判斷走不走規格層）；之後每一步的規格層動作照它的 `references/openspec-spec-layer.md`。沒有 `openspec/` 時照原流程，回覆也不提規格層。
 
 - **有編號**（如 `E-31`）：`get_issue` 讀取。是 Spec 就再讀子 issue（label `Plan`）；是 Plan 就先讀父 issue（Spec）。依下表判斷在哪一步，從那裡接續，**不要從頭來**：
 
@@ -114,7 +114,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
   Plan 從開草稿 PR 到發版完成，狀態一直是「驗證中」：開草稿 PR、轉正式、PR 審查、合進 `dev` 都不會改變它，仍照留言紀錄判斷在步驟 5 或 7，不要回步驟 4；狀態與這裡寫的不符時，改回「驗證中」並留言觀察到的變化。
 
-- **新需求**：還沒載入 `workflow__elf-superspec` 就先載入，依它分流（新需求、新功能與 OpenSpec 請求先載入 `workflow__elf-superspec`；E-xx 續做、維運、發版、清理載入 `workflow__elf-linear-superspec`）。分流後要開單時，`save_issue` 在團隊 `ELF EXPRESS` 套用模板 `Spec 設計規格` 建立 `[Spec] 主題`。確認底下有 `[Plan]` 子 issue（沒有就手動建：套用模板 `Plan 實作計畫`、parent 為此 Spec、label `Plan`、狀態 待規劃），並把子 issue 標題改成 `[Plan] 主題`。
+- **新需求**：還沒載入 `elf-superspec` 就先載入，依它分流（新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`）。分流後要開單時，`save_issue` 在團隊 `ELF EXPRESS` 套用模板 `Spec 設計規格` 建立 `[Spec] 主題`。確認底下有 `[Plan]` 子 issue（沒有就手動建：套用模板 `Plan 實作計畫`、parent 為此 Spec、label `Plan`、狀態 待規劃），並把子 issue 標題改成 `[Plan] 主題`。
 - 建立後立即設定 Spec 的 **estimate**，依目前對需求規模的初估。
 - **兩張單都要設負責人（Eddie）與專案**；找不到適合的專案就問使用者，不自行開專案、不留空。
 - Spec 加一個**工作類型** label；Plan 只加 `Plan`。
@@ -158,7 +158,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - 開工前、每個 Task 開始前、每個 Task 完成準備 commit 或勾選前，都要重讀 Plan 與留言跑 `verify`；不通過就停。
 - 必須親眼看到測試失敗、再親眼看到通過才能勾。每個 Task 完成時勾步驟、在 Plan 留言，並把分支推到 `origin`（不 force）。
 - 計畫與實際不符時以 Spec 為準自己裁決、記下理由後繼續。MUST 停下來問的：不可逆或破壞性的操作、安全相關的動作、worktree 以外的副作用（合併、推送共用分支、發佈）、計畫壞到每條路都只能猜、需要改規格、git 停止條件（elf-team-rule 規則 13）、基線測試不乾淨、連續 3 次修不好。
-- 改簽名、搬移、重構或刪除前，先照 `tools__elf-codegraph` 查影響範圍；第一次交給 PR 審查前，在單上留言「影響範圍」。
+- 改簽名、搬移、重構或刪除前，先照 `elf-codegraph` 查影響範圍；第一次交給 PR 審查前，在單上留言「影響範圍」。
 - Spec 沒涵蓋的新需求不做，寫進「後續清單」留言，不開新單。看到範圍外的 bug 也不修，交給試車員確認（`references/orca-no-new-tickets.md` 第 4 點）。
 - 續跑時先看 ledger 與 `git log`，已完成的 Task 不重派。
 - 依檔案清單只載入對應的領域 skill（`references/domain-skills.md`），證據留言寫 `領域 skill：…`。

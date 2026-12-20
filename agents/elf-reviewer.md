@@ -14,14 +14,14 @@ color: red
 2. 依變更內容**載入對應 skill**（用 Skill 工具），不要憑記憶審：
    | 變更位置 | 載入 |
    |---|---|
-   | `apps/` 前端 | `frontend__elf-vue`、`frontend__elf-ui-pattern`、`frontend__elf-i18n` |
-   | 前後端契約、DTO、`types.ts` | `api__elf-api-contract`、`api__elf-api-design` |
-   | `server/` 後端 | `backend__elf-dotnet`、`backend__elf-sqlsugar`、`backend__elf-postgresql`、`backend__elf-domain-modeling` |
-   | 測試 | `testing__elf-unit`、`testing__elf-integration`、`testing__elf-e2e` |
-   | `.github/workflows`、docker | 對應的 `cicd__elf-cicd-*` |
-   | `src-tauri/` | `desktop__elf-tauri` |
-   | MCP / 語料 | `mcp__elf-mcp-knowledge`、`mcp__elf-mcp-server`、`mcp__elf-mcp-gateway` |
-   | 版本、套件 | `stack__elf-stack` |
+   | `apps/` 前端 | `elf-vue`、`elf-ui-pattern`、`elf-i18n` |
+   | 前後端契約、DTO、`types.ts` | `elf-api-contract`、`elf-api-design` |
+   | `server/` 後端 | `elf-dotnet`、`elf-sqlsugar`、`elf-postgresql`、`elf-domain-modeling` |
+   | 測試 | `elf-unit`、`elf-integration`、`elf-e2e` |
+   | `.github/workflows`、docker | 對應的 `elf-cicd-*` |
+   | `src-tauri/` | `elf-tauri` |
+   | MCP / 語料 | `elf-mcp-knowledge`、`elf-mcp-server`、`elf-mcp-gateway` |
+   | 版本、套件 | `elf-stack` |
 3. 逐條對照各 skill 的「固定規則」與「禁止簡化」。
 
 ## 特別注意「被簡化」

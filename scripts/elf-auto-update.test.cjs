@@ -44,16 +44,19 @@ function setup() {
   const calls = path.join(dir, 'calls.log');
   const statusFile = path.join(dir, 'status.json');
   const failFile = path.join(dir, 'fail.txt');
-  // 假的 skillshare：status --json 印出 status.json 的內容、不記錄；其他指令記到 calls.log，fail.txt 寫著同一行指令時回 1。
+  const targetsFile = path.join(dir, 'targets.json');
+  // 假的 skillshare：status --json 印出 status.json 的內容、target list --json 印出 targets.json，都不記錄（檔案不存在時回 1）；
+  // 其他指令記到 calls.log，fail.txt 寫著同一行指令時回 1。
   fs.writeFileSync(fake, [
     "const fs = require('fs');",
     "const a = process.argv.slice(2).join(' ');",
     `if (a === 'status --json') { try { process.stdout.write(fs.readFileSync(${JSON.stringify(statusFile)}, 'utf8')); } catch { process.exit(1); } process.exit(0); }`,
+    `if (a === 'target list --json') { try { process.stdout.write(fs.readFileSync(${JSON.stringify(targetsFile)}, 'utf8')); } catch { process.exit(1); } process.exit(0); }`,
     `fs.appendFileSync(${JSON.stringify(calls)}, a + '\\n');`,
     `let fail = ''; try { fail = fs.readFileSync(${JSON.stringify(failFile)}, 'utf8').trim(); } catch { /* 沒有要失敗的指令 */ }`,
     "if (fail === a) { process.stderr.write('boom\\n'); process.exit(1); }",
   ].join('\n') + '\n');
-  return { dir, work, clone, calls, fake, statusFile, failFile, state: path.join(dir, 'state') };
+  return { dir, work, clone, calls, fake, statusFile, failFile, targetsFile, state: path.join(dir, 'state') };
 }
 
 function publish(c, files, message = 'change') {
@@ -148,6 +151,21 @@ const tests = {
     // 檔案系統分大小寫時（多數 Linux），大小寫不同就是另一個路徑，這個案例不適用。
     if (!fs.existsSync(other)) return;
     fs.writeFileSync(c.statusFile, statusJson(other));
+    assert.deepStrictEqual(runUpdate(c).manual, []);
+  },
+  'T24 目標不是 standard 命名：列為需手動；全部改好後清空；查不到目標時不列'() {
+    const c = setup();
+    // 與 skillshare 0.38.7 的 `skillshare target list --json` 同形狀（2026-12-20 實際輸出，只留用到的欄位）。
+    const targets = (pairs) => JSON.stringify({ targets: pairs.map(([name, targetNaming]) => ({ name, mode: 'merge', targetNaming })) });
+    assert.deepStrictEqual(runUpdate(c).manual, []);
+    fs.writeFileSync(c.targetsFile, targets([['claude', 'flat'], ['codex', 'standard'], ['qwen', 'prefixed']]));
+    assert.deepStrictEqual(runUpdate(c).manual, ['把這些目標改成 standard 命名：claude、qwen（每一個執行 skillshare target <名稱> --target-naming standard，再跑 skillshare sync；README 第 4 步）']);
+    // 沒有 targetNaming 欄位：讀不到命名，不當成 standard（與插件「檢查設定」相同）。
+    fs.writeFileSync(c.targetsFile, JSON.stringify({ targets: [{ name: 'claude', mode: 'merge' }, { name: 'codex', targetNaming: 'standard' }] }));
+    assert.deepStrictEqual(runUpdate(c).manual, ['把這些目標改成 standard 命名：claude（命名未知）（每一個執行 skillshare target <名稱> --target-naming standard，再跑 skillshare sync；README 第 4 步）']);
+    fs.writeFileSync(c.targetsFile, targets([['claude', 'standard'], ['codex', 'standard']]));
+    assert.deepStrictEqual(runUpdate(c).manual, []);
+    fs.writeFileSync(c.targetsFile, 'not json');
     assert.deepStrictEqual(runUpdate(c).manual, []);
   },
   'T06 extras 變動：由 skillshare sync extras 同步'() {

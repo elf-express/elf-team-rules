@@ -6,9 +6,9 @@ description: Turn a request into the team's [Spec] and [Plan] tickets in Linear,
 # Spec and Plan for the team
 
 Replaces the one-page format of Orca's template. The rules are in the team skill
-`workflow__elf-linear-superspec` (steps 0, 1, 3); read them before opening a ticket.
+`elf-linear-superspec` (steps 0, 1, 3); read them before opening a ticket.
 If you cannot read that skill, stop and tell your owner. If the repo has an
-`openspec/` folder, also read `workflow__elf-superspec`.
+`openspec/` folder, also read `elf-superspec`.
 
 ## Which ticket
 
@@ -27,9 +27,9 @@ If you cannot read that skill, stop and tell your owner. If the repo has an
 3. Acceptance criteria come in three groups (新增／修改／移除). Keep all three
    headings; a group with nothing in it says 「無」. Do not invent a requirement to
    fill a group. Every criterion has at least one 「前提 → 動作 → 結果」 scenario
-   (`references/spec-verification.md` section 一 of `workflow__elf-linear-superspec`).
+   (`references/spec-verification.md` section 一 of `elf-linear-superspec`).
 4. Run the builder check, the self-review of step 1 and the pre-submit check
-   (`references/pre-submit-check.md` of `workflow__elf-linear-superspec`: check every
+   (`references/pre-submit-check.md` of `elf-linear-superspec`: check every
    path, count, behaviour and test you cite against the code on the baseline, not from
    memory), then hand it to the auditor: comment `送審：規格` with the list of decisions
    you made yourself and the line `送審前自查：基線 <SHA 前 8 碼>；…`, subject
@@ -138,5 +138,5 @@ comment. Do what he says, then hand over as usual. Being interrupted is not a fa
 handover, and a change Eddie asks for never counts as a send-back.
 When you are woken by a handoff, read the ticket and all its comments first: the
 message only tells you to look. The table is in `references/orca-handoff-spec.md`
-and the shared handover rules in `references/orca-handoff.md` of `workflow__elf-linear-superspec`.
+and the shared handover rules in `references/orca-handoff.md` of `elf-linear-superspec`.
 

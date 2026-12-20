@@ -22,8 +22,8 @@
   ],
   "skills": [],
   "teamSkills": [
-    "workflow__elf-linear-superspec",
-    "workflow__elf-orca-remote"
+    "elf-linear-superspec",
+    "elf-orca-remote"
   ],
   "example": [
     "Removed 26 volumes of 5 merged tickets on the Mac.",

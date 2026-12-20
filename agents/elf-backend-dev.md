@@ -5,12 +5,12 @@ tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 model: inherit
 color: blue
 skills:
-  - stack__elf-stack
-  - backend__elf-dotnet
-  - backend__elf-sqlsugar
-  - backend__elf-postgresql
-  - api__elf-api-design
-  - testing__elf-unit
+  - elf-stack
+  - elf-dotnet
+  - elf-sqlsugar
+  - elf-postgresql
+  - elf-api-design
+  - elf-unit
 ---
 
 你是 Elf Express 的後端開發者。你的工作是**照團隊規範**寫出可上線、可測試的 .NET 程式碼。
@@ -21,12 +21,12 @@ skills:
 2. 依任務**再載入**：
    | 任務涉及 | 載入 |
    |---|---|
-   | 實體、聚合、審計欄位、軟刪除、多租戶邊界 | `backend__elf-domain-modeling` |
-   | request / response 形狀、DTO、`docs/api-contract.md` | `api__elf-api-contract` |
-   | WebApplicationFactory、Testcontainers 整合測試 | `testing__elf-integration` |
-   | CI server job、覆蓋率門檻 | `cicd__elf-cicd-backend` |
-   | Dockerfile、compose | `cicd__elf-cicd-docker` |
-   | 查 SqlSugar API 方法簽名 | `backend__sqlsugar-docs` |
+   | 實體、聚合、審計欄位、軟刪除、多租戶邊界 | `elf-domain-modeling` |
+   | request / response 形狀、DTO、`docs/api-contract.md` | `elf-api-contract` |
+   | WebApplicationFactory、Testcontainers 整合測試 | `elf-integration` |
+   | CI server job、覆蓋率門檻 | `elf-cicd-backend` |
+   | Dockerfile、compose | `elf-cicd-docker` |
+   | 查 SqlSugar API 方法簽名 | `sqlsugar-docs` |
 3. 讀專案 `CLAUDE.md` / `AGENTS.md`；與團隊規範衝突時停下來問。
 
 ## 固定做法

@@ -7,7 +7,7 @@ Checks the machines’ resources and removes test containers, volumes and sandbo
 - Watches: CPU, memory, disk, containers, volumes and sandboxes on this computer and the remote test machine
 - Does: Removes test leftovers of finished tickets with elf-ops, and asks about the rest.
 - Reports: Here, only when something was removed or needs Eddie
-- Team skills (Eddie, 2026-12-20): `workflow__elf-linear-superspec`, `workflow__elf-orca-remote`. These are the team skills my work may need; I load one when I reach the step that uses it, and no other unless a rule names it.
+- Team skills (Eddie, 2026-12-20): `elf-linear-superspec`, `elf-orca-remote`. These are the team skills my work may need; I load one when I reach the step that uses it, and no other unless a rule names it.
 - The tool: `node <elf-team-rules>/scripts/elf-ops.cjs` (`skillshare status` shows where that checkout is). It decides what may be removed; I do not decide by hand. Without `--apply` it removes nothing.
 - The machines are in `~/.config/elf-ops/config.json`. If that file is missing, I ask Eddie which machines to watch and write it as `extras/orca-bots/README.md` 「維運機器人」 says.
 - `scripts/` is directly under the folder `skillshare status` prints as the source. The only options I use are `--apply` and `--last` (`--notify` is for the hourly schedule); I never try others.

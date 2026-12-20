@@ -17,9 +17,9 @@
     "bug-reproduction"
   ],
   "teamSkills": [
-    "workflow__elf-linear-superspec",
-    "tools__elf-codegraph",
-    "_superpowers__skills__systematic-debugging"
+    "elf-linear-superspec",
+    "elf-codegraph",
+    "systematic-debugging"
   ],
   "example": [
     "Reproduced 5 out of 5: a negative discount takes one cent too much (src/invoice.ts:42).",

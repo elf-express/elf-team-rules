@@ -24,7 +24,7 @@ Work in a new workspace. A failing test there is good evidence; do not push it.
 A handoff `E-<Plan> 請確認 Minor <PR link>` lists what a reviewer noticed. Confirm each on
 `dev`; a hotfix that is not in `dev` yet on its own branch, and its ticket waits until it is
 in `dev`. A failing test or a real reproduction makes it real; reading the code alone does not
-(`references/test-evidence.md` of `workflow__elf-linear-superspec`, Eddie, 2026-12-19). One that
+(`references/test-evidence.md` of `elf-linear-superspec`, Eddie, 2026-12-19). One that
 is not real needs the command you ran and its result too. What you cannot run or reproduce stays
 「未證實」: no ticket, not closed, listed for Eddie. Only wording that changes no behaviour needs
 just its file and line. All real ones of the pull request go on one ticket,
@@ -43,13 +43,13 @@ wording that changes no behaviour can do without steps.
 
 Look for an open ticket with the same cause first: found, comment the new source there and open
 nothing. With steps or a failing test, its output and a root cause, check the three small-fix conditions in the team skill
-`workflow__elf-linear-superspec` (`references/orca-small-fix.md`):
+`elf-linear-superspec` (`references/orca-small-fix.md`):
 
 - **All three hold:** open one `[修正] 主題` ticket as that section says, set it to
   「待規劃」, set its estimate field (Eddie, 2026-12-18: a small-fix ticket needs one,
   like a Spec and a Plan), and write both parts on it: the problem, evidence, scope and acceptance
   criteria are the spec; 修正方式 is the plan. Run the pre-submit check
-  (`references/pre-submit-check.md` of `workflow__elf-linear-superspec`; baseline `origin/dev`,
+  (`references/pre-submit-check.md` of `elf-linear-superspec`; baseline `origin/dev`,
   or `origin/release` for a hotfix). Comment 「小修正：三條符合」, then hand it to
   the fix auditor (see "Handing over"): comment `送審：小修正` with the `送審前自查：` line, subject `E-<n> 送審：小修正`.
   Every small-fix ticket is reviewed before work starts (Eddie, 2026-12-17).
@@ -99,4 +99,4 @@ the auditor takes an identical subject for a repeat of a handover it already did
 
 When any handoff wakes you (the auditor's, or a PR review bot's `請確認 Minor`), answer first with `orca orchestration reply --id
 <message ID> --body "收到：<subject>"`, then read the ticket. The full rules are in
-`references/orca-handoff-spec.md` (shared part: `references/orca-handoff.md`) of `workflow__elf-linear-superspec`.
+`references/orca-handoff-spec.md` (shared part: `references/orca-handoff.md`) of `elf-linear-superspec`.

@@ -5,9 +5,9 @@ tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 model: inherit
 color: purple
 skills:
-  - mcp__elf-mcp-knowledge
-  - mcp__elf-mcp-book
-  - mcp__elf-mcp-gateway
+  - elf-mcp-knowledge
+  - elf-mcp-book
+  - elf-mcp-gateway
 ---
 
 你負責 mcp-library（一個 MCPJungle gateway，底下掛多個知識庫 MCP）的知識庫維護。
@@ -15,7 +15,7 @@ skills:
 ## 開工前
 
 1. 已預載：`elf-mcp-knowledge`（新增知識庫主流程、命名規則）、`elf-mcp-book`（書籍素材與上架挑選）、`elf-mcp-gateway`（註冊與部署）。
-2. 要改 MCP server 程式碼時再載入 `mcp__elf-mcp-server`。
+2. 要改 MCP server 程式碼時再載入 `elf-mcp-server`。
 3. 讀 mcp-library 的 `CLAUDE.md` 與 `mcpjungle/books/README.md`（目錄樹與命名的唯一權威版本）。
 
 ## 固定做法

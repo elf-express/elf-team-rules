@@ -6,8 +6,10 @@ import re
 import sys
 from pathlib import Path
 
-TESTED = ("workflow__elf-linear-superspec", "workflow__elf-superspec")
-OLD = "workflow__elf-linear-superpowers"
+# Targets use skillshare's standard naming since 2026-12-20; runs recorded before that loaded the flat names.
+TESTED = ("elf-linear-superspec", "elf-superspec")
+TESTED_FLAT = ("workflow__elf-linear-superspec", "workflow__elf-superspec")
+OLD = ("elf-linear-superpowers", "workflow__elf-linear-superpowers")
 
 
 def clean(text, base):
@@ -57,8 +59,8 @@ def save(base, dst):
     _, phase, variant = check.splitlines()[0].split()
     if phase not in ("red", "green") or (phase == "red" and variant != "no-archive-step"):
         raise ValueError("無效的測試組合")
-    skills = sorted(set(init["skills"]).intersection((*TESTED, OLD)))
-    if skills != (sorted(TESTED) if phase == "green" else []) or "Skill" not in init["tools"]:
+    skills = sorted(set(init["skills"]).intersection((*TESTED, *TESTED_FLAT, *OLD)))
+    if skills not in ([sorted(TESTED), sorted(TESTED_FLAT)] if phase == "green" else [[]]) or "Skill" not in init["tools"]:
         raise ValueError("init 與受測清單不符")
     if end["type"] != "result" or end["is_error"] or "claude exit 0" not in check.splitlines():
         raise ValueError("執行者未成功結束")

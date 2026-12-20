@@ -25,6 +25,8 @@ let sendFails: boolean
 let setups: Record<string, unknown>[]
 let repos: Record<string, unknown>[]
 let skillshare: () => Promise<unknown>
+/** What `skillshare target list --json` answers in a test. */
+let skillshareTargets: () => Promise<unknown>
 /** Whether `git check-ignore .orca/` says the repo at that path ignores it. */
 let ignores: (path: string) => Promise<boolean>
 /** What `orca worktree list` answers, per repo path; a function to make it fail. */
@@ -43,7 +45,7 @@ const orca = async (...args: string[]) => {
 }
 const run = {
   request: (name: string, input: unknown) =>
-    (worker.handlers(orca, undefined, () => skillshare(), (path: string) => ignores(path)) as never)[name](input) as Promise<any>
+    (worker.handlers(orca, undefined, () => skillshare(), (path: string) => ignores(path), () => skillshareTargets()) as never)[name](input) as Promise<any>
 }
 const addBot = (folder: string, name: string) => {
   mkdirSync(join(root, 'bots', folder), { recursive: true })
@@ -69,6 +71,7 @@ beforeEach(() => {
   repos = []
   skillshare = async () => ({ source: { path: root }, agents: { source: join(root, 'agents') } })
   ignores = async () => true
+  skillshareTargets = async () => ({ targets: [{ name: 'claude', targetNaming: 'standard' }] })
   worktrees = {}
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
@@ -114,11 +117,22 @@ test('the Team skills line and teamSkills must list the same names', () => {
   writeFileSync(file, JSON.stringify({ ...template, teamSkills: template.teamSkills.slice(1) }))
   assert.deepEqual(templateProblems('auditor', dir), [LINE])
   writeFileSync(file, JSON.stringify(template))
-  writeFileSync(soulFile, soul.replace('`tools__elf-codegraph`', '`tools__elf-codegraph`, `testing__elf-unit`'))
+  writeFileSync(soulFile, soul.replace('`elf-codegraph`', '`elf-codegraph`, `elf-unit`'))
   assert.deepEqual(templateProblems('auditor', dir), [LINE])
-  writeFileSync(soulFile, soul.replace('`tools__elf-codegraph`', '`Tools Codegraph`'))
-  writeFileSync(file, JSON.stringify({ ...template, teamSkills: template.teamSkills.map((name: string) => name === 'tools__elf-codegraph' ? 'Tools Codegraph' : name) }))
+  writeFileSync(soulFile, soul.replace('`elf-codegraph`', '`Tools Codegraph`'))
+  writeFileSync(file, JSON.stringify({ ...template, teamSkills: template.teamSkills.map((name: string) => name === 'elf-codegraph' ? 'Tools Codegraph' : name) }))
   assert.deepEqual(templateProblems('auditor', dir), ['teamSkills: Tools Codegraph is not a synced skill name'])
+  // Targets use standard naming: the old flat name of the same skill is no longer a name a target has.
+  writeFileSync(soulFile, soul.replace('`elf-codegraph`', '`tools__elf-codegraph`'))
+  writeFileSync(file, JSON.stringify({ ...template, teamSkills: template.teamSkills.map((name: string) => name === 'elf-codegraph' ? 'tools__elf-codegraph' : name) }))
+  assert.deepEqual(templateProblems('auditor', dir), ['teamSkills: tools__elf-codegraph is not a synced skill name'])
+})
+
+test('every teamSkills name of the shipped templates is a skill in this repo', () => {
+  // The shipped folder is checked against the repo; a copy elsewhere is not.
+  for (const id of readdirSync(fileURLToPath(new URL('../templates', import.meta.url)))) {
+    assert.deepEqual(templateProblems(id).filter((problem) => problem.startsWith('teamSkills')), [], id)
+  }
 })
 
 test('a bot not called by its English name is asked to be renamed', async () => {
@@ -391,19 +405,43 @@ test('a setting that differs from the team rules is listed with the command that
     { kind: 'cleanup-on', project: 'elsewhere', found: null, fix: null },
     { kind: 'agents-source', project: null, found: join(root, 'old-agents'), fix: 'skillshare sync agents --force' }
   ])
-  assert.equal(found.checked, 13)
+  assert.equal(found.checked, 14)
   assert.deepEqual(found.unchecked, [])
+})
+
+test('a skillshare target without standard naming is listed with the command that sets it', async () => {
+  skillshareTargets = async () => ({
+    targets: [
+      { name: 'claude', targetNaming: 'flat' },
+      { name: 'codex', targetNaming: 'standard' },
+      { name: "it's", targetNaming: 'prefixed' }
+    ]
+  })
+  const found = await run.request('settings.check', {})
+  assert.deepEqual(found.problems, [
+    { kind: 'target-naming', project: null, found: 'claude: flat', fix: 'skillshare target \'claude\' --target-naming standard' },
+    { kind: 'target-naming', project: null, found: "it's: prefixed", fix: "skillshare target 'it'\\''s' --target-naming standard" }
+  ])
+  // No targetNaming field: the naming cannot be read, so it is not taken as standard (the auto-update does the same).
+  skillshareTargets = async () => ({ targets: [{ name: 'claude' }] })
+  assert.deepEqual((await run.request('settings.check', {})).problems, [
+    { kind: 'target-naming', project: null, found: 'claude: unknown', fix: "skillshare target 'claude' --target-naming standard" }
+  ])
+  skillshareTargets = async () => { throw new Error('command not found') }
+  const unread = await run.request('settings.check', {})
+  assert.deepEqual(unread.problems, [])
+  assert.deepEqual(unread.unchecked, ['orca: no elf-express project on this computer', 'skillshare: command not found'])
 })
 
 test('right settings report nothing, and a tool that cannot be read is named instead of passing', async () => {
   setups = [teamSetup('right', { worktreeBasePath: '.orca/worktrees' })]
   repos = [{ id: 'id-right', workspaceCleanupPolicy: { mode: 'off' } }]
-  assert.deepEqual(await run.request('settings.check', {}), { checked: 5, problems: [], unchecked: [] })
+  assert.deepEqual(await run.request('settings.check', {}), { checked: 6, problems: [], unchecked: [] })
   skillshare = async () => { throw new Error('command not found') }
   const found = await run.request('settings.check', {})
   assert.deepEqual(found.problems, [])
   assert.deepEqual(found.unchecked, ['skillshare: command not found'])
-  assert.equal(found.checked, 4)
+  assert.equal(found.checked, 5)
 })
 
 test('a repo that does not ignore .orca/ is listed, and one git cannot read is named instead of passing', async () => {
@@ -420,13 +458,13 @@ test('a repo that does not ignore .orca/ is listed, and one git cannot read is n
   const unset = await run.request('settings.check', {})
   assert.deepEqual(unset.problems.filter((entry: any) => entry.kind === 'worktree-location').map((entry: any) => [entry.fix, entry.waits]), [[null, 'ignore'], [null, 'unchecked']])
   assert.deepEqual(found.unchecked, ['git: gone: not a git repository'])
-  assert.equal(found.checked, 8)
+  assert.equal(found.checked, 9)
 })
 
 test('a computer with no team project says the project checks did not run', async () => {
   setups = [{ ...teamSetup('fork'), projectId: 'github:someone/fork' }, teamSetup('remote', { hostId: 'ssh-1' })]
   const found = await run.request('settings.check', {})
-  assert.deepEqual(found, { checked: 1, problems: [], unchecked: ['orca: no elf-express project on this computer'] })
+  assert.deepEqual(found, { checked: 2, problems: [], unchecked: ['orca: no elf-express project on this computer'] })
 })
 
 test('a worktree whose node_modules is a link into another checkout is listed, wherever it sits', async () => {
@@ -467,7 +505,7 @@ test('a worktree whose node_modules is a link into another checkout is listed, w
   const links = [join(linked, 'node_modules'), join(nested, 'apps', 'web', 'node_modules')]
   assert.deepEqual(found.problems, links.map((path) => ({ kind: 'shared-node-modules', project: 'web', found: path, fix: unlinkCommand(path) })))
   assert.deepEqual(found.unchecked, [])
-  assert.equal(found.checked, 5)
+  assert.equal(found.checked, 6)
   assert.ok(calls.some((args) => args.join(' ') === `worktree list --repo path:${main} --limit 100000`))
   // The command removes the link and nothing it points at: the main checkout keeps its packages.
   writeFileSync(join(main, 'node_modules', 'kept.txt'), 'kept')
@@ -529,7 +567,7 @@ test('a folder that cannot be read names the project instead of passing, and kee
     assert.deepEqual(found.problems.map((entry: any) => entry.found), [join(linked, 'node_modules')])
     assert.equal(found.unchecked.length, 1)
     assert.match(found.unchecked[0], /^orca: web: EACCES/)
-    assert.equal(found.checked, 4)
+    assert.equal(found.checked, 5)
   } finally {
     chmodSync(locked, 0o755)
   }
@@ -545,7 +583,7 @@ test('a worktree list that is cut short or cannot be read is named instead of pa
   const found = await run.request('settings.check', {})
   assert.deepEqual(found.problems, [])
   assert.deepEqual(found.unchecked, ['orca: cut: worktree list was cut short', 'orca: broken: runtime_unavailable'])
-  assert.equal(found.checked, 7)
+  assert.equal(found.checked, 8)
 })
 
 test('worktrees of a repo that is not the team\'s, or on another host, are not read', async () => {
@@ -573,7 +611,7 @@ test('the panel checks the settings on request and shows what to fix', async () 
   setups = [teamSetup('nginxWebUI', { worktreeBasePath: '.orca/worktrees' })]
   ignores = async () => true
   await view.press({ type: 'Button', text: '檢查設定' })
-  assert.ok(view.find({ type: 'Text', text: '5 項設定都符合團隊規範。' }))
+  assert.ok(view.find({ type: 'Text', text: '6 項設定都符合團隊規範。' }))
   assert.deepEqual(view.errors, [])
 })
 

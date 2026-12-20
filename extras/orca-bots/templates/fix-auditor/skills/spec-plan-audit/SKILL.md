@@ -192,5 +192,5 @@ comment. Do what he says, then hand over as usual. Being interrupted is not a fa
 handover, and a change Eddie asks for never counts as a send-back.
 When you are woken by a handoff, read the ticket and all its comments first: the
 message only tells you to look. The table is in `references/orca-handoff-spec.md`
-and the shared handover rules in `references/orca-handoff.md` of `workflow__elf-linear-superspec`.
+and the shared handover rules in `references/orca-handoff.md` of `elf-linear-superspec`.
 
