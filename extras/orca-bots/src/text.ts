@@ -18,10 +18,10 @@ const EN = {
   settingFix: 'Command that fixes it',
   settingOf: (project: string, message: string) => `${project}: ${message}`,
   orcaNotIgnored:
-    'the repo does not ignore .orca/. Add a line .orca/ to its .gitignore and merge that before changing the worktree location',
+    "the repo's main checkout does not ignore .orca/. Add a line .orca/ to its .gitignore and merge it; after the release, update the main checkout to that version (merging into dev alone is not enough), then change the worktree location",
   locationWaits: '. Fix the item above first (add .orca/ to .gitignore); the command to fix this is shown after that',
   locationUnchecked:
-    ". git could not read this repo (see 'Could not check'); make sure its .gitignore has .orca/, then check again to get the command",
+    ". git could not read this repo (see 'Could not check'); make sure the .gitignore of its main checkout has .orca/, then check again to get the command",
   worktreeLocation: (found: string | null) =>
     `worktree location is not .orca/worktrees (now: ${found ?? 'not set, follows the global setting'})`,
   cleanupOn: (found: string | null) =>
@@ -96,9 +96,9 @@ const ZH: typeof EN = {
   settingsUnchecked: '沒檢查到',
   settingFix: '修正用的指令',
   settingOf: (project: string, message: string) => `${project}：${message}`,
-  orcaNotIgnored: '這個 repo 沒有忽略 .orca/。先在它的 .gitignore 加一行 .orca/ 並合併，再改工作樹位置',
+  orcaNotIgnored: '這個 repo 的主工作樹沒有忽略 .orca/。在它的 .gitignore 加一行 .orca/ 並合併，發版後把主工作樹更新到那一版（只合進 dev 還不算），再改工作樹位置',
   locationWaits: '。先處理上一項（.gitignore 加 .orca/），才會給出修正指令',
-  locationUnchecked: '。git 讀不到這個 repo（見「沒檢查到」），確認它的 .gitignore 有 .orca/ 後再檢查一次，才會給出修正指令',
+  locationUnchecked: '。git 讀不到這個 repo（見「沒檢查到」），確認它主工作樹的 .gitignore 有 .orca/ 後再檢查一次，才會給出修正指令',
   worktreeLocation: (found: string | null) => `工作樹位置沒有設成 .orca/worktrees（目前：${found ?? '沒設，沿用全域'}）`,
   cleanupOn: (found: string | null) =>
     `工作區清理沒有關閉（目前：${found ?? '使用全域'}）。到 Orca 的專案設定把「工作區清理」選「關閉」`,

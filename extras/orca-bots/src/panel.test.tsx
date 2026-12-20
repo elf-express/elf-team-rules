@@ -599,14 +599,14 @@ test('the panel checks the settings on request and shows what to fix', async () 
   const view = await mountPanel('zh-Hant')
   await view.press({ type: 'Button', text: '檢查設定' })
   assert.ok(view.find({ type: 'Callout', title: '設定與團隊規範不同 (2)' }))
-  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：這個 repo 沒有忽略 .orca/。先在它的 .gitignore 加一行 .orca/ 並合併，再改工作樹位置' }))
+  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：這個 repo 的主工作樹沒有忽略 .orca/。在它的 .gitignore 加一行 .orca/ 並合併，發版後把主工作樹更新到那一版（只合進 dev 還不算），再改工作樹位置' }))
   // Without .orca/ ignored there is no command to copy, and the text says to fix the item above first.
   assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）。先處理上一項（.gitignore 加 .orca/），才會給出修正指令' }))
   assert.ok(!view.find({ type: 'CodeView' }))
   // When git could not read the repo there is no item above to point at: the text sends the reader to 'Could not check'.
   ignores = async () => { throw new Error('not a git repository') }
   await view.press({ type: 'Button', text: '檢查設定' })
-  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）。git 讀不到這個 repo（見「沒檢查到」），確認它的 .gitignore 有 .orca/ 後再檢查一次，才會給出修正指令' }))
+  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）。git 讀不到這個 repo（見「沒檢查到」），確認它主工作樹的 .gitignore 有 .orca/ 後再檢查一次，才會給出修正指令' }))
   assert.ok(!view.find({ type: 'CodeView' }))
   setups = [teamSetup('nginxWebUI', { worktreeBasePath: '.orca/worktrees' })]
   ignores = async () => true
