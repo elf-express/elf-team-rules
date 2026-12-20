@@ -137,10 +137,8 @@ const showPicture = (template: Template): Promise<void> =>
     set(picture, (await plugin.request('templates.picture', { template: template.id })).path)
   })
 
-/** Still called by the English name the card used: handovers and the missing-role check look for the Chinese one. */
-const keepsCardName = (template: Template, bot: RoleBot): boolean =>
-  template.translations['zh-Hant'].name !== template.name &&
-  bot.name.trim().toLowerCase() === template.name.toLowerCase()
+/** Not called by the English name: handovers look bots up by it, exactly (Eddie, 2026-12-20). */
+const misnamed = (template: Template, bot: RoleBot): boolean => bot.name.trim() !== template.name
 
 function Status({ template }: { template: Template }) {
   const t = words()
@@ -148,7 +146,7 @@ function Status({ template }: { template: Template }) {
   if (found.length === 0) {
     return <Badge>{t.missing}</Badge>
   }
-  if (found.some((bot) => keepsCardName(template, bot))) {
+  if (found.some((bot) => misnamed(template, bot))) {
     return <Badge tone="warning">{t.renameBadge}</Badge>
   }
   return found.every((bot) => bot.upToDate) ? (
@@ -355,9 +353,9 @@ function Use({ template }: { template: Template }) {
       ) : (
         <Text>{found[0].name}</Text>
       )}
-      {found.some((entry) => keepsCardName(template, entry)) ? (
+      {found.some((entry) => misnamed(template, entry)) ? (
         <Callout tone="warning">
-          <Text>{`${t.renameHelp}「${template.translations['zh-Hant'].name}」${t.renameTail}`}</Text>
+          <Text>{`${t.renameHelp}「${template.name}」${t.renameTail}`}</Text>
         </Callout>
       ) : null}
       {bot && files ? (
