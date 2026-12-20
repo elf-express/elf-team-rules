@@ -42,7 +42,7 @@ find . -name SKILL.md | while read -r file; do
   # Runs recorded before that copied it as ${dir//\//__} (flat); their evidence keeps those names.
   # extras/ holds bot skills that never sync, and some of them share a name.
   # Two skills with one name would overwrite or nest silently: stop instead.
-  test ! -e "$CLAUDE_CONFIG_DIR/skills/${dir##*/}"
+  test ! -e "$CLAUDE_CONFIG_DIR/skills/${dir##*/}" || { echo "重名：${dir##*/}（$dir）" >&2; exit 1; }
   cp -R "$dir" "$CLAUDE_CONFIG_DIR/skills/${dir##*/}"
 done
 cd "$base/work"
