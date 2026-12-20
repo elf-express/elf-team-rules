@@ -50,7 +50,7 @@
 ## 實作者：照選的派
 
 1. 開 worker 時 MUST 明確指定：`orca orchestration worker-start … --agent <代理程式> --model <模型>`。該工具不支援 `--model` 時（`worker-start --help` 有列哪些支援；寫明 zcode 等其他工具用自己的設定）只給 `--agent`。
-2. handoff 沒有這兩行時，不自己決定：有統籌就退回統籌；**沒有統籌、由規格審計直接通知開工時**，先問 Eddie 這張誰寫、誰審（他在叫你開工時講過就不問），**核對審的和寫的不是同一個模型**，撞到就先請他改，再在單上記同樣兩行、開 worker。
+2. handoff 沒有這兩行時，不自己決定，退回統籌（統籌不在 `orca bot list` 時先請文件維護出卡建立）。規格審計一律交統籌，不再直接通知實作者開工，所以沒有「自己問 Eddie 誰寫、誰審」的路線（Eddie 2026-12-20）。
 3. 開好後照下面「核對實際模型」核對。
 4. 修正 PR 審查的意見、重開 worker，都用同一個選擇。worker 再派的隊友仍照隊友規則的「模型級別」，在同一家裡選；「換更強的模型」也限同一家。隊友用的模型 MUST NOT 和審查模型相同。
 5. 送 PR 審查的 handoff 寫明審查模型，並列出每張 Plan 實際寫過程式的全部模型，含隊友與修正時用的。
@@ -68,7 +68,7 @@
 
 worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，看 `result.settings.runtime.model`：
 
-- **有值**：與選的相同才繼續；不同就停掉這個 worker，告訴統籌（沒有統籌就告訴 Eddie）。
+- **有值**：與選的相同才繼續；不同就停掉這個 worker，告訴統籌（小修正單與 hotfix 沒有統籌，告訴 Eddie）。
 - **沒有這個欄位**（實測 `dsh`、`qwen-code` 都沒有；不支援 `--model`、只給 `--agent` 的工具如 zcode，不論有沒有這個欄位都先看清單）：以「可派工清單」裡 Eddie 確認過的模型為準，單上寫「模型依清單，Orca 未回報」（只給 `--agent` 的再寫明「用工具自己的設定」），繼續。清單沒寫它的模型，就先停掉 worker，在單上寫「實際模型未確認」，問 Eddie，記下後才重新開。
 
 ## 選的用不了

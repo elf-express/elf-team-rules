@@ -130,10 +130,11 @@ the existing credential with the `orca linear issue --json` description; only on
 `create` it again from the Linear MCP description and the original approval comment, run
 `verify` with the Linear MCP description, and comment both audit summaries on the Plan.
 If that first `verify` fails, or you cannot tell which source was used, do not rebuild:
-the Plan is reviewed again. Then hand the group back to spec drafting once, with the subject
-`E-<every Plan number of the group> 可以開工`. Once the dispatcher bot exists, hand the group
-to the dispatcher instead, with the same subject. This is the last handover: spec
-drafting reports it to Eddie and the loop ends.
+the Plan is reviewed again. Then hand the group to the dispatcher (`bot:Dispatcher`) once,
+with the subject `E-<every Plan number of the group> 可以開工`. This is the last handover;
+spec drafting gets nothing, because its work ended when it sent the Plans for review. When
+the dispatcher is not in `orca bot list`, hand `Docs upkeep` `缺角色 Dispatcher E-<n>` and
+wait for 「Dispatcher 已建立」; never hand 可以開工 to spec drafting instead (Eddie, 2026-12-20).
 
 ## Handing over
 
@@ -148,6 +149,9 @@ owner's own comments. So at the end of your turn, in this order:
    --body "<ticket link and what to do>"`, with the name `orca bot list` shows.
    Always `--chat new`: it opens a new chat on the other bot, titled from the subject,
    instead of its Home Chat, which may be busy with another ticket (Eddie, 2026-12-17).
+   In a group room (the turn starts 「You are responding in the shared group」) leave
+   `--chat` out, for the second and third notice too: Orca refuses `--chat new` there,
+   and the message lands in that member's seat in the room (tested 2026-12-18, see SOUL).
    Send the second and third notice into that same chat: find it with `orca bot chats
    --bot <name>` (the chat titled with your subject) and use `--chat <its id>`; only if
    it is not there, use `--chat new` again.
