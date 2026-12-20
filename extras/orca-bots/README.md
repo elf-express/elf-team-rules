@@ -81,7 +81,10 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 
 ## 文件維護（Docs upkeep）
 
-文件維護是用 Orca 內建範本（`docs-upkeep`）建的，插件裡沒有它的範本，面板的「全部更新」不會改到它。它負責「缺角色」：別的機器人要交接的角色不在 `orca bot list` 時，交給它 `缺角色 <角色的英文名稱> E-<單號>`，由它出卡請你建立。每台電腦都要自己把下面三行加進（或換掉）它的 `SOUL.md` 裡同樣講「Role cards」的那幾行（`~/.orca/bots/<它的資料夾>/SOUL.md`；先備份）。2026-12-20 起機器人一律用英文名稱，舊版寫的是中文名稱，不換掉就會照中文名稱比對，找不到已經改名的機器人：
+文件維護是用 Orca 內建範本（`docs-upkeep`）建的，插件裡沒有它的範本，面板的「全部更新」不會改到它。它負責「缺角色」：別的機器人要交接的角色不在 `orca bot list` 時，交給它 `缺角色 <角色的英文名稱> E-<單號>`，由它出卡請你建立。每台電腦都要自己做兩件事：
+
+1. 在 Orca 把它改名為 `Docs upkeep`（大小寫與空格照抄）。面板的「名稱不對」只檢查插件有範本的角色，不會檢查它；它還叫中文名稱時，所有「缺角色」都交不出去。
+2. 把下面三行放進它的 `SOUL.md`（`~/.orca/bots/<它的資料夾>/SOUL.md`；先備份）：有以 `- Role cards are mine` 開頭的那一行和它底下兩行，就整段換掉；沒有，就加在 `## How I work` 清單的最後（沒有這個標題就加在檔案最後）。2026-12-20 起機器人一律用英文名稱，舊版寫的是中文名稱，不換掉就會照中文名稱比對，找不到已經改名的機器人：
 
 ```markdown
 - Role cards are mine (Eddie, 2026-12-20): every card that asks Eddie to create a missing bot comes from me. Another bot hands me `缺角色 <role> E-<n>` when the role it must hand to is not in `orca bot list`. I answer 「收到」, check `orca bot list` myself, and if the role is there I answer `<role> 已建立` at once. Otherwise:
