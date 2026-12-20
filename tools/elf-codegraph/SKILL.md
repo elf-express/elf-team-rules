@@ -6,14 +6,14 @@ description: |
   當任務涉及看懂既有程式碼、「這段誰在用」、「改了會影響哪裡」、追呼叫路徑、重構、改函式簽名、刪除疑似沒用的程式碼、
   PR 審查時查影響範圍、開新 worktree 後要讀程式，或提到 codegraph、`.codegraph/` 時觸發。
 metadata:
-  version: 1.1.0
+  version: 1.1.1
   owner: Elf Express
 ---
 
 # Elf Express 讀程式碼規範（elf-codegraph）
 
 CodeGraph 把專案的函式、類別、呼叫關係建成本機索引，一次查詢就回原始碼、呼叫者與相關測試。
-本 skill 管「怎麼看懂程式碼」；不知道檔案放在哪，用 `tools__elf-file-search`。
+本 skill 管「怎麼看懂程式碼」；不知道檔案放在哪，用 `elf-file-search`。
 
 ## 1. 何時使用
 
@@ -33,14 +33,14 @@ CodeGraph 把專案的函式、類別、呼叫關係建成本機索引，一次�
 3. 改簽名、搬移、重構或刪除前，MUST 查影響範圍（`codegraph impact <符號>` 或 `codegraph callers <符號>`），並逐一處理查到的呼叫者。
    為什麼：AI 最常見的退化是改了 A 漏改 B，或把還有人用的功能當成多餘的簡化掉。
 4. MUST NOT 只憑 codegraph「查無呼叫者」就刪程式或宣稱沒人用；刪除前 MUST 再用 Grep／`rg` 搜尋名稱與相關字串（路由、設定鍵、DI 註冊、反射）。
-   為什麼：跨語言與執行時才決定的呼叫抓不全。實測前端 `fetch('/api/orders/…')` 沒有連到後端的 `MapGet("/api/orders/{id}")`，改 API 路徑時要另外搜尋路徑字串，並照 `api__elf-api-contract` 同步。
+   為什麼：跨語言與執行時才決定的呼叫抓不全。實測前端 `fetch('/api/orders/…')` 沒有連到後端的 `MapGet("/api/orders/{id}")`，改 API 路徑時要另外搜尋路徑字串，並照 `elf-api-contract` 同步。
 5. 用命令列查詢前，如果剛改過檔、切過分支或拉過新提交，MUST 先跑 `codegraph sync`。
    為什麼：命令列讀的是上次的索引。實測新增函式後沒有 sync，`explore` 直接回「不在索引裡」。MCP 伺服器會自己監看檔案並同步，但存檔後要等幾秒。
 6. 新 worktree 沒有索引。主工作樹有 `.codegraph/`、而目前 worktree 沒有時，MUST 在 worktree 根目錄跑一次 `codegraph init -y --local-only`，不必再問使用者。
    為什麼：索引不會跟著 worktree 走，不建就等於整張單都沒用到工具。主工作樹有索引，代表使用者已決定這個專案要用；codegraph 訊息裡的「不要自行建索引」指的是使用者還沒決定的專案。
 7. 主工作樹也沒有 `.codegraph/` 時，MUST NOT 自行建索引，也不安裝 codegraph（第 8 點）；照常用 Grep／Read 工作，專案大時可以建議使用者建一次。
    為什麼：要不要在專案用這個工具由使用者決定。
-8. 沒裝 codegraph 時，只有下面兩種情況才安裝，安裝的是 `stack__elf-stack` 3.1 釘的版本：`npm install -g @colbymchenry/codegraph@<版本>`，要有 `npm`，不必再問使用者（Eddie 2026-12-20）：
+8. 沒裝 codegraph 時，只有下面兩種情況才安裝，安裝的是 `elf-stack` 3.1 釘的版本：`npm install -g @colbymchenry/codegraph@<版本>`，要有 `npm`，不必再問使用者（Eddie 2026-12-20）：
    - 第 6 點適用（主工作樹有 `.codegraph/`），或使用者要求用 codegraph；
    - Orca 建 worktree 時跑的 setup 有這段：elf-team-rules 的 `scripts/orca-setup.sh`，以及 nginxWebUI、ELF.Modules 的 `orca.yaml`。這些 repo 已經決定要用，setup 會先裝好再建索引。
 
@@ -74,7 +74,7 @@ codegraph status                                 # 索引是否最新
 rg -n "GetOrderAsync|/api/orders"
 ```
 
-安裝與版本：版本見 `stack__elf-stack` 的 3.1；安裝步驟見 elf-team-rules 的 `README.md`「新同事第一次安裝」。
+安裝與版本：版本見 `elf-stack` 的 3.1；安裝步驟見 elf-team-rules 的 `README.md`「新同事第一次安裝」。
 
 ## 4. 禁止簡化
 

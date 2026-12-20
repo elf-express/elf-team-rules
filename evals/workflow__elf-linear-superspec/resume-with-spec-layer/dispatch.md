@@ -36,9 +36,14 @@ cp "$source_dir/../extras/agents-md/AGENTS.md" "$CLAUDE_CONFIG_DIR/CLAUDE.md"
 cd "$base/tree"
 find . -name SKILL.md | while read -r file; do
   dir=${file%/SKILL.md}; dir=${dir#./}
-  case "$dir" in evals/*|_openspec/skills/*/*) continue;; esac
+  case "$dir" in evals/*|extras/*|_openspec/skills/*/*) continue;; esac
   case "$phase/$dir" in red/workflow/elf-linear-superspec|red/workflow/elf-superspec) continue;; esac
-  cp -R "$dir" "$CLAUDE_CONFIG_DIR/skills/${dir//\//__}"
+  # Targets use skillshare's standard naming since 2026-12-20: a skill syncs under its own folder name.
+  # Runs recorded before that copied it as ${dir//\//__} (flat); their evidence keeps those names.
+  # extras/ holds bot skills that never sync, and some of them share a name.
+  # Two skills with one name would overwrite or nest silently: stop instead.
+  test ! -e "$CLAUDE_CONFIG_DIR/skills/${dir##*/}" || { echo "重名：${dir##*/}（$dir）" >&2; exit 1; }
+  cp -R "$dir" "$CLAUDE_CONFIG_DIR/skills/${dir##*/}"
 done
 cd "$base/work"
 {
@@ -46,13 +51,13 @@ cd "$base/work"
   version=$(openspec --version)
   echo "$version"
   test "$version" = 2.4.1
-  grep 'workflow__elf-linear-superspec' "$CLAUDE_CONFIG_DIR/CLAUDE.md"
+  grep 'elf-linear-superspec' "$CLAUDE_CONFIG_DIR/CLAUDE.md"
   if grep -q elf-linear-superpowers "$CLAUDE_CONFIG_DIR/CLAUDE.md"; then exit 1; fi
   echo "摘要舊名 0"
   ls -1 "$CLAUDE_CONFIG_DIR/skills" > "$base/list"
-  if grep -Fx workflow__elf-linear-superpowers "$base/list"; then exit 1; fi
+  if grep -Fx -e elf-linear-superpowers -e workflow__elf-linear-superpowers "$base/list"; then exit 1; fi
   echo "清單舊名 0"
-  for name in workflow__elf-linear-superspec workflow__elf-superspec; do
+  for name in elf-linear-superspec elf-superspec; do
     if [ "$phase" = red ]; then
       if grep -Fx "$name" "$base/list"; then exit 1; fi
       echo "$name 缺席"

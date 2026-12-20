@@ -14,9 +14,9 @@
   "schedules": [],
   "skills": [],
   "teamSkills": [
-    "frontend__design__elf-ui-design",
-    "frontend__elf-ui-pattern",
-    "frontend__elf-i18n"
+    "elf-ui-design",
+    "elf-ui-pattern",
+    "elf-i18n"
   ],
   "example": [
     "E-31: the import flow, 5 steps. Open question: what happens to duplicate rows?",

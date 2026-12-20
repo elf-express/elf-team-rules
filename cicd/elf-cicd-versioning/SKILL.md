@@ -7,7 +7,7 @@ description: |
   「為什麼 tag 推了 release 沒跑」、「為什麼沒發版 / 多發了一版」、release.yml 的觸發條件，
   或舊專案還留著 version.yml 自動 bump 時觸發。
 metadata:
-  version: 2.0.0
+  version: 2.1.0
   owner: Elf Express
 ---
 
@@ -17,7 +17,7 @@ metadata:
 > 分支怎麼走（`dev` → `release` → `main`）見 **elf-team-rule**；`release.yml` 的內容：桌面安裝檔見 **elf-cicd-desktop**、容器映像見 **elf-cicd-docker**。
 > PR 階段 CI 見 **elf-cicd-frontend** / **elf-cicd-backend**；AI 審查見 **elf-cicd-review**。
 >
-> **團隊已決定（2026-10-11，E-235，沿用 ELF.Modules v0.8.0 的實際做法）**：版號在 PR 裡改好合進 `dev`；`dev` 測過後快轉到 `release`；由人在 `release` 上打 annotated tag 並推送；tag 觸發 `release.yml`。不再由 bot 自動 bump，也不再用 `[release]` 標記。
+> **團隊已決定（2026-10-11，E-235，沿用 ELF.Modules v0.8.0 的實際做法）**：版號在 PR 裡改好合進 `dev`；`dev` 測過後快轉到 `release`；在 `release` 上打 annotated tag 並推送（規則 12）；tag 觸發 `release.yml`。不再由 bot 自動 bump，也不再用 `[release]` 標記。
 
 ## 1. 何時使用
 
@@ -54,9 +54,9 @@ metadata:
 11. MUST 在 `release` 指向的提交上打 **annotated** tag，再只推這一個 tag：
     `git tag -a vX.Y.Z -m "<AppName> vX.Y.Z" origin/release` → `git push origin vX.Y.Z`。
     MUST NOT 用 lightweight tag（`git tag vX.Y.Z`）。為什麼：annotated tag 記錄誰、何時、為什麼發版，`git describe` 預設也只認 annotated tag。
-12. tag MUST 由人推送，MUST NOT 由 workflow 用 `GITHUB_TOKEN` 推送。
-    為什麼：用 `GITHUB_TOKEN` 推的 tag 不會觸發任何 workflow（GitHub 刻意防遞迴），就會出現「tag 在、release 沒跑」。人推的 tag 會觸發 `push: tags`（ELF.Modules v0.8.0 的 tag run 即由此觸發）。
-13. tag 名稱 MUST 等於當下 `package.json` 的版號加 `v`。版號沒改就不要打 tag。
+12. tag MUST 用人的 git 身分從電腦推送，MUST NOT 由 workflow 用 `GITHUB_TOKEN` 推送。誰執行照 elf-team-rule 規則 39：Eddie 選「發版」後由發版審查機器人推（它用的是那台電腦上的 git 身分，不是 `GITHUB_TOKEN`）；repo 寫明 AI 不推時由 Eddie 推（Eddie 2026-12-20；原本寫「由人推送」）。
+    為什麼：用 `GITHUB_TOKEN` 推的 tag 不會觸發任何 workflow（GitHub 刻意防遞迴），就會出現「tag 在、release 沒跑」。用人的身分推的 tag 會觸發 `push: tags`（ELF.Modules v0.8.0 的 tag run 即由此觸發）。
+13. tag 名稱 MUST 等於當下 `package.json` 的版號加 `v`（沒有根 `package.json` 的 .NET repo 看 `Directory.Build.props` 的 `<Version>`，見第 7 節）。版號沒改就不要打 tag；發版審查出發版卡前就要核對（elf-team-rule 規則 39），不等到打 tag 才發現。
 14. 發佈後 MUST 依 elf-team-rule 把 `release` 快轉到 `main`（第 3 種）。
 
 **release.yml 的觸發與驗證**
@@ -96,7 +96,7 @@ metadata:
 dev ──快轉──► release（elf-team-rule；先確認 CI 全綠）
   │
   │ git tag -a v1.3.0 -m "<AppName> v1.3.0" origin/release
-  │ git push origin v1.3.0          ← 人推送，才會觸發 workflow
+  │ git push origin v1.3.0          ← 從電腦推送（規則 12），不是 GITHUB_TOKEN，才會觸發 workflow
   ▼
 release.yml（push: tags）
   verify：tag == package.json 版號？tag 在 origin/release 上？──否──► 失敗，不發佈
@@ -189,14 +189,14 @@ jobs:
 - [ ] `release.yml` 只有 `push: tags` 與 `workflow_dispatch` 兩種觸發
 - [ ] `release.yml` 有 `verify` job（`fetch-depth: 0`），其他 job 都 `needs: verify`
 - [ ] 版號 PR 標題為 `chore(release): vX.Y.Z`，只改版號
-- [ ] tag 打在 `origin/release` 上、用 `git tag -a`、由人推送
+- [ ] tag 打在 `origin/release` 上、用 `git tag -a`、從電腦推送，不是 workflow 推的（規則 12）
 - [ ] 所有 `uses:` 為 40 碼 SHA＋`# 版本` 註解，且與 elf-stack 3.5 對照表逐字一致
 
 ## 6. 常見錯誤
 
 | 症狀 | 原因 | 修正 |
 |------|------|------|
-| tag 已推上去，Release workflow 沒跑 | tag 是 workflow 用 `GITHUB_TOKEN` 推的，不觸發 `push: tags` | 由人推送 tag（規則 12） |
+| tag 已推上去，Release workflow 沒跑 | tag 是 workflow 用 `GITHUB_TOKEN` 推的，不觸發 `push: tags` | 從電腦用人的 git 身分推送 tag（規則 12） |
 | verify 報 `does not match package.json version` | 忘了先合版號 PR，或 tag 打錯版號 | 先回報，同意後刪掉本機與遠端的錯 tag（`git tag -d vX.Y.Z`、`git push origin :refs/tags/vX.Y.Z`），改版號後重來 |
 | verify 報 `is not on release` | tag 打在 `dev` 或開發分支上，或 `release` 還沒快轉 | 先快轉 `release`，在 `origin/release` 上打 tag |
 | verify 一律報 `is not on release` | checkout 沒有 `fetch-depth: 0` | 加 `fetch-depth: 0`（規則 17） |
@@ -210,6 +210,7 @@ jobs:
 - tag 訊息格式 `<AppName> vX.Y.Z` 與 release 名稱格式，待與 elf-cicd-desktop 統一。
 - 是否需要支援 pre-release 版號（`1.2.0-beta.1`）：目前 `version.mjs` 只接受純 `X.Y.Z`，待確認。
 - 3.2 的 `verify` job 以 `package.json` 為版號來源。純 .NET 專案（沒有根 `package.json`，例如 ELF.Modules 用 `Directory.Build.props`）的對應寫法尚未統一；ELF.Modules 目前在 CI 的 tag 步驟以 `sed` 讀 `<Version>` 比對。
+- 發版審查機器人推 tag（規則 12，2026-12-20 起）之後 `release.yml` 有沒有跑，還沒實測；目前的證據只有人推的 ELF.Modules v0.8.0。它跑在 per-workspace 環境（Vercel Sandbox、SSH 主機）時用哪一種憑證也沒確認。第一次由它推 tag 後，發版審查 MUST 確認 workflow 真的啟動，沒有就停下告訴 Eddie，並把結果寫回這裡。
 - 是否用 ruleset 限制「只有維護者能建立 `v*` tag」，尚未實測。`verify` 只檢查「在 `release` 上、版號相符」，有 write 權限的人都能發版，建議優先處理。
 - 3.2 的 `verify` job 只在本機 repo 驗證過判斷邏輯（在 release 上／不在 release 上／版號不符三種結果），尚未在真實 GitHub Actions 跑過 push tag 與 `workflow_dispatch` 兩條路徑，包括 checkout 後 `origin/release` 是否存在。第一個採用的專案要回報結果。
 - `verify` 是否加「tag 必須是 annotated」的檢查（`git cat-file -t "$TAG"` 應為 `tag`）：`actions/checkout` 取回 tag 時是否保留 annotated 物件未實測，貿然加上可能誤擋。

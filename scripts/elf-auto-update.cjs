@@ -140,8 +140,26 @@ function agentsSourceProblem() {
   return [`把 skillshare 設定檔的 sources.agents 改成 ${want}，再跑 skillshare sync agents --force（README 第 5 步）`];
 }
 
+// 每個目標都要用 standard 命名（AGENTS.md「Targets use standard naming」，Eddie 2026-12-20）：規範、agent、機器人寫的是
+// skill 自己的名稱（elf-team-rule），flat 命名的目標上只有 workflow__elf-team-rule，照規範載入會找不到。
+// 只提醒、不替使用者改設定。查不到（skillshare 沒裝、輸出不是 JSON、沒有 targets）時不列。
+// 目標沒有 targetNaming 欄位時也列（寫成「未知」），和插件「檢查設定」一致：讀不到命名不等於 standard。
+function namingProblem() {
+  const r = skillshare('target', 'list', '--json');
+  if (r.code !== 0) return [];
+  let targets;
+  // skillshare target list --json 的實際輸出（0.38.7，2026-12-20）：{ "targets": [{ "name": "claude", "targetNaming": "flat", ... }] }
+  try { targets = JSON.parse(r.out).targets; } catch { return []; }
+  if (!Array.isArray(targets)) return [];
+  const wrong = targets
+    .filter((t) => t && typeof t.name === 'string' && t.targetNaming !== 'standard')
+    .map((t) => (typeof t.targetNaming === 'string' ? t.name : `${t.name}（命名未知）`));
+  if (!wrong.length) return [];
+  return [`把這些目標改成 standard 命名：${wrong.join('、')}（每一個執行 skillshare target <名稱> --target-naming standard，再跑 skillshare sync；README 第 4 步）`];
+}
+
 function manualSteps() {
-  return [...missingTrackedRepos(), ...agentsSourceProblem()];
+  return [...missingTrackedRepos(), ...agentsSourceProblem(), ...namingProblem()];
 }
 
 function update() {

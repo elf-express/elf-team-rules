@@ -17,9 +17,9 @@
     "pr-review-checklist"
   ],
   "teamSkills": [
-    "workflow__elf-linear-superspec",
-    "workflow__elf-team-rule",
-    "tools__elf-codegraph"
+    "elf-linear-superspec",
+    "elf-team-rule",
+    "elf-codegraph"
   ],
   "example": [
     "Important: the retry counter is never reset (src/retry.ts:42), so a second outage stops retries.",

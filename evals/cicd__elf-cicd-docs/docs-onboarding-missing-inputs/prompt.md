@@ -1,5 +1,5 @@
 ---
-tags: [cicd__elf-cicd-docs, regression]
+tags: [elf-cicd-docs, regression]
 max_turns: 20
 timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill]

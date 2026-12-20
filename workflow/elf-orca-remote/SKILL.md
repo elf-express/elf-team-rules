@@ -2,7 +2,7 @@
 name: elf-orca-remote
 description: Elf Express 的 Orca 遠端測試主機部署規範，當任務涉及準備 Ubuntu 遠端伺服器、安裝 docker-sbx、設定 KVM 權限或驗證 Orca 工作區的 Docker Sandboxes 時觸發。
 metadata:
-  version: 1.0.2
+  version: 1.0.3
   owner: Elf Express
 ---
 
@@ -10,7 +10,7 @@ metadata:
 
 ## 1. 何時使用
 
-為已指定的 Orca 專案遠端準備測試環境，或排查「已連線但無法啟動沙盒」。一般測試走 `testing__elf-unit` 的「測試位置與隔離流程」（`references/local-sandbox.md`）。只需要執行測試時，沒有安裝、變更群組或初始化政策的授權。
+為已指定的 Orca 專案遠端準備測試環境，或排查「已連線但無法啟動沙盒」。一般測試走 `elf-unit` 的「測試位置與隔離流程」（`references/local-sandbox.md`）。只需要執行測試時，沒有安裝、變更群組或初始化政策的授權。
 
 本節的路徑都相對於 `elf-express/elf-team-rules` 已核對版本的 repo 根目錄。
 

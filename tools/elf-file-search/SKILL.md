@@ -6,7 +6,7 @@ description: |
   當任務涉及找檔案、「檔案在哪」、「不知道在哪個資料夾」、要下 find／Get-ChildItem -Recurse／dir /s／where /r、
   搜尋整台電腦或整顆磁碟、Everything、es、mdfind，或要把搜尋命令放到背景執行時觸發。
 metadata:
-  version: 1.0.2
+  version: 1.0.3
   owner: Elf Express
 ---
 
@@ -26,7 +26,7 @@ Claude Code 另有團隊 hook `elf-search-guard` 在執行前擋下這類命令�
 - 你準備把搜尋命令或任何可能跑很久的命令放到背景
 - `elf-search-guard` 擋下了你的命令
 
-不適用：要看懂程式、找呼叫者或查修改影響範圍時，用 `tools__elf-codegraph`。
+不適用：要看懂程式、找呼叫者或查修改影響範圍時，用 `elf-codegraph`。
 
 ## 2. 固定規則
 

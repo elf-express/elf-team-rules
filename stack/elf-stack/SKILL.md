@@ -75,7 +75,7 @@ range 寫法：npm range 除註明外一律用 caret（`^`）；NuGet 套件、`
 | Npgsql | 由 SqlSugarCore 5.1.4.221 間接帶入 5.0.18 | **間接 5.0.18** | 不直接引用；`Directory.Packages.props` 不寫 Npgsql | 方向是 10.0.3。SqlSugarCore 5.1.4.221 的 `PostgreSQLProvider` 預設開啟 `Npgsql.EnableLegacyTimestampBehavior`（`StaticConfig.AppContext_ConvertInfinityDateTime = true` 時不開），Npgsql 10.0.3 仍讀這個開關，但還沒在團隊專案實跑；由 Multica E-47（Npgsql 10.0.3 `timestamptz` 驗證）驗過才改成顯式引用。新 repo 用間接 5.0.18 就是本表值，不算例外。見 elf-postgresql 的時間欄位說明 |
 | Rust | stable | **stable ＋ `rust-toolchain.toml`** | `rust-toolchain.toml`（`channel = "stable"`、`components = ["rustfmt", "clippy"]`）；`Cargo.toml` `rust-version = "1.90"`（MSRV，依 `tauri`／`tauri-build` 在 crates.io 宣告的 `rust_version`；升 MSRV 比照 minor，見第 6 節）、`edition = "2021"`；CI `dtolnay/rust-toolchain`（SHA 見 3.5） | 新 repo 附 toolchain 檔（v1 對此待確認）。參考專案無 `rust-toolchain.toml` |
 | OpenSpec CLI | 表未列 | **2.4.1** | npm 套件 `@fission-ai/openspec`，釘完整版本 | 依 `_openspec/package.json` 版號，並核對 npm 已發布。供 SuperSpec 的 OpenSpec 規格層使用 |
-| CodeGraph CLI | 表未列 | **1.6.7** | npm 套件 `@colbymchenry/codegraph`，全域安裝，釘完整版本 | 開發者電腦上的 AI 讀程式碼工具，不寫進產品專案的相依。用法見 `tools__elf-codegraph`。nginxWebUI、ELF.Modules 的 `orca.yaml` setup 也寫著這個版本（缺少時自動安裝），升版時一起改；elf-team-rules 的 `scripts/orca-setup.sh` 直接讀本表 |
+| CodeGraph CLI | 表未列 | **1.6.7** | npm 套件 `@colbymchenry/codegraph`，全域安裝，釘完整版本 | 開發者電腦上的 AI 讀程式碼工具，不寫進產品專案的相依。用法見 `elf-codegraph`。nginxWebUI、ELF.Modules 的 `orca.yaml` setup 也寫著這個版本（缺少時自動安裝），升版時一起改；elf-team-rules 的 `scripts/orca-setup.sh` 直接讀本表 |
 
 **容器映像**（`docker/*.Dockerfile` 的 `FROM`；查證紀錄見 `references/docker-images.md`；規則 7）
 

@@ -6,7 +6,7 @@ description: Review a draft pull request for the team, with Critical / Important
 # Reviewing a pull request
 
 The rule is the Linear document 《流程步驟 5：審查》; the team skill
-`workflow__elf-linear-superspec` step 5-1 is its summary. There are two reviews: the draft
+`elf-linear-superspec` step 5-1 is its summary. There are two reviews: the draft
 pull request, round after round until it passes, then the ready one once more.
 
 ## Before reading the diff
@@ -18,7 +18,7 @@ pull request, round after round until it passes, then the ready one once more.
    Plan named in the pull request.
 2. Read 「審查模型：」 on the ticket: the review runs on that model, by you or by a
    review-only worker you start (`references/orca-dispatch-model.md` 「PR 審查：照選的審」 of
-   `workflow__elf-linear-superspec`). Compare it with every model that wrote the code. If
+   `elf-linear-superspec`). Compare it with every model that wrote the code. If
    one is the same, stop and tell your owner. Before every round, check the real model of whoever reviews, yourself or the worker, as
    「核對實際模型」 in that file says. If a writer's model is not written down, ask
    the implementer first.
@@ -50,9 +50,9 @@ Read the whole diff, then the callers and tests around each change that matters.
    - The ticket has no such change and the comment is missing: write a note outside the
      findings asking for 「沒有改簽名、搬移、重構或刪除」. It is not a finding and never
      sends the pull request back.
-   - Both of you search with codegraph first, as `tools__elf-codegraph` says, then with
+   - Both of you search with codegraph first, as `elf-codegraph` says, then with
      Grep or `rg`. Text search alone is fine when neither the worktree nor the main one has
-     an index, or codegraph is missing and cannot be installed (`tools__elf-codegraph`
+     an index, or codegraph is missing and cannot be installed (`elf-codegraph`
      rule 8), or fails. Each judges this for its own machine and
      says so: the implementer in its comment, you in the review.
 
@@ -66,7 +66,7 @@ One comment on the pull request, in Traditional Chinese, that states the model t
   - Each Critical and Important says how to make it happen: the test, or the steps and what
     comes out. From reading alone, mark it 「未證實」: the implementer writes the test first,
     fixes it when it fails, else answers with the report, and you decide on that report. It
-    blocks until then (`references/test-evidence.md` of `workflow__elf-linear-superspec`).
+    blocks until then (`references/test-evidence.md` of `elf-linear-superspec`).
   - Minor: everything else. List it, but it never sends the pull request back and never
     holds up the merge (Eddie, 2026-12-19). After the merge the fix group confirms it.
     Do not raise a Minor to Important to get it fixed, nor lower an Important to let it pass.
@@ -188,4 +188,4 @@ A bot missing from `orca bot list` gets no handover yet: hand `Docs upkeep` `缺
 and wait for 「<role> 已建立」 (Eddie, 2026-12-20).
 
 The full rules are in `references/orca-handoff-pr.md` (shared part: `references/orca-handoff.md`) of
-`workflow__elf-linear-superspec`.
+`elf-linear-superspec`.

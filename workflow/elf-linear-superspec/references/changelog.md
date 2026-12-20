@@ -38,6 +38,12 @@
 
 3.20.0（Eddie 2026-12-20）：worktree 的位置不再寫死。原本規定在 repo 外、`~/orca/workspaces/<repo>/`；每個人的 Orca 設定不同，所以改成由 Orca 的專案設定「工作樹位置」決定，團隊專案設 `.orca/worktrees`，規則與腳本要用路徑時看 `orca worktree create` 的回傳或 `git worktree list`。設定對不對由「ELF 機器人範本」面板的「檢查設定」核對（插件 1.0.31）。elf-team-rule 1.21.0 規則 31 同步。
 
+3.21.0（Eddie 2026-12-20）：步驟 2 第 4 項加一條：`node_modules` 不在工作樹之間共用，Orca 的「工作樹共用路徑」與 `orca.yaml` 的 `worktree.sharedDirectories` 不列它。依據：同日用暫存 pnpm 專案實測，一個工作樹安裝套件會刪掉或換掉主目錄與其他工作樹的套件，不報錯。「ELF 機器人範本」插件 1.0.32 的「檢查設定」列出已經是連結的工作樹。
+
+3.22.0（Eddie 2026-12-20）：skillshare 的目標改用 standard 命名，skill 用自己的名稱。本 skill 與團隊文件裡的 skill 名稱一律改寫，例如 `workflow__elf-team-rule` → `elf-team-rule`、`_superpowers__skills__using-superpowers` → `using-superpowers`、`tools__elf-codegraph` → `elf-codegraph`；規則內容不變。舊名稱在 standard 命名的目標上不存在，照舊名稱載入會找不到。evals 的資料夾名稱與證據檔保留舊名稱。「ELF 機器人範本」插件 1.0.33 的「檢查設定」列出沒有用 standard 命名的目標。
+
+3.23.0（Eddie 2026-12-20）：Orca 的開發組、試車組、修復組三個群組對話合併成一個，17 個成員列在 `references/orca-handoff.md`「群組對話只能交給同群組的成員」。只改群組對話；試車組、修復組的分工與 `修的組：` 不變。同日逐份比對 Linear 團隊文件後改正：單一開發工作單的前端實測改成 Orca 內建瀏覽器（同步驟 6）；小修正單的巡檢補上 R4；巡檢範圍補上 W8、W9；殘留的 Important 與 Critical 一樣不進步驟 7；《開發流程規範》改用現在的標題；範圍外的 bug 是真的但沒有風險時不修（Eddie 決定）。
+
 3.19.0（Eddie 2026-12-20）：交接流程對齊。規格審計核准後只交統籌「可以開工」，規格草擬送審後就結束、不再等；統籌、試車審計員、修復審計員不在時一律請文件維護建立，拿掉「規格審計代審」與「沒有統籌時實作者直接回報規格審計」的舊路線。三組群組都要有文件維護，開發組、試車組也要有安全性檢查。收到就結束的交接加上「已合併」（給發版審查、試車員）與「已上線，請檢查」（給安全性檢查），後者補 subject。沒有畫面變更的主線 PR 合併後才通知試車員。範本 skill 補上群組對話不加 `--chat`。實作者範本、步驟 2 與步驟 4 同步拿掉「沒有統籌就自己問 Eddie 誰寫誰審」「沒有統籌時三項成立就建」：Plan 一律經統籌，只有小修正單與 hotfix 沒有統籌。Plan 群組「已回報統籌」後面的「沒有統籌就不用」一併拿掉（Eddie 2026-12-20：一定有統籌；elf-team-rule 1.20.2 的 `06-plan-groups.md` 同步）。
 
 3.17.0（Eddie 2026-12-20）：新增 `references/domain-skills.md`，寫程式的 worker 與 PR 審查依改到的檔案只載入對應的領域 skill，測試報告與審查留言寫 `領域 skill：…`；規格草擬與審計不載入領域 skill。Orca 機器人範本各自列出要用的團隊 skill（`teamSkills`），插件發卡改用英文名稱，讓資料夾有可讀的名稱（建立後再改中文顯示名稱，資料夾不變）。
@@ -49,6 +55,8 @@
 3.14.0（Eddie 2026-12-20）：步驟 4 每個 Task 完成時多一件事：把分支推到 `origin`（不 force），疊加 Plan 中不是最後一張的也推。原因：2026-12-20 00:49 E-635 的 worktree 被移除時最後幾個提交還沒推送；Orca 的自動清理也刪過 E-634 的 worktree 與分支。同時 elf-team-rule 1.20.0 規則 19 規定團隊 repo 的 Orca 工作區清理要關閉，統籌派工前、實作者自己建 worktree 後用 `scripts/orca-cleanup-check.cjs` 檢查（插件 1.0.21）。Linear《流程步驟 4》已於 2026-12-20 同步（在「每個 Task 完成時」加為第 4 件事，第 3 件是記用時；`step-4-execution.md` 把用時寫成另一條，推送是第 3 件，只有編號不同，內容一致）：機器人以 Linear 為準。
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
+
+3.24.0（Eddie 2026-12-20）：統籌是機器人裡的總負責。交接無回應、失敗、逾時與說法不一致先交給統籌，統籌沒接或解決不了才通知 Eddie（原本各機器人直接通知他）；小修正單與 hotfix 核准時另通知統籌供排序，實作者不等它。版號還沒改時由發版審查出版號卡，規格草擬開單（配合 elf-team-rule 1.23.0：發版後的快轉、tag 與推送預設由發版審查做）。
 
 > 2026-12-16 起的分工。正本是 Linear《流程總覽（給所有 AI）》《隊友規範》《流程步驟 5、6、7》；本檔是執行摘要，衝突時以 Linear 為準。
 > `SKILL.md` 各步驟只留規則句，細節在這裡。核准憑證、階段 Guard 與發版（elf-team-rule 規則 39）的做法沒有改。

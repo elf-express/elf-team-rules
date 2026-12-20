@@ -3,9 +3,15 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const DOMAIN = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+
 function parseDomainList(raw = '') {
-  const items = raw.toLowerCase().split(/[,\s]+/).map(item => item.replace(/^\.+/, ''));
-  return [...new Set(items.filter(Boolean))];
+  const items = raw.toLowerCase().split(/[,\s]+/).map(item => item.replace(/^\.+/, ''))
+    .filter(Boolean);
+  if (items.some(item => !DOMAIN.test(item))) {
+    throw new Error('DOCS_INTERNAL_DOMAINS 格式不合法');
+  }
+  return [...new Set(items)];
 }
 
 function parseAllowlist(text) {

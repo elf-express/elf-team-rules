@@ -6,8 +6,8 @@ description: When an Orca workspace may be listed or removed, and what to check 
 # Workspace hygiene
 
 Rewritten on 2026-12-16 at Eddie's request to follow the ELF EXPRESS team rule
-(`workflow__elf-team-rule` `references/07-cleanup.md`, rule 19, and
-`workflow__elf-linear-superspec` `references/orca-cleanup.md`). If those skills are
+(`elf-team-rule` `references/07-cleanup.md`, rule 19, and
+`elf-linear-superspec` `references/orca-cleanup.md`). If those skills are
 available, read them before acting; when they differ from this file, they win.
 
 ## First: does the workspace belong to a Linear ticket?

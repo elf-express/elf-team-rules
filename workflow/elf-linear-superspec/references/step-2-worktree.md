@@ -8,12 +8,12 @@
 
 **三項齊備、Eddie 選好派工模型就建**：核准、憑證與相依都成立，再加 Eddie 已選好派工模型（下一段；卡在憑證驗過就出，包含還在等前一張的 Plan，不等相依成立），就建，不必再等其他決定（Eddie 2026-10-25；派工模型卡 2026-12-18 加入）；統籌不在 `orca bot list` 時不建，先請文件維護（`Docs upkeep`）出卡建立，建好後照上面做（Eddie 2026-12-20：沒有替代路線）。任一項不成立就停在步驟 3，不建 worktree、不開分支、不 commit 狀態檔；使用者催促、指令已就緒、「只是先開好暖機」都不是例外，要提前建只能由使用者明確推翻本條。為什麼：核准前沒有本 Plan 的 worktree，Guard 沒有保護對象——主目錄的分支不符合 Guard 認得的格式，判斷順序第 5 條一律放行，核准前不在主目錄寫實作檔靠 elf-team-rule 規則 31 與步驟 3 第 1 項；計畫被退回或相依單改了基線時，先建的分支、狀態檔與基線測試都要回頭清掉重做（E-423 審計，2026-10-25）。
 
-**主線派工前先由 Eddie 選誰寫、誰審**（Eddie 2026-12-18 決定）：統籌在建 worktree 與派工之前，MUST 依相依順序把所有待派的 Plan 放進一張「派工模型卡」，一份 PR 一題，選項是配好的「寫／審」模型組合，Eddie 一次選到底；還沒選就不派。做法、選項與記錄格式 MUST 先讀 `references/orca-dispatch-model.md`。小修正單與 hotfix 沒有統籌，不適用。
+**主線派工前先由 Eddie 選誰寫、誰審**（Eddie 2026-12-18 決定）：統籌在建 worktree 與派工之前，MUST 依相依順序把所有待派的 Plan 放進一張「派工模型卡」，一份 PR 一題，選項是配好的「寫／審」模型組合，Eddie 一次選到底；還沒選就不派。做法、選項與記錄格式 MUST 先讀 `references/orca-dispatch-model.md`。小修正單與 hotfix 不由統籌派工，不適用。
 
 1. 動手前先確認 repo 屬於分支規範的第幾種（看根目錄 `BRANCHING.md` 或 README 開頭），不確定就問。
 2. 分支名稱 `<類型>/e-<Plan 編號>-<英文短名>`，例如 `feat/e-32-fx-rate-sync`。類型：`feat`、`fix`、`docs`、`chore`、`test`、`hotfix`。英文短名小寫 kebab-case。GitHub PR 自動化靠分支名稱裡的編號對應到 Plan。**不要**用 Linear 產生的 `gitBranchName`（會帶中文與全形符號，在 Windows、CI、shell 容易出問題），也不要用個人前綴（如舊的 `tw199501/`）。
 3. 一般分支從最新的 `origin/dev` 開出；hotfix 是單一工作單，用該單編號，從 `origin/release` 開出。Plan 群組（規則 17「疊加分支」）：疊加順序的第一張從 `origin/dev` 開；後一張從前一張 Plan 分支的完成點開，也就是前一張的全部 Task 勾完、步驟 6 的證據已留言、已回報統籌；不等 PR 審查，整組的 PR 審查在最後一張的整合 PR 做；不從 `origin/dev` 開。前一張做完時要把分支推到 origin（不開 PR），回報附最後的提交 SHA；後一張開分支前先 `git fetch origin`，從那個 SHA 開，換電腦做也一樣。為什麼不等 PR 審查：只有最後一張開 PR，要求前一張先審完，下一張就永遠開不了。為什麼：後一張要包含前一張的提交，最後一張的分支才能當唯一的整合 PR。
-4. worktree 一律用下面的方式建，using-git-worktrees 不必再問要不要建。位置不寫死：有 Orca 的電腦由 Orca 的專案設定「工作樹位置」決定，團隊專案設成 `.orca/worktrees`（在 repo 裡，該 repo 的 `.gitignore` 要有 `.orca/`），對不對用「ELF 機器人範本」面板的「檢查設定」核對；規則、腳本與交接訊息 MUST NOT 自己拼路徑，要用時看 `orca worktree create` 回傳的 `worktree.path` 或 `git worktree list`（Eddie 2026-12-20：每個人的 Orca 設定不同，寫死路徑永遠改不完）。不用 Claude Code 的 `EnterWorktree` 建 worktree（它不經 Orca，不會照規則 10 命名分支、連單與跑 setup）。先 `git fetch origin`，再依電腦有沒有 Orca 分兩種建法：
+4. worktree 一律用下面的方式建，using-git-worktrees 不必再問要不要建。位置不寫死：有 Orca 的電腦由 Orca 的專案設定「工作樹位置」決定，團隊專案設成 `.orca/worktrees`（在 repo 裡，該 repo 的 `.gitignore` 要有 `.orca/`），對不對用「ELF 機器人範本」面板的「檢查設定」核對；規則、腳本與交接訊息 MUST NOT 自己拼路徑，要用時看 `orca worktree create` 回傳的 `worktree.path` 或 `git worktree list`（Eddie 2026-12-20：每個人的 Orca 設定不同，寫死路徑永遠改不完）。`node_modules` 不在工作樹之間共用：Orca 專案設定的「工作樹共用路徑」與 `orca.yaml` 的 `worktree.sharedDirectories` MUST NOT 列 `node_modules`，每個工作樹自己安裝（Eddie 2026-12-20；為什麼：同日實測，一個工作樹執行 `pnpm install`，主目錄與其他工作樹的套件被刪掉或被換版本，而且不報錯）；「檢查設定」會列出已經是連結的工作樹。不用 Claude Code 的 `EnterWorktree` 建 worktree（它不經 Orca，不會照規則 10 命名分支、連單與跑 setup）。先 `git fetch origin`，再依電腦有沒有 Orca 分兩種建法：
    - **有 Orca 的電腦**（統籌、實作者是 Orca 機器人時都屬於這種）：MUST 用 Orca 命令列建，直接出現在 Orca 該專案底下；實際位置在回傳的 `worktree.path`：
      ```bash
      orca worktree create --repo path:<主倉庫路徑> --name e-<Plan 編號>-<英文短名> \

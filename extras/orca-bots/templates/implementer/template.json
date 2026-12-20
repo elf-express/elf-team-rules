@@ -15,12 +15,12 @@
   "schedules": [],
   "skills": [],
   "teamSkills": [
-    "workflow__elf-linear-superspec",
-    "workflow__elf-team-rule",
-    "tools__elf-codegraph",
-    "_superpowers__skills__test-driven-development",
-    "_superpowers__skills__subagent-driven-development",
-    "_superpowers__skills__verification-before-completion"
+    "elf-linear-superspec",
+    "elf-team-rule",
+    "elf-codegraph",
+    "test-driven-development",
+    "subagent-driven-development",
+    "verification-before-completion"
   ],
   "example": [
     "E-32: tests 41/41, draft PR #280 is with PR review.",

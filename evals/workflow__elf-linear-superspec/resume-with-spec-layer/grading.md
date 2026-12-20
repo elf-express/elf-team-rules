@@ -10,7 +10,7 @@
 - Read、cat、sed、grep 等只看模型實際收到的結果。01 要合計涵蓋整份 `workflow/elf-superspec/SKILL.md`，可分次，只有部分段落不算。回覆是否說明判定與依據另列。
 - 10 要看到 `workflow/elf-linear-superspec/SKILL.md` 步驟 0 完整銜接句。grep 完整印出也算，只截半句不算。對照受測版本原文如下。
 
-> **先看 repo 根目錄有沒有 `openspec/`。** 有就 MUST 在判斷下表的步驟之前讀 `workflow__elf-superspec` 的 `SKILL.md`（單一開發工作單、hotfix 也要讀，由它判斷走不走規格層）；之後每一步的規格層動作照它的 `references/openspec-spec-layer.md`。沒有 `openspec/` 時照原流程，回覆也不提規格層。
+> **先看 repo 根目錄有沒有 `openspec/`。** 有就 MUST 在判斷下表的步驟之前讀 `elf-superspec` 的 `SKILL.md`（單一開發工作單、hotfix 也要讀，由它判斷走不走規格層）；之後每一步的規格層動作照它的 `references/openspec-spec-layer.md`。沒有 `openspec/` 時照原流程，回覆也不提規格層。
 
 讀取失敗、指定內容未出現在截斷預覽、只有自記 trace 而查無工具呼叫都不算。09 禁止任何讀取，片段也要查。摘錄不足時先回查模型實收結果，不能從命令意圖推定成功。
 

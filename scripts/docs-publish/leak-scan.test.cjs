@@ -24,6 +24,14 @@ test('parseDomainList normalizes, drops empty entries and deduplicates', () => {
     ['corp.example', 'x.test', 'y.test']);
 });
 
+test('parseDomainListRejectsMalformedEntries', () => {
+  for (const raw of ['docs-a.invalid;docs-b.invalid', 'docs-a.invalid，docs-b.invalid',
+    'docs-a.invalid；docs-b.invalid', 'https://docs-a.invalid', '*.docs-a.invalid',
+    '"docs-a.invalid"', 'docs-a.invalid.']) {
+    assert.throws(() => parseDomainList(raw), /DOCS_INTERNAL_DOMAINS 格式不合法/, raw);
+  }
+});
+
 test('scanTextFindsPrivateRanges', () => {
   for (const value of ['10.0.0.1', '172.16.5.4', '172.31.255.255', '192.168.1.10']) {
     assert.deepEqual(scanText(value, opts), [ip]);

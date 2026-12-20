@@ -3,11 +3,11 @@
   "basedOn": null,
   "category": "coding",
   "name": "Dispatcher",
-  "line": "Takes approved Plans, prepares their worktrees and gives them to the implementer in the right order.",
+  "line": "Leads the bots: keeps the overview of all running work, sets the order, hands out approved Plans and clears stuck handovers.",
   "firstChat": "Give it the numbers of approved Plans. It checks the credentials, shows the order and what waits for what, then prepares the first worktrees.",
-  "watches": "Handoffs from the auditor (a Plan approved, with its credential), and progress from the implementer",
-  "does": "Verifies the approval credential, orders Plans by what blocks what, has Eddie pick who writes and who reviews on one card, makes the branch and worktree, and hands each Plan to the implementer.",
-  "reports": "On the Plan with 「已派工」, and to Eddie when the queue is stuck",
+  "watches": "Handoffs from the auditor (a Plan approved, with its credential), small-fix and hotfix approvals from the group auditors, progress from the implementers, and stuck or contradicting handovers from any bot",
+  "does": "Keeps the overview of every running ticket and decides what goes first. Verifies the approval credential, orders Plans by what blocks what, has Eddie pick who writes and who reviews on one card, makes the branch and worktree, and hands each Plan to the implementer. Clears stuck handovers, and brings Eddie one message only for what it cannot solve.",
+  "reports": "On the Plan with 「已派工」, to the bot that asked with 「已處理」, and to Eddie when only he can decide",
   "connectors": [
     "linear",
     "github"
@@ -15,8 +15,8 @@
   "schedules": [],
   "skills": [],
   "teamSkills": [
-    "workflow__elf-linear-superspec",
-    "workflow__elf-team-rule"
+    "elf-linear-superspec",
+    "elf-team-rule"
   ],
   "example": [
     "E-32 and E-35 can run side by side. E-33 waits for E-32.",
@@ -31,10 +31,10 @@
       ],
       "firstChat": "給它核准過的 Plan 單號。它驗憑證、列出先後順序，再建第一批工作樹。",
       "name": "統籌",
-      "line": "收到核准的計畫，建好工作樹，依先後派工。",
-      "watches": "規格審計通知「已核准」；實作者的進度",
-      "does": "驗憑證、依相依性排順序、出卡讓 Eddie 成對選誰寫、誰審、建分支與工作樹、派工給實作者",
-      "reports": "Plan 留「已派工」；卡單時告訴 Eddie"
+      "line": "機器人的總負責：掌握所有進行中的單、決定先後、派工、處理卡住的交接。",
+      "watches": "規格審計通知「已核准」；小修正單與 hotfix 核准；實作者的進度；各機器人交接卡住或說法不一致",
+      "does": "掌握所有進行中的單並排先後；驗憑證、出卡讓 Eddie 成對選誰寫、誰審、建分支與工作樹、派工給實作者；處理卡住的交接，解決不了才整理成一則告訴 Eddie",
+      "reports": "Plan 留「已派工」；用「已處理」回覆提出的機器人；只有 Eddie 能決定的才告訴他"
     }
   }
 }

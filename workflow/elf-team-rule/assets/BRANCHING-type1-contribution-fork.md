@@ -68,6 +68,8 @@ git switch -c feat/e-<編號>-<短名> origin/dev
 
 發佈給下游（`dev` 測試通過後）：
 
+Eddie 在發版選項卡選「發版」後，由 Orca 的「發版審查」（`Release review`）執行下面的指令（elf-team-rule 規則 39）。
+
 ```
 git fetch origin
 git log --oneline origin/release..origin/dev   # 先列出會帶進去的提交，給使用者確認

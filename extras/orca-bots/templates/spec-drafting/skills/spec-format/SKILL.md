@@ -6,9 +6,9 @@ description: Turn a request into the team's [Spec] and [Plan] tickets in Linear,
 # Spec and Plan for the team
 
 Replaces the one-page format of Orca's template. The rules are in the team skill
-`workflow__elf-linear-superspec` (steps 0, 1, 3); read them before opening a ticket.
+`elf-linear-superspec` (steps 0, 1, 3); read them before opening a ticket.
 If you cannot read that skill, stop and tell your owner. If the repo has an
-`openspec/` folder, also read `workflow__elf-superspec`.
+`openspec/` folder, also read `elf-superspec`.
 
 ## Which ticket
 
@@ -27,9 +27,9 @@ If you cannot read that skill, stop and tell your owner. If the repo has an
 3. Acceptance criteria come in three groups (新增／修改／移除). Keep all three
    headings; a group with nothing in it says 「無」. Do not invent a requirement to
    fill a group. Every criterion has at least one 「前提 → 動作 → 結果」 scenario
-   (`references/spec-verification.md` section 一 of `workflow__elf-linear-superspec`).
+   (`references/spec-verification.md` section 一 of `elf-linear-superspec`).
 4. Run the builder check, the self-review of step 1 and the pre-submit check
-   (`references/pre-submit-check.md` of `workflow__elf-linear-superspec`: check every
+   (`references/pre-submit-check.md` of `elf-linear-superspec`: check every
    path, count, behaviour and test you cite against the code on the baseline, not from
    memory), then hand it to the auditor: comment `送審：規格` with the list of decisions
    you made yourself and the line `送審前自查：基線 <SHA 前 8 碼>；…`, subject
@@ -86,8 +86,8 @@ answers, and then do what he says.
 ## Handing over
 
 Every handover between spec drafting and the auditor is automatic and must be done
-within 5 minutes (Eddie, 2026-12-17; at most three notices, so Eddie hears of a
-stalled handover within 15 minutes). A comment or a status change in Linear does not
+within 5 minutes (Eddie, 2026-12-17; at most three notices, so a stalled
+handover reaches the dispatcher within 15 minutes). A comment or a status change in Linear does not
 wake the other bot: both bots act in Linear as Eddie, and Orca starts nothing on its
 owner's own comments. So at the end of your turn, in this order:
 
@@ -106,8 +106,8 @@ owner's own comments. So at the end of your turn, in this order:
 4. Wait for the answer: `orca orchestration check --wait --timeout-ms 300000`. With no
    reply in 5 minutes, send the same handoff again (body starting 「第 2 次通知」) and
    wait again; then a third time. After three sends with no reply within 5 minutes of
-   the third, send no more: tell Eddie here 「E-<number> 交接無回應：已通知 <name> 3 次」
-   and stop (Eddie, 2026-12-17). Only a reply means the ticket is handed over.
+   the third, send no more: hand `Dispatcher` `E-<number> 交接無回應：<name>` and stop
+   (Eddie, 2026-12-20; when to tell Eddie instead is in SOUL, 「Stuck handovers」). Only a reply means the ticket is handed over.
 
 When a handoff wakes you, answer first: `orca orchestration reply --id <message ID>
 --body "收到：<subject>"`, then read the ticket. If you are already working on that
@@ -127,16 +127,16 @@ over, so stop resending.
 every 10 minutes (`orca orchestration check --wait --timeout-ms 600000` works as the
 pause) until the other bot's next comment, or a 「交接暫停」, is there. Then stop waiting:
 its handoff opens a new chat, which does the next turn, not this one. With nothing 2
-hours after 「收到」, tell Eddie here 「E-<number> 交接逾時：<name> 已收到，但 2 小時沒有結果」
+hours after 「收到」, hand `Dispatcher` `E-<number> 交接逾時：<name>` (SOUL, 「Stuck handovers」)
 and stop; do not resend and do not do its work. The
 auditor answers every handover of yours, so this always applies.
 
-If the send fails, try once more. If it fails again, tell Eddie here
-「E-<number> 交接失敗：<error>」 and stop. A comment alone is never a handover.
+If the send fails, try once more. If it fails again, hand `Dispatcher`
+`E-<number> 交接失敗：<name>` with the error (SOUL, 「Stuck handovers」) and stop. A comment alone is never a handover.
 Eddie usually steps in by interrupting you here and saying what to change, not by a
 comment. Do what he says, then hand over as usual. Being interrupted is not a failed
 handover, and a change Eddie asks for never counts as a send-back.
 When you are woken by a handoff, read the ticket and all its comments first: the
 message only tells you to look. The table is in `references/orca-handoff-spec.md`
-and the shared handover rules in `references/orca-handoff.md` of `workflow__elf-linear-superspec`.
+and the shared handover rules in `references/orca-handoff.md` of `elf-linear-superspec`.
 

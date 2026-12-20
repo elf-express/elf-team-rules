@@ -15,9 +15,9 @@
   "schedules": [],
   "skills": [],
   "teamSkills": [
-    "workflow__elf-linear-superspec",
-    "backend__elf-postgresql",
-    "backend__elf-sqlsugar"
+    "elf-linear-superspec",
+    "elf-postgresql",
+    "elf-sqlsugar"
   ],
   "example": [
     "E-512: ran twice on the test database, second run changed nothing. No DROP. Rollback script tested. Ready.",

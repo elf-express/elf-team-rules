@@ -1,11 +1,12 @@
 // `orca plugin test extras/orca-bots`: the real worker on a temporary bots folder, never ~/.orca.
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, assert, beforeEach, mockHost, mount, mountWorker, test } from 'orca/testing'
 import * as worker from '../worker/main.mjs'
+import { unlinkCommand } from '../worker/settings.mjs'
 import { templateProblems } from '../worker/templates.mjs'
 import * as panel from './panel'
 
@@ -24,19 +25,27 @@ let sendFails: boolean
 let setups: Record<string, unknown>[]
 let repos: Record<string, unknown>[]
 let skillshare: () => Promise<unknown>
+/** What `skillshare target list --json` answers in a test. */
+let skillshareTargets: () => Promise<unknown>
 /** Whether `git check-ignore .orca/` says the repo at that path ignores it. */
 let ignores: (path: string) => Promise<boolean>
+/** What `orca worktree list` answers, per repo path; a function to make it fail. */
+let worktrees: Record<string, unknown> | ((repo: string) => unknown)
 const orca = async (...args: string[]) => {
   calls.push(args)
   if (args[1] === 'send' && sendFails) throw new Error('not sent')
   if (args[0] === 'project') return { setups }
   if (args[0] === 'repo') return { repos }
+  if (args[0] === 'worktree' && args[1] === 'list') {
+    const repo = args[args.indexOf('--repo') + 1].replace(/^path:/, '')
+    return typeof worktrees === 'function' ? worktrees(repo) : (worktrees[repo] ?? { worktrees: [], truncated: false })
+  }
   if (args[0] === 'bot') return { bots: shown.map((id) => ({ id })) }
   return args[1] === 'create' ? { terminal: { handle: 'term_test' } } : {}
 }
 const run = {
   request: (name: string, input: unknown) =>
-    (worker.handlers(orca, undefined, () => skillshare(), (path: string) => ignores(path)) as never)[name](input) as Promise<any>
+    (worker.handlers(orca, undefined, () => skillshare(), (path: string) => ignores(path), () => skillshareTargets()) as never)[name](input) as Promise<any>
 }
 const addBot = (folder: string, name: string) => {
   mkdirSync(join(root, 'bots', folder), { recursive: true })
@@ -62,6 +71,8 @@ beforeEach(() => {
   repos = []
   skillshare = async () => ({ source: { path: root }, agents: { source: join(root, 'agents') } })
   ignores = async () => true
+  skillshareTargets = async () => ({ targets: [{ name: 'claude', targetNaming: 'standard' }] })
+  worktrees = {}
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
@@ -106,11 +117,22 @@ test('the Team skills line and teamSkills must list the same names', () => {
   writeFileSync(file, JSON.stringify({ ...template, teamSkills: template.teamSkills.slice(1) }))
   assert.deepEqual(templateProblems('auditor', dir), [LINE])
   writeFileSync(file, JSON.stringify(template))
-  writeFileSync(soulFile, soul.replace('`tools__elf-codegraph`', '`tools__elf-codegraph`, `testing__elf-unit`'))
+  writeFileSync(soulFile, soul.replace('`elf-codegraph`', '`elf-codegraph`, `elf-unit`'))
   assert.deepEqual(templateProblems('auditor', dir), [LINE])
-  writeFileSync(soulFile, soul.replace('`tools__elf-codegraph`', '`Tools Codegraph`'))
-  writeFileSync(file, JSON.stringify({ ...template, teamSkills: template.teamSkills.map((name: string) => name === 'tools__elf-codegraph' ? 'Tools Codegraph' : name) }))
+  writeFileSync(soulFile, soul.replace('`elf-codegraph`', '`Tools Codegraph`'))
+  writeFileSync(file, JSON.stringify({ ...template, teamSkills: template.teamSkills.map((name: string) => name === 'elf-codegraph' ? 'Tools Codegraph' : name) }))
   assert.deepEqual(templateProblems('auditor', dir), ['teamSkills: Tools Codegraph is not a synced skill name'])
+  // Targets use standard naming: the old flat name of the same skill is no longer a name a target has.
+  writeFileSync(soulFile, soul.replace('`elf-codegraph`', '`tools__elf-codegraph`'))
+  writeFileSync(file, JSON.stringify({ ...template, teamSkills: template.teamSkills.map((name: string) => name === 'elf-codegraph' ? 'tools__elf-codegraph' : name) }))
+  assert.deepEqual(templateProblems('auditor', dir), ['teamSkills: tools__elf-codegraph is not a synced skill name'])
+})
+
+test('every teamSkills name of the shipped templates is a skill in this repo', () => {
+  // The shipped folder is checked against the repo; a copy elsewhere is not.
+  for (const id of readdirSync(fileURLToPath(new URL('../templates', import.meta.url)))) {
+    assert.deepEqual(templateProblems(id).filter((problem) => problem.startsWith('teamSkills')), [], id)
+  }
 })
 
 test('a bot not called by its English name is asked to be renamed', async () => {
@@ -383,19 +405,43 @@ test('a setting that differs from the team rules is listed with the command that
     { kind: 'cleanup-on', project: 'elsewhere', found: null, fix: null },
     { kind: 'agents-source', project: null, found: join(root, 'old-agents'), fix: 'skillshare sync agents --force' }
   ])
-  assert.equal(found.checked, 10)
+  assert.equal(found.checked, 14)
   assert.deepEqual(found.unchecked, [])
+})
+
+test('a skillshare target without standard naming is listed with the command that sets it', async () => {
+  skillshareTargets = async () => ({
+    targets: [
+      { name: 'claude', targetNaming: 'flat' },
+      { name: 'codex', targetNaming: 'standard' },
+      { name: "it's", targetNaming: 'prefixed' }
+    ]
+  })
+  const found = await run.request('settings.check', {})
+  assert.deepEqual(found.problems, [
+    { kind: 'target-naming', project: null, found: 'claude: flat', fix: 'skillshare target \'claude\' --target-naming standard' },
+    { kind: 'target-naming', project: null, found: "it's: prefixed", fix: "skillshare target 'it'\\''s' --target-naming standard" }
+  ])
+  // No targetNaming field: the naming cannot be read, so it is not taken as standard (the auto-update does the same).
+  skillshareTargets = async () => ({ targets: [{ name: 'claude' }] })
+  assert.deepEqual((await run.request('settings.check', {})).problems, [
+    { kind: 'target-naming', project: null, found: 'claude: unknown', fix: "skillshare target 'claude' --target-naming standard" }
+  ])
+  skillshareTargets = async () => { throw new Error('command not found') }
+  const unread = await run.request('settings.check', {})
+  assert.deepEqual(unread.problems, [])
+  assert.deepEqual(unread.unchecked, ['orca: no elf-express project on this computer', 'skillshare: command not found'])
 })
 
 test('right settings report nothing, and a tool that cannot be read is named instead of passing', async () => {
   setups = [teamSetup('right', { worktreeBasePath: '.orca/worktrees' })]
   repos = [{ id: 'id-right', workspaceCleanupPolicy: { mode: 'off' } }]
-  assert.deepEqual(await run.request('settings.check', {}), { checked: 4, problems: [], unchecked: [] })
+  assert.deepEqual(await run.request('settings.check', {}), { checked: 6, problems: [], unchecked: [] })
   skillshare = async () => { throw new Error('command not found') }
   const found = await run.request('settings.check', {})
   assert.deepEqual(found.problems, [])
   assert.deepEqual(found.unchecked, ['skillshare: command not found'])
-  assert.equal(found.checked, 3)
+  assert.equal(found.checked, 5)
 })
 
 test('a repo that does not ignore .orca/ is listed, and one git cannot read is named instead of passing', async () => {
@@ -412,13 +458,138 @@ test('a repo that does not ignore .orca/ is listed, and one git cannot read is n
   const unset = await run.request('settings.check', {})
   assert.deepEqual(unset.problems.filter((entry: any) => entry.kind === 'worktree-location').map((entry: any) => [entry.fix, entry.waits]), [[null, 'ignore'], [null, 'unchecked']])
   assert.deepEqual(found.unchecked, ['git: gone: not a git repository'])
-  assert.equal(found.checked, 6)
+  assert.equal(found.checked, 9)
 })
 
 test('a computer with no team project says the project checks did not run', async () => {
   setups = [{ ...teamSetup('fork'), projectId: 'github:someone/fork' }, teamSetup('remote', { hostId: 'ssh-1' })]
   const found = await run.request('settings.check', {})
-  assert.deepEqual(found, { checked: 1, problems: [], unchecked: ['orca: no elf-express project on this computer'] })
+  assert.deepEqual(found, { checked: 2, problems: [], unchecked: ['orca: no elf-express project on this computer'] })
+})
+
+test('a worktree whose node_modules is a link into another checkout is listed, wherever it sits', async () => {
+  // Measured 2026-12-20: with node_modules shared through Orca, one worktree's pnpm install removed or swapped
+  // the packages of the main checkout and of every other worktree, without an error.
+  const main = join(root, 'repo')
+  const linked = join(root, 'wt-linked')
+  const nested = join(root, 'wt-nested')
+  const own = join(root, 'wt-own')
+  for (const path of [join(main, 'node_modules'), linked, join(nested, 'apps', 'web'), join(own, 'node_modules'), join(own, '.git')]) {
+    mkdirSync(path, { recursive: true })
+  }
+  try {
+    symlinkSync(join(main, 'node_modules'), join(linked, 'node_modules'))
+    symlinkSync(join(main, 'node_modules'), join(nested, 'apps', 'web', 'node_modules'))
+    // A link under a dot folder or inside node_modules is not the worktree's own install.
+    symlinkSync(join(main, 'node_modules'), join(own, '.git', 'node_modules'))
+    symlinkSync(join(main, 'node_modules'), join(own, 'node_modules', 'node_modules'))
+  } catch {
+    return // Windows without the right to make links.
+  }
+  setups = [teamSetup('web', { path: main, worktreeBasePath: '.orca/worktrees' })]
+  repos = [{ id: 'id-web', workspaceCleanupPolicy: { mode: 'off' } }]
+  worktrees = {
+    [main]: {
+      truncated: false,
+      worktrees: [
+        { path: main, isMainWorktree: true, hostId: 'local' },
+        { path: linked, isMainWorktree: false, hostId: 'local' },
+        { path: nested, isMainWorktree: false, hostId: 'local' },
+        { path: own, isMainWorktree: false, hostId: 'local' },
+        // Orca can still list a worktree whose folder was removed: there is nothing in it to share.
+        { path: join(root, 'wt-gone'), isMainWorktree: false, hostId: 'local' }
+      ]
+    }
+  }
+  const found = await run.request('settings.check', {})
+  const links = [join(linked, 'node_modules'), join(nested, 'apps', 'web', 'node_modules')]
+  assert.deepEqual(found.problems, links.map((path) => ({ kind: 'shared-node-modules', project: 'web', found: path, fix: unlinkCommand(path) })))
+  assert.deepEqual(found.unchecked, [])
+  assert.equal(found.checked, 6)
+  assert.ok(calls.some((args) => args.join(' ') === `worktree list --repo path:${main} --limit 100000`))
+  // The command removes the link and nothing it points at: the main checkout keeps its packages.
+  writeFileSync(join(main, 'node_modules', 'kept.txt'), 'kept')
+  // The Windows command is for PowerShell, which these tests do not run (not tested on Windows yet).
+  if (process.platform === 'win32') return
+  for (const problem of found.problems) {
+    assert.equal(spawnSync('sh', ['-c', problem.fix]).status, 0)
+    assert.ok(!existsSync(problem.found))
+  }
+  assert.equal(readFileSync(join(main, 'node_modules', 'kept.txt'), 'utf8'), 'kept')
+})
+
+test('the unlink command never recurses and keeps the path as text, whatever the repo named its folders', () => {
+  // A contributor chooses folder names: shell expansion, backticks and every quote character must stay text.
+  const path = "/w/$(touch pwned)/`id`/it's/node_modules"
+  assert.equal(unlinkCommand(path, 'darwin'), `rm '/w/$(touch pwned)/\`id\`/it'\\''s/node_modules'`)
+  assert.equal(
+    unlinkCommand("C:\\w\\$(calc)\\`$x\\it's\\a\u2018b\u2019c\u201Ad\u201Be\\node_modules", 'win32'),
+    "(Get-Item -LiteralPath 'C:\\w\\$(calc)\\`$x\\it''s\\a\u2018\u2018b\u2019\u2019c\u201A\u201Ad\u201B\u201Be\\node_modules' -Force).Delete()"
+  )
+  for (const platform of ['darwin', 'linux', 'win32']) {
+    assert.ok(!/ -r| -rf|\/s|\$true|\/'?$/.test(unlinkCommand('/w/node_modules', platform)))
+  }
+  if (process.platform === 'win32') return
+  // Run through sh: the $(...) and backticks in the name are not executed, and only the link goes.
+  const folder = join(root, '$(touch pwned)', "it's")
+  mkdirSync(join(root, 'target'), { recursive: true })
+  mkdirSync(folder, { recursive: true })
+  symlinkSync(join(root, 'target'), join(folder, 'node_modules'))
+  assert.equal(spawnSync('sh', ['-c', unlinkCommand(join(folder, 'node_modules'))], { cwd: root }).status, 0)
+  assert.ok(!existsSync(join(folder, 'node_modules')))
+  assert.ok(existsSync(join(root, 'target')))
+  assert.ok(!existsSync(join(root, 'pwned')))
+})
+
+test('a folder that cannot be read names the project instead of passing, and keeps the links found before it', async () => {
+  if (process.platform === 'win32' || process.getuid?.() === 0) return // No unreadable folders here.
+  const main = join(root, 'repo')
+  const linked = join(root, 'wt-linked')
+  const locked = join(root, 'wt-locked', 'apps')
+  mkdirSync(join(main, 'node_modules'), { recursive: true })
+  mkdirSync(linked, { recursive: true })
+  mkdirSync(locked, { recursive: true })
+  symlinkSync(join(main, 'node_modules'), join(linked, 'node_modules'))
+  chmodSync(locked, 0o000)
+  try {
+    setups = [teamSetup('web', { path: main, worktreeBasePath: '.orca/worktrees' })]
+    repos = [{ id: 'id-web', workspaceCleanupPolicy: { mode: 'off' } }]
+    worktrees = {
+      [main]: {
+        truncated: false,
+        worktrees: [
+          { path: linked, isMainWorktree: false, hostId: 'local' },
+          { path: join(root, 'wt-locked'), isMainWorktree: false, hostId: 'local' }
+        ]
+      }
+    }
+    const found = await run.request('settings.check', {})
+    assert.deepEqual(found.problems.map((entry: any) => entry.found), [join(linked, 'node_modules')])
+    assert.equal(found.unchecked.length, 1)
+    assert.match(found.unchecked[0], /^orca: web: EACCES/)
+    assert.equal(found.checked, 5)
+  } finally {
+    chmodSync(locked, 0o755)
+  }
+})
+
+test('a worktree list that is cut short or cannot be read is named instead of passing', async () => {
+  setups = [teamSetup('cut', { worktreeBasePath: '.orca/worktrees' }), teamSetup('broken', { worktreeBasePath: '.orca/worktrees' })]
+  repos = [{ id: 'id-cut', workspaceCleanupPolicy: { mode: 'off' } }, { id: 'id-broken', workspaceCleanupPolicy: { mode: 'off' } }]
+  worktrees = (repo: string) => {
+    if (repo === '/repos/broken') throw new Error('runtime_unavailable')
+    return { truncated: true, worktrees: [] }
+  }
+  const found = await run.request('settings.check', {})
+  assert.deepEqual(found.problems, [])
+  assert.deepEqual(found.unchecked, ['orca: cut: worktree list was cut short', 'orca: broken: runtime_unavailable'])
+  assert.equal(found.checked, 8)
+})
+
+test('worktrees of a repo that is not the team\'s, or on another host, are not read', async () => {
+  setups = [{ ...teamSetup('fork'), projectId: 'github:someone/fork' }, teamSetup('remote', { hostId: 'ssh-1' })]
+  await run.request('settings.check', {})
+  assert.ok(!calls.some((args) => args[0] === 'worktree'))
 })
 
 test('the panel checks the settings on request and shows what to fix', async () => {
@@ -428,18 +599,54 @@ test('the panel checks the settings on request and shows what to fix', async () 
   const view = await mountPanel('zh-Hant')
   await view.press({ type: 'Button', text: '檢查設定' })
   assert.ok(view.find({ type: 'Callout', title: '設定與團隊規範不同 (2)' }))
-  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：這個 repo 沒有忽略 .orca/。先在它的 .gitignore 加一行 .orca/ 並合併，再改工作樹位置' }))
+  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：這個 repo 的主工作樹沒有忽略 .orca/。在它的 .gitignore 加一行 .orca/ 並合併，發版後把主工作樹更新到那一版（只合進 dev 還不算），再改工作樹位置' }))
   // Without .orca/ ignored there is no command to copy, and the text says to fix the item above first.
   assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）。先處理上一項（.gitignore 加 .orca/），才會給出修正指令' }))
   assert.ok(!view.find({ type: 'CodeView' }))
   // When git could not read the repo there is no item above to point at: the text sends the reader to 'Could not check'.
   ignores = async () => { throw new Error('not a git repository') }
   await view.press({ type: 'Button', text: '檢查設定' })
-  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）。git 讀不到這個 repo（見「沒檢查到」），確認它的 .gitignore 有 .orca/ 後再檢查一次，才會給出修正指令' }))
+  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）。git 讀不到這個 repo（見「沒檢查到」），確認它主工作樹的 .gitignore 有 .orca/ 後再檢查一次，才會給出修正指令' }))
   assert.ok(!view.find({ type: 'CodeView' }))
   setups = [teamSetup('nginxWebUI', { worktreeBasePath: '.orca/worktrees' })]
   ignores = async () => true
   await view.press({ type: 'Button', text: '檢查設定' })
-  assert.ok(view.find({ type: 'Text', text: '4 項設定都符合團隊規範。' }))
+  assert.ok(view.find({ type: 'Text', text: '6 項設定都符合團隊規範。' }))
+  assert.deepEqual(view.errors, [])
+})
+
+test('the panel shows each shared node_modules on its own line', async () => {
+  const main = join(root, 'repo')
+  mkdirSync(join(main, 'node_modules'), { recursive: true })
+  mkdirSync(join(root, 'wt-a'), { recursive: true })
+  mkdirSync(join(root, 'wt-b'), { recursive: true })
+  try {
+    symlinkSync(join(main, 'node_modules'), join(root, 'wt-a', 'node_modules'))
+    symlinkSync(join(main, 'node_modules'), join(root, 'wt-b', 'node_modules'))
+  } catch {
+    return // Windows without the right to make links.
+  }
+  setups = [teamSetup('nginxWebUI', { path: main, worktreeBasePath: '.orca/worktrees' })]
+  repos = [{ id: 'id-nginxWebUI', workspaceCleanupPolicy: { mode: 'off' } }]
+  worktrees = {
+    [main]: {
+      truncated: false,
+      worktrees: [
+        { path: join(root, 'wt-a'), isMainWorktree: false, hostId: 'local' },
+        { path: join(root, 'wt-b'), isMainWorktree: false, hostId: 'local' }
+      ]
+    }
+  }
+  const view = await mountPanel('zh-Hant')
+  await view.press({ type: 'Button', text: '檢查設定' })
+  assert.ok(view.find({ type: 'Callout', title: '設定與團隊規範不同 (2)' }))
+  for (const folder of ['wt-a', 'wt-b']) {
+    const path = join(root, folder, 'node_modules')
+    assert.ok(view.find({
+      type: 'Text',
+      text: `nginxWebUI：這個工作樹的 node_modules 連到別的地方（${path}），一個工作樹安裝套件，會改到主目錄和其他工作樹的套件。到 Orca 的專案設定，把 node_modules 從「工作樹共用路徑」拿掉；repo 的 orca.yaml 的 worktree.sharedDirectories 有列它的話，也要開單拿掉。設定拿掉後，用下面的指令刪掉這個連結（Windows 請在 PowerShell 執行）：它只刪連結，不會動到主目錄的套件。不要用 rm -r、不要在路徑後面加 /，Windows 也不要用 Remove-Item -Recurse，那樣會刪掉主目錄的套件。刪掉後在這個工作樹重新安裝套件`
+    }))
+    assert.ok(view.find({ type: 'CodeView', code: unlinkCommand(path), language: process.platform === 'win32' ? 'powershell' : 'bash' }))
+  }
   assert.deepEqual(view.errors, [])
 })

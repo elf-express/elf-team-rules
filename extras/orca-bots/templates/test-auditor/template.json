@@ -17,10 +17,10 @@
     "spec-plan-audit"
   ],
   "teamSkills": [
-    "workflow__elf-linear-superspec",
-    "workflow__elf-superspec",
-    "workflow__elf-team-rule",
-    "tools__elf-codegraph"
+    "elf-linear-superspec",
+    "elf-superspec",
+    "elf-team-rule",
+    "elf-codegraph"
   ],
   "example": [
     "E-801 approved. The implementer has been told to start.",

@@ -61,7 +61,13 @@ function inside(parent, child) {
 }
 
 function scan(opts) {
-  const domains = parseDomainList(process.env.DOCS_INTERNAL_DOMAINS);
+  let domains;
+  try {
+    domains = parseDomainList(process.env.DOCS_INTERNAL_DOMAINS);
+  } catch {
+    console.error('DOCS_INTERNAL_DOMAINS 格式不合法，公開文件不發布');
+    return 1;
+  }
   if (!domains.length) {
     console.error('DOCS_INTERNAL_DOMAINS 未設定，公開文件不發布');
     return 1;

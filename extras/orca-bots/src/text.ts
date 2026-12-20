@@ -18,14 +18,18 @@ const EN = {
   settingFix: 'Command that fixes it',
   settingOf: (project: string, message: string) => `${project}: ${message}`,
   orcaNotIgnored:
-    'the repo does not ignore .orca/. Add a line .orca/ to its .gitignore and merge that before changing the worktree location',
+    "the repo's main checkout does not ignore .orca/. Add a line .orca/ to its .gitignore and merge it; after the release, update the main checkout to that version (merging into dev alone is not enough), then change the worktree location",
   locationWaits: '. Fix the item above first (add .orca/ to .gitignore); the command to fix this is shown after that',
   locationUnchecked:
-    ". git could not read this repo (see 'Could not check'); make sure its .gitignore has .orca/, then check again to get the command",
+    ". git could not read this repo (see 'Could not check'); make sure the .gitignore of its main checkout has .orca/, then check again to get the command",
   worktreeLocation: (found: string | null) =>
     `worktree location is not .orca/worktrees (now: ${found ?? 'not set, follows the global setting'})`,
   cleanupOn: (found: string | null) =>
     `workspace cleanup is not off (now: ${found ?? 'follows the global rules'}). In the project's settings in Orca, set Workspace cleanup to Off`,
+  sharedNodeModules: (found: string | null) =>
+    `this worktree's node_modules is a link to another place (${found}), so installing packages in one worktree changes them in the main checkout and in the other worktrees. In the project's settings in Orca, take node_modules out of the shared paths; if worktree.sharedDirectories in the repo's orca.yaml lists it, open a ticket to take it out there too. After that, delete this link with the command below (on Windows, run it in PowerShell): it removes the link only and leaves the main checkout's packages alone. Do not use rm -r, add / after the path, or use Remove-Item -Recurse on Windows: those delete the main checkout's packages. Then install the packages again in this worktree`,
+  targetNaming: (found: string | null) =>
+    `this skillshare target does not use standard naming (${found}). The team rules, agents and bots name a skill by its own name (elf-team-rule), so on this target they find nothing. Run the command, then skillshare sync (or choose Naming → standard for the target in the skillshare UI)`,
   agentsSource: (found: string | null) =>
     `skillshare's agents source is not the agents/ folder of the team repo (now: ${found}). Set sources.agents in the skillshare config to that folder, then run the command`,
   all: 'All',
@@ -92,12 +96,16 @@ const ZH: typeof EN = {
   settingsUnchecked: '沒檢查到',
   settingFix: '修正用的指令',
   settingOf: (project: string, message: string) => `${project}：${message}`,
-  orcaNotIgnored: '這個 repo 沒有忽略 .orca/。先在它的 .gitignore 加一行 .orca/ 並合併，再改工作樹位置',
+  orcaNotIgnored: '這個 repo 的主工作樹沒有忽略 .orca/。在它的 .gitignore 加一行 .orca/ 並合併，發版後把主工作樹更新到那一版（只合進 dev 還不算），再改工作樹位置',
   locationWaits: '。先處理上一項（.gitignore 加 .orca/），才會給出修正指令',
-  locationUnchecked: '。git 讀不到這個 repo（見「沒檢查到」），確認它的 .gitignore 有 .orca/ 後再檢查一次，才會給出修正指令',
+  locationUnchecked: '。git 讀不到這個 repo（見「沒檢查到」），確認它主工作樹的 .gitignore 有 .orca/ 後再檢查一次，才會給出修正指令',
   worktreeLocation: (found: string | null) => `工作樹位置沒有設成 .orca/worktrees（目前：${found ?? '沒設，沿用全域'}）`,
   cleanupOn: (found: string | null) =>
     `工作區清理沒有關閉（目前：${found ?? '使用全域'}）。到 Orca 的專案設定把「工作區清理」選「關閉」`,
+  sharedNodeModules: (found: string | null) =>
+    `這個工作樹的 node_modules 連到別的地方（${found}），一個工作樹安裝套件，會改到主目錄和其他工作樹的套件。到 Orca 的專案設定，把 node_modules 從「工作樹共用路徑」拿掉；repo 的 orca.yaml 的 worktree.sharedDirectories 有列它的話，也要開單拿掉。設定拿掉後，用下面的指令刪掉這個連結（Windows 請在 PowerShell 執行）：它只刪連結，不會動到主目錄的套件。不要用 rm -r、不要在路徑後面加 /，Windows 也不要用 Remove-Item -Recurse，那樣會刪掉主目錄的套件。刪掉後在這個工作樹重新安裝套件`,
+  targetNaming: (found: string | null) =>
+    `這個 skillshare 目標沒有用 standard 命名（${found}）。團隊規範、agent 和機器人都用 skill 自己的名稱（elf-team-rule），這個目標上找不到。執行下面的指令，再跑 skillshare sync（也可以在 skillshare UI 的目標「命名」選 standard）`,
   agentsSource: (found: string | null) =>
     `skillshare 的 agents 來源不是團隊 repo 的 agents/（目前：${found}）。先把 skillshare 設定檔的 sources.agents 改成那個資料夾，再執行指令`,
   all: '全部',
