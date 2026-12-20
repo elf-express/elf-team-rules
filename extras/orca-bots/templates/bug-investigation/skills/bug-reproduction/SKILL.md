@@ -79,11 +79,12 @@ Orca starts nothing on its owner's own comments. So, in this order (Eddie, 2026-
    --bot <name>` (the chat titled with your subject) and use `--chat <its id>`; only if
    it is not there, use `--chat new` again.
 3. Check that it printed a message ID. If the send fails, try once more; if it fails
-   again, tell Eddie here 「E-<number> 交接失敗：<error>」 and stop.
+   again, hand `Dispatcher` `E-<number> 交接失敗：<name>` with the error and stop
+   (when to tell Eddie instead is in SOUL, 「Stuck handovers」).
 4. Wait for the answer: `orca orchestration check --wait --timeout-ms 300000`. With no
    reply in 5 minutes, send it again (body starting 「第 2 次通知」), then a third time.
-   After three sends with no reply, tell Eddie here 「E-<number> 交接無回應：已通知
-   <name> 3 次」 and stop. Right after each second or third notice, run `orca
+   After three sends with no reply, hand `Dispatcher` `E-<number> 交接無回應：<name>`
+   and stop. Right after each second or third notice, run `orca
    orchestration check --all --json` and match each reply's `payload.requestId`
    against every message ID you sent: a reply to any of them means it is handed
    over, so stop resending (Eddie, 2026-12-17: one notice may start the auditor just
@@ -91,8 +92,8 @@ Orca starts nothing on its owner's own comments. So, in this order (Eddie, 2026-
 5. 「收到」 is not the result. Keep waiting in this chat: read the ticket about every 10
    minutes (`orca orchestration check --wait --timeout-ms 600000` works as the pause)
    until the auditor's `計畫已核准` or `計畫退回` comment, or a 「交接暫停」, is there; its handoff opens a
-   new chat, which goes on. With nothing 2 hours after 「收到」, tell Eddie here
-   「E-<number> 交接逾時：<name> 已收到，但 2 小時沒有結果」 and stop; do not resend.
+   new chat, which goes on. With nothing 2 hours after 「收到」, hand `Dispatcher`
+   `E-<number> 交接逾時：<name>` and stop; do not resend.
 
 If the same ticket goes to the auditor again, add 「（第 2 次）」 and so on to the subject:
 the auditor takes an identical subject for a repeat of a handover it already did.

@@ -31,7 +31,7 @@ skills:
 
 - 版本一律取自 `.nvmrc`、`global.json`、`packageManager`；**MUST NOT** 在 workflow 寫死版本。
 - job 名稱不可任意改（branch protection 以名稱比對 required check）。
-- 發版：版號經 PR（`chore(release): vX.Y.Z`）合進 `dev` → `dev` 快轉 `release` → 由人在 `release` 上打 annotated tag 推送 → `release.yml` 先跑 `verify` 再建置。
+- 發版：版號經 PR（`chore(release): vX.Y.Z`）合進 `dev` → `dev` 快轉 `release` → 發版審查在 Eddie 選「發版」後於 `release` 上打 annotated tag 推送（repo 寫明 AI 不推時由 Eddie；elf-team-rule 規則 39） → `release.yml` 先跑 `verify` 再建置。
 - 部署一律從 `release`（或 `release` 上的 tag）；**MUST NOT** 讓任何 workflow 提交到 `dev`、`release`、`main`，或從 `main` 部署。
 - bot PR 跳過 AI 審查（已決議的例外），其他 PR 一律跑 `claude-review`。
 - 秘密只寫名稱與建立方式，**MUST NOT** 把任何金鑰寫進檔案或輸出。

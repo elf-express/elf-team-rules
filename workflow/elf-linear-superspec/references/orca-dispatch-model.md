@@ -68,7 +68,7 @@
 
 worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，看 `result.settings.runtime.model`：
 
-- **有值**：與選的相同才繼續；不同就停掉這個 worker，告訴統籌（小修正單與 hotfix 沒有統籌，告訴 Eddie）。
+- **有值**：與選的相同才繼續；不同就停掉這個 worker，告訴統籌（小修正單與 hotfix 的模型不由統籌派，告訴 Eddie）。
 - **沒有這個欄位**（實測 `dsh`、`qwen-code` 都沒有；不支援 `--model`、只給 `--agent` 的工具如 zcode，不論有沒有這個欄位都先看清單）：以「可派工清單」裡 Eddie 確認過的模型為準，單上寫「模型依清單，Orca 未回報」（只給 `--agent` 的再寫明「用工具自己的設定」），繼續。清單沒寫它的模型，就先停掉 worker，在單上寫「實際模型未確認」，問 Eddie，記下後才重新開。
 
 ## 選的用不了
