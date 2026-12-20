@@ -74,6 +74,8 @@ function runUpdate(c) {
   return JSON.parse(fs.readFileSync(path.join(c.state, 'last-result.json'), 'utf8'));
 }
 
+// 與 skillshare 0.38.7 的 `skillshare status --json` 同形狀（2026-12-20 實際輸出的 agents 一段）。
+const statusJson = (source) => JSON.stringify({ source: { path: '/x', exists: true }, agents: { source, exists: true, count: 10, targets: [{ name: 'claude', path: '/y', expected: 10, linked: 10, drift: false }] }, version: '0.38.7' });
 const calls = (c) => (fs.existsSync(c.calls) ? fs.readFileSync(c.calls, 'utf8').trim().split('\n') : []);
 const notices = (c) => (fs.existsSync(path.join(c.dir, 'notify.log')) ? fs.readFileSync(path.join(c.dir, 'notify.log'), 'utf8').trim().split('\n') : []);
 const read = (c, rel) => fs.readFileSync(path.join(c.clone, rel), 'utf8');
@@ -126,13 +128,13 @@ const tests = {
     const c = setup();
     const hint = `把 skillshare 設定檔的 sources.agents 改成 ${path.join(fs.realpathSync(c.clone), 'agents')}，再跑 skillshare sync agents --force（README 第 5 步）`;
     assert.deepStrictEqual(runUpdate(c).manual, []);
-    fs.writeFileSync(c.statusFile, JSON.stringify({ agents: { source: path.join(c.dir, 'elsewhere') } }));
+    fs.writeFileSync(c.statusFile, statusJson(path.join(c.dir, 'elsewhere')));
     assert.deepStrictEqual(runUpdate(c).manual, [hint]);
     publish(c, { 'agents/elf-x.md': 'x2\n' });
     const r = runUpdate(c);
     assert.strictEqual(r.status, 'updated');
     assert.deepStrictEqual(r.manual, [hint]);
-    fs.writeFileSync(c.statusFile, JSON.stringify({ agents: { source: path.join(c.clone, 'agents') } }));
+    fs.writeFileSync(c.statusFile, statusJson(path.join(c.clone, 'agents')));
     assert.deepStrictEqual(runUpdate(c).manual, []);
   },
   'T06 extras 變動：跑 skillshare sync extras'() {

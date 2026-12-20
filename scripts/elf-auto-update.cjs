@@ -129,9 +129,12 @@ function agentsSourceProblem() {
   let source;
   try { source = JSON.parse(r.out).agents.source; } catch { return []; }
   if (typeof source !== 'string' || !source) return [];
+  // skillshare status --json 的實際輸出（0.38.7，2026-12-20）：{ "agents": { "source": "<路徑>", "exists": true, "count": 10, "targets": [...] } }
   const real = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+  // Windows 的路徑不分大小寫（磁碟代號 c: 與 C:），比對前統一，否則每次檢查都誤報。
+  const key = (p) => (process.platform === 'win32' ? real(p).toLowerCase() : real(p));
   const want = real(path.join(SOURCE, 'agents'));
-  if (real(source) === want) return [];
+  if (key(source) === key(want)) return [];
   return [`把 skillshare 設定檔的 sources.agents 改成 ${want}，再跑 skillshare sync agents --force（README 第 5 步）`];
 }
 
