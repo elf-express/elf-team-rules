@@ -471,6 +471,8 @@ test('a worktree whose node_modules is a link into another checkout is listed, w
   assert.ok(calls.some((args) => args.join(' ') === `worktree list --repo path:${main} --limit 100000`))
   // The command removes the link and nothing it points at: the main checkout keeps its packages.
   writeFileSync(join(main, 'node_modules', 'kept.txt'), 'kept')
+  // The Windows command is for PowerShell, which these tests do not run (not tested on Windows yet).
+  if (process.platform === 'win32') return
   for (const problem of found.problems) {
     assert.equal(spawnSync('sh', ['-c', problem.fix]).status, 0)
     assert.ok(!existsSync(problem.found))
@@ -478,12 +480,27 @@ test('a worktree whose node_modules is a link into another checkout is listed, w
   assert.equal(readFileSync(join(main, 'node_modules', 'kept.txt'), 'utf8'), 'kept')
 })
 
-test('the unlink command never recurses and quotes the path', () => {
-  assert.equal(unlinkCommand("/w/it's/node_modules", 'darwin'), `rm '/w/it'\\''s/node_modules'`)
-  assert.equal(unlinkCommand('C:\\w\\node_modules', 'win32'), 'cmd /c rmdir "C:\\w\\node_modules"')
+test('the unlink command never recurses and keeps the path as text, whatever the repo named its folders', () => {
+  // A contributor chooses folder names: shell expansion, backticks and every quote character must stay text.
+  const path = "/w/$(touch pwned)/`id`/it's/node_modules"
+  assert.equal(unlinkCommand(path, 'darwin'), `rm '/w/$(touch pwned)/\`id\`/it'\\''s/node_modules'`)
+  assert.equal(
+    unlinkCommand("C:\\w\\$(calc)\\`$x\\it's\\a\u2018b\u2019c\u201Ad\u201Be\\node_modules", 'win32'),
+    "(Get-Item -LiteralPath 'C:\\w\\$(calc)\\`$x\\it''s\\a\u2018\u2018b\u2019\u2019c\u201A\u201Ad\u201B\u201Be\\node_modules' -Force).Delete()"
+  )
   for (const platform of ['darwin', 'linux', 'win32']) {
-    assert.ok(!/ -r| -rf|\/s|\/$/.test(unlinkCommand('/w/node_modules', platform)))
+    assert.ok(!/ -r| -rf|\/s|\$true|\/'?$/.test(unlinkCommand('/w/node_modules', platform)))
   }
+  if (process.platform === 'win32') return
+  // Run through sh: the $(...) and backticks in the name are not executed, and only the link goes.
+  const folder = join(root, '$(touch pwned)', "it's")
+  mkdirSync(join(root, 'target'), { recursive: true })
+  mkdirSync(folder, { recursive: true })
+  symlinkSync(join(root, 'target'), join(folder, 'node_modules'))
+  assert.equal(spawnSync('sh', ['-c', unlinkCommand(join(folder, 'node_modules'))], { cwd: root }).status, 0)
+  assert.ok(!existsSync(join(folder, 'node_modules')))
+  assert.ok(existsSync(join(root, 'target')))
+  assert.ok(!existsSync(join(root, 'pwned')))
 })
 
 test('a folder that cannot be read names the project instead of passing, and keeps the links found before it', async () => {
@@ -589,7 +606,7 @@ test('the panel shows each shared node_modules on its own line', async () => {
     const path = join(root, folder, 'node_modules')
     assert.ok(view.find({
       type: 'Text',
-      text: `nginxWebUI：這個工作樹的 node_modules 連到別的地方（${path}），一個工作樹安裝套件，會改到主目錄和其他工作樹的套件。到 Orca 的專案設定，把 node_modules 從「工作樹共用路徑」拿掉；repo 的 orca.yaml 的 worktree.sharedDirectories 有列它的話，也要開單拿掉。設定拿掉後，用下面的指令刪掉這個連結：它只刪連結，不會動到主目錄的套件。不要用 rm -r，也不要在路徑後面加 /，那樣會刪掉主目錄的套件。刪掉後在這個工作樹重新安裝套件`
+      text: `nginxWebUI：這個工作樹的 node_modules 連到別的地方（${path}），一個工作樹安裝套件，會改到主目錄和其他工作樹的套件。到 Orca 的專案設定，把 node_modules 從「工作樹共用路徑」拿掉；repo 的 orca.yaml 的 worktree.sharedDirectories 有列它的話，也要開單拿掉。設定拿掉後，用下面的指令刪掉這個連結（Windows 請在 PowerShell 執行）：它只刪連結，不會動到主目錄的套件。不要用 rm -r，也不要在路徑後面加 /，那樣會刪掉主目錄的套件。刪掉後在這個工作樹重新安裝套件`
     }))
     assert.ok(view.find({ type: 'CodeView', code: unlinkCommand(path) }))
   }

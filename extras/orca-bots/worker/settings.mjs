@@ -50,9 +50,9 @@ function sameFolder(one, other) {
 const DEPTH = 2
 
 /**
- * The node_modules in `folder` and the folders below it that are links. Orca's shared directories
- * (`worktree.sharedDirectories` in orca.yaml, or the project's own list in Orca's settings) are links to the
- * main checkout, and no command reports them, so the result is checked instead of the setting.
+ * The node_modules in `folder` and the folders below it that are links. `worktree.sharedDirectories` in orca.yaml
+ * makes links to the main checkout (measured 2026-12-20); whether the project's own shared-paths list in Orca's
+ * settings does the same was not measured (README: pending). No command reports either, so the result is checked.
  * Dot folders (.git, .orca) and node_modules itself are not walked: what is inside them is not the worktree's install.
  */
 function linkedNodeModules(folder, depth = DEPTH) {
@@ -78,12 +78,17 @@ function linkedNodeModules(folder, depth = DEPTH) {
 
 /**
  * Removes the link only. The link points at the main checkout's node_modules, so `rm -r` or a trailing `/`
- * would delete the main checkout's packages; plain `rm` on a link removes the link. On Windows a link to a
- * folder (symlink or junction) is removed with `rmdir` without `/s`, which leaves the target alone
- * (not run on Windows yet).
+ * would delete the main checkout's packages; plain `rm` on a link removes the link.
+ * The path comes from the repo, so a contributor chooses it: it is written as literal data, never as something
+ * a shell expands. POSIX sh: single quotes, each ' written as '\''. Windows: a PowerShell command (the panel
+ * says to run it in PowerShell), a single-quoted string where every quote character PowerShell accepts
+ * (' and the curly ‘ ’ ‚ ‛) is doubled, so `$(...)` and backticks stay text; `.Delete()` without `$true`
+ * removes the link or junction and not its target (not run on Windows yet).
  */
 export function unlinkCommand(path, platform = process.platform) {
-  if (platform === 'win32') return `cmd /c rmdir "${path}"`
+  if (platform === 'win32') {
+    return `(Get-Item -LiteralPath '${path.replace(/['\u2018\u2019\u201A\u201B]/g, (quote) => quote + quote)}' -Force).Delete()`
+  }
   return `rm '${path.replaceAll("'", `'\\''`)}'`
 }
 
