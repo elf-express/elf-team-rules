@@ -19,12 +19,12 @@ metadata:
 >
 > | 文件 | 內容 |
 > |---|---|
-> | 開發流程規範：Spec／Plan × superpowers | 本流程的完整規範 |
+> | 開發流程規範：SuperSpec（superpowers＋OpenSpec）× Linear | 本流程的完整規範 |
 > | 流程總覽（給所有 AI）：從開單到收尾 | 步驟總表、狀態對照、九條鐵則、接手判斷 |
 > | 隊友規範：角色、命名與回報 | 實作負責人與 subagent 的角色、命名、回報 |
 > | 分支規範：三種 repo 類型 | 分支用途、命名、發佈、hotfix、git-guard |
 > | 流程：維運單 | 不改 repo 的維運工作 |
-> | Linear 巡檢規則 | 可自動檢查的規則 R1–R14、W1–W7 |
+> | Linear 巡檢規則 | 可自動檢查的規則 R1–R14、W1–W9 |
 >
 > 版本紀錄在 `references/changelog.md`。
 
@@ -49,7 +49,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 同一件事兩者都有時拆兩張：先開維運單把事情做掉，工具化另開 Spec／Plan。
 
-單一開發工作單用的上游 skill：using-git-worktrees（照步驟 2 建：有 Orca 的電腦用 `orca worktree create`，位置照 Orca 的專案設定，分支用該單編號，不建狀態檔；這種單沒有核准憑證，但要該組的審計員留「計畫已核准」後才由該組的實作者建 worktree；hotfix 由修復審計員審過後才建）→ 錯誤類先用 systematic-debugging 找出根因 → test-driven-development → verification-before-completion（貼測試證據；有前端畫面變更照步驟 6 用 Playwright MCP 實測）→ requesting-code-review（推送並開草稿 PR，實作者用交接叫醒 PR 審查審（`references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）；PR 審查不可用時停下來告訴 Eddie，不自審、不另派審查者代審，做法同步驟 5-1；hotfix 不開對 `dev` 的 PR，改對 `release` 開草稿 PR 給 PR 審查與 CI 用，不用 GitHub 合併，見 elf-team-rule 規則 25）→ receiving-code-review（逐項處理並留言）→ finishing-a-development-branch。不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單，審查的 Minor 不擋合併，合併後交修復組確認（步驟 5-1，Eddie 2026-12-19）。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
+單一開發工作單用的上游 skill：using-git-worktrees（照步驟 2 建：有 Orca 的電腦用 `orca worktree create`，位置照 Orca 的專案設定，分支用該單編號，不建狀態檔；這種單沒有核准憑證，但要該組的審計員留「計畫已核准」後才由該組的實作者建 worktree；hotfix 由修復審計員審過後才建）→ 錯誤類先用 systematic-debugging 找出根因 → test-driven-development → verification-before-completion（貼測試證據；有前端畫面變更照步驟 6 在 Orca 內建瀏覽器實測、錄影並截圖）→ requesting-code-review（推送並開草稿 PR，實作者用交接叫醒 PR 審查審（`references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）；PR 審查不可用時停下來告訴 Eddie，不自審、不另派審查者代審，做法同步驟 5-1；hotfix 不開對 `dev` 的 PR，改對 `release` 開草稿 PR 給 PR 審查與 CI 用，不用 GitHub 合併，見 elf-team-rule 規則 25）→ receiving-code-review（逐項處理並留言）→ finishing-a-development-branch。不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單，審查的 Minor 不擋合併，合併後交修復組確認（步驟 5-1，Eddie 2026-12-19）。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
 
 ## Linear 設定（ELF EXPRESS 團隊，key：E）
 
