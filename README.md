@@ -152,8 +152,11 @@ node scripts/elf-auto-update.cjs --set-token
 - 只快轉（`git merge --ff-only`），不 reset、不 force、不 push。本機有改動或提交而無法快轉時，保留現場、
   記錄失敗，macOS 會跳一次通知；到來源目錄執行 `git status` 檢查。唯一例外是只有 `.metadata.json` 被改
   （第 2-2 步的已知情況），會先照第 2-2 步還原再快轉。
-- 既有 skill 的修改透過連結立即生效；有 skill 資料夾新增、移除或 `.skillignore` 變動時才跑 `skillshare sync`；
-  `extras/` 有變動跑 `skillshare sync extras`；`agents/` 有變動跑 `skillshare sync agents`。
+- 有更新就依序跑 skillshare 的三個官方同步指令：`skillshare sync`、`skillshare sync agents`、`skillshare sync extras`，
+  不由腳本判斷哪個需要。某一個失敗時其他照跑，結果記為失敗並寫出原因。沒有設定 agents 或 extras 的電腦，
+  後兩個指令也是成功結束（2026-12-20，skillshare 0.38.7 實測）。
+  不用 `skillshare pull`：它跟 `release` 的最新提交而不看 `v*` tag，本機有提交時會自動產生合併提交，
+  也只同步 skills（同日用暫存 repo 實測）。不用 `skillshare sync --all`：它還會同步 MCP 與 hooks，可能改到各人自己的設定。
 - `.metadata.json` 登記了、這台電腦卻還沒裝的追蹤倉庫（例如新版本新增的 `_vuejs-ai-skills`），列為「另需手動」：
   `--status` 會列出，macOS 會在清單出現或改變時通知一次（fetch 失敗恢復後也會再通知一次）。照第 2-1～2-3 步裡對應那一小步的全部指令安裝，
   再跑 `skillshare sync`（新的 skill 資料夾要 sync 才會進到 AI 工具，自動更新不會替它跑），下次檢查就不再列出。
