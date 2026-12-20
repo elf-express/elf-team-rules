@@ -54,6 +54,8 @@ export type SettingProblem = {
   fix: string | null
   /** Only on a worktree location with no command: the repo does not ignore .orca/ ('ignore'), or git could not read it ('unchecked'). */
   waits?: 'ignore' | 'unchecked'
+  /** The shell `fix` is written for when it is not a POSIX shell: on Windows the unlink command is PowerShell. */
+  shell?: 'powershell'
 }
 export type SettingsReport = {
   /** How many checks ran. */

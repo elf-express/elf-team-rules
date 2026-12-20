@@ -155,7 +155,14 @@ export async function checkSettings(call, status = skillshareStatus, ignores = g
         for (const worktree of list.worktrees ?? []) {
           if (worktree.isMainWorktree || (worktree.hostId ?? 'local') !== 'local') continue
           for (const path of linkedNodeModules(worktree.path)) {
-            problems.push({ kind: 'shared-node-modules', project: setup.displayName, found: path, fix: unlinkCommand(path) })
+            problems.push({
+              kind: 'shared-node-modules',
+              project: setup.displayName,
+              found: path,
+              fix: unlinkCommand(path),
+              // So the panel highlights it as what it is, and the reader knows where to paste it.
+              ...(process.platform === 'win32' ? { shell: 'powershell' } : {})
+            })
           }
         }
         checked += 1

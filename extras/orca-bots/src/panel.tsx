@@ -234,7 +234,7 @@ function Settings() {
             {problems.map((found) => (
               <Stack key={`${found.kind}:${found.project}:${found.found}`} gap="xs">
                 <Text>{settingText(found)}</Text>
-                {found.fix ? <CodeView code={found.fix} language="bash" label={t.settingFix} wrap /> : null}
+                {found.fix ? <CodeView code={found.fix} language={found.shell ?? 'bash'} label={t.settingFix} wrap /> : null}
               </Stack>
             ))}
           </Stack>

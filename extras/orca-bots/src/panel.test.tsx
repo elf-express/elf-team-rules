@@ -606,9 +606,9 @@ test('the panel shows each shared node_modules on its own line', async () => {
     const path = join(root, folder, 'node_modules')
     assert.ok(view.find({
       type: 'Text',
-      text: `nginxWebUI：這個工作樹的 node_modules 連到別的地方（${path}），一個工作樹安裝套件，會改到主目錄和其他工作樹的套件。到 Orca 的專案設定，把 node_modules 從「工作樹共用路徑」拿掉；repo 的 orca.yaml 的 worktree.sharedDirectories 有列它的話，也要開單拿掉。設定拿掉後，用下面的指令刪掉這個連結（Windows 請在 PowerShell 執行）：它只刪連結，不會動到主目錄的套件。不要用 rm -r，也不要在路徑後面加 /，那樣會刪掉主目錄的套件。刪掉後在這個工作樹重新安裝套件`
+      text: `nginxWebUI：這個工作樹的 node_modules 連到別的地方（${path}），一個工作樹安裝套件，會改到主目錄和其他工作樹的套件。到 Orca 的專案設定，把 node_modules 從「工作樹共用路徑」拿掉；repo 的 orca.yaml 的 worktree.sharedDirectories 有列它的話，也要開單拿掉。設定拿掉後，用下面的指令刪掉這個連結（Windows 請在 PowerShell 執行）：它只刪連結，不會動到主目錄的套件。不要用 rm -r、不要在路徑後面加 /，Windows 也不要用 Remove-Item -Recurse，那樣會刪掉主目錄的套件。刪掉後在這個工作樹重新安裝套件`
     }))
-    assert.ok(view.find({ type: 'CodeView', code: unlinkCommand(path) }))
+    assert.ok(view.find({ type: 'CodeView', code: unlinkCommand(path), language: process.platform === 'win32' ? 'powershell' : 'bash' }))
   }
   assert.deepEqual(view.errors, [])
 })
