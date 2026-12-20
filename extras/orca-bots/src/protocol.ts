@@ -46,13 +46,16 @@ export type UpdateResult = {
 
 /** A setting on this computer that differs from the team rules. `project` is null for a setting of the whole computer. */
 export type SettingProblem = {
-  kind: 'orca-not-ignored' | 'worktree-location' | 'cleanup-on' | 'agents-source'
+  kind: 'orca-not-ignored' | 'worktree-location' | 'cleanup-on' | 'shared-node-modules' | 'agents-source'
   project: string | null
+  /** For a shared node_modules: the path of the link. */
   found: string | null
   /** The command that puts it right; null when there is no command: it is changed in Orca's settings or in the repo's .gitignore. */
   fix: string | null
   /** Only on a worktree location with no command: the repo does not ignore .orca/ ('ignore'), or git could not read it ('unchecked'). */
   waits?: 'ignore' | 'unchecked'
+  /** The shell `fix` is written for when it is not a POSIX shell: on Windows the unlink command is PowerShell. */
+  shell?: 'powershell'
 }
 export type SettingsReport = {
   /** How many checks ran. */
