@@ -6,7 +6,7 @@ description: |
   當任務涉及 API endpoint 測試、SqlSugar 查詢 / 交易 / 多租戶過濾的測試、測試資料庫建立與清除、
   認證授權測試、替換外部 HTTP 服務、或新增 `server/tests/<App>.Api.IntegrationTests/` 時觸發。
 metadata:
-  version: 1.0.1
+  version: 1.0.2
   owner: Elf Express
 ---
 
@@ -30,7 +30,7 @@ metadata:
 
 ## 2. 固定規則
 
-0. **MUST** 開發測試依團隊 skill `testing__elf-unit` 的 `references/local-sandbox.md` 先選執行位置，再用該處的 Docker Sandboxes（`sbx`），避免測試改動主機或使用個人憑證。
+0. **MUST** 開發測試依團隊 skill `elf-unit` 的 `references/local-sandbox.md` 先選執行位置，再用該處的 Docker Sandboxes（`sbx`），避免測試改動主機或使用個人憑證。
    Orca 優先用該專案的 Orca 遠端，已在該專案授權的遠端就留在原處，僅確認無專案遠端才用開發機。非 Orca 維持本機。
    查詢失敗、遠端離線、權限不足、未登入或無法隔離就停下回報，不得回退。**MUST NOT** 直接在主機執行、改用普通容器或 `sbx --cloud`。CI 沿用原流程。
    先在沙盒內執行 `docker info` 確認獨立引擎可用，Testcontainers 只用該引擎。不得轉接主機 socket 或遠端 daemon，§2 的拋棄式 DB 例外也限同一沙盒內。

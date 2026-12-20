@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.21.0
+  version: 1.22.0
   owner: Elf Express
 ---
 
@@ -40,10 +40,10 @@ metadata:
 
 **Skill 載入（Superpower 開發方式）**
 
-1. 每一段開發或 git 任務開始時，MUST 先載入 superpowers 的 `using-superpowers`（同步後名稱 `_superpowers__skills__using-superpowers`）；接著依任務載入團隊流程入口：新需求、新功能與 OpenSpec 請求先載入 `workflow__elf-superspec`；E-xx 續做、維運、發版、清理載入 `workflow__elf-linear-superspec`。
+1. 每一段開發或 git 任務開始時，MUST 先載入 superpowers 的 `using-superpowers`（同步後名稱 `using-superpowers`）；接著依任務載入團隊流程入口：新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`。
    沒有安裝這些 skill 的 AI，照 Linear『開發流程規範』與『流程總覽（給所有 AI）』操作；『開發流程規範』是 Linear 團隊文件「開發流程規範：Spec／Plan × superpowers」。
    為什麼：superpowers 決定「先設計、再計畫、再實作、再驗證」的順序，沒先載入就會直接動手寫，跳過設計與兩道驗證。
-2. 之後 MUST 依任務再載入本 skill 與對應的領域 skill（例如 `backend__elf-dotnet`、`cicd__elf-cicd-versioning`）。
+2. 之後 MUST 依任務再載入本 skill 與對應的領域 skill（例如 `elf-dotnet`、`elf-cicd-versioning`）。
 3. MUST 在動手前確認必要的 skill 都已載入；不確定需要哪些時，先列出來給使用者看。
 
 **判斷 repo 類型（第 0 步，每次都做）**
@@ -64,7 +64,7 @@ metadata:
     **工作單狀態**：
     - 有 `release` 分支（已導入 dev／release，第 1–3 種）的 repo：
       - 開草稿 PR → Plan「驗證中」；開 PR（轉正式）→「驗證中」；PR 有審查活動 →「驗證中」；PR 合進 `dev` →「驗證中」（都是自動，Eddie 2026-12-16 確認已在 Linear 設定）；Spec 維持「進行中」。
-      - 「已完成」由發版審計員（規則 39 的「發版審查」機器人）在步驟 7（`workflow__elf-linear-superspec`）**手動設定**，只結這一版包含的單與發版卡「已上線未結單」一區列出的單（規則 39），三個條件都要滿足：① `release` 已快轉到含這些提交的 `origin/dev`（補結的單：該單每一個 PR 的合併提交都已在 `origin/release` 上、沒有還開著的 PR，見規則 39）；② 該提交的 check runs 全部通過（規則 28）；③ 有部署或派發步驟的 repo 已確認新版生效（例：elf-team-rules 已 `skillshare sync`，且規則 40 的 `vX.Y.Z` tag 已推送）。Plan 完成後 Spec 由父子自動化關閉。
+      - 「已完成」由發版審計員（規則 39 的「發版審查」機器人）在步驟 7（`elf-linear-superspec`）**手動設定**，只結這一版包含的單與發版卡「已上線未結單」一區列出的單（規則 39），三個條件都要滿足：① `release` 已快轉到含這些提交的 `origin/dev`（補結的單：該單每一個 PR 的合併提交都已在 `origin/release` 上、沒有還開著的 PR，見規則 39）；② 該提交的 check runs 全部通過（規則 28）；③ 有部署或派發步驟的 repo 已確認新版生效（例：elf-team-rules 已 `skillshare sync`，且規則 40 的 `vX.Y.Z` tag 已推送）。Plan 完成後 Spec 由父子自動化關閉。
     - hotfix：快轉到 `release`、不經 PR 合併，狀態手動設定（例外：規則 25 的 draft PR 一開就會自動變「驗證中」，見本項後段）：「進行中」由負責的 session 設定，只有「已完成」由發版審計員（規則 39）設定，用同樣三個條件（① 改為 `release` 已快轉到該 `origin/hotfix/*`）。規則 25 對 `release` 開的 draft PR 會讓單自動變成「驗證中」（草稿 PR 的預設自動化），這是正常的；`release` 快轉後 GitHub 會把它標成已合併，合進 `release` 的自動化設為不動，單維持「驗證中」；三個條件還沒全部滿足卻被改成「已完成」時，手動改回「驗證中」並留言原因。放棄發佈而關閉這個 draft PR 時，自動化不會改狀態（PR 未合併就關閉 → 不動），由負責的 session 手動把單改回「進行中」（繼續修）或依 Eddie 決定改「已取消」，並留言原因。
     - 沒有 `release` 分支（還沒導入 dev／release）的 repo：維持 Linear 預設規則「merge → 已完成」，合進主線即發版。
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
@@ -84,7 +84,7 @@ metadata:
     - 使用者的要求違反本規範（例如「直接推到 main」）：說明違反哪一條，請使用者確認是否例外（規則 19 的清理關卡、規則 39 的「允許發版」與發版角色除外，不能以例外放行）
     - `git push` 被拒（non-fast-forward）：MUST NOT 改用 `pull --rebase`、`reset` 或 force push 讓它過
     - 在本規範沒有指示的 detached HEAD 上準備提交（規則 26 的替代做法本身會 `git switch --detach origin/dev`，所以只擋本規範沒有指示的情況，不把 detached HEAD 整個列為停止條件）
-    本條的停止條件優先於 `workflow__elf-linear-superspec` 的裁決制：裁決制只處理計畫與實際不符，上列情況一律照本條停下。
+    本條的停止條件優先於 `elf-linear-superspec` 的裁決制：裁決制只處理計畫與實際不符，上列情況一律照本條停下。
 14. 回報 MUST 包含：目前分支、執行的指令、錯誤訊息原文、判斷的原因、可選的處理方式。
 15. 對外的動作（對原作者開 PR、留言、推送到別人的 repo）MUST 先取得使用者明確同意。
 
@@ -166,8 +166,8 @@ metadata:
 
 **多 AI 並行**
 
-31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Eddie 2026-12-17 決定，Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立，Eddie 2026-12-20）。小修正單沒有統籌，由該組的實作者自己建，一次一張。建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱，worktree 的位置由 Orca 的專案設定「工作樹位置」決定，本規範不指定路徑（團隊專案設 `.orca/worktrees`，用「ELF 機器人範本」面板的「檢查設定」核對；要用路徑時看指令回傳的 `worktree.path` 或 `git worktree list`，不自己拼），MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增；沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `workflow__elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
-    本條的 worktree 要求從 `workflow__elf-linear-superspec` 步驟 2 起適用：Spec 討論（步驟 1）與寫計畫（步驟 3）階段還沒有 worktree，MUST 在主目錄唯讀探索，MUST NOT 為了符合本條提前建 worktree 或分支。為什麼：worktree、分支與狀態檔要等 Plan 取得「計畫已核准」之後才建（E-424，2026-10-25），核准前就要求 session 待在 worktree 裡會自相矛盾。
+31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Eddie 2026-12-17 決定，Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立，Eddie 2026-12-20）。小修正單沒有統籌，由該組的實作者自己建，一次一張。建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱，worktree 的位置由 Orca 的專案設定「工作樹位置」決定，本規範不指定路徑（團隊專案設 `.orca/worktrees`，用「ELF 機器人範本」面板的「檢查設定」核對；要用路徑時看指令回傳的 `worktree.path` 或 `git worktree list`，不自己拼），MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增；沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
+    本條的 worktree 要求從 `elf-linear-superspec` 步驟 2 起適用：Spec 討論（步驟 1）與寫計畫（步驟 3）階段還沒有 worktree，MUST 在主目錄唯讀探索，MUST NOT 為了符合本條提前建 worktree 或分支。為什麼：worktree、分支與狀態檔要等 Plan 取得「計畫已核准」之後才建（E-424，2026-10-25），核准前就要求 session 待在 worktree 裡會自相矛盾。
     為什麼：E-302（2026-10-17）停在 Orca 建的中文分支目錄，後來另開 worktree，舊的那個因為正是當下的工作目錄而刪不掉。
     為什麼（不指定路徑）：每個人的 Orca 設定不同，規則寫死 `~/orca/workspaces` 或「repo 外」，設定一改就要跟著改規則與腳本（Eddie 2026-12-20）；位置交給 Orca 的專案設定，對不對用官方指令 `orca project setups` 檢查。
     為什麼（用 `orca worktree create`）：原本只寫「repo 外同層」，2026-12-18 同一個專案的 worktree 就放在兩種地方（Orca 工作區與主倉庫旁），要找、要清都得看兩個地方；手動在 Orca 介面補建的工作區分支是 `e-624`，不符合規則 10。`orca worktree create --branch` 可以照規則 10 命名（Orca 1.4.313 實測）。
@@ -191,7 +191,7 @@ metadata:
 35. 刪除或移動共用路徑前，MUST 在相關的單上確認沒有人在用。
     為什麼：E-303 刪了舊 clone，稍早的稽核正在讀那份。
     - 規則 34、35 的「確認有沒有人在用」：查同一專案裡狀態為「進行中」或「驗證中」的 Plan，有就在那張單留言；判斷不了就問使用者。
-36. session 收尾時 MUST 清理自己建立的暫存檔（匯出檔、log、暫存目錄；不含 `.superpowers/sdd/` 工作區，它隨 worktree 由 `release-cleanup` 移除，session 不自己刪），發版完成前 MUST NOT 移除本單的開發分支與它的 worktree（`pr/`、`merge/conflict-*` 依規則 19「其他分支」處理）。本單的 worktree、分支與 Orca 自動建立、沒用到的 `.ocrca/…` 目錄，MUST 列在收尾留言（路徑、分支、最後一個提交），留到發版完成後依規則 19 清理。superpowers 工作區（`.superpowers/sdd/E-<Plan 編號>-plan/`）在 `release-cleanup` 移除 worktree 時一起刪掉，所以 MUST 先在 Plan 留言「Rulings I made」總表（`workflow__elf-linear-superspec` 步驟 5-1）；實作者在收尾留言時留下，清理實作者執行前確認 Plan 上已有，沒有就停下回報。
+36. session 收尾時 MUST 清理自己建立的暫存檔（匯出檔、log、暫存目錄；不含 `.superpowers/sdd/` 工作區，它隨 worktree 由 `release-cleanup` 移除，session 不自己刪），發版完成前 MUST NOT 移除本單的開發分支與它的 worktree（`pr/`、`merge/conflict-*` 依規則 19「其他分支」處理）。本單的 worktree、分支與 Orca 自動建立、沒用到的 `.ocrca/…` 目錄，MUST 列在收尾留言（路徑、分支、最後一個提交），留到發版完成後依規則 19 清理。superpowers 工作區（`.superpowers/sdd/E-<Plan 編號>-plan/`）在 `release-cleanup` 移除 worktree 時一起刪掉，所以 MUST 先在 Plan 留言「Rulings I made」總表（`elf-linear-superspec` 步驟 5-1）；實作者在收尾留言時留下，清理實作者執行前確認 Plan 上已有，沒有就停下回報。
     為什麼：E-302、E-310 都留下了這種目錄。
     為什麼（Rulings I made）：ledger 不進版控，工作區一刪就沒了；各 Task 的裁決雖已隨完成留言留到 Plan，總表是使用者與稽核一次看完所有裁決的地方。
     為什麼（不自己移除 worktree 與分支）：session 收尾時通常只開了 PR 或剛合進 `dev`，還沒發版，這時刪掉，發版出問題就沒有現場可查；目錄也可能正是目前的工作目錄而刪不掉（規則 31）。移除留到發版完成後，由清理實作者（「工作區清理」機器人）依規則 19 清理（Eddie 2026-12-16 決定）。
@@ -321,7 +321,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 
 ## 5. 檢查清單
 
-- [ ] 已載入 `using-superpowers`、本 skill 與團隊流程入口（新需求、新功能與 OpenSpec 請求先載入 `workflow__elf-superspec`；E-xx 續做、維運、發版、清理載入 `workflow__elf-linear-superspec`）
+- [ ] 已載入 `using-superpowers`、本 skill 與團隊流程入口（新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`）
 - [ ] 已確認 repo 類型（`BRANCHING.md` 或使用者確認）
 - [ ] 工作目錄乾淨、已 `git fetch --all --prune`
 - [ ] 提交在開發分支上，分支名稱符合 `<類型>/e-<編號>-<短名>`
@@ -337,7 +337,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 範圍寫「不發版」的單，已寫明由哪張單或誰負責發版（規則 39）
 - [ ] 另開兩組以上 Spec＋Plan 時，放在同一個專案，有先後的已設 blocked by（規則 17）
 - [ ] 同一個 Spec 底下有多張 Plan 時：驗收條件逐條標明 Plan、Spec 估點等於各 Plan 加總、有先後用 blocked by（規則 17）
-- [ ] 同一個 Spec 底下第二張以後的 Plan 已建自己的 `docs/superpowers/state/E-<Plan>.yaml`，沒有改第一張 Plan 的 `E-<Spec>.yaml`（規則 17 ⑦、`workflow__elf-linear-superspec` 步驟 2）
+- [ ] 同一個 Spec 底下第二張以後的 Plan 已建自己的 `docs/superpowers/state/E-<Plan>.yaml`，沒有改第一張 Plan 的 `E-<Spec>.yaml`（規則 17 ⑦、`elf-linear-superspec` 步驟 2）
 - [ ] 同一個 Spec 的 Plan 群組：全組寫完一起送審、Spec 寫了疊加順序、全組核准與憑證有效後才開工（規則 17）
 - [ ] 後一張 Plan 的分支從前一張的完成點開，只由最後一張開 PR（規則 17）
 - [ ] 整合 PR 發版後，前面的 Plan 已依規則 10 手動改為已完成並留言證據，Spec 已關閉（規則 17）

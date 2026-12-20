@@ -67,8 +67,8 @@ jobs:
                              標準範本, 禁止簡化, 檢查清單, 常見錯誤, 待確認.
                              Version numbers of tools and libraries live only
                              in stack/elf-stack; other skills reference it.
-            - agents/*.md    Team agents. `skills:` lists use flattened names
-                             (frontend__elf-vue). Read-only roles get no
+            - agents/*.md    Team agents. `skills:` lists use skill names as
+                             they sync (elf-vue). Read-only roles get no
                              Edit / Write / Bash.
             - scripts/       Hooks, guards, release and auto-update scripts.
                              Each has a test suite listed in AGENTS.md
@@ -89,11 +89,20 @@ jobs:
               skillshare/. A hand edit there, or to .metadata.json, is a
               finding; so is a jump in file count after an update.
             - No folder name may contain `__` (skillshare generates it).
+            - Targets use skillshare's standard naming: a skill is named by
+              its own `name:` (elf-team-rule, using-superpowers). An old
+              flat name (workflow__elf-team-rule,
+              _superpowers__skills__using-superpowers) in a rule, agent or
+              bot template is a finding: it no longer exists on a target.
+              Folder names under evals/ and names inside evidence files keep
+              the old form on purpose. A new skill whose name equals another
+              synced skill's name is a finding too.
             - A Markdown link in an elf-* skill must not point outside that
               skill's own folder (../elf-other/..., ../../scripts/...). It is
-              a finding: targets are flattened, so the link never resolves, and
+              a finding: a target holds each skill as a top-level folder without
+              the source's category folders, so the link never resolves, and
               skillshare audit reports it as HIGH reference-escapes-root. The
-              fix is plain text with the flattened skill name plus file path.
+              fix is plain text with the skill's name plus file path.
             - scripts/*.hooks.yaml are generated from the .cjs sources by
               scripts/make-hooks-yaml.cjs. A .cjs change without the
               regenerated YAML, or a hand-edited YAML, is a finding.

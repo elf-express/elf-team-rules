@@ -2,7 +2,7 @@
 name: elf-cicd-docs
 description: 當自有專案導入 VitePress 技術文件、設定隨發版發布文件的 GitHub Actions，或排查公開與內部文件站未更新時使用。
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   owner: Elf Express
 ---
 
@@ -23,11 +23,11 @@ metadata:
 
 ## 前置條件
 
-導入前專案 MUST 已有 `dev`、`release` 分支與 `BRANCHING.md`。缺任一個就先停下，依團隊分支規範（`workflow__elf-team-rule`）補好再導入；補好之前不執行導入（包含複製範本）；仍要先把 caller、容器指令與完整步驟給使用者，並註明補好分支後才能執行。沒有 `release` 時，共用 workflow 的 `check` 會因為取不到 `origin/release` 而失敗，所以推了 tag 也不會發布文件。
+導入前專案 MUST 已有 `dev`、`release` 分支與 `BRANCHING.md`。缺任一個就先停下，依團隊分支規範（`elf-team-rule`）補好再導入；補好之前不執行導入（包含複製範本）；仍要先把 caller、容器指令與完整步驟給使用者，並註明補好分支後才能執行。沒有 `release` 時，共用 workflow 的 `check` 會因為取不到 `origin/release` 而失敗，所以推了 tag 也不會發布文件。
 
 ## 標準範本
 
-在專案根目錄將 `SKILL_DIR` 設為已安裝的 `cicd__elf-cicd-docs` 目錄。以下適用全新導入，已有文件或 workflow 時逐檔比對合併，保留原內容。
+在專案根目錄將 `SKILL_DIR` 設為已安裝的 `elf-cicd-docs` 目錄。以下適用全新導入，已有文件或 workflow 時逐檔比對合併，保留原內容。
 
 ```sh
 (

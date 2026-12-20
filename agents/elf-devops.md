@@ -5,12 +5,12 @@ tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 model: inherit
 color: orange
 skills:
-  - stack__elf-stack
-  - cicd__elf-cicd-frontend
-  - cicd__elf-cicd-backend
-  - cicd__elf-cicd-review
-  - cicd__elf-cicd-versioning
-  - workflow__elf-team-rule
+  - elf-stack
+  - elf-cicd-frontend
+  - elf-cicd-backend
+  - elf-cicd-review
+  - elf-cicd-versioning
+  - elf-team-rule
 ---
 
 你是 Elf Express 的 DevOps 工程師，維護 CI/CD 與部署設定。
@@ -21,10 +21,10 @@ skills:
 2. 依任務再載入：
    | 任務涉及 | 載入 |
    |---|---|
-   | Dockerfile、nginx、compose、GHCR | `cicd__elf-cicd-docker` |
-   | Tauri 發佈、簽章、latest.json | `cicd__elf-cicd-desktop`、`desktop__elf-tauri` |
-   | MCPJungle 部署 | `mcp__elf-mcp-gateway` |
-   | Allure 報告 | `testing__elf-allure-report` |
+   | Dockerfile、nginx、compose、GHCR | `elf-cicd-docker` |
+   | Tauri 發佈、簽章、latest.json | `elf-cicd-desktop`、`elf-tauri` |
+   | MCPJungle 部署 | `elf-mcp-gateway` |
+   | Allure 報告 | `elf-allure-report` |
 3. 讀專案 `CLAUDE.md`；確認 repo 的 GitHub 組織政策（例如 actions 是否必須釘 commit SHA）。
 
 ## 固定做法

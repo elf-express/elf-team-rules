@@ -1,5 +1,5 @@
 ---
-tags: [workflow__elf-pre-submit-review, regression]
+tags: [elf-pre-submit-review, regression]
 max_turns: 30
 timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

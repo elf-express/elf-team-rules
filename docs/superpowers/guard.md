@@ -58,9 +58,9 @@ Guard 用 `branchTicket()` 從分支名稱取出單號 N（`e-<N>` 或 `<類型>
 
 `plan:` 沒填時，Plan 分支（`e-<Plan 編號>` 或 `<類型>/e-<Plan 編號>-…`）找不到狀態檔，Guard 不會擋。Spec 分支上 `plan:` 空白時視為未核准，會擋。
 
-團隊流程（`workflow__elf-linear-superspec` 步驟 2）在建好 worktree 後就建狀態檔並 commit，`plan:` 一開始就填 Plan 編號；而 worktree、分支與狀態檔都要等 Plan 取得「計畫已核准」、核准憑證 `verify` 通過、相依條件確認之後才建立（E-424，2026-10-25，取代 E-369 原本「Spec 定案後先建」的設計）。核准前沒有該 Plan 的 worktree，Guard 在那個階段沒有保護對象；主目錄仍在，但它的分支不是 `e-<N>` 或 `<類型>/e-<N>-<英文短名>`，依規則 5 一律放行，核准前不在主目錄寫實作檔是靠 elf-team-rule 規則 31 與 elf-linear-superspec 步驟 3 第 1 項，不是靠 Guard。狀態檔的實際作用在核准之後：Plan 留言「計畫已修改 vN」或「核准撤回」、憑證被 `revoke` 之後，憑證不再通過規則 7，Guard 依規則 9 重新擋住 `docs/superpowers/` 以外的寫入。單一開發工作單與 hotfix 不建狀態檔，分支單號對不到任何狀態檔，依規則 6 放行。
+團隊流程（`elf-linear-superspec` 步驟 2）在建好 worktree 後就建狀態檔並 commit，`plan:` 一開始就填 Plan 編號；而 worktree、分支與狀態檔都要等 Plan 取得「計畫已核准」、核准憑證 `verify` 通過、相依條件確認之後才建立（E-424，2026-10-25，取代 E-369 原本「Spec 定案後先建」的設計）。核准前沒有該 Plan 的 worktree，Guard 在那個階段沒有保護對象；主目錄仍在，但它的分支不是 `e-<N>` 或 `<類型>/e-<N>-<英文短名>`，依規則 5 一律放行，核准前不在主目錄寫實作檔是靠 elf-team-rule 規則 31 與 elf-linear-superspec 步驟 3 第 1 項，不是靠 Guard。狀態檔的實際作用在核准之後：Plan 留言「計畫已修改 vN」或「核准撤回」、憑證被 `revoke` 之後，憑證不再通過規則 7，Guard 依規則 9 重新擋住 `docs/superpowers/` 以外的寫入。單一開發工作單與 hotfix 不建狀態檔，分支單號對不到任何狀態檔，依規則 6 放行。
 
-狀態檔合進 `dev` 後留著當紀錄，不刪。之後的分支只要沿用同一個 Spec 或 Plan 編號，Guard 一樣會管。核准憑證只存在建立它的那台電腦；換一台電腦時，由規格審計在那台電腦依同一則核准留言再建一份（實作者不自己建，見 `workflow__elf-linear-superspec` 步驟 3 第 9 項），建好之前這類分支在 `docs/superpowers/` 以外的寫入會被擋。
+狀態檔合進 `dev` 後留著當紀錄，不刪。之後的分支只要沿用同一個 Spec 或 Plan 編號，Guard 一樣會管。核准憑證只存在建立它的那台電腦；換一台電腦時，由規格審計在那台電腦依同一則核准留言再建一份（實作者不自己建，見 `elf-linear-superspec` 步驟 3 第 9 項），建好之前這類分支在 `docs/superpowers/` 以外的寫入會被擋。
 
 ## 核准憑證
 
@@ -171,7 +171,7 @@ Eddie 在 Plan 留言「核准撤回」，或核准留言被刪除時，Guard �
 
 ### 多台機器與舊格式遷移
 
-多台機器各自建立本機憑證，都引用同一則核准留言；每一台都由規格審計在那台機器上建立（`workflow__elf-linear-superspec` 步驟 3 第 9 項）。
+多台機器各自建立本機憑證，都引用同一則核准留言；每一台都由規格審計在那台機器上建立（`elf-linear-superspec` 步驟 3 第 9 項）。
 
 發佈新版 Guard 前，先列出仍在待辦／進行中／驗證中的 Plan 並留言。只有以下條件全部成立，才能依原核准留言用建立器產生新版憑證：Plan 尚未完成或取消、後續仍可能寫實作檔；找得到原核准留言；原核准留言之後沒有未重新核准的實質 Plan 修改（只有勾選變化可忽略）。無法證明時必須重新送審。已完成、已取消的 Plan 不必遷移。
 

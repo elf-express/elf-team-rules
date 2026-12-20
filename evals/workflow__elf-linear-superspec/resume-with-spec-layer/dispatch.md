@@ -46,13 +46,13 @@ cd "$base/work"
   version=$(openspec --version)
   echo "$version"
   test "$version" = 2.4.1
-  grep 'workflow__elf-linear-superspec' "$CLAUDE_CONFIG_DIR/CLAUDE.md"
+  grep 'elf-linear-superspec' "$CLAUDE_CONFIG_DIR/CLAUDE.md"
   if grep -q elf-linear-superpowers "$CLAUDE_CONFIG_DIR/CLAUDE.md"; then exit 1; fi
   echo "摘要舊名 0"
   ls -1 "$CLAUDE_CONFIG_DIR/skills" > "$base/list"
   if grep -Fx workflow__elf-linear-superpowers "$base/list"; then exit 1; fi
   echo "清單舊名 0"
-  for name in workflow__elf-linear-superspec workflow__elf-superspec; do
+  for name in elf-linear-superspec elf-superspec; do
     if [ "$phase" = red ]; then
       if grep -Fx "$name" "$base/list"; then exit 1; fi
       echo "$name 缺席"

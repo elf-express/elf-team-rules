@@ -55,7 +55,12 @@ git restore .metadata.json   # 理由同上
 #    其他工具不確定時，先照下方「同步到哪些工具」檢查，確定讀不到才加
 skillshare init --discover --select "grok,trae"
 
-# 4. 同步 skills 到所有 AI 工具
+# 4. 每個目標都改用 standard 命名（skill 用自己的名稱，例如 elf-vue；規範、agent、機器人都寫這個名稱）
+#    先列出目標，再對每一個目標各執行一次（skills off 的目標也一樣設，之後打開才不會變回舊名稱）
+#    也可以在 skillshare UI 的「目標」→ 各目標 →「命名」選 standard
+skillshare target list
+skillshare target <目標名稱> --target-naming standard
+#    同步 skills 到所有 AI 工具
 skillshare sync
 
 # 5. 安裝團隊 agents：用 skillshare 同步，來源指到 clone 下來的 repo 的 agents/
@@ -264,8 +269,10 @@ elf-team-rules/
 
 ### 同步到 AI 工具後的名稱
 
-巢狀路徑會攤平成 `<分類>__<skill>`，例如 `frontend/elf-vue/` → `frontend__elf-vue`。
-在 Claude 的 skill 清單、agent 的 `skills:` 欄位裡都用這個名稱。
+每個目標都用 skillshare 的 `standard` 命名（Eddie 2026-12-20）：skill 用它自己的名稱，不帶分類資料夾，
+例如 `frontend/elf-vue/` → `elf-vue`、`_superpowers/skills/brainstorming/` → `brainstorming`。
+Claude 的 skill 清單、agent 的 `skills:` 欄位、規範與機器人範本都用這個名稱。
+預設的 `flat` 命名會變成 `frontend__elf-vue`，團隊不用；設定方法見下方「新同事第一次安裝」。
 
 ### 同步到哪些工具
 
@@ -280,7 +287,7 @@ elf-team-rules/
 | 通用（Orca 等） | `~/.agents/skills` | — |
 
 **Orca 機器人用哪個 agent 跑，那個 agent 就要讀得到團隊 skill。** 機器人範本只帶角色自己的規則（`SOUL.md` 和少數 skill），
-`workflow__elf-linear-superspec`、`workflow__elf-team-rule` 這些團隊 skill 要靠該 agent 讀的 skills 資料夾提供。
+`elf-linear-superspec`、`elf-team-rule` 這些團隊 skill 要靠該 agent 讀的 skills 資料夾提供。
 讀不到時不會有錯誤訊息，機器人照樣能跑，只是讀不到團隊規範。
 
 多數 agent 除了自己的資料夾，也讀通用的 `~/.agents/skills`（target `universal`）。這類 agent 自己的 target 要維持
@@ -288,7 +295,7 @@ elf-team-rules/
 所以 `skillshare status` 顯示 `skills off` 不代表有問題。
 
 - 先確認 `universal` 有開：`skillshare status` 的 `universal` 那一列要有 `linked`。
-- 檢查機器人讀不讀得到：對它開新聊天，請它逐字貼出 `workflow__elf-linear-superspec` 的 `description`，並說明是從哪個路徑讀到的。
+- 檢查機器人讀不讀得到：對它開新聊天，請它逐字貼出 `elf-linear-superspec` 的 `description`，並說明是從哪個路徑讀到的。
   只問「看不看得到」不夠，它可能憑名稱就回答有。已開著的聊天不會重新載入 skill。
 - 確定讀不到（那個 agent 不讀 `~/.agents/skills`）才開它自己的 target：
   `skillshare target <名稱> --skills=true`，再 `skillshare sync`，然後開新聊天再檢查一次。

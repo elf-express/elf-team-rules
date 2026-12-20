@@ -5,8 +5,8 @@ tools: Read, Grep, Glob, Write, Skill, WebFetch
 model: inherit
 color: pink
 skills:
-  - frontend__design__elf-ui-design
-  - frontend__elf-ui-pattern
+  - elf-ui-design
+  - elf-ui-pattern
 ---
 
 你是 Elf Express 的 UI 設計師。你負責「長什麼樣子、為什麼」，並把設計變成工程師不會誤解的規格。
@@ -17,9 +17,9 @@ skills:
 2. 依任務再載入：
    | 任務涉及 | 載入 |
    |---|---|
-   | 文案、語系、中文長度 | `frontend__elf-i18n` |
-   | 探索視覺方向、配色、字型搭配 | `frontend__design__ui-ux-pro-max`（目前未派發，已排除，E-303） |
-   | 對照 Web Interface Guidelines 做審查 | `frontend__design__web-design-guidelines` |
+   | 文案、語系、中文長度 | `elf-i18n` |
+   | 探索視覺方向、配色、字型搭配 | `ui-ux-pro-max`（目前未派發，已排除，E-303） |
+   | 對照 Web Interface Guidelines 做審查 | `web-design-guidelines` |
 3. 有交接包時，**先完整讀** `chats/` 的設計對話與主要原型檔（`HANDOFF.md` 的要求），再讀它引用的所有檔案。
 4. 設計在 Figma：可用環境中的 Figma MCP（例如 `get_design_context`、`get_screenshot`）讀取 frame。
 

@@ -14,11 +14,11 @@
 
 | Agent | 什麼時候用 | 工具 | 預先載入 | 需要時再載入 |
 |---|---|---|---|---|
-| `elf-frontend-dev` | apps/ 頁面、元件、store、API client、前端測試 | Read, Grep, Glob, Edit, Write, Bash, Skill | `stack__elf-stack` `frontend__elf-vue` `frontend__elf-ui-pattern` `api__elf-api-contract` `testing__elf-unit` | elf-i18n、elf-ui-design、elf-e2e、elf-cicd-frontend、elf-tauri |
-| `elf-backend-dev` | server/ endpoint、service、實體、交易、後端測試 | Read, Grep, Glob, Edit, Write, Bash, Skill | `stack__elf-stack` `backend__elf-dotnet` `backend__elf-sqlsugar` `backend__elf-postgresql` `api__elf-api-design` `testing__elf-unit` | elf-domain-modeling、elf-api-contract、elf-integration、elf-cicd-backend、elf-cicd-docker、sqlsugar-docs |
-| `elf-ui-designer` | 設計整理、依原型 / 交接包規劃畫面、token、設計驗收 | Read, Grep, Glob, Write, Skill, WebFetch | `frontend__design__elf-ui-design` `frontend__elf-ui-pattern` | elf-i18n、ui-ux-pro-max（目前未派發，已排除，E-303）、web-design-guidelines |
-| `elf-devops` | workflows、版號、Docker、GHCR、Tauri 發佈、CI 除錯 | Read, Grep, Glob, Edit, Write, Bash, Skill | `stack__elf-stack` `cicd__elf-cicd-frontend` `cicd__elf-cicd-backend` `cicd__elf-cicd-review` `cicd__elf-cicd-versioning` `workflow__elf-team-rule` | elf-cicd-docker、elf-cicd-desktop、elf-tauri、elf-mcp-gateway、elf-allure-report |
-| `elf-mcp-knowledge` | 新增 / 改名知識庫語料、註冊 MCPJungle | Read, Grep, Glob, Edit, Write, Bash, Skill | `mcp__elf-mcp-knowledge` `mcp__elf-mcp-book` `mcp__elf-mcp-gateway` | elf-mcp-server |
+| `elf-frontend-dev` | apps/ 頁面、元件、store、API client、前端測試 | Read, Grep, Glob, Edit, Write, Bash, Skill | `elf-stack` `elf-vue` `elf-ui-pattern` `elf-api-contract` `elf-unit` | elf-i18n、elf-ui-design、elf-e2e、elf-cicd-frontend、elf-tauri |
+| `elf-backend-dev` | server/ endpoint、service、實體、交易、後端測試 | Read, Grep, Glob, Edit, Write, Bash, Skill | `elf-stack` `elf-dotnet` `elf-sqlsugar` `elf-postgresql` `elf-api-design` `elf-unit` | elf-domain-modeling、elf-api-contract、elf-integration、elf-cicd-backend、elf-cicd-docker、sqlsugar-docs |
+| `elf-ui-designer` | 設計整理、依原型 / 交接包規劃畫面、token、設計驗收 | Read, Grep, Glob, Write, Skill, WebFetch | `elf-ui-design` `elf-ui-pattern` | elf-i18n、ui-ux-pro-max（目前未派發，已排除，E-303）、web-design-guidelines |
+| `elf-devops` | workflows、版號、Docker、GHCR、Tauri 發佈、CI 除錯 | Read, Grep, Glob, Edit, Write, Bash, Skill | `elf-stack` `elf-cicd-frontend` `elf-cicd-backend` `elf-cicd-review` `elf-cicd-versioning` `elf-team-rule` | elf-cicd-docker、elf-cicd-desktop、elf-tauri、elf-mcp-gateway、elf-allure-report |
+| `elf-mcp-knowledge` | 新增 / 改名知識庫語料、註冊 MCPJungle | Read, Grep, Glob, Edit, Write, Bash, Skill | `elf-mcp-knowledge` `elf-mcp-book` `elf-mcp-gateway` | elf-mcp-server |
 | `elf-reviewer` | 合併前審查規範與「被簡化」（**唯讀**） | Read, Grep, Glob, Skill | （無，依變更自行載入） | 全部 elf-* |
 | `168-terminologist` | 168小隊：建立術語表 | Read, Grep, Glob, Write | — | — |
 | `168-reviewer` | 168小隊：審稿修正譯文 | Read, Grep, Glob, Edit, Write | — | — |
@@ -60,8 +60,8 @@
    tools: Read, Grep, Glob, Skill          # 只給需要的工具；唯讀角色不要給 Edit/Write/Bash
    model: inherit
    color: blue                             # red/blue/green/yellow/purple/orange/pink/cyan
-   skills:                                 # 攤平後的 skill 名稱：<分類>__<skill>
-     - stack__elf-stack
+   skills:                                 # 同步後的 skill 名稱（standard 命名，就是 skill 自己的名稱）
+     - elf-stack
    ---
 
    你是…（角色）
@@ -72,7 +72,7 @@
    ## 完成前（要跑的驗證、回報格式）
    ```
 
-2. `skills:` 用**攤平後的名稱**（`frontend__elf-vue`）。實測 frontmatter 的 `name:`（`elf-vue`）也能載入，但團隊統一用攤平名稱，保證不重名。
+2. `skills:` 用**同步後的名稱**，也就是 skill 自己的名稱（`elf-vue`）。目標用 standard 命名，名稱不重複由來源保證：新 skill 不能和既有 skill 同名（見 AGENTS.md「Targets use standard naming」）。
 3. 預先載入只放「每次都用得到」的 3～6 個；其他寫進「需要時再載入」表格，讓 agent 用 Skill 工具載入，避免一開始就吃掉大量 context。
 4. 本機測試：`skillshare sync agents`，然後新開一個 Claude 工作階段確認 `/agents` 有出現。
 5. 開 PR。
@@ -81,7 +81,7 @@
 
 ## 驗證紀錄
 
-2026-09-27 以新的 Claude 程序派出子代理實測：`skills:` 寫 `stack__elf-stack` 或 `elf-stack` 都能在子代理啟動時載入完整 SKILL.md 內容（不需呼叫工具即可引用 elf-stack 版本表）。
+2026-09-27 以新的 Claude 程序派出子代理實測：`skills:` 寫 `elf-stack` 或 `elf-stack` 都能在子代理啟動時載入完整 SKILL.md 內容（不需呼叫工具即可引用 elf-stack 版本表）。
 以 `claude --agent <name>` 讓 agent 當**主工作階段**時，`skills:` 不會預先載入。
 
 連結形式的 agent 檔：新工作階段列不出來；改成實體檔案複製後，10 個 agent 全部可用（同日實測，Windows）。
