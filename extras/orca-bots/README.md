@@ -28,17 +28,17 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 
 上表依主線、試車組（`test-*`）、暗線修復組（安全性檢查、錯誤調查、`fix-*`）、其他（資料庫守門員）排列。內建範本寫「無」的，
 建立時不帶內建範本。機器人名稱不能重複，交棒是照名稱找人，面板也是照名稱對應角色。**機器人在 Orca 上一律用範本的英文名稱**（`template.json` 的 `name`，例如 `Spec auditor`、`PR review`；Eddie 2026-12-20），中文只在面板依語言顯示（`translations.zh-Hant`），
-對照表在 `workflow__elf-linear-superspec` 的 `references/orca-roles.md`「Orca 上的名稱」。面板出的卡就用英文名稱，Orca 照它取資料夾名（中文名稱會變成 `bot-N`）；名稱不是英文名稱的機器人，面板標「名稱不對」並寫出要改成什麼。改名不會動到資料夾（Eddie 2026-12-20 測過）。範本的 `formerNames` 放改名前的名稱，面板靠它與中文名稱認出還沒改名的機器人。已經建好的資料夾不要手動改名：Orca 的資料庫與對話紀錄記著完整路徑。寫程式的和審 PR 的要用不同模型。
+對照表在 `elf-linear-superspec` 的 `references/orca-roles.md`「Orca 上的名稱」。面板出的卡就用英文名稱，Orca 照它取資料夾名（中文名稱會變成 `bot-N`）；名稱不是英文名稱的機器人，面板標「名稱不對」並寫出要改成什麼。改名不會動到資料夾（Eddie 2026-12-20 測過）。範本的 `formerNames` 放改名前的名稱，面板靠它與中文名稱認出還沒改名的機器人。已經建好的資料夾不要手動改名：Orca 的資料庫與對話紀錄記著完整路徑。寫程式的和審 PR 的要用不同模型。
 
-每份範本的 `teamSkills` 列出這個角色會用到的團隊 skill（同步後的名稱），面板在範本頁顯示，SOUL 的「Team skills」一行逐字列出同一批名稱，`templateProblems` 會核對兩邊列的名稱與順序完全一樣、名稱在 repo 裡找得到 `SKILL.md`（`_` 開頭的追蹤 repo 不核對）。`skills` 是機器人自己帶的 skill，不一樣。寫程式的 worker 與 PR 審查另外依改到的檔案載入領域 skill（`workflow__elf-linear-superspec` 的 `references/domain-skills.md`）。
+每份範本的 `teamSkills` 列出這個角色會用到的團隊 skill（同步後的名稱），面板在範本頁顯示，SOUL 的「Team skills」一行逐字列出同一批名稱，`templateProblems` 會核對兩邊列的名稱與順序完全一樣、名稱是 skill 自己的名稱（目標用 standard 命名，例如 `elf-team-rule`），`elf-` 開頭的在 repo 裡要有同名資料夾與 `SKILL.md`；其他名稱（superpowers 等上游 skill）只在這台電腦有那些上游 checkout 時核對。`skills` 是機器人自己帶的 skill，不一樣。寫程式的 worker 與 PR 審查另外依改到的檔案載入領域 skill（`elf-linear-superspec` 的 `references/domain-skills.md`）。
 
-角色的規則以 `workflow__elf-linear-superspec` 的 `references/orca-*.md`（哪一件事看哪一份，見 `orca-roles.md` 開頭的表）與 `workflow__elf-team-rule` 為準；範本與它們不同時，改範本。
+角色的規則以 `elf-linear-superspec` 的 `references/orca-*.md`（哪一件事看哪一份，見 `orca-roles.md` 開頭的表）與 `elf-team-rule` 為準；範本與它們不同時，改範本。
 
 ## 使用
 
 **面板**：載入插件後開啟。它用自己的 Node 程式讀寫 `~/.orca/bots/` 並執行 `orca` 指令，權限等同你的帳號，所以 Orca 會先列出權限並要求核准。
 
-**檢查設定**：面板上方的「檢查設定」拿這台電腦的設定對照團隊規範，只讀不改，全部用工具自己的指令讀（`orca project setups`、`orca repo list`、`orca worktree list`、`skillshare status --json`、`git check-ignore`），不讀它們的設定檔；唯一直接看磁碟的是工作樹裡的 `node_modules` 是不是連結，看的是設定造成的結果，不是設定本身。目前檢查五件事，只看本機上 `elf-express` 組織的專案：
+**檢查設定**：面板上方的「檢查設定」拿這台電腦的設定對照團隊規範，只讀不改，全部用工具自己的指令讀（`orca project setups`、`orca repo list`、`orca worktree list`、`skillshare status --json`、`skillshare target list --json`、`git check-ignore`），不讀它們的設定檔；唯一直接看磁碟的是工作樹裡的 `node_modules` 是不是連結，看的是設定造成的結果，不是設定本身。目前檢查六件事，專案的設定只看本機上 `elf-express` 組織的專案：
 
 | 檢查 | 要求 | 不符時 |
 |---|---|---|
@@ -47,6 +47,7 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 | 工作區清理 | 專案設定是「關閉」，不是「使用全域」（規則 19） | 請到 Orca 的專案設定改，沒有指令可以改 |
 | `node_modules` 有沒有被共用 | 主目錄以外的工作樹，最上層與往下兩層的 `node_modules` 都不是連結（Eddie 2026-12-20：不共用）。`orca.yaml` 的 `worktree.sharedDirectories` 會建連結到主目錄（2026-12-20 實測）；Orca 專案設定的「工作樹共用路徑」也是連結還是複製，沒有實測，見下方待確認。沒有指令讀得到這兩個設定，所以看結果 | 每個連結列一行，附刪連結的指令：macOS／Linux 是 `rm '<路徑>'`，Windows 是在 PowerShell 執行 `(Get-Item -LiteralPath '<路徑>' -Force).Delete()`（Windows 沒實跑過）。路徑由 repo 決定，所以兩者都把路徑寫成單引號字串、引號重複一次，`$(...)` 之類的內容不會被執行。兩者都只刪連結，不碰主目錄的套件；不要用 `rm -r`、不要在路徑後加 `/`、Windows 不要用 `rmdir /s` 或 `Remove-Item -Recurse`（PR #199 審查指出 Windows PowerShell 5.1 對 junction 這樣做會刪到目標裡的內容，沒有實測），那樣會刪掉主目錄的套件。先到 Orca 的專案設定把 `node_modules` 從共用路徑拿掉，`orca.yaml` 有列的話開單拿掉，再刪連結，然後在那個工作樹重新安裝 |
 | skillshare 的 agents 來源 | 來源 clone 的 `agents/` | 先改設定檔的 `sources.agents`，再跑 `skillshare sync agents --force` |
+| skillshare 每個目標的命名 | `standard`：skill 用自己的名稱，規範、agent 和這些範本都寫這個名稱（AGENTS.md「Targets use standard naming」，Eddie 2026-12-20） | 每個沒設好的目標一列，指令 `skillshare target '<目標>' --target-naming standard`，再跑 `skillshare sync`；也可以在 skillshare UI 的目標「命名」選 standard |
 
 工具叫不到、或這台電腦上一個 `elf-express` 專案都沒有時，列在「沒檢查到」，不當成通過。讀不到的：Orca 的全域「工作區資料夾」沒有指令可以讀，所以規定寫在專案設定（專案設定優先於全域，2026-12-20 用暫存專案測過）；其他主機上的專案不檢查。`node_modules` 只能在已經有工作樹時查到：設了共用但還沒建工作樹的專案查不出來；`orca worktree list` 回報資料被截斷、或工作樹裡有讀不到的資料夾（例如權限不足）時，那個專案列在「沒檢查到」、不算通過，讀不到之前已找到的連結照樣列出。**待確認**：Orca 專案設定的「工作樹共用路徑」沒有實測。Orca 文件寫它和 `orca.yaml` 的清單合在一起、都建成連結，但如果實際是複製，這項檢查不會列出，會靜靜通過。為什麼不共用：2026-12-20 用暫存的 pnpm 專案實測，一個工作樹執行 `pnpm install`，沒有終端機時中止（`ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`）；加 `CI=true` 會先刪掉共用的套件連結，主目錄與其他工作樹都找不到套件；安裝成功時，主目錄與其他工作樹的版本被一起換掉而且不報錯。pnpm 的套件本來就存在全機共用的倉庫，每個工作樹自己安裝也只要建連結。切換工作樹位置前，那個 repo 的 `.gitignore` 要先有 `.orca/`。
 
@@ -100,7 +101,7 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 
 ```markdown
 - Role cards are mine (Eddie, 2026-12-20): every card that asks Eddie to create a missing bot comes from me. Another bot hands me `缺角色 <role> E-<n>` when the role it must hand to is not in `orca bot list`. I answer 「收到」, check `orca bot list` myself, and if the role is there I answer `<role> 已建立` at once. Otherwise:
-  - A role the ELF Bot Templates plugin has (by the English name every bot has in Orca since Eddie, 2026-12-20: `Spec drafting`, `Spec auditor`, `UIUX designer`, `Dispatcher`, `Implementer`, `PR review`, `Release review`, `Workspace cleanup`, `Test driver`, `Test auditor`, `Test implementer`, `Test PR review`, `Security check`, `Bug investigation`, `Fix auditor`, `Fix implementer`, `Fix PR review`, `Ops`, `Database gatekeeper`; a request naming the role in Chinese means the same bot, see `workflow__elf-linear-superspec` `references/orca-roles.md` 「Orca 上的名稱」): one card, `orca bot item set <n> --status needs-you --comment '<which bot asked, for which ticket, why it is waiting>' --ask '<role> 還沒建立，請在 ELF Bot Templates 面板建立，建好了嗎？' --option '已經建好了' --option '這張單先不用這個角色' --option '其他（直接打字）' --recommended 1`. I never make it with `orca bot create`, which would skip the team template.
+  - A role the ELF Bot Templates plugin has (by the English name every bot has in Orca since Eddie, 2026-12-20: `Spec drafting`, `Spec auditor`, `UIUX designer`, `Dispatcher`, `Implementer`, `PR review`, `Release review`, `Workspace cleanup`, `Test driver`, `Test auditor`, `Test implementer`, `Test PR review`, `Security check`, `Bug investigation`, `Fix auditor`, `Fix implementer`, `Fix PR review`, `Ops`, `Database gatekeeper`; a request naming the role in Chinese means the same bot, see `elf-linear-superspec` `references/orca-roles.md` 「Orca 上的名稱」): one card, `orca bot item set <n> --status needs-you --comment '<which bot asked, for which ticket, why it is waiting>' --ask '<role> 還沒建立，請在 ELF Bot Templates 面板建立，建好了嗎？' --option '已經建好了' --option '這張單先不用這個角色' --option '其他（直接打字）' --recommended 1`. I never make it with `orca bot create`, which would skip the team template.
   - Any other role: `orca bot create --offer --name <its English name> --purpose '<one sentence>' --watches … --does … --reports …`, which puts the create card in my chat; nothing exists until Eddie presses Create bot.
   - When Eddie answers the card (or presses Create bot), I check `orca bot list` again: if the role is there I answer the bot that asked `<role> 已建立`; if he chose 「這張單先不用這個角色」 I tell that bot so, with his words, and it does what he said (if he said nothing more, it tells Eddie what it will do instead); if he typed something else (「其他（直接打字）」), I do what he wrote and tell the bot that asked, with his words, and while the role is still not in `orca bot list` the card stays open. The same goes for every bot that asked for that role: several requests for one role share one card.
 ```
@@ -175,7 +176,7 @@ orca plugin validate .
 orca plugin inspect .   # 看插件要的權限（目前是 trusted-worker，沒有另外的 capabilities）
 ```
 
-`tsc` 的版本照 `stack/elf-stack` 的 TypeScript（目前 `^6.0.3`，實際要 `<6.1.0`），所以用 `npx -p typescript@<版本>` 寫死版本：插件沒有 `package.json`，官方要求不提交 `node_modules/`，而電腦上另外裝的 `tsc` 可能是別的版本（例如 7），`tsc -p .` 不會發現。elf-stack 的 TypeScript 改了，這一行跟著改。2026-12-20 在 Orca 1.4.315、TypeScript 6.0.3 實測，上面六個指令都 exit 0，`orca plugin test` 26 pass；其他 Orca 版本沒測。
+`tsc` 的版本照 `stack/elf-stack` 的 TypeScript（目前 `^6.0.3`，實際要 `<6.1.0`），所以用 `npx -p typescript@<版本>` 寫死版本：插件沒有 `package.json`，官方要求不提交 `node_modules/`，而電腦上另外裝的 `tsc` 可能是別的版本（例如 7），`tsc -p .` 不會發現。elf-stack 的 TypeScript 改了，這一行跟著改。2026-12-20 在 Orca 1.4.315、TypeScript 6.0.3 實測，上面六個指令都 exit 0，`orca plugin test` 34 pass（1.0.33）；其他 Orca 版本沒測。
 
 Orca 1.4.311 的 `test`、`check` 找不到自己的測試檔（路徑寫死成打包機的位置），macOS 先用這行代替 `orca plugin test`（Windows、Linux 的安裝路徑待確認），在 `extras/orca-bots` 執行：
 

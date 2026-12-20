@@ -46,9 +46,9 @@ export type UpdateResult = {
 
 /** A setting on this computer that differs from the team rules. `project` is null for a setting of the whole computer. */
 export type SettingProblem = {
-  kind: 'orca-not-ignored' | 'worktree-location' | 'cleanup-on' | 'shared-node-modules' | 'agents-source'
+  kind: 'orca-not-ignored' | 'worktree-location' | 'cleanup-on' | 'shared-node-modules' | 'agents-source' | 'target-naming'
   project: string | null
-  /** For a shared node_modules: the path of the link. */
+  /** For a shared node_modules: the path of the link. For a target's naming: `<target>: <naming>`. */
   found: string | null
   /** The command that puts it right; null when there is no command: it is changed in Orca's settings or in the repo's .gitignore. */
   fix: string | null

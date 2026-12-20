@@ -14,8 +14,8 @@
   "schedules": [],
   "skills": [],
   "teamSkills": [
-    "tools__elf-codegraph",
-    "stack__elf-stack"
+    "elf-codegraph",
+    "elf-stack"
   ],
   "example": [
     "#4133 logs the full request headers, including the auth token. Rotate it first.",

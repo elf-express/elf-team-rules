@@ -2,15 +2,43 @@
 // and the command line (../cli.mjs), so both write the same files in the same way.
 //
 // Why files are copied, not linked: Orca ignores a SKILL.md that is itself a symlink.
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const TEMPLATES_DIR = join(ROOT, 'templates')
-/** A skill's name after skillshare flattens its path: `workflow__elf-team-rule`. */
-const TEAM_SKILL = /^_?[a-z0-9-]+(?:__[a-z0-9-]+)+$/
+/**
+ * A skill's name as it syncs: targets use skillshare's standard naming, so it is the skill's own name
+ * (`elf-team-rule`, `using-superpowers`), lowercase with single hyphens. AGENTS.md "Targets use standard naming".
+ */
+const TEAM_SKILL = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+/** The upstream checkouts whose skills a template may name; gitignored, so CI and a fresh worktree lack them. */
+const UPSTREAM = ['_superpowers', '_openspec', '_vuejs-ai-skills']
+
+/** The folder names of every skill in the repo at `top`, the upstream checkouts included when present. */
+function skillNames(top) {
+  const names = new Set()
+  // A checkout may be a link to another clone; the depth limit stops a link that loops. Skills sit 2-4 deep.
+  const walk = (dir, depth) => {
+    let entries
+    try { entries = readdirSync(dir, { withFileTypes: true }) } catch { return }
+    if (entries.some((entry) => entry.isFile() && entry.name === 'SKILL.md')) names.add(basename(dir))
+    if (depth === 0) return
+    for (const entry of entries) {
+      if (['.git', 'node_modules', '.orca', 'extras', 'evals'].includes(entry.name)) continue
+      const path = join(dir, entry.name)
+      if (entry.isDirectory() || (entry.isSymbolicLink() && isFolder(path))) walk(path, depth - 1)
+    }
+  }
+  walk(top, 6)
+  return names
+}
+
+function isFolder(path) {
+  try { return statSync(path).isDirectory() } catch { return false }
+}
 /** The role's picture, 512 px square: the size Orca crops a bot's picture to. */
 export const picturePath = (id) => join(ROOT, 'assets', 'bots', `${id}.jpg`)
 /**
@@ -45,6 +73,8 @@ const folders = (dir) =>
 
 const present = (path) => lstatSync(path, { throwIfNoEntry: false })
 
+/** The skill names in this repo, read once: templateProblems runs for every template. */
+let repoSkills = null
 /** What is wrong with a template folder; empty when it is fine. */
 export function templateProblems(id, dir = TEMPLATES_DIR) {
   const home = join(dir, id)
@@ -79,9 +109,14 @@ export function templateProblems(id, dir = TEMPLATES_DIR) {
   )
   for (const name of template.teamSkills ?? []) {
     need(TEAM_SKILL.test(name), `teamSkills: ${name} is not a synced skill name`)
-    const source = join(ROOT, '..', '..', ...name.split('__'))
-    if (dir === TEMPLATES_DIR && existsSync(join(ROOT, '..', '..', 'workflow')) && !name.startsWith('_')) {
-      need(existsSync(join(source, 'SKILL.md')), `teamSkills: ${name} has no SKILL.md in this repo`)
+    const top = join(ROOT, '..', '..')
+    if (dir === TEMPLATES_DIR && existsSync(join(top, 'workflow'))) {
+      // A team skill is always in the repo; an upstream one only where its checkout is.
+      const upstream = UPSTREAM.some((folder) => existsSync(join(top, folder)))
+      need(
+        (repoSkills ??= skillNames(top)).has(name) || (!name.startsWith('elf-') && !upstream),
+        `teamSkills: ${name} has no SKILL.md in this repo`
+      )
     }
   }
   const zh = template.translations?.['zh-Hant'] ?? {}

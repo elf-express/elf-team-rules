@@ -22,6 +22,15 @@ async function skillshareStatus() {
   return JSON.parse(stdout)
 }
 
+/** `skillshare target list --json`: each target with its `targetNaming` (0.38.7, read 2026-12-20). */
+async function skillshareTargets() {
+  const { stdout } = await run('skillshare', ['target', 'list', '--json'], {
+    timeout: 30_000,
+    shell: process.platform === 'win32'
+  })
+  return JSON.parse(stdout)
+}
+
 /** Whether the repo at `path` ignores `.orca/`; `git check-ignore` exits 0 for ignored and 1 for not. */
 async function gitIgnores(path) {
   try {
@@ -98,7 +107,7 @@ const reason = (error) => (error instanceof Error ? error.message : String(error
  * `problems` are settings that differ from the rules; `unchecked` names a tool that could not be asked,
  * so a check that did not run is never read as a pass. `checked` counts the checks that did run.
  */
-export async function checkSettings(call, status = skillshareStatus, ignores = gitIgnores) {
+export async function checkSettings(call, status = skillshareStatus, ignores = gitIgnores, targets = skillshareTargets) {
   const problems = []
   const unchecked = []
   let checked = 0
@@ -181,6 +190,24 @@ export async function checkSettings(call, status = skillshareStatus, ignores = g
     checked += 1
     if (!sameFolder(agents.source, join(source.path, 'agents'))) {
       problems.push({ kind: 'agents-source', project: null, found: agents.source, fix: 'skillshare sync agents --force' })
+    }
+  } catch (error) {
+    unchecked.push(`skillshare: ${reason(error)}`)
+  }
+  // Every target uses standard naming (AGENTS.md "Targets use standard naming", Eddie 2026-12-20): rules, agents and
+  // these templates name a skill by its own name, and a flat target only has workflow__elf-team-rule and the like.
+  try {
+    const list = (await targets())?.targets
+    if (!Array.isArray(list)) throw new Error('target list has no targets')
+    checked += 1
+    for (const target of list) {
+      if (typeof target?.name !== 'string' || target.targetNaming === 'standard') continue
+      problems.push({
+        kind: 'target-naming',
+        project: null,
+        found: `${target.name}: ${target.targetNaming ?? 'unknown'}`,
+        fix: `skillshare target '${target.name.replaceAll("'", `'\\''`)}' --target-naming standard`
+      })
     }
   } catch (error) {
     unchecked.push(`skillshare: ${reason(error)}`)

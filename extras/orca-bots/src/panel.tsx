@@ -214,7 +214,9 @@ function settingText(found: SettingProblem): string {
         ? t.cleanupOn(found.found)
         : found.kind === 'shared-node-modules'
           ? t.sharedNodeModules(found.found)
-          : t.agentsSource(found.found)
+          : found.kind === 'target-naming'
+            ? t.targetNaming(found.found)
+            : t.agentsSource(found.found)
   return found.project ? t.settingOf(found.project, message) : message
 }
 

@@ -15,8 +15,8 @@
   "schedules": [],
   "skills": [],
   "teamSkills": [
-    "workflow__elf-linear-superspec",
-    "testing__elf-e2e"
+    "elf-linear-superspec",
+    "elf-e2e"
   ],
   "example": [
     "PR #280: recorded 3 screens, 9 screenshots. The save button stays grey after an error.",

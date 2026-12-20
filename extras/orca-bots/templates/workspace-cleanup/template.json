@@ -24,8 +24,8 @@
     "workspace-hygiene"
   ],
   "teamSkills": [
-    "workflow__elf-linear-superspec",
-    "workflow__elf-team-rule"
+    "elf-linear-superspec",
+    "elf-team-rule"
   ],
   "example": [
     "E-582: not removable, its commits are not in release yet.",

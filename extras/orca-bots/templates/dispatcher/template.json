@@ -15,8 +15,8 @@
   "schedules": [],
   "skills": [],
   "teamSkills": [
-    "workflow__elf-linear-superspec",
-    "workflow__elf-team-rule"
+    "elf-linear-superspec",
+    "elf-team-rule"
   ],
   "example": [
     "E-32 and E-35 can run side by side. E-33 waits for E-32.",
