@@ -157,6 +157,9 @@ node scripts/elf-auto-update.cjs --set-token
   後兩個指令也是成功結束（2026-12-20，skillshare 0.38.7 實測）。
   不用 `skillshare pull`：它跟 `release` 的最新提交而不看 `v*` tag，本機有提交時會自動產生合併提交，
   也只同步 skills（同日用暫存 repo 實測）。不用 `skillshare sync --all`：它還會同步 MCP 與 hooks，可能改到各人自己的設定。
+  `skillshare sync` 只要目標裡已有內容，每次都先備份一份，沒有變動也一樣（同日實測），所以每出一個新版本，每台電腦會多一份備份。
+  備份由 skillshare 每次 sync 後自動清理（最多 10 份、30 天、500 MB，最新一份一定保留，見 `skillshare/references/backup.md`），不會一直變多；
+  代價是能往回找的備份換得比較快。要留更多份，改全域設定的 `backup.max_count`。
 - `.metadata.json` 登記了、這台電腦卻還沒裝的追蹤倉庫（例如新版本新增的 `_vuejs-ai-skills`），列為「另需手動」：
   `--status` 會列出，macOS 會在清單出現或改變時通知一次（fetch 失敗恢復後也會再通知一次）。照第 2-1～2-3 步裡對應那一小步的全部指令安裝，
   再跑 `skillshare sync`（新的 skill 資料夾要 sync 才會進到 AI 工具；自動更新只在下一個新版本快轉後才跑 sync，不會在你手動安裝後立刻替你跑），下次檢查就不再列出。
