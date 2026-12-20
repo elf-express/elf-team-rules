@@ -34,7 +34,7 @@
 
 3.13.2（2026-12-19，PR #178 自動審查的意見）：疊加 Plan 的前一張做完要推送分支並附提交 SHA，後一張從那個 SHA 開，換電腦做才找得到基線；`elf-team-rule` 1.19.6、插件 1.0.20 同步（1.0.20 另補：主線實作者在統籌不同機器時自己建 worktree、三個實作者開工前建 Guard 狀態檔，都是步驟 2 既有規定，範本漏寫）。補記 3.13.1 沒寫的兩件事：① `test-evidence.md` 的「不排除檔案」改成「不為了過門檻新增排除檔案」，因為各專案本來就有固定排除（例如產生的程式碼），照字面會要求把它們加回來；上游專案的門檻由 Linear 的專屬補充決定。② `SKILL.md`「原則」交給規格審計的兩個例外，來源是 Linear《流程總覽》「還沒建立的角色」與 `orca-handoff-spec.md`，不是新規定。
 
-3.18.0（Eddie 2026-12-20）：Orca 機器人一律用英文名稱（`Spec auditor`、`PR review`…），交接、`--bot` 與「缺角色」都用它，大小寫與空格照抄；團隊文件的中文稱呼只是說明，對照表在 `references/orca-roles.md`「Orca 上的名稱」。插件範本的 Who is who 改列英文名稱，規格審計範本改名 `Spec auditor`、PR 審查範本改名 `PR review`；面板對名稱不是英文名稱的機器人標「名稱不對」；出卡訊息請機器人不用回覆。
+3.18.0（Eddie 2026-12-20）：Orca 機器人一律用英文名稱（`Spec auditor`、`PR review`…），交接、`--bot` 與「缺角色」都用它，大小寫與空格照抄；團隊文件的中文稱呼只是說明，對照表在 `references/orca-roles.md`「Orca 上的名稱」。插件範本的 Who is who 改列英文名稱，規格審計範本改名 `Spec auditor`、PR 審查範本改名 `PR review`；面板對名稱不是英文名稱的機器人標「名稱不對」；出卡訊息請機器人不用回覆。「缺角色」與「<角色> 已建立」也用英文名稱（`orca-handoff-pr.md` 的試車員例子改成 `Test driver`）；文件維護的 SOUL 不在 repo，每台電腦照插件 README「文件維護（Docs upkeep）」自己換。
 
 3.17.0（Eddie 2026-12-20）：新增 `references/domain-skills.md`，寫程式的 worker 與 PR 審查依改到的檔案只載入對應的領域 skill，測試報告與審查留言寫 `領域 skill：…`；規格草擬與審計不載入領域 skill。Orca 機器人範本各自列出要用的團隊 skill（`teamSkills`），插件發卡改用英文名稱，讓資料夾有可讀的名稱（建立後再改中文顯示名稱，資料夾不變）。
 
