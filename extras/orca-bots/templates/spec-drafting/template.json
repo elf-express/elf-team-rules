@@ -5,7 +5,7 @@
   "name": "Spec drafting",
   "line": "Turns a request from Eddie into a Spec and a Plan in Linear.",
   "firstChat": "Give it a request. It plays back what it understood, asks only what would change the design, then opens the Spec and the Plan in Linear and sends them to the auditor.",
-  "watches": "Requests Eddie hands it here, handoffs from the auditor (a Spec or Plan sent back, a Spec approved, or 可以開工), and work the test driver or bug investigation found too big for a small fix",
+  "watches": "Requests Eddie hands it here, handoffs from the auditor (a Spec or Plan sent back, or a Spec approved), a small-fix ticket the test auditor or the fix auditor sent back, and work the test driver or bug investigation found too big for a small fix",
   "does": "Opens the [Spec] and [Plan] tickets, writes them from the team templates, reviews its own draft and sends it to the auditor; writes a small improvement as one small-fix ticket and sends it to the auditor of the group that will do it.",
   "reports": "Here, with the ticket numbers and any question only Eddie can answer",
   "connectors": [
@@ -14,6 +14,14 @@
   "schedules": [],
   "skills": [
     "spec-format"
+  ],
+  "teamSkills": [
+    "workflow__elf-linear-superspec",
+    "workflow__elf-superspec",
+    "workflow__elf-team-rule",
+    "tools__elf-codegraph",
+    "_superpowers__skills__brainstorming",
+    "_superpowers__skills__writing-plans"
   ],
   "example": [
     "Spec E-31 and Plan E-32 are open. One question for you: keep the old export format?",
@@ -25,7 +33,7 @@
       "name": "規格草擬",
       "line": "把 Eddie 的需求寫成 Spec 與 Plan。",
       "firstChat": "給它一個需求。它先說出自己的理解，只問會改變做法的問題，再到 Linear 開 Spec 與 Plan，寫好後送規格審計。",
-      "watches": "Eddie 的需求；規格審計退回或核准；暗線轉來的大改動",
+      "watches": "Eddie 的需求；規格審計退回或核准規格；試車、修復審計員退回的小修正單；暗線轉來的大改動",
       "does": "訪談、開單、寫 Spec 與 Plan、送規格審計；小型改善寫成小修正單",
       "reports": "這個對話：單號與要 Eddie 回答的問題",
       "example": [

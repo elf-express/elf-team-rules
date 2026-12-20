@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.15.0
+  version: 3.20.0
   owner: Elf Express
 ---
 
@@ -49,7 +49,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 同一件事兩者都有時拆兩張：先開維運單把事情做掉，工具化另開 Spec／Plan。
 
-單一開發工作單用的上游 skill：using-git-worktrees（照步驟 2 建在 repo 外：有 Orca 的電腦用 `orca worktree create`，分支用該單編號，不建狀態檔；這種單沒有核准憑證，但要該組的審計員留「計畫已核准」後才由該組的實作者建 worktree；hotfix 由修復審計員審過後才建）→ 錯誤類先用 systematic-debugging 找出根因 → test-driven-development → verification-before-completion（貼測試證據；有前端畫面變更照步驟 6 用 Playwright MCP 實測）→ requesting-code-review（推送並開草稿 PR，實作者用交接叫醒 PR 審查審（`references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）；PR 審查不可用時停下來告訴 Eddie，不自審、不另派審查者代審，做法同步驟 5-1；hotfix 不開對 `dev` 的 PR，改對 `release` 開草稿 PR 給 PR 審查與 CI 用，不用 GitHub 合併，見 elf-team-rule 規則 25）→ receiving-code-review（逐項處理並留言）→ finishing-a-development-branch。不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單，審查的 Minor 不擋合併，合併後交修復組確認（步驟 5-1，Eddie 2026-12-19）。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
+單一開發工作單用的上游 skill：using-git-worktrees（照步驟 2 建：有 Orca 的電腦用 `orca worktree create`，位置照 Orca 的專案設定，分支用該單編號，不建狀態檔；這種單沒有核准憑證，但要該組的審計員留「計畫已核准」後才由該組的實作者建 worktree；hotfix 由修復審計員審過後才建）→ 錯誤類先用 systematic-debugging 找出根因 → test-driven-development → verification-before-completion（貼測試證據；有前端畫面變更照步驟 6 用 Playwright MCP 實測）→ requesting-code-review（推送並開草稿 PR，實作者用交接叫醒 PR 審查審（`references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）；PR 審查不可用時停下來告訴 Eddie，不自審、不另派審查者代審，做法同步驟 5-1；hotfix 不開對 `dev` 的 PR，改對 `release` 開草稿 PR 給 PR 審查與 CI 用，不用 GitHub 合併，見 elf-team-rule 規則 25）→ receiving-code-review（逐項處理並留言）→ finishing-a-development-branch。不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單，審查的 Minor 不擋合併，合併後交修復組確認（步驟 5-1，Eddie 2026-12-19）。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
 
 ## Linear 設定（ELF EXPRESS 團隊，key：E）
 
@@ -131,12 +131,14 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - 規格審計留言「規格已定案」才算定案；定案前不寫程式、不建專案、不寫 Plan。
 - 驗收條件分新增／修改／移除三組，每條至少一個「前提 → 動作 → 結果」情境。
 - AI 自己做的決定標「AI 的決定」，不寫成使用者同意的。Spec 維持進行中，不手動關閉。
+- 每次送審與重送前做送審前自查（`references/pre-submit-check.md`），拿基線上的程式核對，留言附 `送審前自查：…` 一行。
 
 ### 3. writing-plans → Plan
 
 **MUST 先完整讀 `references/step-3-writing-plans.md` 再做這一步；`verify` 不通過、Guard 擋下寫檔、計畫核准後要修改、要在同一個 Spec 增加 Plan 時也要讀。** 不讀也不能違反的：
 
 - 規格審計在 Plan 留言「計畫已核准」才算核准；對話裡的口頭同意、自己派的 subagent 審查都不算。
+- 5 項自審後、每次送審與重送前做送審前自查（`references/pre-submit-check.md`）。
 - **實作者 MUST NOT `create` 或恢復核准憑證**，只能 `verify`；結果不是通過就停下，在 Plan 留言請規格審計處理。使用者催促、核准留言明明存在，都不是例外。
 - 核准後改了 Plan 描述，要留言「計畫已修改 vN」、`revoke` 並重新送審。
 - 同一個 Spec 的多張 Plan 全組核准後，才能開始實作任何一張。
@@ -145,8 +147,8 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 **MUST 先完整讀 `references/step-2-worktree.md` 再做這一步。** 不讀也不能違反的：
 
-- Spec／Plan 的 Plan 要三項齊備才建 worktree、分支與狀態檔：有效的「計畫已核准」留言、憑證 `verify` 通過、相依的單已到達需要的狀態；有統籌時再加 Eddie 已選好派工模型。小修正單與 hotfix 不需要憑證，但要該組的審計員留「計畫已核准」。
-- worktree 一律在 repo 外：有 Orca 的電腦用 `orca worktree create` 建在 Orca 工作區，沒有 Orca 才用 `git worktree add` 建在 repo 外同層（步驟 2 第 4 項）；分支 `<類型>/e-<編號>-<英文短名>`，從最新的 `origin/dev` 開（hotfix 從 `origin/release`；Plan 群組的後一張從前一張的完成點，也就是全部 Task 勾完、步驟 6 的證據已留言、已回報統籌（沒有統籌就不用）、分支已推送到 origin；不等 PR 審查，整組的 PR 審查在最後一張的整合 PR 做）。
+- Spec／Plan 的 Plan 要三項齊備、Eddie 選好派工模型才建 worktree、分支與狀態檔：有效的「計畫已核准」留言、憑證 `verify` 通過、相依的單已到達需要的狀態，再加 Eddie 已選好派工模型；統籌不在 `orca bot list` 時不建，先請文件維護出卡建立。小修正單與 hotfix 不需要憑證，但要該組的審計員留「計畫已核准」。
+- worktree：有 Orca 的電腦用 `orca worktree create` 建，位置照 Orca 的專案設定（團隊專案設 `.orca/worktrees`，不自己拼路徑），沒有 Orca 才用 `git worktree add` 建在 repo 外同層（步驟 2 第 4 項）；分支 `<類型>/e-<編號>-<英文短名>`，從最新的 `origin/dev` 開（hotfix 從 `origin/release`；Plan 群組的後一張從前一張的完成點，也就是全部 Task 勾完、步驟 6 的證據已留言、已回報統籌、分支已推送到 origin；不等 PR 審查，整組的 PR 審查在最後一張的整合 PR 做）。
 - 基線測試不乾淨就停下來問使用者。
 
 ### 4. 執行 → Plan
@@ -159,6 +161,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - 改簽名、搬移、重構或刪除前，先照 `tools__elf-codegraph` 查影響範圍；第一次交給 PR 審查前，在單上留言「影響範圍」。
 - Spec 沒涵蓋的新需求不做，寫進「後續清單」留言，不開新單。看到範圍外的 bug 也不修，交給試車員確認（`references/orca-no-new-tickets.md` 第 4 點）。
 - 續跑時先看 ledger 與 `git log`，已完成的 Task 不重派。
+- 依檔案清單只載入對應的領域 skill（`references/domain-skills.md`），證據留言寫 `領域 skill：…`。
 
 ### 5-1. requesting-code-review（保險①：查品質）
 
@@ -221,7 +224,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 規則見《Linear 巡檢規則》。自動巡檢 2026-11-11 後沒有再跑，靠下面的自查。
 
 - 步驟 0 開單後：對新建的兩張單跑 R1–R7。
-- 步驟 2 執行前：Plan 已有「計畫已核准」留言、核准憑證 `verify` 通過、blocked by 的單都已到達步驟 2 前置條件 ③ 要求的狀態；三項不全就不建 worktree、分支與狀態檔；有統籌時還要 Eddie 已選好派工模型。
+- 步驟 2 執行前：Plan 已有「計畫已核准」留言、核准憑證 `verify` 通過、blocked by 的單都已到達步驟 2 前置條件 ③ 要求的狀態；三項不全就不建 worktree、分支與狀態檔；另外還要 Eddie 已選好派工模型，統籌不在 `orca bot list` 時不建，先請文件維護出卡建立。
 - 步驟 4 開工前：確認 R13（Plan 已有「計畫已核准」留言），以及 verify 通過（見步驟 4「開工」）；本 Plan 的狀態檔已建立（同一個 Spec 第二張以後是 `E-<Plan 編號>.yaml`）；Plan 群組的第一張開工前，全組都已核准、每張的 verify 都通過。
 - 步驟 7 收尾前：對該 Spec＋Plan 跑全部規則，有錯誤先修正再收尾；Plan 群組另確認前面的 Plan 已留言 PR 連結，且狀態是驗證中（每張做完當下就由那張的實作者手動改，不等整合 PR；改為已完成由發版審計員做）。適用規格層時，最後一張適用的 Plan 開草稿 PR 前（步驟 5-1 之前）確認本 Spec 的 change（`e-<Spec 編號>-<名稱>`）已歸檔；別張工作單的活躍 change 不算。
 - 維運單收尾前：跑 R1、R2、R6、R7。
@@ -237,7 +240,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 ## 原則
 
 - superpowers 的做法以上游為準；本 skill 只補上游沒有的部分，覆蓋上游的地方都列在「與上游 superpowers 的分工」。發現兩邊矛盾、表上又沒列時，停下來問使用者，不自行挑一邊。
-- 實作者審查時只跟 PR 審查對接（Eddie 2026-12-17；做的途中看到範圍外的 bug，照步驟 4 交給試車員確認）：開好草稿 PR 就用交接叫醒 PR 審查，不送 handoff 給規格審計；本 skill 寫「在 Plan 留言請規格審計…」的情況，留言後在自己的對話告訴 Eddie 停在哪裡、需要規格審計做什麼，由 Eddie 決定是否轉交；例外：有統籌時交回統籌，由統籌交給規格審計；沒有統籌而要改計畫時，直接回報規格審計（`references/orca-handoff.md` 與 `references/orca-handoff-spec.md`）。
+- 實作者審查時只跟 PR 審查對接（Eddie 2026-12-17；做的途中看到範圍外的 bug，照步驟 4 交給試車員確認）：開好草稿 PR 就用交接叫醒 PR 審查，不送 handoff 給規格審計；本 skill 寫「在 Plan 留言請規格審計…」的情況，留言後在自己的對話告訴 Eddie 停在哪裡、需要規格審計做什麼，由 Eddie 決定是否轉交；例外：交回統籌，由統籌交給規格審計；統籌不在 `orca bot list` 時先請文件維護出卡建立，不直接回報規格審計（`references/orca-handoff.md` 與 `references/orca-handoff-spec.md`）。
 - 階段 Guard 擋下寫檔時不繞過：不改用 Bash／PowerShell 寫檔、不為了通過去改狀態檔、不停用或修改 hook；只跑 `verify` 確認核准憑證，不 `create`、不恢復憑證，停下請規格審計處理（多半是核准憑證還沒建立或已失效，由規格審計判斷；其他原因才問使用者）。4-2 的實作隊友回報被 Guard 擋下時也一樣，不換模型、不重派，先跑 `verify`，結果不是通過就請規格審計處理。
 - 兩道保險（5-1、6）即使是小任務也不省略；沒有證據不說完成。
 - Spec 與 Plan 都必須設定 estimate，未設定不得進入下一步；小修正單（label `Spec+Plan`）也一樣，開單者送審前設好，審計員沒看到就退回（Eddie 2026-12-18）；範圍變動時同步更新。留言中的工時預估不能取代 estimate 欄位。
@@ -245,7 +248,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - 預設一個 Spec 對應一個 Plan；Spec 定案後因工作量大要拆，在同一個 Spec 底下增加 Plan（elf-team-rule 規則 16、17）；要做 Spec「不做的事」或拆出來的是獨立需求，才另開 Spec＋Plan。同一個 Spec 的多張 Plan 是一個群組：全組核准後才實作、疊加分支、只開一個整合 PR（規則 17）。
 - 工作單**最多兩層**（Spec → Plan），Plan 底下不開子工作單，Task 一律是 Plan 描述裡的打勾清單。
 - 多個 AI 同時開發（Orca）：照 elf-team-rule 規則 31–36。一個 AI 只負責一個 worktree、一條分支、一張 Plan，兩個 session 不用同一條分支；先在 Plan 留言認領；不切分支、不碰主目錄、不改別人的 Plan；會改到同一個檔案就先問使用者。另外：
-  - 開始前確認工作目錄就是這張 Plan 的 worktree（repo 外、分支名稱符合規則 10），不在 Orca 自動建立的 `.ocrca/…` 目錄裡做事（規則 31）。
+  - 開始前確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹，分支名稱符合規則 10），不在 Orca 自動建立的 `.ocrca/…` 目錄裡做事（規則 31）。
   - 會改到同一批檔案的單用 blocked by 排序；同一專案有兩組以上未完成的單時，Spec 定案前在「## 並行」一節寫 `並行：可（與 E-xxx）` 或 `並行：不可（blocked by E-xxx）`，下一行 `理由：` 寫兩邊要改的檔案清單比對結果（規則 32）。
   - 別張單只留言，不改它的描述，由負責那張單的 session 更新（規則 33）。
   - 改動共用本機狀態（skillshare 設定與 `skillshare sync`、全域 git 設定、Credential Manager）或刪除、移動共用路徑前，先確認沒有其他 session 在用，並在相關的單留言告知（規則 34、35）。

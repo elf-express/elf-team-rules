@@ -19,6 +19,7 @@ export type Template = TemplateText & {
   connectors: string[]
   schedules: { id: string; when: string; what: string; rrule: string }[]
   skills: string[]
+  teamSkills: string[]
   /** Names this role had before, so a bot that still has one is found. */
   formerNames?: string[]
   /** The link Orca made when the owner shared the bot; null until then. */
@@ -43,6 +44,24 @@ export type UpdateResult = {
   failed: { folder: string; name: string; reason: string }[]
 }
 
+/** A setting on this computer that differs from the team rules. `project` is null for a setting of the whole computer. */
+export type SettingProblem = {
+  kind: 'orca-not-ignored' | 'worktree-location' | 'cleanup-on' | 'agents-source'
+  project: string | null
+  found: string | null
+  /** The command that puts it right; null when there is no command: it is changed in Orca's settings or in the repo's .gitignore. */
+  fix: string | null
+  /** Only on a worktree location with no command: the repo does not ignore .orca/ ('ignore'), or git could not read it ('unchecked'). */
+  waits?: 'ignore' | 'unchecked'
+}
+export type SettingsReport = {
+  /** How many checks ran. */
+  checked: number
+  problems: SettingProblem[]
+  /** Tools that could not be asked, with the reason: these checks did not run. */
+  unchecked: string[]
+}
+
 type Choice = { template: string; bot: string }
 
 declare module 'orca' {
@@ -58,5 +77,7 @@ declare module 'orca' {
     /** Updates every bot whose role files differ from the template; creates none. */
     'templates.updateAll': { input: Record<string, never>; output: UpdateResult }
     'templates.install': { input: Choice; output: { changed: string[]; backup: string | null } }
+    /** Compares Orca's and skillshare's settings on this computer with the team rules; changes nothing. */
+    'settings.check': { input: Record<string, never>; output: SettingsReport }
   }
 }

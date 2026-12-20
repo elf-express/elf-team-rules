@@ -4,6 +4,7 @@
 
 **開工**
 
+- 依 Plan 的檔案清單載入對應的領域 skill，照 `references/domain-skills.md` 的表；只載入符合的，不全部載入。派 worker 時把名稱寫進指示（Eddie 2026-12-20）。
 - 確認工作目錄是本 Plan 的 worktree，且本 Plan 的狀態檔已 commit：第一張 Plan 是 `E-<Spec 編號>.yaml`，同一個 Spec 第二張以後是 `E-<Plan 編號>.yaml`（步驟 2 第 7 項）。沒有就先回步驟 2 把它建好（步驟 2 排在核准之後，到這一步才建是正常順序）。
 - 確認 Plan 有「計畫已核准」留言、之後沒有還沒核准的「計畫已修改」留言（「計畫已核准」是留言，不是標籤：團隊沒有這個標籤，MUST NOT 因為工作單沒有這個標籤就判定未核准；E-622，2026-12-18）；確認核准憑證有效：照步驟 3 第 9 項把 Plan 描述與全部留言寫成暫存 JSON（描述 MUST 取自 Linear MCP 的 `get_issue`，MUST NOT 用 `orca linear issue` 的描述，原因見該項），用建立器跑 `verify --plan E-<Plan 編號> --input <暫存 JSON>`（四個驗證時點之「開工前」）。實作者在這裡只 `verify`，MUST NOT `create` 或恢復憑證（步驟 3 第 9 項）：還沒建立憑證，或結果不是通過，一律停下請規格審計處理。exit 1 時依稽核摘要的建議動作處理：
   - `revoke`（核准已撤回或核准留言不在 Plan 上）→ 用建立器 `revoke`、停止實作、在 Plan 留言
@@ -46,7 +47,7 @@
 - commit 訊息附 Plan 編號，例如 `feat(E-32): 新增匯率同步排程`。
 - Plan 群組裡發現前面 Plan 的問題（規則 17「疊加分支」(4)）：最後一張的分支已存在就在它上面修；還不存在就在目前最末端、已存在的分支上修，下一張再從修正後的完成點開。已被後續 Plan 當作基線的分支不再加 commit，即使它的 worktree 還開著。修正的 commit 訊息寫所屬 Plan 的編號（例 `fix(E-701): …`），並在那張 Plan 留言。整合 PR 的審查或 CI／PR 檢查要修時也一樣在 PR 所在的最後一張分支修、重跑受影響的測試與 PR 檢查，不另開 Spec 或修正單；修法是某張 Plan 的實質變更（例如要加 Task），那張 Plan 照步驟 3 第 8 項留言「計畫已修改 vN」、`revoke`，規格審計重新核准並 `create` 後，實作者 `verify` 通過才繼續。為什麼：往已被當作基線的分支加 commit，後續分支就不含這個修正，只能再合併或改寫歷史。
 - **計畫與實際不符：照上游的裁決制**，不停下來等。以 Spec 為最高依據自己決定，記進 ledger：`Ruling: <決定> — <理由> — <錯了的代價>`，然後繼續。超出 Spec 範圍的需求不裁決（團隊補充）：照 Spec 也能完成 Plan、只是發現 Spec 沒涵蓋的新需求，就不做，寫進本單「後續清單」留言（用 superpowers 時同時記在 ledger），繼續原 Task，不開新單、回覆也不提議開單（鐵則 9，格式見 `references/orca-no-new-tickets.md`）；範圍內的小問題三個條件都符合（改動在本單已列的檔案內、不改對外介面、不需要新的設計判斷）就當場修，在完成留言記一筆；不改 Spec 就完成不了 Plan，屬於下面的「需要改規格」。停下來問使用者的情況：上游的四種（不可逆或破壞性的操作；安全相關的動作；worktree 以外的副作用，例如合併、推送共用分支、發佈；計畫壞到每條路都只能猜），加上本團隊的兩種（需要改規格；elf-team-rule 規則 13 列的 git 停止條件，例如 `--ff-only` 失敗、衝突、push 被拒）。上游本來也要求停下來的：基線測試不乾淨（using-git-worktrees）、連續 3 次修不好（systematic-debugging；4-2 的做法見 S2）。
-- 主線誰寫、誰審由 Eddie 在「派工模型卡」成對選好，實作者照「已派工」留言的「實作模型：」開 worker，不自己決定、用不了也不自行換一家；沒有統籌、單上沒有這一行時，先問 Eddie（`references/orca-dispatch-model.md`）。
+- 主線誰寫、誰審由 Eddie 在「派工模型卡」成對選好，實作者照「已派工」留言的「實作模型：」開 worker，不自己決定、用不了也不自行換一家；單上沒有這一行時退回統籌，不自己問 Eddie 誰寫、誰審；統籌不在 `orca bot list` 時先請文件維護（`Docs upkeep`）出卡建立（`references/orca-dispatch-model.md`，Eddie 2026-12-20）。
 - 派發 subagent **一律明確指定模型**（上游 Model Selection；省略會繼承 session 模型）。各角色用哪一級見「隊友（subagent）規則摘要」。
 - 4-1 Native：照 executing-plans，本 session 就是實作者，用 `task-start`／`task-done` 記 ledger；最後一樣照步驟 6 貼證據、照步驟 5-1 開草稿 PR。
 - 4-2 Subagent-driven：照 subagent-driven-development，每個 Task 一位全新實作者、一位 Task 審查者。同一張 Plan 的實作隊友一次只派一個（上游規定，避免衝突）；實作負責人不自己修程式，審查發現的問題交回實作隊友。

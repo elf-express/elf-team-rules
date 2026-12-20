@@ -21,6 +21,10 @@
     }
   ],
   "skills": [],
+  "teamSkills": [
+    "workflow__elf-linear-superspec",
+    "workflow__elf-orca-remote"
+  ],
   "example": [
     "Removed 26 volumes of 5 merged tickets on the Mac.",
     "The remote machine’s disk is at 82%. Its image files take the most space. Shall I remove the unused ones?"

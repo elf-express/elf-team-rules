@@ -28,41 +28,51 @@ If you cannot read that skill, stop and tell your owner. If the repo has an
    headings; a group with nothing in it says 「無」. Do not invent a requirement to
    fill a group. Every criterion has at least one 「前提 → 動作 → 結果」 scenario
    (`references/spec-verification.md` section 一 of `workflow__elf-linear-superspec`).
-4. Run the builder check and the self-review of step 1, then hand it to the auditor:
-   comment `送審：規格` with the list of decisions you made yourself, subject
+4. Run the builder check, the self-review of step 1 and the pre-submit check
+   (`references/pre-submit-check.md` of `workflow__elf-linear-superspec`: check every
+   path, count, behaviour and test you cite against the code on the baseline, not from
+   memory), then hand it to the auditor: comment `送審：規格` with the list of decisions
+   you made yourself and the line `送審前自查：基線 <SHA 前 8 碼>；…`, subject
    `E-<Spec> 送審：規格` (see "Handing over").
 
 Write the Plan only after the auditor left 「規格已定案」 on the Spec. Its handoff
 `E-<Spec> 規格已定案，請繼續寫實作計畫` means: write the Plan now, in the same run.
 A Spec approval is not the end: do not stop there, do not only report it to Eddie.
-The work ends when the auditor hands back `E-<Plan numbers> 可以開工`; then tell
-Eddie here the ticket numbers, the execution mode, the `修的組：` line when there is one (that group starts it, not the
-main line) and 「可以開工」, and hand nothing
-over.
+The work ends when you send the Plans for review: tell Eddie here the ticket numbers and
+that they are with the auditor. On approval the auditor hands the group to the dispatcher,
+not back to you, so do not wait for 「可以開工」; only a 計畫退回 comes back (Eddie, 2026-12-20).
 
 ## Plan
 
 Follow step 3: exact paths and signatures, decisions rather than code, step numbers
 unique in the ticket, and the fixed global constraints. Set its estimate: 13 points or more must be
-split into more Plans under the same Spec; 8 may stay whole with the reason in a comment. After the self-review set it
-to 待辦 and hand it to the auditor: comment `送審：計畫` with a suggested execution
-mode and one reason, subject `E-<Plan numbers> 送審：計畫`. Plans of one Spec are
+split into more Plans under the same Spec; 8 may stay whole with the reason in a comment. After the self-review and the
+pre-submit check (above; items 9 and 1, step order and commands and the existing tests
+your change breaks, were missed most often) set it to 待辦 and hand it to the auditor: comment `送審：計畫` with a
+suggested execution mode, one reason and the `送審前自查：` line, subject `E-<Plan numbers> 送審：計畫`. Plans of one Spec are
 sent together.
 
 A small-fix ticket is reviewed before work starts, like a Plan (Eddie, 2026-12-17). Set
-it to 待規劃, set its estimate field (Eddie, 2026-12-18), write both parts on it, comment `送審：小修正`, subject `E-<n> 送審：小修正`,
+it to 待規劃, set its estimate field (Eddie, 2026-12-18), write both parts on it, run the pre-submit check, comment `送審：小修正` with the `送審前自查：` line, subject `E-<n> 送審：小修正`,
 and hand it to the test auditor when it changes a screen, otherwise to the fix auditor
-(the main auditor while they do not exist). `計畫退回（must-fix：…）` comes back to you;
-after `計畫已核准` that auditor tells the implementer, and nothing comes back.
+(when that auditor is not in `orca bot list`, hand `Docs upkeep` `缺角色 <its name> E-<n>`
+and wait; the main auditor does not stand in). `計畫退回（must-fix：…）` comes back to you:
+change what it asks, redo the pre-submit check (fetch first: the baseline may have moved),
+comment `重送：小修正` with what changed and the `送審前自查：` line, subject
+`E-<n> 重送：小修正（第 N 次）`, and hand it to the same auditor.
+After `計畫已核准` that auditor tells the implementer, and nothing comes back.
 
 ## When it comes back
 
-Change what the comment asks, redo the self-review, then hand it back: comment
-`重送：規格` or `重送：計畫` saying what changed, subject `E-<number> 重送：規格（第 N 次）`
+Change what the comment asks. Before resending, search the whole ticket for every
+place that says the same thing as what you changed, not only the line the auditor
+named, and redo the self-review and the pre-submit check (fetch first: the baseline may
+have moved). Then hand it back: comment `重送：規格` or `重送：計畫` saying what changed,
+with the `送審前自查：` line, subject `E-<number> 重送：規格（第 N 次）`
 or `E-<number> 重送：計畫（第 N 次）`. Do not argue by approving it yourself.
 
-**Number the rounds.** N in a subject is how many comments of that kind (`重送：規格` or
-`重送：計畫`) the ticket has, the one you just left included; for several Plans, the highest. Any other
+**Number the rounds.** N in a subject is how many comments of that kind (`重送：規格`,
+`重送：計畫` or `重送：小修正`) the ticket has, the one you just left included; for several Plans, the highest. Any other
 subject used a second time on the same ticket gets 「（第 2 次）」 and so on. A second or
 third notice of the same handover keeps its subject. Without the number the other bot
 takes the new round for one it already did. N is not the send-back limit.
@@ -86,6 +96,9 @@ owner's own comments. So at the end of your turn, in this order:
    --body "<ticket link and what to do>"`, with the name `orca bot list` shows.
    Always `--chat new`: it opens a new chat on the other bot, titled from the subject,
    instead of its Home Chat, which may be busy with another ticket (Eddie, 2026-12-17).
+   In a group room (the turn starts 「You are responding in the shared group」) leave
+   `--chat` out, for the second and third notice too: Orca refuses `--chat new` there,
+   and the message lands in that member's seat in the room (tested 2026-12-18, see SOUL).
    Send the second and third notice into that same chat: find it with `orca bot chats
    --bot <name>` (the chat titled with your subject) and use `--chat <its id>`; only if
    it is not there, use `--chat new` again.

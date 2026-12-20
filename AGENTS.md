@@ -44,7 +44,7 @@ Every other repo follows what this repo publishes.
                                    desktop, cicd, testing, mcp, workflow)
 <category>/<name>/                 third-party skills (not elf-*)
 tools/                             third-party tooling skills, plus the team skills tools/elf-file-search and tools/elf-codegraph
-agents/*.md                        team agents (copied to ~/.claude/agents by scripts/sync-agents.sh)
+agents/*.md                        team agents (synced to ~/.claude/agents by `skillshare sync agents`)
 skillshare/                        skillshare's built-in skill — tracked (see below)
 frontend/design/ui-ux-pro-max/     tracked third-party skill, installed from an upstream subdir
 _superpowers/                      tracked repo obra/superpowers (own .git, gitignored)
@@ -56,7 +56,6 @@ scripts/docs-publish/              versioned documentation publishing and leak c
 scripts/validate-pins.*            workflow reference validator and tests
 scripts/validate-docs-publish.*    docs publishing isolation validator and tests
 scripts/validate.sh                run before every commit
-scripts/sync-agents.sh             install agents into Claude Code
 scripts/elf-auto-update.cjs        per-machine auto-update: a scheduled job fast-forwards the source clone to the highest v* tag on origin/release (see README 自動更新)
 scripts/elf-ops.cjs                checks the machines and removes test containers, volumes and sandboxes of finished tickets, run by the 維運 bot (see extras/orca-bots/README.md)
 scripts/release-ff.{sh,ps1}        release: fast-forward dev → release → main (release auditor)
@@ -78,7 +77,11 @@ orca-catalog.json                  Orca plugin catalog: teammates install that p
 A folder is a skill only if it contains `SKILL.md`; that is why `docs/`, `scripts/`, `agents/` and `evals/`
 need no entry in `.skillignore`. The shared exclusions are `_openspec/test`, which contains upstream OpenSpec test fixtures, `/extras`, because an Orca
 bot template holds the bot's own `SKILL.md` files, which must not sync as team skills, and `/_addyosmani-agent-skills`,
-which was removed but is still on disk on some machines.
+which was removed but is still on disk on some machines, and `.orca/`, where Orca puts this repo's worktrees once
+the project's worktree location is `.orca/worktrees`: each is a full copy of the tree. Measured 2026-12-20 on
+skillshare 0.38.7 with one worktree inside the repo: without the line 126 skills are listed and 113 would sync, and
+`skillshare audit` reports findings in the copy; with it the 63 copies are ignored, 50 sync as before, and the audit
+no longer names the copy.
 Four third-party skills are also excluded, by Eddie's decision on 2026-12-18, to shorten the skill list every conversation
 loads: `frontend/react/shadcn` and `frontend/react/vercel-composition-patterns` (React; the team uses Vue),
 `tools/find-skills` (it installs skills found online; the team's skills come from this repo) and
@@ -308,7 +311,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `elf-ops.cjs` | `node scripts/elf-ops.test.cjs` (fake machines; Docker, sbx and ssh are not touched) |
 | `workflow/elf-linear-superspec/scripts/linear-upload.cjs` | `node scripts/linear-upload.test.cjs` (a fake Linear server; nothing reaches Linear, so a real upload is tested only by hand with a key stored by `--set-key`) |
 | `release-cleanup.{sh,ps1}` | `bash scripts/release-cleanup.test.sh` (`IMPL=sh` / `IMPL=ps1`, or case IDs such as `C01`, to narrow) |
-| `extras/orca-bots/` | `orca plugin test extras/orca-bots` and `orca plugin check extras/orca-bots` (needs Orca 1.4.248 or newer; both fail on 1.4.311, see the README there for the command to use instead) |
+| `extras/orca-bots/` | In `extras/orca-bots`, the order of Orca's own plugin guide: `orca plugin types .`, the `tsc` line in the README there (it pins the TypeScript of `stack/elf-stack`, because another `tsc` on the machine may be a different version; the version is written only there; loading never type-checks), `orca plugin test .`, `orca plugin check .`, `orca plugin validate .`, and `orca plugin inspect .` to read the access it asks for. All six pass on Orca 1.4.315 (tested 2026-12-20); other versions were not run, except that `test` and `check` fail on 1.4.311 (see the README there for the command to use instead). The plugin itself declares Orca 1.4.248 or newer (`minimumOrca` in its catalog entry) |
 | `scripts/git-guard/` | `sh scripts/git-guard/tests/run.sh` |
 
 `elf-guard.hooks.yaml` and `elf-search-guard.hooks.yaml` embed the `.cjs` sources verbatim and are
@@ -351,8 +354,11 @@ per-skill runner: to check one skill, read it against the section list above, th
 
 Three caveats before you treat a red result as your own doing:
 
-- Its `find` excludes only `.git/`, `node_modules/` and `_openspec/bin`, so any extra copy of the tree that lands in the
-  repo (Kilo Code's `.kilo/worktrees/` used to do this) is validated too. With no such copy present and
+- Its `find` excludes `.git/`, `node_modules/`, `_openspec/bin` and, since 2026-12-20, every worktree of this repo
+  that sits inside it (asked from `git worktree list`, so `.orca/worktrees/`, `.claude/worktrees/` and the like
+  are skipped whatever they are called). A copy of the tree that is not a registered worktree is still validated.
+  Tested on macOS only: in Git Bash the repo root is asked from git as well so both paths have the `C:/…` form,
+  but that was not run on Windows. With no such copy present and
   `_superpowers/` and `_openspec/` checked out it reports more: 101 on 2026-12-16, before the nine bot skills in `extras/orca-bots/` and `tools/elf-codegraph` were added, and 79 on 2026-11-25. That is validate's count (both included,
   with the 4 `_openspec/.agents/skills/` folders that never sync),
   not the number that syncs: with `.skillignore.local` exclusions in effect on the maintainer's machine
@@ -369,10 +375,28 @@ Three caveats before you treat a red result as your own doing:
 
 ## Agents
 
-Agents are **copied**, not symlinked: Claude Code does not load symlinked agent files, and skillshare's agent
-copy mode prunes plugin agents it doesn't manage. After editing `agents/*.md`, run `bash scripts/sync-agents.sh`
-(`--dry-run` previews; it never deletes anything at the destination). Do **not** run `skillshare sync agents`
-for these. Changes need a new Claude Code session to show up.
+Agents are synced with skillshare's own `skillshare sync agents` (Eddie, 2026-12-20: sync uses the official
+tool, no script of ours; `scripts/sync-agents.sh` was deleted). Each machine points `sources.agents` in its
+skillshare config at the `agents/` folder of its source clone (README step 5). In the default merge mode every
+agent is a per-file symlink, so an edit is live; adding or removing an agent needs `skillshare sync agents`.
+Plain `skillshare sync` syncs skills only: use `skillshare sync agents` or `skillshare sync --all`.
+Changes need a new Claude Code session to show up.
+
+Tested 2026-12-20 on macOS with skillshare 0.38.7 and Claude Code 2.1.352, against a throwaway config:
+
+- Claude Code lists an agent whose file is a symlink (tested with a project-level `.claude/agents`).
+- Merge and copy mode both leave a file skillshare does not manage in the target folder; copy mode prunes
+  only an agent that was removed from the source.
+- `agents/README.md` is not synced as an agent (10 of the 11 files are linked).
+- Real files left by the old script count as local and are kept; `skillshare sync agents --force` replaces
+  them with links once, after a backup.
+
+Not retested on Windows: the 2026-09-27 result there was that symlinked agent files were not listed, so
+Windows machines use `skillshare target claude --agent-mode copy`, where an edit needs another
+`skillshare sync agents`. The copy-mode test used one plain file as the unmanaged agent, not a real
+plugin's agents, so Windows machines run `--dry-run` first. `elf-auto-update.cjs` compares
+`agents.source` from `skillshare status --json` with the clone's `agents/` on every check and lists a
+machine that was not switched under 「另需手動」.
 
 Frontmatter contract (full table and rationale: [agents/README.md](agents/README.md)):
 
@@ -442,7 +466,7 @@ A clone made before the rename still has a local `master`: `git branch -m master
 | State of source / targets / tracked repos | `skillshare status` |
 | Preview sync | `skillshare sync --dry-run` |
 | Sync skills | `skillshare sync` |
-| Install agents into Claude Code | `bash scripts/sync-agents.sh` |
+| Sync agents into Claude Code | `skillshare sync agents` |
 | Update superpowers | `skillshare update _superpowers` |
 | Update OpenSpec skills | `skillshare update _openspec` |
 | Update code-review-skill | `skillshare update tools/code-review-skill` |

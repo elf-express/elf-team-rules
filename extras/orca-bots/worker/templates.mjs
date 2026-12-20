@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const TEMPLATES_DIR = join(ROOT, 'templates')
+/** A skill's name after skillshare flattens its path: `workflow__elf-team-rule`. */
+const TEAM_SKILL = /^_?[a-z0-9-]+(?:__[a-z0-9-]+)+$/
 /** The role's picture, 512 px square: the size Orca crops a bot's picture to. */
 export const picturePath = (id) => join(ROOT, 'assets', 'bots', `${id}.jpg`)
 /**
@@ -67,6 +69,20 @@ export function templateProblems(id, dir = TEMPLATES_DIR) {
   )
   for (const skill of template.skills ?? []) {
     need(existsSync(join(home, 'skills', skill, 'SKILL.md')), `skills/${skill} has no SKILL.md`)
+  }
+  need(Array.isArray(template.teamSkills), 'teamSkills is not a list')
+  const line = soul.split('\n').find((entry) => entry.startsWith('- Team skills'))
+  const named = [...(line ?? '').split('. These')[0].matchAll(/`([^`]+)`/g)].map((match) => match[1])
+  need(
+    JSON.stringify(named) === JSON.stringify(template.teamSkills ?? []),
+    'the Team skills line of SOUL.md does not list exactly teamSkills'
+  )
+  for (const name of template.teamSkills ?? []) {
+    need(TEAM_SKILL.test(name), `teamSkills: ${name} is not a synced skill name`)
+    const source = join(ROOT, '..', '..', ...name.split('__'))
+    if (dir === TEMPLATES_DIR && existsSync(join(ROOT, '..', '..', 'workflow')) && !name.startsWith('_')) {
+      need(existsSync(join(source, 'SKILL.md')), `teamSkills: ${name} has no SKILL.md in this repo`)
+    }
   }
   const zh = template.translations?.['zh-Hant'] ?? {}
   for (const field of TEXT_FIELDS) {

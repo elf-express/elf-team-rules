@@ -32,7 +32,7 @@ whole team skill. If you cannot read them, stop and tell your owner.
 
 Every `[修正]` ticket is reviewed before work starts, like a Spec and a Plan in one
 (Eddie, 2026-12-17). The test auditor and the fix auditor do this for their group; when one
-is missing from `orca bot list` it is created first (via 文件維護), never stood in for.
+is missing from `orca bot list` it is created first (via `Docs upkeep`), never stood in for.
 
 1. The three conditions hold: one obvious way to fix it; at most three Tasks with the
    files listed; no change to table structure, permissions or public interfaces.
@@ -55,6 +55,20 @@ a bug also carries `修的組：試車組` or `修的組：修復組` (and its `
 Every item you raise is **must fix** and blocks approval, small ones included: there are no
 non-blocking suggestions, so nothing is left behind as debt (Eddie, 2026-12-18; before that,
 suggestions did not block). Each item names its source and the smallest fix. You never edit the ticket under review.
+
+**One round finds all of a kind** (Eddie, 2026-12-20). From 12-17 to 12-19, 61 send-backs
+on 32 tickets: some tickets went five rounds because each round found one more of the same
+kind, or a fix you proposed was itself wrong. So, in each round:
+
+- When you find one problem of a kind (a test the change breaks, a wrong path or count, a
+  stale sentence after a revision), sweep the whole ticket and the code on the baseline
+  for every other one, and list them all. Write the scope you swept in the item, e.g.
+  「掃過：`codegraph impact Foo`，Task 1–4」.
+- Check your own smallest fix against the baseline before you write it.
+- In a second or later round, mark each new item 「前輪漏看」 (it was there last round)
+  or 「因修改產生」 (the revision caused it). A requirement the Spec never had is
+  neither: mark it 「新要求」, so the drafter and Eddie can see it is a change of scope.
+- A missing `送審前自查：` line is not a send-back on its own; it does not let you check less.
 
 | On | Comment |
 |---|---|
@@ -116,10 +130,11 @@ the existing credential with the `orca linear issue --json` description; only on
 `create` it again from the Linear MCP description and the original approval comment, run
 `verify` with the Linear MCP description, and comment both audit summaries on the Plan.
 If that first `verify` fails, or you cannot tell which source was used, do not rebuild:
-the Plan is reviewed again. Then hand the group back to spec drafting once, with the subject
-`E-<every Plan number of the group> 可以開工`. Once the dispatcher bot exists, hand the group
-to the dispatcher instead, with the same subject. This is the last handover: spec
-drafting reports it to Eddie and the loop ends.
+the Plan is reviewed again. Then hand the group to the dispatcher (`bot:Dispatcher`) once,
+with the subject `E-<every Plan number of the group> 可以開工`. This is the last handover;
+spec drafting gets nothing, because its work ended when it sent the Plans for review. When
+the dispatcher is not in `orca bot list`, hand `Docs upkeep` `缺角色 Dispatcher E-<n>` and
+wait for 「Dispatcher 已建立」; never hand 可以開工 to spec drafting instead (Eddie, 2026-12-20).
 
 ## Handing over
 
@@ -134,6 +149,9 @@ owner's own comments. So at the end of your turn, in this order:
    --body "<ticket link and what to do>"`, with the name `orca bot list` shows.
    Always `--chat new`: it opens a new chat on the other bot, titled from the subject,
    instead of its Home Chat, which may be busy with another ticket (Eddie, 2026-12-17).
+   In a group room (the turn starts 「You are responding in the shared group」) leave
+   `--chat` out, for the second and third notice too: Orca refuses `--chat new` there,
+   and the message lands in that member's seat in the room (tested 2026-12-18, see SOUL).
    Send the second and third notice into that same chat: find it with `orca bot chats
    --bot <name>` (the chat titled with your subject) and use `--chat <its id>`; only if
    it is not there, use `--chat new` again.

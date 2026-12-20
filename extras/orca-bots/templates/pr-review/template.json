@@ -2,7 +2,7 @@
   "id": "pr-review",
   "basedOn": "pr-review",
   "category": "coding",
-  "name": "Pull request review",
+  "name": "PR review",
   "line": "Reviews a draft pull request until it passes, reviews it once more when it is ready, then asks Eddie to merge.",
   "firstChat": "Give it a draft pull request. It reads the Spec, the Plan and the whole diff, then posts one review on the pull request.",
   "watches": "Handoffs from the implementer with a draft or a ready pull request, pull requests Eddie asks it to review, and Eddie’s answer on the merge card",
@@ -15,6 +15,11 @@
   "schedules": [],
   "skills": [
     "pr-review-checklist"
+  ],
+  "teamSkills": [
+    "workflow__elf-linear-superspec",
+    "workflow__elf-team-rule",
+    "tools__elf-codegraph"
   ],
   "example": [
     "Important: the retry counter is never reset (src/retry.ts:42), so a second outage stops retries.",
@@ -34,5 +39,8 @@
         "驗收條件：6 條做到 5 條，「匯出保留舊欄位」沒做到。"
       ]
     }
-  }
+  },
+  "formerNames": [
+    "Pull request review"
+  ]
 }

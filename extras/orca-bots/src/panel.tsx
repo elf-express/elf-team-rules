@@ -26,7 +26,7 @@ import {
   Stack,
   Text
 } from 'orca'
-import type { Bot, Category, PlannedFile, RoleBot, Template, UpdateResult } from './protocol'
+import type { Bot, Category, PlannedFile, RoleBot, SettingProblem, SettingsReport, Template, UpdateResult } from './protocol'
 import { categoryName, shown, words } from './text'
 
 const CATEGORIES: Category[] = ['coding', 'releases', 'support', 'planning', 'ops', 'personal']
@@ -46,6 +46,7 @@ const picture = atom<string>('')
 const plan = atom<PlannedFile[] | null>(null)
 const result = atom<{ backup: string | null } | null>(null)
 const updates = atom<UpdateResult | null>(null)
+const settings = atom<SettingsReport | null>(null)
 const problem = atom<string | null>(null)
 const busy = atom(false)
 
@@ -132,16 +133,28 @@ const create = (template: Template): Promise<void> =>
     set(asked, true)
   })
 
+const checkSettings = (): Promise<void> =>
+  run(async () => {
+    set(settings, null)
+    set(settings, await plugin.request('settings.check', {}))
+  })
+
 const showPicture = (template: Template): Promise<void> =>
   run(async () => {
     set(picture, (await plugin.request('templates.picture', { template: template.id })).path)
   })
+
+/** Not called by the English name: handovers look bots up by it, exactly (Eddie, 2026-12-20). */
+const misnamed = (template: Template, bot: RoleBot): boolean => bot.name.trim() !== template.name
 
 function Status({ template }: { template: Template }) {
   const t = words()
   const found = roleBots(template)
   if (found.length === 0) {
     return <Badge>{t.missing}</Badge>
+  }
+  if (found.some((bot) => misnamed(template, bot))) {
+    return <Badge tone="warning">{t.renameBadge}</Badge>
   }
   return found.every((bot) => bot.upToDate) ? (
     <Badge tone="success">{t.ready}</Badge>
@@ -190,6 +203,53 @@ function Updates() {
   )
 }
 
+function settingText(found: SettingProblem): string {
+  const t = words()
+  const message =
+    found.kind === 'orca-not-ignored'
+      ? t.orcaNotIgnored
+      : found.kind === 'worktree-location'
+      ? `${t.worktreeLocation(found.found)}${found.waits === 'ignore' ? t.locationWaits : found.waits === 'unchecked' ? t.locationUnchecked : ''}`
+      : found.kind === 'cleanup-on'
+        ? t.cleanupOn(found.found)
+        : t.agentsSource(found.found)
+  return found.project ? t.settingOf(found.project, message) : message
+}
+
+/** What the last settings check found. A tool that could not be asked is shown, never counted as right. */
+function Settings() {
+  const t = words()
+  const report = read(settings)
+  if (!report) {
+    return null
+  }
+  const { checked, problems, unchecked } = report
+  return (
+    <Stack gap="xs">
+      {problems.length > 0 ? (
+        <Callout tone="warning" title={`${t.settingsWrong} (${problems.length})`}>
+          <Stack gap="xs">
+            {problems.map((found) => (
+              <Stack key={`${found.kind}:${found.project}`} gap="xs">
+                <Text>{settingText(found)}</Text>
+                {found.fix ? <CodeView code={found.fix} language="bash" label={t.settingFix} wrap /> : null}
+              </Stack>
+            ))}
+          </Stack>
+        </Callout>
+      ) : null}
+      {unchecked.length > 0 ? (
+        <Callout tone="danger" title={`${t.settingsUnchecked} (${unchecked.length})`}>
+          {unchecked.map((line) => (
+            <Text key={line}>{line}</Text>
+          ))}
+        </Callout>
+      ) : null}
+      {problems.length + unchecked.length === 0 ? <Text tone="success">{t.settingsRight(checked)}</Text> : null}
+    </Stack>
+  )
+}
+
 function Catalog({ all }: { all: Template[] }) {
   const t = words()
   const wanted = read(query).trim().toLowerCase()
@@ -220,8 +280,12 @@ function Catalog({ all }: { all: Template[] }) {
         <Button icon="refresh" tooltip={t.updateAllHelp} disabled={read(busy)} onPress={updateAll}>
           {t.updateAll}
         </Button>
+        <Button variant="outline" icon="settings" tooltip={t.checkSettingsHelp} disabled={read(busy)} onPress={checkSettings}>
+          {t.checkSettings}
+        </Button>
       </Row>
       <Updates />
+      <Settings />
       <Row gap="xs" wrap>
         {(['all', ...used] as const).map((entry) => (
           <Button
@@ -347,6 +411,11 @@ function Use({ template }: { template: Template }) {
       ) : (
         <Text>{found[0].name}</Text>
       )}
+      {found.some((entry) => misnamed(template, entry)) ? (
+        <Callout tone="warning">
+          <Text>{`${t.renameHelp}「${template.name}」${t.renameTail}`}</Text>
+        </Callout>
+      ) : null}
       {bot && files ? (
         <Plan template={template} bot={bot} files={files} />
       ) : bot?.upToDate ? (
@@ -432,6 +501,9 @@ function Detail({ template }: { template: Template }) {
           ))}
           {template.skills.map((skill) => (
             <ListItem key={skill} icon="book" title={skill} description={t.ability} />
+          ))}
+          {(template.teamSkills ?? []).map((skill) => (
+            <ListItem key={`team:${skill}`} icon="book" title={skill} description={t.teamSkill} />
           ))}
         </List>
       </Stack>

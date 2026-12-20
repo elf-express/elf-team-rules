@@ -58,8 +58,16 @@ skillshare init --discover --select "grok,trae"
 # 4. 同步 skills 到所有 AI 工具
 skillshare sync
 
-# 5. 安裝團隊 agents 到 Claude Code（在 clone 下來的 repo 目錄執行）
-bash scripts/sync-agents.sh
+# 5. 安裝團隊 agents：用 skillshare 同步，來源指到 clone 下來的 repo 的 agents/
+#    打開 skillshare 的設定檔 ~/.config/skillshare/config.yaml（Windows 的位置還沒確認，找不到先問 Eddie），把 sources 底下的 agents 改成：
+#      sources:
+#        agents: <clone 下來的 repo 路徑>/agents
+#    Windows：再執行 skillshare target claude --agent-mode copy（理由見下方說明），
+#    並先跑 skillshare sync agents --dry-run，確認輸出沒有要刪除（pruned）不是團隊的 agent，有就停下問 Eddie
+skillshare sync agents
+#    確認：skillshare status 的 Source 區 agents 那一行是 <clone 路徑>/agents
+#    之前用 scripts/sync-agents.sh 裝過的電腦，第一次改成：skillshare sync agents --force
+#    （~/.claude/agents 裡舊的複製檔會先備份再換成連結；不是團隊的 agent 檔不會動）
 
 # 6. 安裝 git-guard（推錯 release／main／dev 時當場擋下；Windows 在 Git Bash 執行）
 sh scripts/git-guard/install.sh
@@ -106,9 +114,15 @@ node scripts/elf-auto-update.cjs --install
 node scripts/elf-auto-update.cjs --set-token
 ```
 
-> agents **不用** `skillshare sync agents`：Claude Code 不讀連結形式的 agent 檔（Windows 實測），
-> 而 skillshare 的 agent 複製模式會把 plugin 裝的 agent 當孤兒刪掉。所以用 `scripts/sync-agents.sh`，
-> 它只複製 `agents/` 裡的檔案、不刪任何東西。
+> agents 用 skillshare 官方的 `skillshare sync agents`，不另外寫腳本（2026-12-20 起，`scripts/sync-agents.sh` 已刪除）。
+> 預設模式（merge）每個 agent 一個連結，改檔立即生效；`agents/README.md` 不會被當成 agent。
+> 2026-12-20 在 macOS 以 skillshare 0.38.7、Claude Code 2.1.352 實測：連結形式的 agent 檔讀得到；
+> merge 與 copy 兩種模式都不會刪掉目標資料夾裡不是 skillshare 管的 agent 檔。
+> Windows 還沒有用新版重測（2026-09-27 的舊結果是連結形式讀不到），所以 Windows 先用 copy 模式；
+> copy 模式改檔後要再跑一次 `skillshare sync agents`（自動更新會代跑）。
+> 待確認（Windows）：copy 模式遇到 plugin 裝的 agent 會不會刪，這次只在 macOS 用一個普通檔案測過；設定檔在 Windows 的位置也還沒確認。
+> 沒把 `sources.agents` 改過來的電腦，自動更新每次檢查都會提醒「另需手動」。
+> `skillshare sync` 不帶參數時只同步 skills，agents 要用 `skillshare sync agents` 或 `skillshare sync --all`。
 
 確認：`skillshare status` 每個啟用的目標都顯示 `✓ N linked`（N 為數字），底部顯示 `all use merge`（skillshare 0.38 的輸出）；若還沒同步過，先跑 `skillshare sync`。新開 Claude Code 輸入 `/agents` 應看到 `elf-*` 開頭的 agent。
 
@@ -138,11 +152,17 @@ node scripts/elf-auto-update.cjs --set-token
 - 只快轉（`git merge --ff-only`），不 reset、不 force、不 push。本機有改動或提交而無法快轉時，保留現場、
   記錄失敗，macOS 會跳一次通知；到來源目錄執行 `git status` 檢查。唯一例外是只有 `.metadata.json` 被改
   （第 2-2 步的已知情況），會先照第 2-2 步還原再快轉。
-- 既有 skill 的修改透過連結立即生效；有 skill 資料夾新增、移除或 `.skillignore` 變動時才跑 `skillshare sync`；
-  `extras/` 有變動跑 `skillshare sync extras`；`agents/` 有變動就複製到 Claude Code。
+- 有更新就依序跑 skillshare 的三個官方同步指令：`skillshare sync`、`skillshare sync agents`、`skillshare sync extras`，
+  不由腳本判斷哪個需要。某一個失敗時其他照跑，結果記為失敗並寫出原因。沒有設定 agents 或 extras 的電腦，
+  後兩個指令也是成功結束（2026-12-20，skillshare 0.38.7 實測）。
+  不用 `skillshare pull`：它跟 `release` 的最新提交而不看 `v*` tag，本機有提交時會自動產生合併提交，
+  也只同步 skills（同日用暫存 repo 實測）。不用 `skillshare sync --all`：它還會同步 MCP 與 hooks，可能改到各人自己的設定。
+  `skillshare sync` 只要目標裡已有內容，每次都先備份一份，沒有變動也一樣（同日實測），所以每出一個新版本，每台電腦會多一份備份。
+  備份由 skillshare 每次 sync 後自動清理（最多 10 份、30 天、500 MB，最新一份一定保留，見 `skillshare/references/backup.md`），不會一直變多；
+  代價是能往回找的備份換得比較快。要留更多份，改全域設定的 `backup.max_count`。
 - `.metadata.json` 登記了、這台電腦卻還沒裝的追蹤倉庫（例如新版本新增的 `_vuejs-ai-skills`），列為「另需手動」：
   `--status` 會列出，macOS 會在清單出現或改變時通知一次（fetch 失敗恢復後也會再通知一次）。照第 2-1～2-3 步裡對應那一小步的全部指令安裝，
-  再跑 `skillshare sync`（新的 skill 資料夾要 sync 才會進到 AI 工具，自動更新不會替它跑），下次檢查就不再列出。
+  再跑 `skillshare sync`（新的 skill 資料夾要 sync 才會進到 AI 工具；自動更新只在下一個新版本快轉後才跑 sync，不會在你手動安裝後立刻替你跑），下次檢查就不再列出。
 
 私有 repo 的 token：排程在背景執行，沒有人可以回答帳密提示，所以抓取時一律不提示。電腦上的 git 已經存有
 讀得到這個 repo 的憑證（macOS 鑰匙圈、Windows 認證管理員）就不需要 token；沒有的話用 `--set-token` 存一個
@@ -225,7 +245,6 @@ elf-team-rules/
 ├── _vuejs-ai-skills/                追蹤 repo：vuejs-ai/skills（Vue 官方 skill；與 elf-vue 衝突時以 elf-vue 為準）
 ├── scripts/elf-search-guard.*       擋從根目錄或整顆磁碟遞迴搜尋的 hook（說明見 docs/search-guard.md）
 ├── scripts/validate.sh              提交前檢查
-├── scripts/sync-agents.sh           把 agents 裝進 Claude Code（複製到 ~/.claude/agents）
 ├── scripts/release-ff.*             發版快轉 dev → release → main（發版審計員用）
 ├── scripts/release-cleanup.*        發版後依單號清理分支與 worktree（清理實作者用）
 ├── scripts/elf-guard.*、elf-approval.cjs、make-hooks-yaml.cjs   superpowers 階段 Guard hooks 與核准憑證建立器（說明見 docs/superpowers/guard.md）
@@ -252,7 +271,7 @@ elf-team-rules/
 
 | 工具 | skills | agents |
 |---|---|---|
-| Claude Code | `~/.claude/skills` | `~/.claude/agents`（`scripts/sync-agents.sh` 複製） |
+| Claude Code | `~/.claude/skills` | `~/.claude/agents`（`skillshare sync agents`） |
 | Codex | `~/.codex/skills`（也讀 `~/.agents/skills`，維持 `skills off`） | — |
 | Qwen Code | `~/.qwen/skills`（也讀 `~/.agents/skills`，維持 `skills off`） | — |
 | Grok | `~/.grok/skills` | — |
@@ -345,8 +364,8 @@ elf-team-rules/
 |---|---|
 | `skillshare status` | 看來源、各目標、追蹤 repo 的狀態 |
 | `skillshare sync` | 同步 skills 到所有 AI 工具 |
-| `bash scripts/sync-agents.sh` | 把 `agents/` 複製到 Claude Code（改完 agent 後執行；`--dry-run` 預覽） |
-| `skillshare pull` | 手動從 GitHub 拉最新規範並同步 skills（agents 另跑 `sync-agents.sh`）；裝了自動更新就不需要 |
+| `skillshare sync agents` | 同步 `agents/` 到 Claude Code（新增、刪除 agent 或用 copy 模式時執行；`--dry-run` 預覽） |
+| `skillshare pull` | 手動從 GitHub 拉最新規範並同步 skills（agents 另跑 `skillshare sync agents`）；裝了自動更新就不需要 |
 | `node scripts/elf-auto-update.cjs --status` | 看自動更新的排程與上次結果（見「自動更新」） |
 | `skillshare update _superpowers` | 更新 superpowers（首次安裝見上方第 2-1 步） |
 | `skillshare update tools/code-review-skill` | 更新 code-review-skill（Windows 要關 `core.autocrlf`，見 AGENTS.md 的 Gotchas） |

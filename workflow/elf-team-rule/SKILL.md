@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.20.1
+  version: 1.21.0
   owner: Elf Express
 ---
 
@@ -166,9 +166,10 @@ metadata:
 
 **多 AI 並行**
 
-31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Eddie 2026-12-17 決定，Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立，Eddie 2026-12-20）。小修正單沒有統籌，由該組的實作者自己建，一次一張。建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱，worktree 放在 Orca 的工作區目錄（`~/orca/workspaces/<repo>/`），MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增；沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `workflow__elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（repo 外、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
+31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Eddie 2026-12-17 決定，Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立，Eddie 2026-12-20）。小修正單沒有統籌，由該組的實作者自己建，一次一張。建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱，worktree 的位置由 Orca 的專案設定「工作樹位置」決定，本規範不指定路徑（團隊專案設 `.orca/worktrees`，用「ELF 機器人範本」面板的「檢查設定」核對；要用路徑時看指令回傳的 `worktree.path` 或 `git worktree list`，不自己拼），MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增；沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `workflow__elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
     本條的 worktree 要求從 `workflow__elf-linear-superspec` 步驟 2 起適用：Spec 討論（步驟 1）與寫計畫（步驟 3）階段還沒有 worktree，MUST 在主目錄唯讀探索，MUST NOT 為了符合本條提前建 worktree 或分支。為什麼：worktree、分支與狀態檔要等 Plan 取得「計畫已核准」之後才建（E-424，2026-10-25），核准前就要求 session 待在 worktree 裡會自相矛盾。
     為什麼：E-302（2026-10-17）停在 Orca 建的中文分支目錄，後來另開 worktree，舊的那個因為正是當下的工作目錄而刪不掉。
+    為什麼（不指定路徑）：每個人的 Orca 設定不同，規則寫死 `~/orca/workspaces` 或「repo 外」，設定一改就要跟著改規則與腳本（Eddie 2026-12-20）；位置交給 Orca 的專案設定，對不對用官方指令 `orca project setups` 檢查。
     為什麼（用 `orca worktree create`）：原本只寫「repo 外同層」，2026-12-18 同一個專案的 worktree 就放在兩種地方（Orca 工作區與主倉庫旁），要找、要清都得看兩個地方；手動在 Orca 介面補建的工作區分支是 `e-624`，不符合規則 10。`orca worktree create --branch` 可以照規則 10 命名（Orca 1.4.313 實測）。
 32. 會改到同一批檔案的單 MUST 用 blocked by 排序（例：E-308 blocked by E-307）。
     **並行標註**：同一專案有兩組以上未完成的單時（與巡檢 W6 的範圍一致），Spec 定案前 MUST 在「## 並行」一節寫一行，格式固定（巡檢 W6 逐字判斷，與 Spec 模板的欄位文字完全一致）：
@@ -358,6 +359,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 | 第 2 種初次建立時 `fatal: a branch named 'main' already exists` | 從第 1 種 clone，本地已有預設分支 `main` | 改用 `git init` 再加 remote（`references/02` A 節） |
 | 設了分支保護後 `git push origin release` 被拒 | 設了「必須經過 PR」 | 依規則 20，只禁止 force push／刪除、限制 push 名單 |
 | `git status` 出現 `?? .ocrca/` | Orca 把 worktree 建在 repo 裡的 `.ocrca/` | 把 `.ocrca/` 加進 `.gitignore`；skill 來源 repo 另加進 `.skillignore.local`，否則 `skillshare sync` 會連到 worktree 裡的重複 skill |
+| `git status` 出現 `?? .orca/` | Orca 專案的工作樹位置設成 `.orca/worktrees`，repo 的 `.gitignore` 卻沒有 `.orca/` | 先把 `.orca/` 加進 `.gitignore` 並合併，再改工作樹位置；「ELF 機器人範本」面板的「檢查設定」會列出還沒忽略的 repo。skill 來源 repo 另加進 `.skillignore`，否則 worktree 裡的整份副本會同步成重複的 skill。MUST NOT 用 `git add -A` 把 `.orca/` 提交進去 |
 | worktree 簽出成 CRLF | repo 沒有 `.gitattributes`，行尾交給各機器的 `core.autocrlf`；Git for Windows 安裝時預設設為 `true`（系統層 `C:/Program Files/Git/etc/gitconfig`），簽出時把 LF 轉成 CRLF | 依 §3「新 repo 補上 BRANCHING.md」第 5 步放入 `assets/gitattributes`，以獨立 commit 提交 |
 | 合併狀態一直 pending | 安裝的 GitHub App 建了 check suite 卻從不回報 | 回報使用者，由管理員決定移除 App 或調整必要檢查 |
 | `release` 快轉後 `main` 推不上去 | 有 bot 或人直接在 `main` 提交（例如舊的 `version.yml` 自動 bump 版號） | 停下來回報；舊專案依 `elf-cicd-versioning` 3.4 遷移 |
