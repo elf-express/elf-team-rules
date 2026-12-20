@@ -72,6 +72,9 @@ Orca starts nothing on its owner's own comments. So, in this order (Eddie, 2026-
    --body "<ticket link and what to do>"`, with the name `orca bot list` shows.
    Always `--chat new`: it opens a new chat on the other bot, titled from the subject,
    instead of its Home Chat, which may be busy with another ticket (Eddie, 2026-12-17).
+   In a group room (the turn starts 「You are responding in the shared group」) leave
+   `--chat` out, for the second and third notice too: Orca refuses `--chat new` there,
+   and the message lands in that member's seat in the room (tested 2026-12-18, see SOUL).
    Send the second and third notice into that same chat: find it with `orca bot chats
    --bot <name>` (the chat titled with your subject) and use `--chat <its id>`; only if
    it is not there, use `--chat new` again.

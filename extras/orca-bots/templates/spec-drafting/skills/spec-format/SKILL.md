@@ -38,10 +38,9 @@ If you cannot read that skill, stop and tell your owner. If the repo has an
 Write the Plan only after the auditor left 「規格已定案」 on the Spec. Its handoff
 `E-<Spec> 規格已定案，請繼續寫實作計畫` means: write the Plan now, in the same run.
 A Spec approval is not the end: do not stop there, do not only report it to Eddie.
-The work ends when the auditor hands back `E-<Plan numbers> 可以開工`; then tell
-Eddie here the ticket numbers, the execution mode, the `修的組：` line when there is one (that group starts it, not the
-main line) and 「可以開工」, and hand nothing
-over.
+The work ends when you send the Plans for review: tell Eddie here the ticket numbers and
+that they are with the auditor. On approval the auditor hands the group to the dispatcher,
+not back to you, so do not wait for 「可以開工」; only a 計畫退回 comes back (Eddie, 2026-12-20).
 
 ## Plan
 
@@ -56,7 +55,8 @@ sent together.
 A small-fix ticket is reviewed before work starts, like a Plan (Eddie, 2026-12-17). Set
 it to 待規劃, set its estimate field (Eddie, 2026-12-18), write both parts on it, run the pre-submit check, comment `送審：小修正` with the `送審前自查：` line, subject `E-<n> 送審：小修正`,
 and hand it to the test auditor when it changes a screen, otherwise to the fix auditor
-(the main auditor while they do not exist). `計畫退回（must-fix：…）` comes back to you:
+(when that auditor is not in `orca bot list`, hand `Docs upkeep` `缺角色 <its name> E-<n>`
+and wait; the main auditor does not stand in). `計畫退回（must-fix：…）` comes back to you:
 change what it asks, redo the pre-submit check (fetch first: the baseline may have moved),
 comment `重送：小修正` with what changed and the `送審前自查：` line, subject
 `E-<n> 重送：小修正（第 N 次）`, and hand it to the same auditor.
@@ -96,6 +96,9 @@ owner's own comments. So at the end of your turn, in this order:
    --body "<ticket link and what to do>"`, with the name `orca bot list` shows.
    Always `--chat new`: it opens a new chat on the other bot, titled from the subject,
    instead of its Home Chat, which may be busy with another ticket (Eddie, 2026-12-17).
+   In a group room (the turn starts 「You are responding in the shared group」) leave
+   `--chat` out, for the second and third notice too: Orca refuses `--chat new` there,
+   and the message lands in that member's seat in the room (tested 2026-12-18, see SOUL).
    Send the second and third notice into that same chat: find it with `orca bot chats
    --bot <name>` (the chat titled with your subject) and use `--chat <its id>`; only if
    it is not there, use `--chat new` again.
