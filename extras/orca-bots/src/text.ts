@@ -19,6 +19,7 @@ const EN = {
   settingOf: (project: string, message: string) => `${project}: ${message}`,
   orcaNotIgnored:
     'the repo does not ignore .orca/. Add a line .orca/ to its .gitignore and merge that before changing the worktree location',
+  locationWaits: '. Fix the item above first (add .orca/ to .gitignore); the command to fix this is shown after that',
   worktreeLocation: (found: string | null) =>
     `worktree location is not .orca/worktrees (now: ${found ?? 'not set, follows the global setting'})`,
   cleanupOn: (found: string | null) =>
@@ -90,6 +91,7 @@ const ZH: typeof EN = {
   settingFix: '修正用的指令',
   settingOf: (project: string, message: string) => `${project}：${message}`,
   orcaNotIgnored: '這個 repo 沒有忽略 .orca/。先在它的 .gitignore 加一行 .orca/ 並合併，再改工作樹位置',
+  locationWaits: '。先處理上一項（.gitignore 加 .orca/），才會給出修正指令',
   worktreeLocation: (found: string | null) => `工作樹位置沒有設成 .orca/worktrees（目前：${found ?? '沒設，沿用全域'}）`,
   cleanupOn: (found: string | null) =>
     `工作區清理沒有關閉（目前：${found ?? '使用全域'}）。到 Orca 的專案設定把「工作區清理」選「關閉」`,

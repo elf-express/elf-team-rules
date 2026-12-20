@@ -429,7 +429,9 @@ test('the panel checks the settings on request and shows what to fix', async () 
   await view.press({ type: 'Button', text: '檢查設定' })
   assert.ok(view.find({ type: 'Callout', title: '設定與團隊規範不同 (2)' }))
   assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：這個 repo 沒有忽略 .orca/。先在它的 .gitignore 加一行 .orca/ 並合併，再改工作樹位置' }))
-  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）' }))
+  // Without .orca/ ignored there is no command to copy, and the text says to fix the item above first.
+  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）。先處理上一項（.gitignore 加 .orca/），才會給出修正指令' }))
+  assert.ok(!view.find({ type: 'CodeView' }))
   setups = [teamSetup('nginxWebUI', { worktreeBasePath: '.orca/worktrees' })]
   ignores = async () => true
   await view.press({ type: 'Button', text: '檢查設定' })
