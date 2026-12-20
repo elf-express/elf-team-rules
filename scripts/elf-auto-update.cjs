@@ -24,7 +24,6 @@ const TASK_NAME = 'ElfSkillshareAutoUpdate';
 const CRON_MARK = '# elf-skillshare-auto-update';
 const SOURCE = path.resolve(process.env.ELF_AUTO_UPDATE_SOURCE || path.join(__dirname, '..'));
 const STATE_DIR = path.resolve(process.env.ELF_AUTO_UPDATE_STATE || path.join(os.homedir(), '.cache', 'elf-skillshare-auto-update'));
-const AGENTS_DIR = path.resolve(process.env.CLAUDE_AGENTS_DIR || path.join(os.homedir(), '.claude', 'agents'));
 const RESULT_FILE = path.join(STATE_DIR, 'last-result.json');
 const LOG_FILE = path.join(STATE_DIR, 'auto-update.log');
 const LOCK_DIR = path.join(STATE_DIR, 'lock');
@@ -108,26 +107,6 @@ function finish(result) {
   return full;
 }
 
-// 把 agents/*.md 複製到 Claude Code（與 scripts/sync-agents.sh 相同的規則：只寫入、不刪除、不複製 README.md）。
-function copyAgents() {
-  const src = path.join(SOURCE, 'agents');
-  if (!fs.existsSync(src) || !fs.existsSync(path.dirname(AGENTS_DIR))) return 0;
-  fs.mkdirSync(AGENTS_DIR, { recursive: true });
-  let copied = 0;
-  for (const name of fs.readdirSync(src)) {
-    if (!name.endsWith('.md') || name === 'README.md') continue;
-    const from = path.join(src, name);
-    const to = path.join(AGENTS_DIR, name);
-    let stat = null;
-    try { stat = fs.lstatSync(to); } catch { /* 目的地還沒有這個檔 */ }
-    if (stat && stat.isSymbolicLink()) fs.rmSync(to);
-    else if (stat && fs.readFileSync(to).equals(fs.readFileSync(from))) continue;
-    fs.copyFileSync(from, to);
-    copied += 1;
-  }
-  return copied;
-}
-
 // 追蹤倉庫（.metadata.json 裡 tracked: true，例 _superpowers）由 .gitignore 排除，每台電腦要自己裝（README 第 2-1～2-3 步）。
 // 裝好的新 skill 資料夾要 skillshare sync 才會進到 AI 工具，之後的快轉不一定會觸發 sync（只有 skill 資料夾或 .skillignore 有變動時才會），所以提醒裡一併寫出。
 // 新版本新增一個追蹤倉庫時，快轉只帶來它的登記，不會裝它；所以列出登記了、磁碟上卻沒有的，提醒手動安裝。
@@ -189,9 +168,12 @@ function update() {
     if (r.code === 0) steps.push('skillshare sync extras');
     else warnings.push(`skillshare sync extras 失敗：${(r.err || r.out).split('\n')[0]}`);
   }
+  // agents 由 skillshare 同步（來源是本 clone 的 agents/，見 README 第 5 步）。連結模式下修改立即生效，
+  // 但複製模式（Windows）要重新同步才會更新，所以 agents/ 有任何變動都跑一次。
   if (paths.some((p) => /^agents\/[^/]+\.md$/.test(p))) {
-    const n = copyAgents();
-    if (n) steps.push(`複製 ${n} 個 agent`);
+    const r = skillshare('sync', 'agents');
+    if (r.code === 0) steps.push('skillshare sync agents');
+    else warnings.push(`skillshare sync agents 失敗：${(r.err || r.out).split('\n')[0]}`);
   }
   if (paths.some((p) => p.startsWith('scripts/git-guard/'))) manual.push('重跑 sh scripts/git-guard/install.sh');
   if (paths.some((p) => p.endsWith('.hooks.yaml'))) manual.push('重裝團隊 hook（README 第 7 步）');

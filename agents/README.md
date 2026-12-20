@@ -1,10 +1,9 @@
 # agents/ — Elf Express 團隊 AI 助手
 
-這裡的每個 `.md` 是一個 Claude Code 子代理（subagent）定義。用 `bash scripts/sync-agents.sh` 複製到 `~/.claude/agents/`。
+這裡的每個 `.md` 是一個 Claude Code 子代理（subagent）定義。用 `skillshare sync agents` 同步到 `~/.claude/agents/`（設定見根目錄 README 第 5 步）。
 
-> 為什麼不用 `skillshare sync agents`：Claude Code 不讀連結形式的 agent 檔（2026-09-27 Windows 實測，新工作階段完全看不到），
-> 而 skillshare 的 agent 複製模式會把 plugin 裝的 agent（例如 VoltAgent 的 155 個）當孤兒刪掉。
-> `sync-agents.sh` 只寫入本資料夾有的檔案，**不刪任何東西**。
+> 2026-12-20 起改用 skillshare 官方的 agents 同步，`scripts/sync-agents.sh` 已刪除。預設每個 agent 一個連結，改檔立即生效；
+> 本檔（`README.md`）不會被當成 agent。Windows 先用 copy 模式（`skillshare target claude --agent-mode copy`），原因見下方驗證紀錄。
 
 > skill = 規範（寫什麼、怎麼寫）；agent = 照規範做事的助手（誰來做、能用什麼工具）。
 > agent 用 `skills:` 欄位**預先載入**團隊規範，一開始就帶著規則工作。
@@ -75,7 +74,7 @@
 
 2. `skills:` 用**攤平後的名稱**（`frontend__elf-vue`）。實測 frontmatter 的 `name:`（`elf-vue`）也能載入，但團隊統一用攤平名稱，保證不重名。
 3. 預先載入只放「每次都用得到」的 3～6 個；其他寫進「需要時再載入」表格，讓 agent 用 Skill 工具載入，避免一開始就吃掉大量 context。
-4. 本機測試：`bash scripts/sync-agents.sh`，然後新開一個 Claude 工作階段確認 `/agents` 有出現。
+4. 本機測試：`skillshare sync agents`，然後新開一個 Claude 工作階段確認 `/agents` 有出現。
 5. 開 PR。
 
 ---
@@ -85,4 +84,9 @@
 2026-09-27 以新的 Claude 程序派出子代理實測：`skills:` 寫 `stack__elf-stack` 或 `elf-stack` 都能在子代理啟動時載入完整 SKILL.md 內容（不需呼叫工具即可引用 elf-stack 版本表）。
 以 `claude --agent <name>` 讓 agent 當**主工作階段**時，`skills:` 不會預先載入。
 
-連結形式的 agent 檔：新工作階段列不出來；改成實體檔案複製後，10 個 agent 全部可用（同日實測）。
+連結形式的 agent 檔：新工作階段列不出來；改成實體檔案複製後，10 個 agent 全部可用（同日實測，Windows）。
+
+2026-12-20 在 macOS 以 skillshare 0.38.7、Claude Code 2.1.352 重測（拋棄式設定，不碰真的目標）：
+連結形式的 agent 檔列得出來（專案層 `.claude/agents`，一個實體檔、一個連結，兩個都在）；
+merge 與 copy 模式都保留目標資料夾裡不是 skillshare 管的檔案，copy 模式只清掉來源已刪除的那個 agent。
+Windows 沒有重測，所以上面 2026-09-27 的結果在 Windows 仍當作有效。

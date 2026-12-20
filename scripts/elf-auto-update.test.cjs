@@ -98,13 +98,14 @@ const tests = {
     runUpdate(c);
     assert.deepStrictEqual(calls(c), ['sync']);
   },
-  'T05 agents 變動：複製到 Claude Code，不複製 README.md'() {
+  'T05 agents 變動：跑 skillshare sync agents，不自己複製檔案'() {
     const c = setup();
     publish(c, { 'agents/elf-x.md': 'x2\n' });
     const r = runUpdate(c);
     assert.strictEqual(r.status, 'updated');
-    assert.strictEqual(fs.readFileSync(path.join(c.agents, 'elf-x.md'), 'utf8'), 'x2\n');
-    assert.ok(!fs.existsSync(path.join(c.agents, 'README.md')));
+    assert.deepStrictEqual(calls(c), ['sync agents']);
+    assert.deepStrictEqual(r.steps, ['skillshare sync agents']);
+    assert.ok(!fs.existsSync(c.agents));
   },
   'T06 extras 變動：跑 skillshare sync extras'() {
     const c = setup();

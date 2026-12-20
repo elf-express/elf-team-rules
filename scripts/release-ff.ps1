@@ -297,7 +297,7 @@ try {
 
     Say "Next (not done by this script)"
     Write-Host "1. Check the check runs and deployment of the commit release points to, per references/04 sections 1-5."
-    Write-Host "2. Run the repo's distribution steps, e.g. for elf-team-rules: skillshare sync, bash scripts/sync-agents.sh."
+    Write-Host "2. Run the repo's distribution steps, e.g. for elf-team-rules: skillshare sync, skillshare sync agents."
     Write-Host "3. Tell the session responsible for verification to do the post-release check and close the issue."
 }
 finally {
