@@ -76,6 +76,17 @@ function linkedNodeModules(folder, depth = DEPTH) {
   return found
 }
 
+/**
+ * Removes the link only. The link points at the main checkout's node_modules, so `rm -r` or a trailing `/`
+ * would delete the main checkout's packages; plain `rm` on a link removes the link. On Windows a link to a
+ * folder (symlink or junction) is removed with `rmdir` without `/s`, which leaves the target alone
+ * (not run on Windows yet).
+ */
+export function unlinkCommand(path, platform = process.platform) {
+  if (platform === 'win32') return `cmd /c rmdir "${path}"`
+  return `rm '${path.replaceAll("'", `'\\''`)}'`
+}
+
 const reason = (error) => (error instanceof Error ? error.message : String(error)).split('\n')[0]
 
 /**
@@ -130,13 +141,16 @@ export async function checkSettings(call, status = skillshareStatus, ignores = g
       }
       // node_modules is not shared between worktrees (Eddie, 2026-12-20): measured that day, one worktree's
       // pnpm install removed or swapped the packages of the main checkout and of every other worktree, silently.
+      // A folder that cannot be read (EACCES, say) stops the walk for the whole project on purpose: the project
+      // is named under 'Could not check' and not counted, so a partial look never passes. Links already found
+      // before that folder are real and stay listed.
       try {
         const list = await call('worktree', 'list', '--repo', `path:${setup.path}`, '--limit', '100000')
         if (list.truncated) throw new Error('worktree list was cut short')
         for (const worktree of list.worktrees ?? []) {
           if (worktree.isMainWorktree || (worktree.hostId ?? 'local') !== 'local') continue
           for (const path of linkedNodeModules(worktree.path)) {
-            problems.push({ kind: 'shared-node-modules', project: setup.displayName, found: path, fix: null })
+            problems.push({ kind: 'shared-node-modules', project: setup.displayName, found: path, fix: unlinkCommand(path) })
           }
         }
         checked += 1

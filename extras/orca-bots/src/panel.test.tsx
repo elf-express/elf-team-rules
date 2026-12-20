@@ -1,11 +1,12 @@
 // `orca plugin test extras/orca-bots`: the real worker on a temporary bots folder, never ~/.orca.
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, assert, beforeEach, mockHost, mount, mountWorker, test } from 'orca/testing'
 import * as worker from '../worker/main.mjs'
+import { unlinkCommand } from '../worker/settings.mjs'
 import { templateProblems } from '../worker/templates.mjs'
 import * as panel from './panel'
 
@@ -463,13 +464,58 @@ test('a worktree whose node_modules is a link into another checkout is listed, w
     }
   }
   const found = await run.request('settings.check', {})
-  assert.deepEqual(found.problems, [
-    { kind: 'shared-node-modules', project: 'web', found: join(linked, 'node_modules'), fix: null },
-    { kind: 'shared-node-modules', project: 'web', found: join(nested, 'apps', 'web', 'node_modules'), fix: null }
-  ])
+  const links = [join(linked, 'node_modules'), join(nested, 'apps', 'web', 'node_modules')]
+  assert.deepEqual(found.problems, links.map((path) => ({ kind: 'shared-node-modules', project: 'web', found: path, fix: unlinkCommand(path) })))
   assert.deepEqual(found.unchecked, [])
   assert.equal(found.checked, 5)
   assert.ok(calls.some((args) => args.join(' ') === `worktree list --repo path:${main} --limit 100000`))
+  // The command removes the link and nothing it points at: the main checkout keeps its packages.
+  writeFileSync(join(main, 'node_modules', 'kept.txt'), 'kept')
+  for (const problem of found.problems) {
+    assert.equal(spawnSync('sh', ['-c', problem.fix]).status, 0)
+    assert.ok(!existsSync(problem.found))
+  }
+  assert.equal(readFileSync(join(main, 'node_modules', 'kept.txt'), 'utf8'), 'kept')
+})
+
+test('the unlink command never recurses and quotes the path', () => {
+  assert.equal(unlinkCommand("/w/it's/node_modules", 'darwin'), `rm '/w/it'\\''s/node_modules'`)
+  assert.equal(unlinkCommand('C:\\w\\node_modules', 'win32'), 'cmd /c rmdir "C:\\w\\node_modules"')
+  for (const platform of ['darwin', 'linux', 'win32']) {
+    assert.ok(!/ -r| -rf|\/s|\/$/.test(unlinkCommand('/w/node_modules', platform)))
+  }
+})
+
+test('a folder that cannot be read names the project instead of passing, and keeps the links found before it', async () => {
+  if (process.platform === 'win32' || process.getuid?.() === 0) return // No unreadable folders here.
+  const main = join(root, 'repo')
+  const linked = join(root, 'wt-linked')
+  const locked = join(root, 'wt-locked', 'apps')
+  mkdirSync(join(main, 'node_modules'), { recursive: true })
+  mkdirSync(linked, { recursive: true })
+  mkdirSync(locked, { recursive: true })
+  symlinkSync(join(main, 'node_modules'), join(linked, 'node_modules'))
+  chmodSync(locked, 0o000)
+  try {
+    setups = [teamSetup('web', { path: main, worktreeBasePath: '.orca/worktrees' })]
+    repos = [{ id: 'id-web', workspaceCleanupPolicy: { mode: 'off' } }]
+    worktrees = {
+      [main]: {
+        truncated: false,
+        worktrees: [
+          { path: linked, isMainWorktree: false, hostId: 'local' },
+          { path: join(root, 'wt-locked'), isMainWorktree: false, hostId: 'local' }
+        ]
+      }
+    }
+    const found = await run.request('settings.check', {})
+    assert.deepEqual(found.problems.map((entry: any) => entry.found), [join(linked, 'node_modules')])
+    assert.equal(found.unchecked.length, 1)
+    assert.match(found.unchecked[0], /^orca: web: EACCES/)
+    assert.equal(found.checked, 4)
+  } finally {
+    chmodSync(locked, 0o755)
+  }
 })
 
 test('a worktree list that is cut short or cannot be read is named instead of passing', async () => {
@@ -543,8 +589,9 @@ test('the panel shows each shared node_modules on its own line', async () => {
     const path = join(root, folder, 'node_modules')
     assert.ok(view.find({
       type: 'Text',
-      text: `nginxWebUI：這個工作樹的 node_modules 連到別的地方（${path}），一個工作樹安裝套件，會改到主目錄和其他工作樹的套件。到 Orca 的專案設定，把 node_modules 從「工作樹共用路徑」拿掉；repo 的 orca.yaml 的 worktree.sharedDirectories 有列它的話，也要開單拿掉。這個連結刪掉（只刪連結本身）後，在這個工作樹重新安裝套件`
+      text: `nginxWebUI：這個工作樹的 node_modules 連到別的地方（${path}），一個工作樹安裝套件，會改到主目錄和其他工作樹的套件。到 Orca 的專案設定，把 node_modules 從「工作樹共用路徑」拿掉；repo 的 orca.yaml 的 worktree.sharedDirectories 有列它的話，也要開單拿掉。設定拿掉後，用下面的指令刪掉這個連結：它只刪連結，不會動到主目錄的套件。不要用 rm -r，也不要在路徑後面加 /，那樣會刪掉主目錄的套件。刪掉後在這個工作樹重新安裝套件`
     }))
+    assert.ok(view.find({ type: 'CodeView', code: unlinkCommand(path) }))
   }
   assert.deepEqual(view.errors, [])
 })
