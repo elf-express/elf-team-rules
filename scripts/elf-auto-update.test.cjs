@@ -78,6 +78,8 @@ function runUpdate(c) {
 const statusJson = (source) => JSON.stringify({ source: { path: '/x', exists: true }, agents: { source, exists: true, count: 10, targets: [{ name: 'claude', path: '/y', expected: 10, linked: 10, drift: false }] }, version: '0.38.7' });
 const calls = (c) => (fs.existsSync(c.calls) ? fs.readFileSync(c.calls, 'utf8').trim().split('\n') : []);
 const notices = (c) => (fs.existsSync(path.join(c.dir, 'notify.log')) ? fs.readFileSync(path.join(c.dir, 'notify.log'), 'utf8').trim().split('\n') : []);
+// 有更新就固定跑這三個官方同步指令，順序固定（skills、agents、extras），不由腳本判斷哪個要跑。
+const ALL = ['sync', 'sync agents', 'sync extras'];
 const read = (c, rel) => fs.readFileSync(path.join(c.clone, rel), 'utf8');
 
 const tests = {
@@ -87,42 +89,44 @@ const tests = {
     assert.strictEqual(r.status, 'current');
     assert.deepStrictEqual(calls(c), []);
   },
-  'T02 既有 skill 被修改：快轉，不跑 sync'() {
+  'T02 既有 skill 被修改：快轉，並跑三個官方同步指令'() {
     const c = setup();
     publish(c, { 'stack/elf-a/SKILL.md': 'a2\n' });
     const r = runUpdate(c);
     assert.strictEqual(r.status, 'updated');
     assert.strictEqual(read(c, 'stack/elf-a/SKILL.md'), 'a2\n');
-    assert.deepStrictEqual(calls(c), []);
+    assert.deepStrictEqual(calls(c), ALL);
+    assert.deepStrictEqual(r.steps, ['skillshare sync', 'skillshare sync agents', 'skillshare sync extras']);
   },
-  'T03 新增 skill 資料夾：快轉並跑 skillshare sync'() {
+  'T03 新增 skill 資料夾：一樣跑三個官方同步指令'() {
     const c = setup();
     publish(c, { 'stack/elf-b/SKILL.md': 'b1\n' });
     const r = runUpdate(c);
     assert.strictEqual(r.status, 'updated');
-    assert.deepStrictEqual(calls(c), ['sync']);
+    assert.deepStrictEqual(calls(c), ALL);
   },
-  'T04 移除 skill 資料夾與 .skillignore 變動：跑一次 sync'() {
+  'T04 移除 skill 資料夾與 .skillignore 變動：每個指令只跑一次'() {
     const c = setup();
     publish(c, { 'stack/elf-a/SKILL.md': null, '.skillignore': 'x\n' });
     runUpdate(c);
-    assert.deepStrictEqual(calls(c), ['sync']);
+    assert.deepStrictEqual(calls(c), ALL);
   },
-  'T05 agents 變動：跑 skillshare sync agents，不自己複製檔案'() {
+  'T05 agents 變動：由 skillshare sync agents 同步，不自己複製檔案'() {
     const c = setup();
     publish(c, { 'agents/elf-x.md': 'x2\n' });
     const r = runUpdate(c);
     assert.strictEqual(r.status, 'updated');
-    assert.deepStrictEqual(calls(c), ['sync agents']);
-    assert.deepStrictEqual(r.steps, ['skillshare sync agents']);
+    assert.deepStrictEqual(calls(c), ALL);
   },
-  'T21 skillshare sync agents 失敗：記為失敗並寫出原因'() {
+  'T21 skillshare sync agents 失敗：記為失敗並寫出原因，其他兩個照跑'() {
     const c = setup();
     fs.writeFileSync(c.failFile, 'sync agents\n');
     publish(c, { 'agents/elf-x.md': 'x2\n' });
     const r = runUpdate(c);
     assert.strictEqual(r.status, 'failed');
     assert.deepStrictEqual(r.warnings, ['skillshare sync agents 失敗：boom']);
+    assert.deepStrictEqual(calls(c), ALL);
+    assert.deepStrictEqual(r.steps, ['skillshare sync', 'skillshare sync extras']);
   },
   'T22 agents 來源不是本 clone 的 agents/：列為需手動；改對後清空；查不到來源時不列'() {
     const c = setup();
@@ -146,11 +150,11 @@ const tests = {
     fs.writeFileSync(c.statusFile, statusJson(other));
     assert.deepStrictEqual(runUpdate(c).manual, []);
   },
-  'T06 extras 變動：跑 skillshare sync extras'() {
+  'T06 extras 變動：由 skillshare sync extras 同步'() {
     const c = setup();
     publish(c, { 'extras/agents-md/AGENTS.md': 'g\n' });
     runUpdate(c);
-    assert.deepStrictEqual(calls(c), ['sync extras']);
+    assert.deepStrictEqual(calls(c), ALL);
   },
   'T07 來源 clone 不在 release：略過，不 fetch 也不改檔'() {
     const c = setup();
