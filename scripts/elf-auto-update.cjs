@@ -108,7 +108,7 @@ function finish(result) {
 }
 
 // 追蹤倉庫（.metadata.json 裡 tracked: true，例 _superpowers）由 .gitignore 排除，每台電腦要自己裝（README 第 2-1～2-3 步）。
-// 裝好的新 skill 資料夾要 skillshare sync 才會進到 AI 工具，之後的快轉不一定會觸發 sync（只有 skill 資料夾或 .skillignore 有變動時才會），所以提醒裡一併寫出。
+// 裝好的新 skill 資料夾要 skillshare sync 才會進到 AI 工具；自動更新只在下一個新版本快轉後才跑 sync，手動裝好時不會立刻跑，所以提醒裡一併寫出。
 // 新版本新增一個追蹤倉庫時，快轉只帶來它的登記，不會裝它；所以列出登記了、磁碟上卻沒有的，提醒手動安裝。
 function missingTrackedRepos() {
   let entries;

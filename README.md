@@ -159,7 +159,7 @@ node scripts/elf-auto-update.cjs --set-token
   也只同步 skills（同日用暫存 repo 實測）。不用 `skillshare sync --all`：它還會同步 MCP 與 hooks，可能改到各人自己的設定。
 - `.metadata.json` 登記了、這台電腦卻還沒裝的追蹤倉庫（例如新版本新增的 `_vuejs-ai-skills`），列為「另需手動」：
   `--status` 會列出，macOS 會在清單出現或改變時通知一次（fetch 失敗恢復後也會再通知一次）。照第 2-1～2-3 步裡對應那一小步的全部指令安裝，
-  再跑 `skillshare sync`（新的 skill 資料夾要 sync 才會進到 AI 工具，自動更新不會替它跑），下次檢查就不再列出。
+  再跑 `skillshare sync`（新的 skill 資料夾要 sync 才會進到 AI 工具；自動更新只在下一個新版本快轉後才跑 sync，不會在你手動安裝後立刻替你跑），下次檢查就不再列出。
 
 私有 repo 的 token：排程在背景執行，沒有人可以回答帳密提示，所以抓取時一律不提示。電腦上的 git 已經存有
 讀得到這個 repo 的憑證（macOS 鑰匙圈、Windows 認證管理員）就不需要 token；沒有的話用 `--set-token` 存一個
