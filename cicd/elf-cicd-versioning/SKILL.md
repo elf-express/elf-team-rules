@@ -56,7 +56,7 @@ metadata:
     MUST NOT 用 lightweight tag（`git tag vX.Y.Z`）。為什麼：annotated tag 記錄誰、何時、為什麼發版，`git describe` 預設也只認 annotated tag。
 12. tag MUST 用人的 git 身分從電腦推送，MUST NOT 由 workflow 用 `GITHUB_TOKEN` 推送。誰執行照 elf-team-rule 規則 39：Eddie 選「發版」後由發版審查機器人推（它用的是那台電腦上的 git 身分，不是 `GITHUB_TOKEN`）；repo 寫明 AI 不推時由 Eddie 推（Eddie 2026-12-20；原本寫「由人推送」）。
     為什麼：用 `GITHUB_TOKEN` 推的 tag 不會觸發任何 workflow（GitHub 刻意防遞迴），就會出現「tag 在、release 沒跑」。用人的身分推的 tag 會觸發 `push: tags`（ELF.Modules v0.8.0 的 tag run 即由此觸發）。
-13. tag 名稱 MUST 等於當下 `package.json` 的版號加 `v`。版號沒改就不要打 tag；發版審查出發版卡前就要核對（elf-team-rule 規則 39），不等到打 tag 才發現。
+13. tag 名稱 MUST 等於當下 `package.json` 的版號加 `v`（沒有根 `package.json` 的 .NET repo 看 `Directory.Build.props` 的 `<Version>`，見第 7 節）。版號沒改就不要打 tag；發版審查出發版卡前就要核對（elf-team-rule 規則 39），不等到打 tag 才發現。
 14. 發佈後 MUST 依 elf-team-rule 把 `release` 快轉到 `main`（第 3 種）。
 
 **release.yml 的觸發與驗證**
