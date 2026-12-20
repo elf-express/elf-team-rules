@@ -189,7 +189,7 @@ node --import file:///Applications/Orca.app/Contents/Resources/app.asar.unpacked
 目錄裡的每一版都釘住一個提交，所以要分兩個提交：
 
 1. 提交插件的修改（含 `version` 加一號）。
-2. 執行 `orca plugin release-entry extras/orca-bots`，把印出的內容放到 `orca-catalog.json` 的 `releases` 最前面，舊版保留；再執行 `orca plugin validate orca-catalog.json`，然後提交。
+2. 執行 `orca plugin release-entry extras/orca-bots`，把印出的內容放到 `orca-catalog.json` 的 `releases` 最前面，舊版保留，但 Orca 最多只收 32 版（2026-12-20 第 33 版時 `validate` 回 `must be at most 32 items`），超過就拿掉最舊的一版；再執行 `orca plugin validate orca-catalog.json`，然後提交。
 
 這一版還沒隨 `release` 發出去（目錄裡有、但 `origin/release` 的 `orca-catalog.json` 還沒有這個版號）時，可以同版重釘：版號不加，用新印出的內容取代 `releases` 的第一筆。已經發出去的版本不能改，一律加一號。
 
