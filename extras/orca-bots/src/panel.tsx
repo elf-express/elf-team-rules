@@ -209,9 +209,7 @@ function settingText(found: SettingProblem): string {
     found.kind === 'orca-not-ignored'
       ? t.orcaNotIgnored
       : found.kind === 'worktree-location'
-      ? found.fix
-        ? t.worktreeLocation(found.found)
-        : `${t.worktreeLocation(found.found)}${t.locationWaits}`
+      ? `${t.worktreeLocation(found.found)}${found.waits === 'ignore' ? t.locationWaits : found.waits === 'unchecked' ? t.locationUnchecked : ''}`
       : found.kind === 'cleanup-on'
         ? t.cleanupOn(found.found)
         : t.agentsSource(found.found)

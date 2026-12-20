@@ -410,7 +410,7 @@ test('a repo that does not ignore .orca/ is listed, and one git cannot read is n
   // Until the repo ignores .orca/ (or git can say so), the location is reported without a command to copy.
   setups = [teamSetup('open'), teamSetup('gone')]
   const unset = await run.request('settings.check', {})
-  assert.deepEqual(unset.problems.filter((entry: any) => entry.kind === 'worktree-location').map((entry: any) => entry.fix), [null, null])
+  assert.deepEqual(unset.problems.filter((entry: any) => entry.kind === 'worktree-location').map((entry: any) => [entry.fix, entry.waits]), [[null, 'ignore'], [null, 'unchecked']])
   assert.deepEqual(found.unchecked, ['git: gone: not a git repository'])
   assert.equal(found.checked, 6)
 })
@@ -431,6 +431,11 @@ test('the panel checks the settings on request and shows what to fix', async () 
   assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：這個 repo 沒有忽略 .orca/。先在它的 .gitignore 加一行 .orca/ 並合併，再改工作樹位置' }))
   // Without .orca/ ignored there is no command to copy, and the text says to fix the item above first.
   assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）。先處理上一項（.gitignore 加 .orca/），才會給出修正指令' }))
+  assert.ok(!view.find({ type: 'CodeView' }))
+  // When git could not read the repo there is no item above to point at: the text sends the reader to 'Could not check'.
+  ignores = async () => { throw new Error('not a git repository') }
+  await view.press({ type: 'Button', text: '檢查設定' })
+  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）。git 讀不到這個 repo（見「沒檢查到」），確認它的 .gitignore 有 .orca/ 後再檢查一次，才會給出修正指令' }))
   assert.ok(!view.find({ type: 'CodeView' }))
   setups = [teamSetup('nginxWebUI', { worktreeBasePath: '.orca/worktrees' })]
   ignores = async () => true

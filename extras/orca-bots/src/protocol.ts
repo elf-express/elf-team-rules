@@ -51,6 +51,8 @@ export type SettingProblem = {
   found: string | null
   /** The command that puts it right; null when there is no command: it is changed in Orca's settings or in the repo's .gitignore. */
   fix: string | null
+  /** Only on a worktree location with no command: the repo does not ignore .orca/ ('ignore'), or git could not read it ('unchecked'). */
+  waits?: 'ignore' | 'unchecked'
 }
 export type SettingsReport = {
   /** How many checks ran. */
