@@ -20,13 +20,22 @@ const CHOICE = { template: 'workspace-cleanup', bot: 'workspace-cleanup' }
 let shown: string[]
 let calls: string[][]
 let sendFails: boolean
+/** What `orca project setups`, `orca repo list` and `skillshare status --json` answer in a test. */
+let setups: Record<string, unknown>[]
+let repos: Record<string, unknown>[]
+let skillshare: () => Promise<unknown>
 const orca = async (...args: string[]) => {
   calls.push(args)
   if (args[1] === 'send' && sendFails) throw new Error('not sent')
+  if (args[0] === 'project') return { setups }
+  if (args[0] === 'repo') return { repos }
   if (args[0] === 'bot') return { bots: shown.map((id) => ({ id })) }
   return args[1] === 'create' ? { terminal: { handle: 'term_test' } } : {}
 }
-const run = { request: (name: string, input: unknown) => (worker.handlers(orca) as never)[name](input) as Promise<any> }
+const run = {
+  request: (name: string, input: unknown) =>
+    (worker.handlers(orca, undefined, () => skillshare()) as never)[name](input) as Promise<any>
+}
 const addBot = (folder: string, name: string) => {
   mkdirSync(join(root, 'bots', folder), { recursive: true })
   writeFileSync(join(root, 'bots', folder, 'bot.json'), JSON.stringify({ id: folder, name }))
@@ -47,6 +56,9 @@ beforeEach(() => {
   shown = ['workspace-cleanup']
   calls = []
   sendFails = false
+  setups = []
+  repos = []
+  skillshare = async () => ({ source: { path: root }, agents: { source: join(root, 'agents') } })
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
@@ -190,7 +202,8 @@ async function mountPanel(locale: string) {
       'templates.plan': ask('templates.plan'),
       'templates.install': ask('templates.install'),
       'templates.create': ask('templates.create'),
-      'templates.updateAll': ask('templates.updateAll')
+      'templates.updateAll': ask('templates.updateAll'),
+      'settings.check': ask('settings.check')
     } as never
   })
   return mount(panel, { host, locale })
@@ -297,7 +310,7 @@ test("one role's template never goes into another role's bot", async () => {
 test('the worker answers every request the panel makes', async () => {
   const mounted = await mountWorker(worker)
   // An unknown template is refused by our handler before it runs anything; a missing handler says unknown_method.
-  for (const name of Object.keys(worker.handlers(orca)).filter((entry) => !['templates.list', 'templates.updateAll'].includes(entry))) {
+  for (const name of Object.keys(worker.handlers(orca)).filter((entry) => !['templates.list', 'templates.updateAll', 'settings.check'].includes(entry))) {
     await assert.rejects(mounted.request(name as never, { template: 'none', bot: 'none' } as never), (error: Error) => {
       assert.ok(!`${(error as { code?: string }).code} ${error.message}`.includes('unknown_method'), name)
       return true
@@ -339,4 +352,58 @@ test('the command line refuses another role unless forced', () => {
   assert.equal(cli().status, 1)
   assert.equal(read('SOUL.md'), 'old soul')
   assert.equal(cli('--force').status, 0)
+})
+
+const teamSetup = (name: string, more: Record<string, unknown> = {}) => ({
+  id: `id-${name}`, repoId: `id-${name}`, hostId: 'local', projectId: `github:elf-express/${name}`, displayName: name, ...more
+})
+
+test('a setting that differs from the team rules is listed with the command that fixes it', async () => {
+  setups = [
+    teamSetup('right', { worktreeBasePath: '.orca/worktrees' }),
+    teamSetup('unset'),
+    teamSetup('elsewhere', { worktreeBasePath: '/Users/x/orca/workspaces' }),
+    // Not a team repo, and a team repo on another host whose cleanup this machine cannot read: neither is checked.
+    { ...teamSetup('fork'), projectId: 'github:someone/fork' },
+    teamSetup('remote', { hostId: 'ssh-1' })
+  ]
+  repos = [
+    { id: 'id-right', workspaceCleanupPolicy: { mode: 'off' } },
+    { id: 'id-unset', workspaceCleanupPolicy: { mode: 'off' } },
+    { id: 'id-elsewhere' }
+  ]
+  skillshare = async () => ({ source: { path: root }, agents: { source: join(root, 'old-agents') } })
+  const found = await run.request('settings.check', {})
+  assert.deepEqual(found.problems, [
+    { kind: 'worktree-location', project: 'unset', found: null, fix: 'orca project setup-update --setup id-unset --worktree-base-path .orca/worktrees' },
+    { kind: 'worktree-location', project: 'elsewhere', found: '/Users/x/orca/workspaces', fix: 'orca project setup-update --setup id-elsewhere --worktree-base-path .orca/worktrees' },
+    { kind: 'cleanup-on', project: 'elsewhere', found: null, fix: null },
+    { kind: 'agents-source', project: null, found: join(root, 'old-agents'), fix: 'skillshare sync agents --force' }
+  ])
+  assert.equal(found.checked, 7)
+  assert.deepEqual(found.unchecked, [])
+})
+
+test('right settings report nothing, and a tool that cannot be read is named instead of passing', async () => {
+  setups = [teamSetup('right', { worktreeBasePath: '.orca/worktrees' })]
+  repos = [{ id: 'id-right', workspaceCleanupPolicy: { mode: 'off' } }]
+  assert.deepEqual(await run.request('settings.check', {}), { checked: 3, problems: [], unchecked: [] })
+  skillshare = async () => { throw new Error('command not found') }
+  const found = await run.request('settings.check', {})
+  assert.deepEqual(found.problems, [])
+  assert.deepEqual(found.unchecked, ['skillshare: command not found'])
+  assert.equal(found.checked, 2)
+})
+
+test('the panel checks the settings on request and shows what to fix', async () => {
+  setups = [teamSetup('nginxWebUI')]
+  repos = [{ id: 'id-nginxWebUI', workspaceCleanupPolicy: { mode: 'off' } }]
+  const view = await mountPanel('zh-Hant')
+  await view.press({ type: 'Button', text: '檢查設定' })
+  assert.ok(view.find({ type: 'Callout', title: '設定與團隊規範不同 (1)' }))
+  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）' }))
+  setups = [teamSetup('nginxWebUI', { worktreeBasePath: '.orca/worktrees' })]
+  await view.press({ type: 'Button', text: '檢查設定' })
+  assert.ok(view.find({ type: 'Text', text: '3 項設定都符合團隊規範。' }))
+  assert.deepEqual(view.errors, [])
 })

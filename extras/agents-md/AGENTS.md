@@ -19,7 +19,7 @@
 ## 分支
 
 - `main` 只快轉、不提交；`release` 是唯一穩定版，只從測過的 `origin/dev` 快轉（hotfix 從 `origin/hotfix/*`）；`dev` 只經 PR 合併（merge commit，不 squash、不 rebase）。
-- 開發分支 `<類型>/e-<編號>-<英文短名>`，類型限 feat、fix、docs、chore、test、hotfix；從最新 `origin/dev` 開出，工作樹放在 repo 外。
+- 開發分支 `<類型>/e-<編號>-<英文短名>`，類型限 feat、fix、docs、chore、test、hotfix；從最新 `origin/dev` 開出；工作樹用 `orca worktree create` 建，位置照 Orca 的專案設定，沒有 Orca 才用 `git worktree add` 建在 repo 外。
 - AI 不合併 PR、不直接 push `dev`；建立 release、改版號、打 tag、推 tag、快轉，每一步先取得 Eddie 確認。
 - 快轉前先確認目標提交的 check runs 全部通過。
 

@@ -6,7 +6,7 @@ import { botsDir, listBots } from './templates.mjs'
 
 const run = promisify(execFile)
 
-async function orca(...args) {
+export async function orca(...args) {
   let out
   try {
     out = (await run('orca', [...args, '--json'], { timeout: 30_000 })).stdout

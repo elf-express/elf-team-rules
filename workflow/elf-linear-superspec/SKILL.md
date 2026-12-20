@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.19.0
+  version: 3.20.0
   owner: Elf Express
 ---
 
@@ -49,7 +49,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 同一件事兩者都有時拆兩張：先開維運單把事情做掉，工具化另開 Spec／Plan。
 
-單一開發工作單用的上游 skill：using-git-worktrees（照步驟 2 建在 repo 外：有 Orca 的電腦用 `orca worktree create`，分支用該單編號，不建狀態檔；這種單沒有核准憑證，但要該組的審計員留「計畫已核准」後才由該組的實作者建 worktree；hotfix 由修復審計員審過後才建）→ 錯誤類先用 systematic-debugging 找出根因 → test-driven-development → verification-before-completion（貼測試證據；有前端畫面變更照步驟 6 用 Playwright MCP 實測）→ requesting-code-review（推送並開草稿 PR，實作者用交接叫醒 PR 審查審（`references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）；PR 審查不可用時停下來告訴 Eddie，不自審、不另派審查者代審，做法同步驟 5-1；hotfix 不開對 `dev` 的 PR，改對 `release` 開草稿 PR 給 PR 審查與 CI 用，不用 GitHub 合併，見 elf-team-rule 規則 25）→ receiving-code-review（逐項處理並留言）→ finishing-a-development-branch。不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單，審查的 Minor 不擋合併，合併後交修復組確認（步驟 5-1，Eddie 2026-12-19）。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
+單一開發工作單用的上游 skill：using-git-worktrees（照步驟 2 建：有 Orca 的電腦用 `orca worktree create`，位置照 Orca 的專案設定，分支用該單編號，不建狀態檔；這種單沒有核准憑證，但要該組的審計員留「計畫已核准」後才由該組的實作者建 worktree；hotfix 由修復審計員審過後才建）→ 錯誤類先用 systematic-debugging 找出根因 → test-driven-development → verification-before-completion（貼測試證據；有前端畫面變更照步驟 6 用 Playwright MCP 實測）→ requesting-code-review（推送並開草稿 PR，實作者用交接叫醒 PR 審查審（`references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）；PR 審查不可用時停下來告訴 Eddie，不自審、不另派審查者代審，做法同步驟 5-1；hotfix 不開對 `dev` 的 PR，改對 `release` 開草稿 PR 給 PR 審查與 CI 用，不用 GitHub 合併，見 elf-team-rule 規則 25）→ receiving-code-review（逐項處理並留言）→ finishing-a-development-branch。不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單，審查的 Minor 不擋合併，合併後交修復組確認（步驟 5-1，Eddie 2026-12-19）。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
 
 ## Linear 設定（ELF EXPRESS 團隊，key：E）
 
@@ -148,7 +148,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 **MUST 先完整讀 `references/step-2-worktree.md` 再做這一步。** 不讀也不能違反的：
 
 - Spec／Plan 的 Plan 要三項齊備、Eddie 選好派工模型才建 worktree、分支與狀態檔：有效的「計畫已核准」留言、憑證 `verify` 通過、相依的單已到達需要的狀態，再加 Eddie 已選好派工模型；統籌不在 `orca bot list` 時不建，先請文件維護出卡建立。小修正單與 hotfix 不需要憑證，但要該組的審計員留「計畫已核准」。
-- worktree 一律在 repo 外：有 Orca 的電腦用 `orca worktree create` 建在 Orca 工作區，沒有 Orca 才用 `git worktree add` 建在 repo 外同層（步驟 2 第 4 項）；分支 `<類型>/e-<編號>-<英文短名>`，從最新的 `origin/dev` 開（hotfix 從 `origin/release`；Plan 群組的後一張從前一張的完成點，也就是全部 Task 勾完、步驟 6 的證據已留言、已回報統籌、分支已推送到 origin；不等 PR 審查，整組的 PR 審查在最後一張的整合 PR 做）。
+- worktree：有 Orca 的電腦用 `orca worktree create` 建，位置照 Orca 的專案設定（團隊專案設 `.orca/worktrees`，不自己拼路徑），沒有 Orca 才用 `git worktree add` 建在 repo 外同層（步驟 2 第 4 項）；分支 `<類型>/e-<編號>-<英文短名>`，從最新的 `origin/dev` 開（hotfix 從 `origin/release`；Plan 群組的後一張從前一張的完成點，也就是全部 Task 勾完、步驟 6 的證據已留言、已回報統籌、分支已推送到 origin；不等 PR 審查，整組的 PR 審查在最後一張的整合 PR 做）。
 - 基線測試不乾淨就停下來問使用者。
 
 ### 4. 執行 → Plan
@@ -248,7 +248,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - 預設一個 Spec 對應一個 Plan；Spec 定案後因工作量大要拆，在同一個 Spec 底下增加 Plan（elf-team-rule 規則 16、17）；要做 Spec「不做的事」或拆出來的是獨立需求，才另開 Spec＋Plan。同一個 Spec 的多張 Plan 是一個群組：全組核准後才實作、疊加分支、只開一個整合 PR（規則 17）。
 - 工作單**最多兩層**（Spec → Plan），Plan 底下不開子工作單，Task 一律是 Plan 描述裡的打勾清單。
 - 多個 AI 同時開發（Orca）：照 elf-team-rule 規則 31–36。一個 AI 只負責一個 worktree、一條分支、一張 Plan，兩個 session 不用同一條分支；先在 Plan 留言認領；不切分支、不碰主目錄、不改別人的 Plan；會改到同一個檔案就先問使用者。另外：
-  - 開始前確認工作目錄就是這張 Plan 的 worktree（repo 外、分支名稱符合規則 10），不在 Orca 自動建立的 `.ocrca/…` 目錄裡做事（規則 31）。
+  - 開始前確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹，分支名稱符合規則 10），不在 Orca 自動建立的 `.ocrca/…` 目錄裡做事（規則 31）。
   - 會改到同一批檔案的單用 blocked by 排序；同一專案有兩組以上未完成的單時，Spec 定案前在「## 並行」一節寫 `並行：可（與 E-xxx）` 或 `並行：不可（blocked by E-xxx）`，下一行 `理由：` 寫兩邊要改的檔案清單比對結果（規則 32）。
   - 別張單只留言，不改它的描述，由負責那張單的 session 更新（規則 33）。
   - 改動共用本機狀態（skillshare 設定與 `skillshare sync`、全域 git 設定、Credential Manager）或刪除、移動共用路徑前，先確認沒有其他 session 在用，並在相關的單留言告知（規則 34、35）。

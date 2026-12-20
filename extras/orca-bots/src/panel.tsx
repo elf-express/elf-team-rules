@@ -26,7 +26,7 @@ import {
   Stack,
   Text
 } from 'orca'
-import type { Bot, Category, PlannedFile, RoleBot, Template, UpdateResult } from './protocol'
+import type { Bot, Category, PlannedFile, RoleBot, SettingProblem, SettingsReport, Template, UpdateResult } from './protocol'
 import { categoryName, shown, words } from './text'
 
 const CATEGORIES: Category[] = ['coding', 'releases', 'support', 'planning', 'ops', 'personal']
@@ -46,6 +46,7 @@ const picture = atom<string>('')
 const plan = atom<PlannedFile[] | null>(null)
 const result = atom<{ backup: string | null } | null>(null)
 const updates = atom<UpdateResult | null>(null)
+const settings = atom<SettingsReport | null>(null)
 const problem = atom<string | null>(null)
 const busy = atom(false)
 
@@ -132,6 +133,12 @@ const create = (template: Template): Promise<void> =>
     set(asked, true)
   })
 
+const checkSettings = (): Promise<void> =>
+  run(async () => {
+    set(settings, null)
+    set(settings, await plugin.request('settings.check', {}))
+  })
+
 const showPicture = (template: Template): Promise<void> =>
   run(async () => {
     set(picture, (await plugin.request('templates.picture', { template: template.id })).path)
@@ -196,6 +203,51 @@ function Updates() {
   )
 }
 
+function settingText(found: SettingProblem): string {
+  const t = words()
+  const message =
+    found.kind === 'worktree-location'
+      ? t.worktreeLocation(found.found)
+      : found.kind === 'cleanup-on'
+        ? t.cleanupOn(found.found)
+        : t.agentsSource(found.found)
+  return found.project ? t.settingOf(found.project, message) : message
+}
+
+/** What the last settings check found. A tool that could not be asked is shown, never counted as right. */
+function Settings() {
+  const t = words()
+  const report = read(settings)
+  if (!report) {
+    return null
+  }
+  const { checked, problems, unchecked } = report
+  return (
+    <Stack gap="xs">
+      {problems.length > 0 ? (
+        <Callout tone="warning" title={`${t.settingsWrong} (${problems.length})`}>
+          <Stack gap="xs">
+            {problems.map((found) => (
+              <Stack key={`${found.kind}:${found.project}`} gap="xs">
+                <Text>{settingText(found)}</Text>
+                {found.fix ? <CodeView code={found.fix} language="bash" label={t.settingFix} wrap /> : null}
+              </Stack>
+            ))}
+          </Stack>
+        </Callout>
+      ) : null}
+      {unchecked.length > 0 ? (
+        <Callout tone="danger" title={`${t.settingsUnchecked} (${unchecked.length})`}>
+          {unchecked.map((line) => (
+            <Text key={line}>{line}</Text>
+          ))}
+        </Callout>
+      ) : null}
+      {problems.length + unchecked.length === 0 ? <Text tone="success">{t.settingsRight(checked)}</Text> : null}
+    </Stack>
+  )
+}
+
 function Catalog({ all }: { all: Template[] }) {
   const t = words()
   const wanted = read(query).trim().toLowerCase()
@@ -226,8 +278,12 @@ function Catalog({ all }: { all: Template[] }) {
         <Button icon="refresh" tooltip={t.updateAllHelp} disabled={read(busy)} onPress={updateAll}>
           {t.updateAll}
         </Button>
+        <Button variant="outline" icon="settings" tooltip={t.checkSettingsHelp} disabled={read(busy)} onPress={checkSettings}>
+          {t.checkSettings}
+        </Button>
       </Row>
       <Updates />
+      <Settings />
       <Row gap="xs" wrap>
         {(['all', ...used] as const).map((entry) => (
           <Button

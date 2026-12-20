@@ -1,5 +1,6 @@
 // The plugin's worker: the panel cannot read or write files or run commands, so it asks here.
-import { askForCard, revealPicture, shownBots } from './orca.mjs'
+import { askForCard, orca as runOrca, revealPicture, shownBots } from './orca.mjs'
+import { checkSettings } from './settings.mjs'
 import { botsForTemplate, copyPicture, install, loadTemplates, planInstall, pluginVersion } from './templates.mjs'
 
 const templateOf = (id) => {
@@ -19,8 +20,8 @@ const upToDate = (template, folder) => {
   }
 }
 
-/** `call` runs an `orca` command and `reveal` opens the file manager; tests pass their own. */
-export function handlers(call, reveal = revealPicture) {
+/** `call` runs an `orca` command, `reveal` opens the file manager, `status` reads skillshare; tests pass their own. */
+export function handlers(call, reveal = revealPicture, status) {
   /** Only a bot of the same role: one role's template in another's bot breaks both. */
   const checked = async (template, folder) => {
     if (!botsForTemplate(templateOf(template), await shownBots(call)).some((bot) => bot.folder === folder)) {
@@ -82,6 +83,7 @@ export function handlers(call, reveal = revealPicture) {
       await askForCard(wanted, asked, call)
       return { asked: asked.name }
     },
+    'settings.check': () => checkSettings(call ?? runOrca, status),
     'templates.picture': async ({ template }) => {
       const path = copyPicture(templateOf(template).id)
       await reveal(path)

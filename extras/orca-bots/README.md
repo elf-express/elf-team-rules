@@ -38,6 +38,16 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 
 **面板**：載入插件後開啟。它用自己的 Node 程式讀寫 `~/.orca/bots/` 並執行 `orca` 指令，權限等同你的帳號，所以 Orca 會先列出權限並要求核准。
 
+**檢查設定**：面板上方的「檢查設定」拿這台電腦的設定對照團隊規範，只讀不改，全部用工具自己的指令讀（`orca project setups`、`orca repo list`、`skillshare status --json`），不讀它們的設定檔。目前檢查三件事，只看本機上 `elf-express` 組織的專案：
+
+| 檢查 | 要求 | 不符時 |
+|---|---|---|
+| 工作樹位置 | 專案設定是 `.orca/worktrees`（elf-team-rule 規則 31） | 列出修正指令 `orca project setup-update --setup <id> --worktree-base-path .orca/worktrees` |
+| 工作區清理 | 專案設定是「關閉」，不是「使用全域」（規則 19） | 請到 Orca 的專案設定改，沒有指令可以改 |
+| skillshare 的 agents 來源 | 來源 clone 的 `agents/` | 先改設定檔的 `sources.agents`，再跑 `skillshare sync agents --force` |
+
+工具叫不到時列在「沒檢查到」，不當成通過。讀不到的：Orca 的全域「工作區資料夾」沒有指令可以讀，所以規定寫在專案設定（專案設定優先於全域，2026-12-20 用暫存專案測過）；其他主機上的專案不檢查。切換工作樹位置前，那個 repo 的 `.gitignore` 要先有 `.orca/`。
+
 用連結安裝（Orca 官方的插件散布方式，repo 根目錄的 `orca-catalog.json` 就是團隊的插件目錄）：
 
 1. 開啟這個連結。瀏覽器或聊天軟體不讓你點時，在終端機執行 `open "<連結>"`（macOS）：
@@ -117,7 +127,7 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 }
 ```
 
-- `roots`：放工作樹的資料夾，會看兩層。寫錯、讀不到或裡面有 repo 的 `git worktree list` 失敗時全部不刪（例如資料夾屬於別的帳號，git 會拒絕，原因寫在報告的「要注意」）；但漏寫腳本不會知道，會以為工作樹不在，MUST 寫齊。
+- `roots`：放 repo 與工作樹的資料夾，會看兩層。工作樹放在 repo 裡（Orca 的 `.orca/worktrees`）時不用另外寫：腳本對每個 repo 跑 `git worktree list`，寫放 repo 的資料夾就找得到（`elf-ops.test.cjs` 有這個案例）。寫錯、讀不到或裡面有 repo 的 `git worktree list` 失敗時全部不刪（例如資料夾屬於別的帳號，git 會拒絕，原因寫在報告的「要注意」）；但漏寫腳本不會知道，會以為工作樹不在，MUST 寫齊。
 - `unit`：那台主要跑容器還是沙箱，用來算能同時跑幾個測試；一個測試吃多少可以用 `need` 改。
 - `protect`：絕對不碰的名稱，例如大家共用的快取。
 - 可選：`linear`（Linear 網址裡的工作區名稱，只能用小寫；預設是 `org` 轉成小寫）、`idleHours`（24）、`longRunHours`（3）、`diskPercent`（80）、`reserveMemGb`（1）。

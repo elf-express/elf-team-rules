@@ -12,6 +12,7 @@ _addyosmani-agent-skills/
 .claude/settings.local.json
 .kilo/
 .ocrca/
+.orca/
 .skillignore.local
 
 # .NET build output from restoring or building a template (e.g. cicd/elf-cicd-backend/templates/).

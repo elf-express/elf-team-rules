@@ -344,8 +344,9 @@ per-skill runner: to check one skill, read it against the section list above, th
 
 Three caveats before you treat a red result as your own doing:
 
-- Its `find` excludes only `.git/`, `node_modules/` and `_openspec/bin`, so any extra copy of the tree that lands in the
-  repo (Kilo Code's `.kilo/worktrees/` used to do this) is validated too. With no such copy present and
+- Its `find` excludes `.git/`, `node_modules/`, `_openspec/bin` and, since 2026-12-20, every worktree of this repo
+  that sits inside it (asked from `git worktree list`, so `.orca/worktrees/`, `.claude/worktrees/` and the like
+  are skipped whatever they are called). A copy of the tree that is not a registered worktree is still validated. With no such copy present and
   `_superpowers/` and `_openspec/` checked out it reports more: 101 on 2026-12-16, before the nine bot skills in `extras/orca-bots/` and `tools/elf-codegraph` were added, and 79 on 2026-11-25. That is validate's count (both included,
   with the 4 `_openspec/.agents/skills/` folders that never sync),
   not the number that syncs: with `.skillignore.local` exclusions in effect on the maintainer's machine
