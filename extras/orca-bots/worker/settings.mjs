@@ -1,6 +1,6 @@
 // Whether this computer's Orca and skillshare are set the way the team rules say.
 // Everything is read with the tools' own commands (`orca project setups`, `orca repo list`,
-// `skillshare status --json`), never from their files: the files move and change, the commands do not.
+// `skillshare status --json`, `git check-ignore`), never from their files: the files move and change, the commands do not.
 import { execFile } from 'node:child_process'
 import { realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -19,6 +19,17 @@ async function skillshareStatus() {
     shell: process.platform === 'win32'
   })
   return JSON.parse(stdout)
+}
+
+/** Whether the repo at `path` ignores `.orca/`; `git check-ignore` exits 0 for ignored and 1 for not. */
+async function gitIgnores(path) {
+  try {
+    await run('git', ['-C', path, 'check-ignore', '-q', '.orca/'], { timeout: 30_000 })
+    return true
+  } catch (error) {
+    if (error?.code === 1) return false
+    throw error
+  }
 }
 
 /** The same folder, whatever case or link it was written with. */
@@ -40,7 +51,7 @@ const reason = (error) => (error instanceof Error ? error.message : String(error
  * `problems` are settings that differ from the rules; `unchecked` names a tool that could not be asked,
  * so a check that did not run is never read as a pass. `checked` counts the checks that did run.
  */
-export async function checkSettings(call, status = skillshareStatus) {
+export async function checkSettings(call, status = skillshareStatus, ignores = gitIgnores) {
   const problems = []
   const unchecked = []
   let checked = 0
@@ -55,6 +66,15 @@ export async function checkSettings(call, status = skillshareStatus) {
     // No team project here means the two project checks did not run; that is not a pass.
     if (team.length === 0) unchecked.push(`orca: no ${TEAM} project on this computer`)
     for (const setup of team) {
+      // Worktrees inside the repo show up as untracked `.orca/` unless the repo ignores it, so this comes
+      // before the location: the command below is only safe to run once this one is right.
+      try {
+        const ignored = await ignores(setup.path)
+        checked += 1
+        if (!ignored) problems.push({ kind: 'orca-not-ignored', project: setup.displayName, found: null, fix: null })
+      } catch (error) {
+        unchecked.push(`git: ${setup.displayName}: ${reason(error)}`)
+      }
       checked += 2
       const found = setup.worktreeBasePath ?? null
       if (found !== WORKTREE_BASE) {

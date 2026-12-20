@@ -38,10 +38,11 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 
 **面板**：載入插件後開啟。它用自己的 Node 程式讀寫 `~/.orca/bots/` 並執行 `orca` 指令，權限等同你的帳號，所以 Orca 會先列出權限並要求核准。
 
-**檢查設定**：面板上方的「檢查設定」拿這台電腦的設定對照團隊規範，只讀不改，全部用工具自己的指令讀（`orca project setups`、`orca repo list`、`skillshare status --json`），不讀它們的設定檔。目前檢查三件事，只看本機上 `elf-express` 組織的專案：
+**檢查設定**：面板上方的「檢查設定」拿這台電腦的設定對照團隊規範，只讀不改，全部用工具自己的指令讀（`orca project setups`、`orca repo list`、`skillshare status --json`、`git check-ignore`），不讀它們的設定檔。目前檢查四件事，只看本機上 `elf-express` 組織的專案：
 
 | 檢查 | 要求 | 不符時 |
 |---|---|---|
+| `.orca/` 有沒有被忽略 | 專案的 repo 用 `git check-ignore .orca/` 查得到 | 先在那個 repo 的 `.gitignore` 加一行 `.orca/` 並合併，再改工作樹位置；沒有指令可以改 |
 | 工作樹位置 | 專案設定是 `.orca/worktrees`（elf-team-rule 規則 31） | 列出修正指令 `orca project setup-update --setup <id> --worktree-base-path .orca/worktrees` |
 | 工作區清理 | 專案設定是「關閉」，不是「使用全域」（規則 19） | 請到 Orca 的專案設定改，沒有指令可以改 |
 | skillshare 的 agents 來源 | 來源 clone 的 `agents/` | 先改設定檔的 `sources.agents`，再跑 `skillshare sync agents --force` |

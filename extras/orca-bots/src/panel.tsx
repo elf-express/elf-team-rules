@@ -206,7 +206,9 @@ function Updates() {
 function settingText(found: SettingProblem): string {
   const t = words()
   const message =
-    found.kind === 'worktree-location'
+    found.kind === 'orca-not-ignored'
+      ? t.orcaNotIgnored
+      : found.kind === 'worktree-location'
       ? t.worktreeLocation(found.found)
       : found.kind === 'cleanup-on'
         ? t.cleanupOn(found.found)

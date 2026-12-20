@@ -20,8 +20,8 @@ const upToDate = (template, folder) => {
   }
 }
 
-/** `call` runs an `orca` command, `reveal` opens the file manager, `status` reads skillshare; tests pass their own. */
-export function handlers(call, reveal = revealPicture, status) {
+/** `call` runs an `orca` command, `reveal` opens the file manager, `status` reads skillshare, `ignores` asks git; tests pass their own. */
+export function handlers(call, reveal = revealPicture, status, ignores) {
   /** Only a bot of the same role: one role's template in another's bot breaks both. */
   const checked = async (template, folder) => {
     if (!botsForTemplate(templateOf(template), await shownBots(call)).some((bot) => bot.folder === folder)) {
@@ -83,7 +83,7 @@ export function handlers(call, reveal = revealPicture, status) {
       await askForCard(wanted, asked, call)
       return { asked: asked.name }
     },
-    'settings.check': () => checkSettings(call ?? runOrca, status),
+    'settings.check': () => checkSettings(call ?? runOrca, status, ignores),
     'templates.picture': async ({ template }) => {
       const path = copyPicture(templateOf(template).id)
       await reveal(path)

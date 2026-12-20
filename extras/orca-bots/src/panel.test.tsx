@@ -24,6 +24,8 @@ let sendFails: boolean
 let setups: Record<string, unknown>[]
 let repos: Record<string, unknown>[]
 let skillshare: () => Promise<unknown>
+/** Whether `git check-ignore .orca/` says the repo at that path ignores it. */
+let ignores: (path: string) => Promise<boolean>
 const orca = async (...args: string[]) => {
   calls.push(args)
   if (args[1] === 'send' && sendFails) throw new Error('not sent')
@@ -34,7 +36,7 @@ const orca = async (...args: string[]) => {
 }
 const run = {
   request: (name: string, input: unknown) =>
-    (worker.handlers(orca, undefined, () => skillshare()) as never)[name](input) as Promise<any>
+    (worker.handlers(orca, undefined, () => skillshare(), (path: string) => ignores(path)) as never)[name](input) as Promise<any>
 }
 const addBot = (folder: string, name: string) => {
   mkdirSync(join(root, 'bots', folder), { recursive: true })
@@ -59,6 +61,7 @@ beforeEach(() => {
   setups = []
   repos = []
   skillshare = async () => ({ source: { path: root }, agents: { source: join(root, 'agents') } })
+  ignores = async () => true
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
@@ -355,7 +358,7 @@ test('the command line refuses another role unless forced', () => {
 })
 
 const teamSetup = (name: string, more: Record<string, unknown> = {}) => ({
-  id: `id-${name}`, repoId: `id-${name}`, hostId: 'local', projectId: `github:elf-express/${name}`, displayName: name, ...more
+  id: `id-${name}`, repoId: `id-${name}`, path: `/repos/${name}`, hostId: 'local', projectId: `github:elf-express/${name}`, displayName: name, ...more
 })
 
 test('a setting that differs from the team rules is listed with the command that fixes it', async () => {
@@ -380,19 +383,32 @@ test('a setting that differs from the team rules is listed with the command that
     { kind: 'cleanup-on', project: 'elsewhere', found: null, fix: null },
     { kind: 'agents-source', project: null, found: join(root, 'old-agents'), fix: 'skillshare sync agents --force' }
   ])
-  assert.equal(found.checked, 7)
+  assert.equal(found.checked, 10)
   assert.deepEqual(found.unchecked, [])
 })
 
 test('right settings report nothing, and a tool that cannot be read is named instead of passing', async () => {
   setups = [teamSetup('right', { worktreeBasePath: '.orca/worktrees' })]
   repos = [{ id: 'id-right', workspaceCleanupPolicy: { mode: 'off' } }]
-  assert.deepEqual(await run.request('settings.check', {}), { checked: 3, problems: [], unchecked: [] })
+  assert.deepEqual(await run.request('settings.check', {}), { checked: 4, problems: [], unchecked: [] })
   skillshare = async () => { throw new Error('command not found') }
   const found = await run.request('settings.check', {})
   assert.deepEqual(found.problems, [])
   assert.deepEqual(found.unchecked, ['skillshare: command not found'])
-  assert.equal(found.checked, 2)
+  assert.equal(found.checked, 3)
+})
+
+test('a repo that does not ignore .orca/ is listed, and one git cannot read is named instead of passing', async () => {
+  setups = [teamSetup('open', { worktreeBasePath: '.orca/worktrees' }), teamSetup('gone', { worktreeBasePath: '.orca/worktrees' })]
+  repos = [{ id: 'id-open', workspaceCleanupPolicy: { mode: 'off' } }, { id: 'id-gone', workspaceCleanupPolicy: { mode: 'off' } }]
+  ignores = async (path) => {
+    if (path === '/repos/gone') throw new Error('not a git repository')
+    return false
+  }
+  const found = await run.request('settings.check', {})
+  assert.deepEqual(found.problems, [{ kind: 'orca-not-ignored', project: 'open', found: null, fix: null }])
+  assert.deepEqual(found.unchecked, ['git: gone: not a git repository'])
+  assert.equal(found.checked, 6)
 })
 
 test('a computer with no team project says the project checks did not run', async () => {
@@ -404,12 +420,15 @@ test('a computer with no team project says the project checks did not run', asyn
 test('the panel checks the settings on request and shows what to fix', async () => {
   setups = [teamSetup('nginxWebUI')]
   repos = [{ id: 'id-nginxWebUI', workspaceCleanupPolicy: { mode: 'off' } }]
+  ignores = async () => false
   const view = await mountPanel('zh-Hant')
   await view.press({ type: 'Button', text: '檢查設定' })
-  assert.ok(view.find({ type: 'Callout', title: '設定與團隊規範不同 (1)' }))
+  assert.ok(view.find({ type: 'Callout', title: '設定與團隊規範不同 (2)' }))
+  assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：這個 repo 沒有忽略 .orca/。先在它的 .gitignore 加一行 .orca/ 並合併，再改工作樹位置' }))
   assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）' }))
   setups = [teamSetup('nginxWebUI', { worktreeBasePath: '.orca/worktrees' })]
+  ignores = async () => true
   await view.press({ type: 'Button', text: '檢查設定' })
-  assert.ok(view.find({ type: 'Text', text: '3 項設定都符合團隊規範。' }))
+  assert.ok(view.find({ type: 'Text', text: '4 項設定都符合團隊規範。' }))
   assert.deepEqual(view.errors, [])
 })

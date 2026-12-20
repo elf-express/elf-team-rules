@@ -359,6 +359,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 | 第 2 種初次建立時 `fatal: a branch named 'main' already exists` | 從第 1 種 clone，本地已有預設分支 `main` | 改用 `git init` 再加 remote（`references/02` A 節） |
 | 設了分支保護後 `git push origin release` 被拒 | 設了「必須經過 PR」 | 依規則 20，只禁止 force push／刪除、限制 push 名單 |
 | `git status` 出現 `?? .ocrca/` | Orca 把 worktree 建在 repo 裡的 `.ocrca/` | 把 `.ocrca/` 加進 `.gitignore`；skill 來源 repo 另加進 `.skillignore.local`，否則 `skillshare sync` 會連到 worktree 裡的重複 skill |
+| `git status` 出現 `?? .orca/` | Orca 專案的工作樹位置設成 `.orca/worktrees`，repo 的 `.gitignore` 卻沒有 `.orca/` | 先把 `.orca/` 加進 `.gitignore` 並合併，再改工作樹位置；「ELF 機器人範本」面板的「檢查設定」會列出還沒忽略的 repo。skill 來源 repo 另加進 `.skillignore`，否則 worktree 裡的整份副本會同步成重複的 skill。MUST NOT 用 `git add -A` 把 `.orca/` 提交進去 |
 | worktree 簽出成 CRLF | repo 沒有 `.gitattributes`，行尾交給各機器的 `core.autocrlf`；Git for Windows 安裝時預設設為 `true`（系統層 `C:/Program Files/Git/etc/gitconfig`），簽出時把 LF 轉成 CRLF | 依 §3「新 repo 補上 BRANCHING.md」第 5 步放入 `assets/gitattributes`，以獨立 commit 提交 |
 | 合併狀態一直 pending | 安裝的 GitHub App 建了 check suite 卻從不回報 | 回報使用者，由管理員決定移除 App 或調整必要檢查 |
 | `release` 快轉後 `main` 推不上去 | 有 bot 或人直接在 `main` 提交（例如舊的 `version.yml` 自動 bump 版號） | 停下來回報；舊專案依 `elf-cicd-versioning` 3.4 遷移 |

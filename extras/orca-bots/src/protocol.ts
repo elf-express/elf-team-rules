@@ -46,10 +46,10 @@ export type UpdateResult = {
 
 /** A setting on this computer that differs from the team rules. `project` is null for a setting of the whole computer. */
 export type SettingProblem = {
-  kind: 'worktree-location' | 'cleanup-on' | 'agents-source'
+  kind: 'orca-not-ignored' | 'worktree-location' | 'cleanup-on' | 'agents-source'
   project: string | null
   found: string | null
-  /** The command that puts it right; null when it can only be changed in Orca's settings. */
+  /** The command that puts it right; null when there is no command: it is changed in Orca's settings or in the repo's .gitignore. */
   fix: string | null
 }
 export type SettingsReport = {
