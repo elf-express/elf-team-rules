@@ -69,6 +69,19 @@ test('leakScanFailsClosedWithoutDomains', t => {
   }
 });
 
+test('leakScanRejectsMalformedDomainList', t => {
+  const { mkdir, write, run } = fixture(t);
+  mkdir(dist);
+  write(src + '/guide.md', 'internal docs-a.invalid');
+  for (const domains of ['docs-a.invalid;docs-b.invalid', 'docs-a.invalid，docs-b.invalid',
+    'docs-a.invalid；docs-b.invalid', 'https://docs-a.invalid', '*.docs-a.invalid',
+    '"docs-a.invalid"', 'docs-a.invalid.']) {
+    const { stdout, stderr } = run(scan, 1, domains);
+    assert.match(stderr, /DOCS_INTERNAL_DOMAINS 格式不合法，公開文件不發布/);
+    assert.doesNotMatch(stdout + stderr, /docs-a\.invalid|docs-b\.invalid|internal|::add-mask::/);
+  }
+});
+
 test('leakScanRejectsLinkedAllowlistAndDirectory', t => {
   const { mkdir, file, write, run } = fixture(t);
   mkdir(dist);
