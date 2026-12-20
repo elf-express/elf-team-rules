@@ -305,7 +305,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `elf-ops.cjs` | `node scripts/elf-ops.test.cjs` (fake machines; Docker, sbx and ssh are not touched) |
 | `workflow/elf-linear-superspec/scripts/linear-upload.cjs` | `node scripts/linear-upload.test.cjs` (a fake Linear server; nothing reaches Linear, so a real upload is tested only by hand with a key stored by `--set-key`) |
 | `release-cleanup.{sh,ps1}` | `bash scripts/release-cleanup.test.sh` (`IMPL=sh` / `IMPL=ps1`, or case IDs such as `C01`, to narrow) |
-| `extras/orca-bots/` | `orca plugin test extras/orca-bots` and `orca plugin check extras/orca-bots` (needs Orca 1.4.248 or newer; both fail on 1.4.311, see the README there for the command to use instead) |
+| `extras/orca-bots/` | In `extras/orca-bots`, the order of Orca's own plugin guide: `orca plugin types .`, `tsc -p .` (TypeScript from `stack/elf-stack`; loading never type-checks), `orca plugin test .`, `orca plugin check .`, `orca plugin validate .` (needs Orca 1.4.248 or newer; all pass on 1.4.315, tested 2026-12-20; `test` and `check` fail on 1.4.311, see the README there for the command to use instead) |
 | `scripts/git-guard/` | `sh scripts/git-guard/tests/run.sh` |
 
 `elf-guard.hooks.yaml` and `elf-search-guard.hooks.yaml` embed the `.cjs` sources verbatim and are

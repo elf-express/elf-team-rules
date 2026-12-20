@@ -162,17 +162,21 @@ assets/bots/<範本>.jpg       角色圖，512×512（面板與機器人頭像�
 - 不用 skillshare extras 同步到 `~/.orca/bots`（2026-12-16 以 0.38.6 實測）：`merge` 建的是 symlink，Orca 不載入本身是 symlink 的 `SKILL.md`（依原始碼）；`copy` 遇到內容不同的既有檔會略過，`--force` 會覆寫但不備份。
 - `.skillignore` 的 `/extras` 讓這裡的 `SKILL.md` 不會變成團隊 skill，MUST NOT 移除。
 
-改完把 `orca-plugin.json` 的 `version` 加一號（面板右上角會顯示），再執行：
+改完把 `orca-plugin.json` 的 `version` 加一號（面板右上角會顯示），再照 Orca 官方插件指南（`orca skills get orca-plugin-authoring`）的順序檢查，全部要 exit 0：
 
 ```bash
-orca plugin test extras/orca-bots
+cd extras/orca-bots
+orca plugin types .     # 產生 .orca/types/，tsconfig.json 繼承它；.orca/ 不進版控，不要手改
+tsc -p .                # 載入時只轉譯、不檢查型別，所以型別錯誤只有這一步抓得到
+orca plugin test .
+orca plugin check .
+orca plugin validate .
+orca plugin inspect .   # 看插件要的權限（目前是 trusted-worker，沒有另外的 capabilities）
 ```
 
-```bash
-orca plugin check extras/orca-bots
-```
+`tsc` 的版本照 `stack/elf-stack` 的 TypeScript（目前 `^6.0.3`，實際要 `<6.1.0`）。插件沒有 `package.json`，不在插件裡裝相依（官方：不提交 `node_modules/`），用使用者層級安裝：`npm install -g typescript@6.0.3`。2026-12-20 在 Orca 1.4.315 實測，上面六個指令都 exit 0，`orca plugin test` 26 pass。
 
-Orca 1.4.311 的這兩個指令找不到自己的測試檔（路徑寫死成打包機的位置），macOS 先用這行代替 `orca plugin test`（Windows、Linux 的安裝路徑待確認），在 `extras/orca-bots` 執行：
+Orca 1.4.311 的 `test`、`check` 找不到自己的測試檔（路徑寫死成打包機的位置），macOS 先用這行代替 `orca plugin test`（Windows、Linux 的安裝路徑待確認），在 `extras/orca-bots` 執行：
 
 ```bash
 node --import file:///Applications/Orca.app/Contents/Resources/app.asar.unpacked/resources/plugins/declarative/orca-test-register.mjs --test src/panel.test.tsx
