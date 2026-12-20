@@ -52,6 +52,8 @@ export async function checkSettings(call, status = skillshareStatus) {
     const team = setups.filter(
       (setup) => setup.hostId === 'local' && String(setup.projectId).toLowerCase().startsWith(`github:${TEAM}/`)
     )
+    // No team project here means the two project checks did not run; that is not a pass.
+    if (team.length === 0) unchecked.push(`orca: no ${TEAM} project on this computer`)
     for (const setup of team) {
       checked += 2
       const found = setup.worktreeBasePath ?? null

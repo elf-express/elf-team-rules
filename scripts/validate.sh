@@ -26,7 +26,8 @@ PY=$(command -v python3 || command -v python || true)
 # full copies of the tree. They are found by asking git, not by folder name: every tool and every teammate
 # puts them somewhere else. Each one is validated from its own root, so they are left out here.
 skip=(-path ./.git -o -path ./node_modules)
-here=$(pwd -P)
+# git prints both paths in the same form (C:/... in Git Bash, where pwd prints /c/...), so the root is asked from git too.
+here=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
 while IFS= read -r line; do
   case "$line" in
     "worktree $here"/*) skip+=(-o -path "./${line#"worktree $here/"}") ;;

@@ -76,7 +76,11 @@ orca-catalog.json                  Orca plugin catalog: teammates install that p
 A folder is a skill only if it contains `SKILL.md`; that is why `docs/`, `scripts/`, `agents/` and `evals/`
 need no entry in `.skillignore`. The shared exclusions are `_openspec/test`, which contains upstream OpenSpec test fixtures, `/extras`, because an Orca
 bot template holds the bot's own `SKILL.md` files, which must not sync as team skills, and `/_addyosmani-agent-skills`,
-which was removed but is still on disk on some machines.
+which was removed but is still on disk on some machines, and `.orca/`, where Orca puts this repo's worktrees once
+the project's worktree location is `.orca/worktrees`: each is a full copy of the tree. Measured 2026-12-20 on
+skillshare 0.38.7 with one worktree inside the repo: without the line 126 skills are listed and 113 would sync, and
+`skillshare audit` reports findings in the copy; with it the 63 copies are ignored, 50 sync as before, and the audit
+no longer names the copy.
 Four third-party skills are also excluded, by Eddie's decision on 2026-12-18, to shorten the skill list every conversation
 loads: `frontend/react/shadcn` and `frontend/react/vercel-composition-patterns` (React; the team uses Vue),
 `tools/find-skills` (it installs skills found online; the team's skills come from this repo) and
@@ -346,7 +350,9 @@ Three caveats before you treat a red result as your own doing:
 
 - Its `find` excludes `.git/`, `node_modules/`, `_openspec/bin` and, since 2026-12-20, every worktree of this repo
   that sits inside it (asked from `git worktree list`, so `.orca/worktrees/`, `.claude/worktrees/` and the like
-  are skipped whatever they are called). A copy of the tree that is not a registered worktree is still validated. With no such copy present and
+  are skipped whatever they are called). A copy of the tree that is not a registered worktree is still validated.
+  Tested on macOS only: in Git Bash the repo root is asked from git as well so both paths have the `C:/…` form,
+  but that was not run on Windows. With no such copy present and
   `_superpowers/` and `_openspec/` checked out it reports more: 101 on 2026-12-16, before the nine bot skills in `extras/orca-bots/` and `tools/elf-codegraph` were added, and 79 on 2026-11-25. That is validate's count (both included,
   with the 4 `_openspec/.agents/skills/` folders that never sync),
   not the number that syncs: with `.skillignore.local` exclusions in effect on the maintainer's machine

@@ -395,6 +395,12 @@ test('right settings report nothing, and a tool that cannot be read is named ins
   assert.equal(found.checked, 2)
 })
 
+test('a computer with no team project says the project checks did not run', async () => {
+  setups = [{ ...teamSetup('fork'), projectId: 'github:someone/fork' }, teamSetup('remote', { hostId: 'ssh-1' })]
+  const found = await run.request('settings.check', {})
+  assert.deepEqual(found, { checked: 1, problems: [], unchecked: ['orca: no elf-express project on this computer'] })
+})
+
 test('the panel checks the settings on request and shows what to fix', async () => {
   setups = [teamSetup('nginxWebUI')]
   repos = [{ id: 'id-nginxWebUI', workspaceCleanupPolicy: { mode: 'off' } }]

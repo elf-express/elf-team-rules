@@ -46,7 +46,7 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 | 工作區清理 | 專案設定是「關閉」，不是「使用全域」（規則 19） | 請到 Orca 的專案設定改，沒有指令可以改 |
 | skillshare 的 agents 來源 | 來源 clone 的 `agents/` | 先改設定檔的 `sources.agents`，再跑 `skillshare sync agents --force` |
 
-工具叫不到時列在「沒檢查到」，不當成通過。讀不到的：Orca 的全域「工作區資料夾」沒有指令可以讀，所以規定寫在專案設定（專案設定優先於全域，2026-12-20 用暫存專案測過）；其他主機上的專案不檢查。切換工作樹位置前，那個 repo 的 `.gitignore` 要先有 `.orca/`。
+工具叫不到、或這台電腦上一個 `elf-express` 專案都沒有時，列在「沒檢查到」，不當成通過。讀不到的：Orca 的全域「工作區資料夾」沒有指令可以讀，所以規定寫在專案設定（專案設定優先於全域，2026-12-20 用暫存專案測過）；其他主機上的專案不檢查。切換工作樹位置前，那個 repo 的 `.gitignore` 要先有 `.orca/`。
 
 用連結安裝（Orca 官方的插件散布方式，repo 根目錄的 `orca-catalog.json` 就是團隊的插件目錄）：
 
@@ -120,7 +120,7 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 {
   "org": "elf-express",
   "hosts": [
-    { "name": "Mac", "roots": ["~/Documents/reop", "~/orca/workspaces"], "unit": "container" },
+    { "name": "Mac", "roots": ["~/Documents/reop"], "unit": "container" },
     { "name": "遠端測試機", "ssh": "<帳號>@<主機>", "roots": ["~"], "unit": "sandbox" }
   ],
   "protect": ["nwui-m2"]
