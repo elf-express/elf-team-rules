@@ -22,12 +22,21 @@ section() { printf "\n%s── %s ──%s\n" "$yellow" "$1" "$nc"; }
 PY=$(command -v python3 || command -v python || true)
 [ -z "$PY" ] && { err "python not found — required for JSON/YAML checks"; exit 1; }
 
+# Worktrees of this repo that sit inside it (Orca's .orca/worktrees, Claude Code's .claude/worktrees, ...) are
+# full copies of the tree. They are found by asking git, not by folder name: every tool and every teammate
+# puts them somewhere else. Each one is validated from its own root, so they are left out here.
+skip=(-path ./.git -o -path ./node_modules)
+# git prints both paths in the same form (C:/... in Git Bash, where pwd prints /c/...), so the root is asked from git too.
+here=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
+while IFS= read -r line; do
+  case "$line" in
+    "worktree $here"/*) skip+=(-o -path "./${line#"worktree $here/"}") ;;
+  esac
+done < <(git worktree list --porcelain 2>/dev/null || true)
+
 section "discover skill folders"
 mapfile -t skill_dirs < <(
-  find . -name SKILL.md \
-    -not -path './.git/*' \
-    -not -path './node_modules/*' \
-    -exec dirname {} \; | sort
+  find . \( "${skip[@]}" \) -prune -o -name SKILL.md -exec dirname {} \; | sort
 )
 if [ "${#skill_dirs[@]}" -eq 0 ]; then
   err "no SKILL.md found anywhere"
@@ -120,7 +129,7 @@ section "build output"
 # or not, so a dotnet restore inside templates/ lands obj/ in each AI's skills.
 # _openspec/bin is the upstream CLI entry point, outside any skill folder, so it is never synced.
 mapfile -t build_dirs < <(
-  find . \( -path ./.git -o -path ./node_modules -o -path ./_openspec/bin \) -prune -o \
+  find . \( "${skip[@]}" -o -path ./_openspec/bin \) -prune -o \
     -type d \( -name bin -o -name obj \) -print | sort
 )
 if [ "${#build_dirs[@]}" -gt 0 ]; then

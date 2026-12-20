@@ -17,7 +17,7 @@
     為什麼（群組）：只核准一張就開工，後面的 Plan 寫到一半才發現要改前面的設計，已做完的那張只能重做；全組一起審，規格審計才看得到整件事的切法與相依。一個 Spec 是一件事，拆 Plan 只是為了讓每次處理的 Task 不要太多，所以審查與發版仍是一次（E-397 第 24 點，Eddie 2026-10-25 決定）。
 
     **疊加分支**：Plan 群組 MUST 這樣開分支與收尾：
-    - (1) 每張 Plan 用自己的分支、repo 外的 worktree 與狀態檔（規則 31、受控拆分 ⑦）；狀態檔第一張用 `E-<Spec 編號>.yaml`，第二張以後用 `E-<Plan 編號>.yaml`，不覆蓋前一張的。分支與 worktree 由「統籌」機器人建好再派工（規則 31）。
+    - (1) 每張 Plan 用自己的分支、自己的 worktree 與狀態檔（規則 31、受控拆分 ⑦）；狀態檔第一張用 `E-<Spec 編號>.yaml`，第二張以後用 `E-<Plan 編號>.yaml`，不覆蓋前一張的。分支與 worktree 由「統籌」機器人建好再派工（規則 31）。
     - (2) 疊加順序的第一張從 `origin/dev` 開；後一張等前一張做完，才從前一張 Plan 分支的完成點開：有 Orca 的電腦用 `orca worktree create … --branch <本 Plan 分支> --base-branch <前一張 Plan 完成點的 SHA>`，沒有 Orca 用 `git worktree add <repo 外同層路徑> -b <本 Plan 分支> <前一張 Plan 完成點的 SHA>`（完整參數見 `workflow__elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項）。
     - (3) 只有最後一張的分支開 PR，PR 描述只寫最後一張的 Plan 編號；前面的 Plan 在自己的單上留言附 PR 連結。
     - (4) 前面 Plan 的修正：最後一張的分支已存在，就在它上面修；還不存在，就在目前最末端、已存在的分支上修，修完再推送、回報新的 SHA，下一張再從修正後的完成點開。已被後續 Plan 當作基線的分支不再加 commit。修正的 commit 訊息寫所屬 Plan 的編號，並在該 Plan 留言。

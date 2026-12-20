@@ -130,8 +130,10 @@ function agentsSourceProblem() {
   try { source = JSON.parse(r.out).agents.source; } catch { return []; }
   if (typeof source !== 'string' || !source) return [];
   // skillshare status --json 的實際輸出（0.38.7，2026-12-20）：{ "agents": { "source": "<路徑>", "exists": true, "count": 10, "targets": [...] } }
-  const real = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
-  // Windows 的路徑不分大小寫（磁碟代號 c: 與 C:），比對前統一，否則每次檢查都誤報。
+  // 用 realpathSync.native：它回傳磁碟上實際的大小寫，JS 版的 realpathSync 不會。Windows 與 macOS 的檔案系統
+  // 預設不分大小寫，設定檔寫 e:/work/... 而 clone 在 E:\work\... 時，不統一就會每次檢查都誤報。
+  const real = (p) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
+  // 路徑不存在時 native 會失敗、退回原字串，所以 Windows 另外不分大小寫比對（磁碟代號 c: 與 C:）。
   const key = (p) => (process.platform === 'win32' ? real(p).toLowerCase() : real(p));
   const want = real(path.join(SOURCE, 'agents'));
   if (key(source) === key(want)) return [];

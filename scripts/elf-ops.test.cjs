@@ -361,6 +361,25 @@ test('蒐集指令是正確的 sh，而且設定檔寫錯會拒絕', () => {
   assert.throws(() => ops.checkConfig({ org: 'x', hosts: [{ roots: ['/w'] }, { roots: ['/w'] }] }), /沒有 name/);
 });
 
+test('工作樹放在 repo 裡面（Orca 的 .orca/worktrees）也找得到：roots 只要寫放 repo 的資料夾', () => {
+  const { spawnSync } = require('node:child_process');
+  const home = path.join(ROOT, 'nested-home');
+  const repo = path.join(home, 'repos', 'app');
+  fs.mkdirSync(repo, { recursive: true });
+  const git = (...args) => {
+    const r = spawnSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  git('init', '-q', '-b', 'dev');
+  git('commit', '-q', '--allow-empty', '-m', 'init');
+  git('worktree', 'add', '-q', '.orca/worktrees/app/e-777-x', '-b', 'feat/e-777-x');
+  const host = { name: 'x', roots: ['~/repos'] };
+  const r = spawnSync('sh', ['-s'], { input: ops.collectScript(host), encoding: 'utf8', env: { HOME: home, PATH: process.env.PATH } });
+  const { worktrees } = ops.parseHost(host, r.stdout);
+  assert.ok(worktrees.some((line) => line.endsWith('/repos/app/.orca/worktrees/app/e-777-x')), worktrees.join('\n'));
+  assert.ok(worktrees.includes('refs/heads/feat/e-777-x'), worktrees.join('\n'));
+});
+
 test('真的用 sh 跑：查不到就是查不到，~ 會展開，指令不會吃掉後面的腳本', () => {
   const { spawnSync } = require('node:child_process');
   const home = path.join(ROOT, 'home');

@@ -137,6 +137,15 @@ const tests = {
     fs.writeFileSync(c.statusFile, statusJson(path.join(c.clone, 'agents')));
     assert.deepStrictEqual(runUpdate(c).manual, []);
   },
+  'T23 agents 來源只有大小寫不同（Windows、macOS 的檔案系統不分大小寫）：不列為需手動'() {
+    const c = setup();
+    const agents = path.join(c.clone, 'agents');
+    const other = path.join(path.dirname(agents), 'AGENTS');
+    // 檔案系統分大小寫時（多數 Linux），大小寫不同就是另一個路徑，這個案例不適用。
+    if (!fs.existsSync(other)) return;
+    fs.writeFileSync(c.statusFile, statusJson(other));
+    assert.deepStrictEqual(runUpdate(c).manual, []);
+  },
   'T06 extras 變動：跑 skillshare sync extras'() {
     const c = setup();
     publish(c, { 'extras/agents-md/AGENTS.md': 'g\n' });

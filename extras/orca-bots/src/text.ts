@@ -10,6 +10,24 @@ const EN = {
   updatedAll: 'Updated',
   nothingToUpdate: 'Every created bot already matches its template.',
   notUpdated: 'Not updated',
+  checkSettings: 'Check settings',
+  checkSettingsHelp: "Compares this computer's Orca and skillshare settings with the team rules. Changes nothing.",
+  settingsWrong: 'Settings differ from the team rules',
+  settingsRight: (count: number) => `All ${count} settings match the team rules.`,
+  settingsUnchecked: 'Could not check',
+  settingFix: 'Command that fixes it',
+  settingOf: (project: string, message: string) => `${project}: ${message}`,
+  orcaNotIgnored:
+    'the repo does not ignore .orca/. Add a line .orca/ to its .gitignore and merge that before changing the worktree location',
+  locationWaits: '. Fix the item above first (add .orca/ to .gitignore); the command to fix this is shown after that',
+  locationUnchecked:
+    ". git could not read this repo (see 'Could not check'); make sure its .gitignore has .orca/, then check again to get the command",
+  worktreeLocation: (found: string | null) =>
+    `worktree location is not .orca/worktrees (now: ${found ?? 'not set, follows the global setting'})`,
+  cleanupOn: (found: string | null) =>
+    `workspace cleanup is not off (now: ${found ?? 'follows the global rules'}). In the project's settings in Orca, set Workspace cleanup to Off`,
+  agentsSource: (found: string | null) =>
+    `skillshare's agents source is not the agents/ folder of the team repo (now: ${found}). Set sources.agents in the skillshare config to that folder, then run the command`,
   all: 'All',
   noMatch: 'No template matches',
   loading: 'Loading templates',
@@ -67,6 +85,21 @@ const ZH: typeof EN = {
   updatedAll: '已更新',
   nothingToUpdate: '已建立的機器人都和範本一致，不用更新。',
   notUpdated: '沒有更新',
+  checkSettings: '檢查設定',
+  checkSettingsHelp: '拿這台電腦的 Orca 與 skillshare 設定對照團隊規範，不會改任何東西。',
+  settingsWrong: '設定與團隊規範不同',
+  settingsRight: (count: number) => `${count} 項設定都符合團隊規範。`,
+  settingsUnchecked: '沒檢查到',
+  settingFix: '修正用的指令',
+  settingOf: (project: string, message: string) => `${project}：${message}`,
+  orcaNotIgnored: '這個 repo 沒有忽略 .orca/。先在它的 .gitignore 加一行 .orca/ 並合併，再改工作樹位置',
+  locationWaits: '。先處理上一項（.gitignore 加 .orca/），才會給出修正指令',
+  locationUnchecked: '。git 讀不到這個 repo（見「沒檢查到」），確認它的 .gitignore 有 .orca/ 後再檢查一次，才會給出修正指令',
+  worktreeLocation: (found: string | null) => `工作樹位置沒有設成 .orca/worktrees（目前：${found ?? '沒設，沿用全域'}）`,
+  cleanupOn: (found: string | null) =>
+    `工作區清理沒有關閉（目前：${found ?? '使用全域'}）。到 Orca 的專案設定把「工作區清理」選「關閉」`,
+  agentsSource: (found: string | null) =>
+    `skillshare 的 agents 來源不是團隊 repo 的 agents/（目前：${found}）。先把 skillshare 設定檔的 sources.agents 改成那個資料夾，再執行指令`,
   all: '全部',
   noMatch: '沒有符合的範本',
   loading: '正在載入範本',

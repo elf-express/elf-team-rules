@@ -9,3 +9,5 @@ _openspec/test
 /frontend/react/vercel-composition-patterns
 /tools/find-skills
 /tools/project-planner
+# 放在 repo 內的工作樹（Orca 專案設定 .orca/worktrees）是整份副本，不是 skill
+.orca/
