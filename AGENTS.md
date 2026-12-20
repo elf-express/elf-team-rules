@@ -44,7 +44,7 @@ Every other repo follows what this repo publishes.
                                    desktop, cicd, testing, mcp, workflow)
 <category>/<name>/                 third-party skills (not elf-*)
 tools/                             third-party tooling skills, plus the team skills tools/elf-file-search and tools/elf-codegraph
-agents/*.md                        team agents (copied to ~/.claude/agents by scripts/sync-agents.sh)
+agents/*.md                        team agents (synced to ~/.claude/agents by `skillshare sync agents`)
 skillshare/                        skillshare's built-in skill — tracked (see below)
 frontend/design/ui-ux-pro-max/     tracked third-party skill, installed from an upstream subdir
 _superpowers/                      tracked repo obra/superpowers (own .git, gitignored)
@@ -55,7 +55,6 @@ cicd/elf-cicd-docs/               documentation onboarding skill, caller and Vit
 scripts/docs-publish/              versioned documentation publishing and leak checks
 scripts/validate-pins.*            workflow reference validator and tests
 scripts/validate.sh                run before every commit
-scripts/sync-agents.sh             install agents into Claude Code
 scripts/elf-auto-update.cjs        per-machine auto-update: a scheduled job fast-forwards the source clone to the highest v* tag on origin/release (see README 自動更新)
 scripts/elf-ops.cjs                checks the machines and removes test containers, volumes and sandboxes of finished tickets, run by the 維運 bot (see extras/orca-bots/README.md)
 scripts/release-ff.{sh,ps1}        release: fast-forward dev → release → main (release auditor)
@@ -363,10 +362,28 @@ Three caveats before you treat a red result as your own doing:
 
 ## Agents
 
-Agents are **copied**, not symlinked: Claude Code does not load symlinked agent files, and skillshare's agent
-copy mode prunes plugin agents it doesn't manage. After editing `agents/*.md`, run `bash scripts/sync-agents.sh`
-(`--dry-run` previews; it never deletes anything at the destination). Do **not** run `skillshare sync agents`
-for these. Changes need a new Claude Code session to show up.
+Agents are synced with skillshare's own `skillshare sync agents` (Eddie, 2026-12-20: sync uses the official
+tool, no script of ours; `scripts/sync-agents.sh` was deleted). Each machine points `sources.agents` in its
+skillshare config at the `agents/` folder of its source clone (README step 5). In the default merge mode every
+agent is a per-file symlink, so an edit is live; adding or removing an agent needs `skillshare sync agents`.
+Plain `skillshare sync` syncs skills only: use `skillshare sync agents` or `skillshare sync --all`.
+Changes need a new Claude Code session to show up.
+
+Tested 2026-12-20 on macOS with skillshare 0.38.7 and Claude Code 2.1.352, against a throwaway config:
+
+- Claude Code lists an agent whose file is a symlink (tested with a project-level `.claude/agents`).
+- Merge and copy mode both leave a file skillshare does not manage in the target folder; copy mode prunes
+  only an agent that was removed from the source.
+- `agents/README.md` is not synced as an agent (10 of the 11 files are linked).
+- Real files left by the old script count as local and are kept; `skillshare sync agents --force` replaces
+  them with links once, after a backup.
+
+Not retested on Windows: the 2026-09-27 result there was that symlinked agent files were not listed, so
+Windows machines use `skillshare target claude --agent-mode copy`, where an edit needs another
+`skillshare sync agents`. The copy-mode test used one plain file as the unmanaged agent, not a real
+plugin's agents, so Windows machines run `--dry-run` first. `elf-auto-update.cjs` compares
+`agents.source` from `skillshare status --json` with the clone's `agents/` on every check and lists a
+machine that was not switched under 「另需手動」.
 
 Frontmatter contract (full table and rationale: [agents/README.md](agents/README.md)):
 
@@ -436,7 +453,7 @@ A clone made before the rename still has a local `master`: `git branch -m master
 | State of source / targets / tracked repos | `skillshare status` |
 | Preview sync | `skillshare sync --dry-run` |
 | Sync skills | `skillshare sync` |
-| Install agents into Claude Code | `bash scripts/sync-agents.sh` |
+| Sync agents into Claude Code | `skillshare sync agents` |
 | Update superpowers | `skillshare update _superpowers` |
 | Update OpenSpec skills | `skillshare update _openspec` |
 | Update code-review-skill | `skillshare update tools/code-review-skill` |

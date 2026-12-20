@@ -232,7 +232,7 @@ echo
 
 say "接下來（本腳本不做）"
 echo "1. 依 references/04 第 1–5 節核對 release 指向的提交上的 check runs 與部署結果。"
-echo "2. 有派發步驟的 repo 照做，例如 elf-team-rules：skillshare sync、bash scripts/sync-agents.sh。"
+echo "2. 有派發步驟的 repo 照做，例如 elf-team-rules：skillshare sync、skillshare sync agents。"
 echo "3. 通知負責驗證的 session 做發版後驗證與結單。"
 
 }

@@ -42,10 +42,18 @@ function setup() {
   sh(dir, 'clone', '-q', '-b', 'release', work, clone);
   const fake = path.join(dir, 'fake-skillshare.cjs');
   const calls = path.join(dir, 'calls.log');
-  fs.writeFileSync(fake, `require('fs').appendFileSync(${JSON.stringify(calls)}, process.argv.slice(2).join(' ') + '\\n');\n`);
-  const claude = path.join(dir, 'claude');
-  fs.mkdirSync(claude);
-  return { dir, work, clone, calls, fake, state: path.join(dir, 'state'), agents: path.join(claude, 'agents') };
+  const statusFile = path.join(dir, 'status.json');
+  const failFile = path.join(dir, 'fail.txt');
+  // 假的 skillshare：status --json 印出 status.json 的內容、不記錄；其他指令記到 calls.log，fail.txt 寫著同一行指令時回 1。
+  fs.writeFileSync(fake, [
+    "const fs = require('fs');",
+    "const a = process.argv.slice(2).join(' ');",
+    `if (a === 'status --json') { try { process.stdout.write(fs.readFileSync(${JSON.stringify(statusFile)}, 'utf8')); } catch { process.exit(1); } process.exit(0); }`,
+    `fs.appendFileSync(${JSON.stringify(calls)}, a + '\\n');`,
+    `let fail = ''; try { fail = fs.readFileSync(${JSON.stringify(failFile)}, 'utf8').trim(); } catch { /* 沒有要失敗的指令 */ }`,
+    "if (fail === a) { process.stderr.write('boom\\n'); process.exit(1); }",
+  ].join('\n') + '\n');
+  return { dir, work, clone, calls, fake, statusFile, failFile, state: path.join(dir, 'state') };
 }
 
 function publish(c, files, message = 'change') {
@@ -60,12 +68,14 @@ function publish(c, files, message = 'change') {
 function runUpdate(c) {
   const r = spawnSync(process.execPath, [SCRIPT], {
     encoding: 'utf8',
-    env: { ...process.env, ELF_AUTO_UPDATE_TOKEN_FILE: path.join(c.dir, 'no-token'), ELF_AUTO_UPDATE_SOURCE: c.clone, ELF_AUTO_UPDATE_STATE: c.state, ELF_AUTO_UPDATE_SKILLSHARE: c.fake, CLAUDE_AGENTS_DIR: c.agents, ELF_AUTO_UPDATE_NO_NOTIFY: '1', ELF_AUTO_UPDATE_NOTIFY_LOG: path.join(c.dir, 'notify.log') },
+    env: { ...process.env, ELF_AUTO_UPDATE_TOKEN_FILE: path.join(c.dir, 'no-token'), ELF_AUTO_UPDATE_SOURCE: c.clone, ELF_AUTO_UPDATE_STATE: c.state, ELF_AUTO_UPDATE_SKILLSHARE: c.fake, ELF_AUTO_UPDATE_NO_NOTIFY: '1', ELF_AUTO_UPDATE_NOTIFY_LOG: path.join(c.dir, 'notify.log') },
   });
   assert.strictEqual(r.status, 0, r.stderr);
   return JSON.parse(fs.readFileSync(path.join(c.state, 'last-result.json'), 'utf8'));
 }
 
+// 與 skillshare 0.38.7 的 `skillshare status --json` 同形狀（2026-12-20 實際輸出的 agents 一段）。
+const statusJson = (source) => JSON.stringify({ source: { path: '/x', exists: true }, agents: { source, exists: true, count: 10, targets: [{ name: 'claude', path: '/y', expected: 10, linked: 10, drift: false }] }, version: '0.38.7' });
 const calls = (c) => (fs.existsSync(c.calls) ? fs.readFileSync(c.calls, 'utf8').trim().split('\n') : []);
 const notices = (c) => (fs.existsSync(path.join(c.dir, 'notify.log')) ? fs.readFileSync(path.join(c.dir, 'notify.log'), 'utf8').trim().split('\n') : []);
 const read = (c, rel) => fs.readFileSync(path.join(c.clone, rel), 'utf8');
@@ -98,13 +108,34 @@ const tests = {
     runUpdate(c);
     assert.deepStrictEqual(calls(c), ['sync']);
   },
-  'T05 agents 變動：複製到 Claude Code，不複製 README.md'() {
+  'T05 agents 變動：跑 skillshare sync agents，不自己複製檔案'() {
     const c = setup();
     publish(c, { 'agents/elf-x.md': 'x2\n' });
     const r = runUpdate(c);
     assert.strictEqual(r.status, 'updated');
-    assert.strictEqual(fs.readFileSync(path.join(c.agents, 'elf-x.md'), 'utf8'), 'x2\n');
-    assert.ok(!fs.existsSync(path.join(c.agents, 'README.md')));
+    assert.deepStrictEqual(calls(c), ['sync agents']);
+    assert.deepStrictEqual(r.steps, ['skillshare sync agents']);
+  },
+  'T21 skillshare sync agents 失敗：記為失敗並寫出原因'() {
+    const c = setup();
+    fs.writeFileSync(c.failFile, 'sync agents\n');
+    publish(c, { 'agents/elf-x.md': 'x2\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'failed');
+    assert.deepStrictEqual(r.warnings, ['skillshare sync agents 失敗：boom']);
+  },
+  'T22 agents 來源不是本 clone 的 agents/：列為需手動；改對後清空；查不到來源時不列'() {
+    const c = setup();
+    const hint = `把 skillshare 設定檔的 sources.agents 改成 ${path.join(fs.realpathSync(c.clone), 'agents')}，再跑 skillshare sync agents --force（README 第 5 步）`;
+    assert.deepStrictEqual(runUpdate(c).manual, []);
+    fs.writeFileSync(c.statusFile, statusJson(path.join(c.dir, 'elsewhere')));
+    assert.deepStrictEqual(runUpdate(c).manual, [hint]);
+    publish(c, { 'agents/elf-x.md': 'x2\n' });
+    const r = runUpdate(c);
+    assert.strictEqual(r.status, 'updated');
+    assert.deepStrictEqual(r.manual, [hint]);
+    fs.writeFileSync(c.statusFile, statusJson(path.join(c.clone, 'agents')));
+    assert.deepStrictEqual(runUpdate(c).manual, []);
   },
   'T06 extras 變動：跑 skillshare sync extras'() {
     const c = setup();
