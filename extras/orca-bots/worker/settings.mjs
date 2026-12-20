@@ -68,9 +68,11 @@ export async function checkSettings(call, status = skillshareStatus, ignores = g
     for (const setup of team) {
       // Worktrees inside the repo show up as untracked `.orca/` unless the repo ignores it, so this comes
       // before the location: the command below is only safe to run once this one is right.
+      let safe = false
       try {
         const ignored = await ignores(setup.path)
         checked += 1
+        safe = ignored
         if (!ignored) problems.push({ kind: 'orca-not-ignored', project: setup.displayName, found: null, fix: null })
       } catch (error) {
         unchecked.push(`git: ${setup.displayName}: ${reason(error)}`)
@@ -82,7 +84,7 @@ export async function checkSettings(call, status = skillshareStatus, ignores = g
           kind: 'worktree-location',
           project: setup.displayName,
           found,
-          fix: `orca project setup-update --setup ${setup.id} --worktree-base-path ${WORKTREE_BASE}`
+          fix: safe ? `orca project setup-update --setup ${setup.id} --worktree-base-path ${WORKTREE_BASE}` : null
         })
       }
       // elf-team-rule rule 19: the project's own setting must be off; unset means it follows the global rules.

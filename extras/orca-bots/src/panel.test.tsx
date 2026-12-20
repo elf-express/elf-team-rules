@@ -407,6 +407,10 @@ test('a repo that does not ignore .orca/ is listed, and one git cannot read is n
   }
   const found = await run.request('settings.check', {})
   assert.deepEqual(found.problems, [{ kind: 'orca-not-ignored', project: 'open', found: null, fix: null }])
+  // Until the repo ignores .orca/ (or git can say so), the location is reported without a command to copy.
+  setups = [teamSetup('open'), teamSetup('gone')]
+  const unset = await run.request('settings.check', {})
+  assert.deepEqual(unset.problems.filter((entry: any) => entry.kind === 'worktree-location').map((entry: any) => entry.fix), [null, null])
   assert.deepEqual(found.unchecked, ['git: gone: not a git repository'])
   assert.equal(found.checked, 6)
 })

@@ -43,7 +43,7 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 | 檢查 | 要求 | 不符時 |
 |---|---|---|
 | `.orca/` 有沒有被忽略 | 專案的 repo 用 `git check-ignore .orca/` 查得到 | 先在那個 repo 的 `.gitignore` 加一行 `.orca/` 並合併，再改工作樹位置；沒有指令可以改 |
-| 工作樹位置 | 專案設定是 `.orca/worktrees`（elf-team-rule 規則 31） | 列出修正指令 `orca project setup-update --setup <id> --worktree-base-path .orca/worktrees` |
+| 工作樹位置 | 專案設定是 `.orca/worktrees`（elf-team-rule 規則 31） | 列出修正指令 `orca project setup-update --setup <id> --worktree-base-path .orca/worktrees`；repo 還沒忽略 `.orca/`（或查不到）時不給指令，先處理上一列 |
 | 工作區清理 | 專案設定是「關閉」，不是「使用全域」（規則 19） | 請到 Orca 的專案設定改，沒有指令可以改 |
 | skillshare 的 agents 來源 | 來源 clone 的 `agents/` | 先改設定檔的 `sources.agents`，再跑 `skillshare sync agents --force` |
 
