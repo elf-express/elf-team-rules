@@ -27,6 +27,7 @@ jobs:
     steps:
       # Only trusted base files. Never run the PR's reviewer or CLI configuration.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        id: base
         with:
           ref: >-
             ${{ (github.base_ref == 'dev' || github.base_ref == 'release' || github.base_ref == 'main')
@@ -37,13 +38,20 @@ jobs:
             /AGENTS.md
             /scripts/pr-review/
       - name: Install verified OpenCode CLI
+        id: install
         working-directory: ${{ runner.temp }}
         run: |
           curl -fsSL https://github.com/anomalyco/opencode/releases/download/v2.6.6/opencode-linux-x64.tar.gz -o opencode.tar.gz
           echo '66c939505a2f03124afbe472501be419ab12c41458563ae09932c8bc6aa5072e  opencode.tar.gz' | sha256sum -c -
           tar -xzf opencode.tar.gz opencode
       - name: Review patch and update summary
+        id: reviewer
         env:
           ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: python3 -I scripts/pr-review/review.py
+      - name: Report failed review stage
+        if: failure()
+        run: |
+          echo 'Checkout=${{ steps.base.outcome }} Install=${{ steps.install.outcome }} Review=${{ steps.reviewer.outcome }}'
+          echo 'For runner failures, check the Review failed code above. Never dump raw logs or credentials.'

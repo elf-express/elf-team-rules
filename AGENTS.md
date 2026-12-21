@@ -301,7 +301,8 @@ caveats below never apply there.
 This repo uses the official OpenCode CLI in `.github/workflows/claude-review.yml` (job `review`).
 The workflow requires the GitHub **repository** Actions secret `ZAI_API_KEY` with a valid Z.ai international GLM Coding Plan key.
 No GitHub App, OAuth or OIDC is needed. Keep the workflow filename and job name stable. The team
-template in `cicd/elf-cicd-review` remains unchanged. Run `actionlint .github/workflows/claude-review.yml` and `python3 -B scripts/pr-review/test_workflow.py` after workflow edits. Update `scripts/pr-review/prompt.md` when
+defaults remain unchanged outside this repo. See the local exception in `cicd/elf-cicd-review/SKILL.md` and `agents/elf-devops.md`.
+Run `actionlint .github/workflows/claude-review.yml` and `python3 -B scripts/pr-review/test_workflow.py` after workflow edits. Update `scripts/pr-review/prompt.md` when
 changing what the reviewer should check.
 
 - Ready same-repository human PRs send the base rules, PR description, earlier conversation comments
@@ -312,10 +313,15 @@ changing what the reviewer should check.
   The CLI runs in an empty temporary directory with tools denied, sharing disabled and no GitHub
   credentials. Only the CLI receives `ZHIPU_API_KEY` from the runner. A loopback check verifies one
   tool-free request and the streamed model IDs at the fixed Z.ai Coding Plan endpoint. No fallback.
-- The runner publishes one GitHub Actions summary with file and line references and updates it on
-  later pushes. Missing keys, binary or incomplete patches, oversized input, unexpected model,
-  incomplete output and publication errors fail the job. Inspect these manually. Raw responses
-  are never printed. A successful review can still report findings.
+- Only grant `contents: read` and `pull-requests: write`. The runner posts one summary with file
+  and line references, updates it on later pushes and checks it with a separate GET. No inline tool.
+  A successful review can still report findings.
+- Keep the `if: failure()` step. It reports step outcomes. The runner emits fixed codes only.
+  `UPSTREAM_HTTP_401` and `UPSTREAM_HTTP_429` report observed status codes without inferring
+  account or quota state. `COMMENT_WRITE` covers the write and its acknowledgement.
+  `COMMENT_READBACK` means the subsequent GET failed or did not match. Never dump raw output.
+- `PATCH_INCOMPLETE` requires manual inspection. Apart from a zero-change rename, missing patches
+  fail closed because empty files, mode-only changes and binary files cannot reliably be distinguished.
 - `validate` remains the release gate unless `review` is explicitly made required.
 
 ### Script tests (not run by CI)

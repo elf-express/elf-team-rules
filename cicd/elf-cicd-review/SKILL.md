@@ -6,15 +6,24 @@ description: |
   ANTHROPIC_API_KEY、調整審查 prompt、Dependabot 或 bot PR 審查失敗、AI 審查 job 報
   is_error 卻看不到原因，或設定 branch protection 要求 AI 審查通過時觸發。
 metadata:
-  version: 1.1.0
+  version: 1.1.1
   owner: Elf Express
 ---
 
 # Elf Express PR AI 審查（elf-cicd-review）
 
-> 每一個由人開的 PR 都由 Claude 自動審查並在 PR 上留言。
+> 除下列本庫專節外，每一個由人開的 PR 都由 Claude 自動審查並在 PR 上留言。
 > **已決定的例外**：bot（`[bot]` actor，例如 Dependabot）開的 PR 一律跳過 AI 審查——Dependabot 讀不到 repository secrets，審查不可能執行（見規則 5）。
 > CI 本體見 **elf-cicd-frontend** / **elf-cicd-backend**；版號見 **elf-cicd-versioning**。
+
+### 僅適用於 `elf-express/elf-team-rules` 的審查流程
+
+僅此庫的 `.github/workflows/claude-review.yml` 依本節及該庫 `AGENTS.md` 執行。下文 Claude 範本、安裝、檢查清單及故障排除的相異項目不套用於此庫。其他專案沿用原規則。
+
+- MUST 保留 `review`、PR 事件與繁中審查要求。草稿等到 ready，bot 與 fork 交人工審查。先合入可信基底的審查程式，避免執行 PR 內容。
+- MUST 使用經雜湊驗證的 OpenCode CLI 與 Z.ai Coding Plan，僅由 repository secret `ZAI_API_KEY` 提供模型憑證。工具與分享關閉，不使用 Claude、OIDC 或付費備援，以限制資料與費用範圍。
+- MUST 僅授予 `contents: read`、`pull-requests: write`。由程式使用 GitHub token 發布並回讀一則含檔名與行號的摘要，重推更新原留言。模型只回傳結構化結果，不持有 GitHub token 或呼叫逐行留言工具。
+- MUST 保留 `if: failure()` 診斷步驟及失敗狀態。只顯示步驟結果和程式定義的錯誤代碼，禁止列印回應、例外或標頭，以免洩漏憑證。此庫以 `validate` 為發版關卡，審查成功仍需處理發現的問題。
 
 ## 1. 何時使用
 

@@ -15,6 +15,14 @@ class Workflow(unittest.TestCase):
         for value in ("pull_request_target:", "id-token:", "contents: write", "continue-on-error", "OAUTH"):
             self.assertNotIn(value, workflow)
 
+    def test_safe_failure_step(self):
+        workflow = (r.HERE.parents[1] / ".github/workflows/claude-review.yml").read_text()
+        _, step = workflow.split("if: failure()")
+        for name in ("base", "install", "reviewer"):
+            self.assertIn("steps." + name + ".outcome", step)
+        for unsafe in ("secrets.", "github.", "env.", "cat ", "curl ", "printenv", "toJson"):
+            self.assertNotIn(unsafe, step)
+
 
 if __name__ == "__main__":
     unittest.main()
