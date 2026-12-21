@@ -284,6 +284,8 @@ test('pagesBuildCliOutputs', async t => {
   await run(2, token, 'owner/repo', 'abc');
 });
 
+const claim = (id, repo) => ['claim-project', '--root', 'root', '--project', id, '--repository-id', repo];
+
 function ownershipFixture(t) {
   const f = fixture(t);
   function stage() {
@@ -330,7 +332,6 @@ test('owner: only the registered repository publishes', t => {
 
 test('owner: unclaimed legacy projects are refused until claimed', t => {
   const f = ownershipFixture(t);
-  const claim = (id, repo) => ['claim-project', '--root', 'root', '--project', id, '--repository-id', repo];
   f.publish('beta', 'v1.0.0');
   const registry = f.json('projects.json');
   delete registry.projects[0].repositoryId;
@@ -348,6 +349,20 @@ test('owner: unclaimed legacy projects are refused until claimed', t => {
   f.refuse(claim('gamma', 'x'), 2);
   f.run(claim('gamma', '100'), 0);
   f.publish('gamma', 'v1.0.0');
+});
+
+test('owner: claim-project rebuilds an unregistered legacy directory with versions.json', t => {
+  const f = ownershipFixture(t);
+  f.mkdir('root/epsilon');
+  f.write('root/epsilon/versions.json', JSON.stringify({
+    latest: 'v1.0.0', versions: [{ version: 'v1.0.0', prerelease: false }],
+  }));
+  f.refuse(internal('epsilon', 'v2.0.0', '200'), 1, /補登/);
+  f.run(claim('epsilon', '100'), 0);
+  assert.deepEqual(f.json('projects.json').projects.find(p => p.id === 'epsilon'), {
+    id: 'epsilon', name: 'epsilon', repositoryId: '100', latest: 'v1.0.0', newest: 'v1.0.0', prerelease: false,
+  });
+  f.publish('epsilon', 'v2.0.0');
 });
 
 for (const [step, label] of [[1, 'reservation'], [2, 'version swap']]) {

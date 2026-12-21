@@ -69,6 +69,17 @@ for job in ["build", "public"]:
            "project checkout must use")
     reject(job, "path: src\n", "path: elsewhere\n", "project checkout must use")
 
+for job in ["public", "internal"]:
+    reject(job, "ref: ${{ job.workflow_sha }}", "ref: refs/tags/${{ needs.check.outputs.tag }}",
+           "team-rules checkout must use")
+reject("internal", "    steps:",
+       "    steps:\n      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0\n"
+       "        with:\n          ref: ${{ needs.check.outputs.sha }}\n          path: src\n",
+       "internal checkout must use")
+reject("internal", "path: .team-rules\n", "path: elsewhere\n", "internal checkout must use")
+for job, reason in [("public", "project checkout must use"), ("internal", "internal checkout must use")]:
+    reject(job, "repository: elf-express/elf-team-rules", "repository: ${{ github.repository }}", reason)
+
 for scalar in ["|", ">- # folded value"]:
     reject("build", "    steps:", f"    env:\n      NOTE: {scalar}\n        # {secret}\n    steps:",
            "must not use secrets")

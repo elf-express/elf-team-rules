@@ -55,12 +55,33 @@ yaml_token = re.compile(
 )
 
 
-def has_workflow_call(line):
-    for token in yaml_token.finditer(line):
-        if token.lastgroup == "comment":
-            line = line[:token.start()]
-            break
-    return re.search(r"\bworkflow_call\b", line)
+def has_workflow_call(lines):
+    root_indent = None
+    in_on = False
+    saw_on = False
+    for line in lines:
+        for token in yaml_token.finditer(line):
+            if token.lastgroup == "comment":
+                line = line[:token.start()]
+                break
+        content = line.lstrip(" ")
+        if content.strip() in ("", "---") or content.startswith("%"):
+            continue
+        indent = len(line) - len(content)
+        if root_indent is None:
+            # The line scanner only recognizes block mapping keys. Include
+            # flow documents conservatively, even when spread over many lines.
+            if content.startswith(("{", "--- ")):
+                return True
+            root_indent = indent
+        # A sequence under on: can share the root mapping's indentation.
+        if indent == root_indent and not content.startswith("-"):
+            in_on = re.match(r"""(?:on|"on"|'on')\s*:""", content) is not None
+            saw_on = saw_on or in_on
+        if in_on and re.search(r"\bworkflow_call\b", line):
+            return True
+    # Only exclude a workflow when we recognized its trigger section.
+    return not saw_on
 
 
 def paths():
@@ -83,8 +104,8 @@ def paths():
                 continue
             path = os.path.join(directory, name)
             try:
-                with open(path, encoding="utf-8") as workflow:
-                    if any(has_workflow_call(line) for line in workflow):
+                with open(path, encoding="utf-8-sig") as workflow:
+                    if has_workflow_call(workflow):
                         found = True
                         yield path
             except OSError as exc:

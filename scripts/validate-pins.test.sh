@@ -112,15 +112,94 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 YAML
+cat > "$workflows/quoted.yml" <<'YAML'
+name: "workflow_call"
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+YAML
+cat > "$workflows/block.yml" <<'YAML'
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo workflow_call
+      - uses: actions/checkout@v5
+YAML
+cat > "$workflows/quoted-trigger.yml" <<'YAML'
+on: "workflow_call"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+YAML
 scan --shared-dir "$workflows"
-expect 2 "$workflows/shared.yaml:4 actions/checkout@v5 — tag reference; write \"<action> vN（SHA 見 elf-stack 3.5）\" or pin the SHA
+expect 3 "$workflows/quoted-trigger.yml:6 actions/checkout@v5 — tag reference; write \"<action> vN（SHA 見 elf-stack 3.5）\" or pin the SHA
+$workflows/quoted-trigger.yml:6 uses actions/checkout@v5 — not a 40-char commit SHA
+$workflows/shared.yaml:4 actions/checkout@v5 — tag reference; write \"<action> vN（SHA 見 elf-stack 3.5）\" or pin the SHA
 $workflows/shared.yaml:4 uses actions/checkout@v5 — not a 40-char commit SHA
 $workflows/tag.yml:6 actions/checkout@v5 — tag reference; write \"<action> vN（SHA 見 elf-stack 3.5）\" or pin the SHA
 $workflows/tag.yml:6 uses actions/checkout@v5 — not a 40-char commit SHA"
 printf 'PASS %s\n' "$name"
 
 name='P11 --shared-dir without a reusable workflow fails'
-rm "$workflows/shared.yaml" "$workflows/tag.yml"
+rm "$workflows/shared.yaml" "$workflows/tag.yml" "$workflows/quoted-trigger.yml"
+rm "$workflows/push.yml" "$workflows/comment.yml" "$workflows/plain.yml"
 scan --shared-dir "$workflows"
 expect 0 "$workflows: no reusable workflow found"
 printf 'PASS %s\n' "$name"
+
+name='P12 --shared-dir counts both reusable workflows'
+cat > "$workflows/first.yml" <<YAML
+name: Publish
+on:
+  workflow_call:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: $checkout # v5.1.0
+YAML
+sed 's/^/  /' "$workflows/first.yml" > "$workflows/second.yml"
+scan --shared-dir "$workflows"
+expect 2 ''
+printf 'PASS %s\n' "$name"
+
+variants="$fixture/variants"
+mkdir "$variants"
+cat > "$variants/P13.yml" <<'YAML'
+{on: workflow_call, jobs: {test: {runs-on: ubuntu-latest, steps: [{uses: actions/checkout@v5}]}}}
+YAML
+cat > "$variants/P14.yml" <<'YAML'
+{
+  "on": {workflow_call: {}},
+  jobs: {test: {runs-on: ubuntu-latest, steps: [{uses: actions/checkout@v5}]}}
+}
+YAML
+printf '\357\273\277' > "$variants/P15.yml"
+sed '1d' "$workflows/first.yml" >> "$variants/P15.yml"
+
+failed=0
+for case_id in P13 P14 P15; do
+    name="$case_id --shared-dir checks reusable workflow"
+    dir="$fixture/$case_id"
+    mkdir "$dir"
+    cp "$workflows/first.yml" "$dir/first.yml"
+    cp "$variants/$case_id.yml" "$dir/second.yml"
+    scan --shared-dir "$dir"
+    if [[ $case_id == P15 ]]; then
+        (expect 2 '') || { failed=1; continue; }
+    else
+        line=1
+        if [[ $case_id == P14 ]]; then line=3; fi
+        (expect 1 "$dir/second.yml:$line actions/checkout@v5 — tag reference; write \"<action> vN（SHA 見 elf-stack 3.5）\" or pin the SHA") || { failed=1; continue; }
+    fi
+    printf 'PASS %s\n' "$name"
+done
+exit "$failed"
