@@ -311,6 +311,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 
 | Changed | Run |
 |---|---|
+| `scripts/pr-review/` | `python3 -B scripts/pr-review/test_review.py /path/to/verified/opencode` (OpenCode 2.6.6, synthetic fixtures and local mock only. Omitting the executable skips two CLI tests.) |
 | `scripts/docs-publish/` | `node --test scripts/docs-publish/*.test.cjs` |
 | `scripts/validate-pins.py` | `bash scripts/validate-pins.test.sh` |
 | `scripts/validate-docs-publish.py` | `bash scripts/validate-docs-publish.test.sh` |
