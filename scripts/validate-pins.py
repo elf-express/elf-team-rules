@@ -55,12 +55,19 @@ yaml_token = re.compile(
 )
 
 
-def has_workflow_call(line):
-    for token in yaml_token.finditer(line):
-        if token.lastgroup == "comment":
-            line = line[:token.start()]
-            break
-    return re.search(r"\bworkflow_call\b", line)
+def has_workflow_call(lines):
+    in_on = False
+    for line in lines:
+        for token in yaml_token.finditer(line):
+            if token.lastgroup == "comment":
+                line = line[:token.start()]
+                break
+        # A sequence under on: may start with '-' in column zero.
+        if re.match(r"[^\s-]", line):
+            in_on = re.match(r"""(?:on|"on"|'on')\s*:""", line) is not None
+        if in_on and re.search(r"\bworkflow_call\b", line):
+            return True
+    return False
 
 
 def paths():
@@ -84,7 +91,7 @@ def paths():
             path = os.path.join(directory, name)
             try:
                 with open(path, encoding="utf-8") as workflow:
-                    if any(has_workflow_call(line) for line in workflow):
+                    if has_workflow_call(workflow):
                         found = True
                         yield path
             except OSError as exc:
