@@ -115,16 +115,26 @@ remote_sync='set -euo pipefail
 export GIT_TERMINAL_PROMPT=0
 command -v git >/dev/null 2>&1 || { echo "[ssh-create] git is not installed on the host" >&2; exit 1; }
 if [ ! -d "$project_root/.git" ]; then
-  if [ -e "$project_root" ] && [ -n "$(ls -A "$project_root" 2>/dev/null)" ]; then
-    echo "[ssh-create] $project_root exists and is not a git checkout; not touching it" >&2
-    exit 1
+  if [ -e "$project_root" ]; then
+    entries="$(ls -A "$project_root")" || {
+      echo "[ssh-create] cannot read $project_root; not touching it" >&2
+      exit 1
+    }
+    if [ -n "$entries" ]; then
+      echo "[ssh-create] $project_root exists and is not a git checkout; not touching it" >&2
+      exit 1
+    fi
   fi
   mkdir -p "$(dirname "$project_root")"
   git clone --branch "$repo_ref" -- "$repo_url" "$project_root" >&2
 fi
 cd "$project_root"
 current="$(git symbolic-ref --quiet --short HEAD || true)"
-if [ -n "$(git status --porcelain)" ]; then
+changes="$(git status --porcelain --untracked-files=all)" || {
+  echo "[ssh-create] git status failed in $project_root; not touching it" >&2
+  exit 1
+}
+if [ -n "$changes" ]; then
   echo "[ssh-create] $project_root has uncommitted changes; leaving the checkout as it is" >&2
 elif [ "$current" != "$repo_ref" ]; then
   echo "[ssh-create] $project_root is on ${current:-a detached HEAD}, not $repo_ref; leaving the checkout as it is" >&2
