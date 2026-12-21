@@ -1,4 +1,4 @@
-name: Claude Code Review
+name: OpenCode Review
 
 on:
   pull_request:
@@ -14,155 +14,36 @@ concurrency:
 jobs:
   review:
     name: review
-    # DECIDED EXCEPTION to "every PR is AI-reviewed": bot-authored pull requests
-    # are skipped rather than failed (a human reviews their diff). Dependabot's
-    # PRs cannot read repository secrets by design, so the token would always
-    # arrive empty and every bump would carry a red check for a review that
-    # never could have run. A skipped job still satisfies a required status check.
-    # Draft PRs are skipped too; `ready_for_review` above triggers the review
-    # once the author marks the PR ready, so no review is spent on work in progress.
-    # Note: PRs opened from another fork cannot read repository secrets either,
-    # so the review step fails for them; review those by hand.
-    if: ${{ !endsWith(github.actor, '[bot]') && !github.event.pull_request.draft }}
+    # Fork and bot PRs require manual review. No pull_request_target.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !endsWith(github.actor, '[bot]') && github.event.pull_request.user.type != 'Bot'
     runs-on: ubuntu-latest
-    # A stuck review is cancelled after 30 minutes instead of running to
-    # GitHub's 6-hour job limit on subscription quota.
     timeout-minutes: 30
     permissions:
       contents: read
       pull-requests: write
-      id-token: write
     steps:
+      # Only trusted base files. Never run the PR's reviewer or CLI configuration.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          fetch-depth: 1
-
-      # Draws on the Claude subscription. Swap to `anthropic_api_key` with an
-      # ANTHROPIC_API_KEY secret to bill an API account instead — pass exactly
-      # one of the two; passing both only earns a warning for whichever secret
-      # does not exist.
-      - uses: anthropics/claude-code-action@f27be6b65a4652f08a2ba3cff79114829b588967 # v1.0.252
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # Keep one summary comment per PR instead of a new one per push, so
-          # fixed findings do not pile up under the PR.
-          use_sticky_comment: true
-          prompt: |
-            REPO: ${{ github.repository }}
-            PR NUMBER: ${{ github.event.pull_request.number }}
-
-            Review this pull request. Reply in Traditional Chinese (Taiwan).
-            This is elf-express/elf-team-rules (formerly skillshare-source): the
-            single source of truth for Elf Express team conventions. It is not an
-            application. The product is the skill folders and agent files, which
-            the skillshare CLI fans out to every AI tool on each teammate's
-            machine. Read AGENTS.md at the repo root first; it is the contract
-            for this repo. The rules exist to stop AI output from quietly
-            getting simpler with each pass, so weigh these first:
-
-            - <category>/elf-<name>/SKILL.md   Team skills. Folder name equals
-                             frontmatter `name:`. Body in Traditional Chinese
-                             (Taiwan), code in English. Sections: 何時使用,
-                             固定規則 (numbered MUST / MUST NOT, each with WHY),
-                             標準範本, 禁止簡化, 檢查清單, 常見錯誤, 待確認.
-                             Version numbers of tools and libraries live only
-                             in stack/elf-stack; other skills reference it.
-            - agents/*.md    Team agents. `skills:` lists use skill names as
-                             they sync (elf-vue). Read-only roles get no
-                             Edit / Write / Bash.
-            - scripts/       Hooks, guards, release and auto-update scripts.
-                             Each has a test suite listed in AGENTS.md
-                             ("Script tests"); CI does not run them.
-            - evals/         Pressure scenarios and their RED / GREEN evidence.
-                             Evidence files are historical records.
-            - .github/       CI. scripts/validate.sh is the only gate.
-
-            Known pitfalls in this repo — check every PR against them:
-            - Simplification is the main risk. A removed or weakened rule,
-              template step, checklist item or 禁止簡化 entry is a finding
-              unless the PR description gives an explicit reason. Compare the
-              before and after text, not just the diff size.
-            - Tracked third-party paths are not ours to edit: _superpowers/,
-              _openspec/, _vuejs-ai-skills/,
-              tools/code-review-skill/, frontend/design/ui-ux-pro-max/,
-              frontend/vue/shadcn-vue/, testing/unit-test-vue-pinia/,
-              skillshare/. A hand edit there, or to .metadata.json, is a
-              finding; so is a jump in file count after an update.
-            - No folder name may contain `__` (skillshare generates it).
-            - Targets use skillshare's standard naming: a skill is named by
-              its own `name:` (elf-team-rule, using-superpowers). An old
-              flat name (workflow__elf-team-rule,
-              _superpowers__skills__using-superpowers) in a rule, agent or
-              bot template is a finding: it no longer exists on a target.
-              Folder names under evals/ and names inside evidence files keep
-              the old form on purpose. A new skill whose name equals another
-              synced skill's name is a finding too.
-            - A Markdown link in an elf-* skill must not point outside that
-              skill's own folder (../elf-other/..., ../../scripts/...). It is
-              a finding: a target holds each skill as a top-level folder without
-              the source's category folders, so the link never resolves, and
-              skillshare audit reports it as HIGH reference-escapes-root. The
-              fix is plain text with the skill's name plus file path.
-            - scripts/*.hooks.yaml are generated from the .cjs sources by
-              scripts/make-hooks-yaml.cjs. A .cjs change without the
-              regenerated YAML, or a hand-edited YAML, is a finding.
-            - Every external `uses:` line in an elf-* skill, template or shared
-              workflow pins a
-              40-character commit SHA with a `# <version>` comment that matches
-              a row of the pin table in stack/elf-stack/SKILL.md. The only
-              exception is a call to
-              `elf-express/elf-team-rules/.github/workflows/<filename>@release`
-              (direct child ending in .yml or .yaml), which needs no table row
-              or version comment. Check pins inside shared workflows too.
-            - A skill must not state something that was not verified against a
-              real project; unverified items belong under 待確認. A
-              simplification-evidence row needs a commit or file plus a command
-              that reproduces it.
-            - A changed script without its test suite updated, or a new
-              behaviour no test covers, is a finding. Say which suite applies.
-            - Guards must not be weakened: scripts/git-guard/ (blocks pushes to
-              release / main / dev), elf-guard, elf-search-guard, and the
-              launcher check in scripts/elf-auto-update.cjs (it must refuse to
-              run the clone's script unless the clone is on release, has no
-              local commits and the script matches HEAD). The auto-update token
-              must never be logged, written to .git/config or a remote URL, or
-              passed on a command line.
-            - eval manifest fixtures are stored as package.json.fixture and pin
-              old versions on purpose; do not ask for those versions to be bumped.
-            - Flag any change that weakens CI: a removed validate.sh check,
-              `continue-on-error`, `paths:` filters on validate.yml, or a
-              renamed job.
-
-            Then the usual: correctness, security, and whether the text is
-            clear enough that another AI would follow it without guessing.
-
-            Review process (re-reviews after a new push):
-            1. Run `gh pr view --comments` first to read existing comments.
-            2. If an earlier review of yours exists, check which findings the
-               new commits fixed. Do not repeat feedback on fixed text and do
-               not re-post inline comments that are still open.
-            3. Update your previous top-level review comment instead of adding
-               a new one (`gh pr comment --edit-last`); say in it which earlier
-               findings are now resolved and which are still open.
-
-            Note: The PR branch is already checked out in the current working
-            directory.
-
-            Use `gh pr comment` for top-level feedback.
-            Use `mcp__github_inline_comment__create_inline_comment` (with
-            `confirmed: true`) to highlight specific issues.
-            Only post GitHub comments - don't submit review text as messages.
-
-          # `--model` pins the reviewer to Opus. Without it the action uses its
-          # own default model, which is not guaranteed to be Opus.
-          # `--allowedTools` is unchanged from the team template.
-          claude_args: |
-            --model claude-opus-5-5
-            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
-
-      # The action reports only `is_error: true` and swallows the reason. The
-      # full result is written to a file, so print it when something fails —
-      # otherwise diagnosing an auth or quota problem is guesswork.
-      - name: Show the raw result when the review fails
-        if: failure()
-        run: cat "$RUNNER_TEMP/claude-execution-output.json" || echo 'no output file'
+          ref: >-
+            ${{ (github.base_ref == 'dev' || github.base_ref == 'release' || github.base_ref == 'main')
+                && github.event.pull_request.base.sha || 'refs/heads/dev' }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /AGENTS.md
+            /scripts/pr-review/
+      - name: Install verified OpenCode CLI
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL https://github.com/anomalyco/opencode/releases/download/v2.6.6/opencode-linux-x64.tar.gz -o opencode.tar.gz
+          echo '66c939505a2f03124afbe472501be419ab12c41458563ae09932c8bc6aa5072e  opencode.tar.gz' | sha256sum -c -
+          tar -xzf opencode.tar.gz opencode
+      - name: Review patch and update summary
+        env:
+          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/pr-review/review.py

@@ -298,11 +298,25 @@ run there. CI has none of the three gitignored `_` checkouts and checks 63 folde
 That 63 includes the nine bot skills in `extras/orca-bots/`, which are checked but never synced, and is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
 caveats below never apply there.
 
-`.github/workflows/claude-review.yml` has Claude review every non-draft pull request that is not opened by a bot
-(job `review`, from the `cicd/elf-cicd-review` template with a prompt written for this repo). It needs the
-organization secret `CLAUDE_CODE_OAUTH_TOKEN` and posts one comment per PR, updated on each push. It is a
-reviewer, not a gate: `validate` stays the only check a release depends on unless `review` is made required
-in the `dev` ruleset. When a rule in this file changes what a reviewer should look for, update that prompt too.
+This repo uses the official OpenCode CLI in `.github/workflows/claude-review.yml` (job `review`).
+Set the GitHub **repository** Actions secret `ZAI_API_KEY` to a Z.ai international GLM Coding Plan key.
+No GitHub App, OAuth or OIDC is needed. Keep the workflow filename and job name stable. The team
+template in `cicd/elf-cicd-review` remains unchanged. Update `scripts/pr-review/prompt.md` when
+changing what the reviewer should check.
+
+- Ready same-repository human PRs send the base rules, PR description, earlier conversation comments
+  and text patches to `zai-coding-plan/glm-5.4`. Bot and fork PRs need manual review. Drafts wait
+  until ready. Only trusted maintainers should have access to push branches that can edit workflows.
+- The job checks out review files from the protected base (dev for other targets), never the PR tree. A base without the runner (including
+  the initial rollout PR) needs manual review. Changes to the reviewer apply after landing on the base.
+  The CLI runs in an empty temporary directory with tools denied, sharing disabled and no GitHub
+  credentials. Only the CLI receives `ZHIPU_API_KEY` from the runner. A loopback check verifies one
+  tool-free request and the streamed model IDs at the fixed Z.ai Coding Plan endpoint. No fallback.
+- The runner publishes one GitHub Actions summary with file and line references and updates it on
+  later pushes. Missing keys, binary or incomplete patches, oversized input, unexpected model,
+  incomplete output and publication errors fail the job. Inspect these manually. Raw responses
+  are never printed. A successful review can still report findings.
+- `validate` remains the release gate unless `review` is explicitly made required.
 
 ### Script tests (not run by CI)
 
@@ -311,6 +325,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 
 | Changed | Run |
 |---|---|
+| `scripts/pr-review/` or `.github/workflows/claude-review.yml` | `actionlint .github/workflows/claude-review.yml` and `python3 -B scripts/pr-review/test_review.py /path/to/verified/opencode` (use the workflow version, fake data and a local mock only. Omitting the executable skips two CLI tests.) |
 | `scripts/docs-publish/` | `node --test scripts/docs-publish/*.test.cjs` |
 | `scripts/validate-pins.py` | `bash scripts/validate-pins.test.sh` |
 | `scripts/validate-docs-publish.py` | `bash scripts/validate-docs-publish.test.sh` |
