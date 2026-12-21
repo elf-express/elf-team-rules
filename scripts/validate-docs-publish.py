@@ -14,6 +14,8 @@ YAML_TAG = re.compile(r"(?:^\s*|[:?-]\s+|(?:[,{]|(?<!\[)\[)\s*)!")
 TAG_ERROR = "unsupported YAML tag"
 REFERENCE_ERROR = "unsupported YAML anchor or alias"
 SHA = "${{ needs.check.outputs.sha }}"
+WORKFLOW_SHA = "${{ job.workflow_sha }}"
+TEAM_REPOSITORY = "elf-express/elf-team-rules"
 
 
 def blocks(lines, indent):
@@ -29,31 +31,44 @@ def blocks(lines, indent):
 
 
 def valid_checkouts(job, steps):
+    """Return the checkout error for this job, or None on success."""
     paths = set()
-    allowed = {"src"} if job == "build" else {"src", ".team-rules", "site"}
+    allowed = {
+        "build": {"src"},
+        "public": {"src", ".team-rules", "site"},
+        "internal": {".team-rules"},
+    }[job]
+    required = ".team-rules" if job == "internal" else "src"
+    error = (f"internal checkout must use {WORKFLOW_SHA} at .team-rules" if job == "internal"
+             else f"project checkout must use {SHA} at src")
     for step in blocks(steps, 6):
         if not re.match(r"      - [\w-]+: ", step[0]):
-            return False
+            return error
         uses = [line for line in step if re.search(r"\bactions/checkout\b", line, re.I)]
         if not uses:
             continue
         if len(uses) != 1 or not re.fullmatch(r"      (?:- |  )uses: actions/checkout@\S+(?: +#.*)?", uses[0]):
-            return False
+            return error
         fields = list(blocks(["        " + step[0][8:]] + step[1:], 8))
         inputs = [field for field in fields if field[0] == "        with:"]
         if len(inputs) != 1:
-            return False
+            return error
         values = {}
         for line in inputs[0][1:]:
             match = re.fullmatch(r"          ([\w-]+): (.+)", line)
             if not match or match[1] in values:
-                return False
+                return error
             values[match[1]] = match[2]
         path = values.get("path")
         if path not in allowed or path in paths or (path == "src" and values.get("ref") != SHA):
-            return False
+            return error
+        if path == ".team-rules":
+            if values.get("repository") != TEAM_REPOSITORY:
+                return error
+            if values.get("ref") != WORKFLOW_SHA:
+                return f"team-rules checkout must use {WORKFLOW_SHA}"
         paths.add(path)
-    return "src" in paths
+    return None if required in paths else error
 
 
 def check_job(job, lines):
@@ -75,10 +90,11 @@ def check_job(job, lines):
         yield "must use runs-on: ubuntu-latest"
     if job == "build" and fields.get("permissions") != ["    permissions:", "      contents: read"]:
         yield "permissions must be exactly contents: read"
-    if job in ("build", "public"):
+    if job in ("build", "public", "internal"):
         steps = fields.get("steps")
-        if not steps or steps[0] != "    steps:" or not valid_checkouts(job, steps[1:]):
-            yield f"project checkout must use {SHA} at src"
+        error = valid_checkouts(job, steps[1:] if steps and steps[0] == "    steps:" else [])
+        if error:
+            yield error
             return
     if any(YAML_TAG.search(line) for line in lines):
         yield TAG_ERROR
