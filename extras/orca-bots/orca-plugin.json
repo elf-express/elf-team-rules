@@ -4,7 +4,7 @@
   "execution": "trusted-worker",
   "id": "elf-bot-templates",
   "name": "ELF Bot Templates",
-  "version": "1.0.36",
+  "version": "1.0.37",
   "description": "ELF EXPRESS team bot templates: browse the team roles by category and install one into a bot in Orca.",
   "icon": "assets/icon.png",
   "engines": { "orca": ">=1.4.248" },

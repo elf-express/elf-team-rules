@@ -9,7 +9,7 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 | `spec-drafting` | 規格草擬：把 Eddie 的需求寫成 Spec 與 Plan。 | 規劃與文件 | `spec-drafts` |
 | `auditor` | 規格審計：審 Spec 與 Plan，核准開工。 | 規劃與文件 | 無 |
 | `uiux-designer` | UIUX 設計師：需要時畫流程圖或操作畫面。 | 規劃與文件 | 無 |
-| `dispatcher` | 統籌：機器人的總負責，掌握所有進行中的單、決定先後、派工、處理卡住的交接。 | 程式設計 | 無 |
+| `dispatcher` | 統籌：機器人的總負責，也是開發主線的組主管，掌握所有進行中的單、決定先後、派工、處理卡住的交接。 | 程式設計 | 無 |
 | `implementer` | 實作者：照核准的計畫寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
 | `pr-review` | PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | `pr-review` |
 | `release-review` | 發版審查：查出還沒發版的合併，Eddie 選了才發版。 | 發布與 CI | `release-notes` |
@@ -20,13 +20,13 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 | `test-implementer` | 試車實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
 | `test-pr-review` | 試車 PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | 無 |
 | `security-check` | 安全性檢查：查已上線的程式，只回報 Eddie。 | 程式設計 | `security-check` |
-| `bug-investigation` | 錯誤調查：重現錯誤、找出根因，寫成小修正單。 | 程式設計 | `bug-investigation` |
+| `bug-investigation` | 錯誤調查：重現錯誤、找出根因，寫成小修正單；也是修復組的組主管。 | 程式設計 | `bug-investigation` |
 | `fix-auditor` | 修復審計員：審修復組的小修正單，通過才開工。 | 規劃與文件 | 無 |
 | `fix-implementer` | 修復實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
 | `fix-pr-review` | 修復 PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | 無 |
 | `db-gatekeeper` | 資料庫守門員：資料庫腳本先在測試資料庫檢查過，絕不在正式環境執行（非必經，Eddie 叫才出場）。 | 程式設計 | 無 |
 
-上表依主線、試車組（`test-*`）、暗線修復組（安全性檢查、錯誤調查、`fix-*`）、其他（資料庫守門員）排列。內建範本寫「無」的，
+三組的組主管（Eddie 2026-12-21）：開發主線是統籌，試車組是文件維護（`Docs upkeep`，來自 Orca 內建範本，插件還沒有它的範本），修復組是錯誤調查；統籌是最高主管，見 `elf-linear-superspec` 的 `references/orca-roles.md`「三組與組主管」。上表依主線、試車組（`test-*`）、暗線修復組（安全性檢查、錯誤調查、`fix-*`）、其他（資料庫守門員）排列。內建範本寫「無」的，
 建立時不帶內建範本。機器人名稱不能重複，交棒是照名稱找人，面板也是照名稱對應角色。**機器人在 Orca 上一律用範本的英文名稱**（`template.json` 的 `name`，例如 `Spec auditor`、`PR review`；Eddie 2026-12-20），中文只在面板依語言顯示（`translations.zh-Hant`），
 對照表在 `elf-linear-superspec` 的 `references/orca-roles.md`「Orca 上的名稱」。面板出的卡就用英文名稱，Orca 照它取資料夾名（中文名稱會變成 `bot-N`）；名稱不是英文名稱的機器人，面板標「名稱不對」並寫出要改成什麼。改名不會動到資料夾（Eddie 2026-12-20 測過）。範本的 `formerNames` 放改名前的名稱，面板靠它與中文名稱認出還沒改名的機器人。已經建好的資料夾不要手動改名：Orca 的資料庫與對話紀錄記著完整路徑。寫程式的和審 PR 的要用不同模型。
 
