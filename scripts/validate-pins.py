@@ -56,15 +56,22 @@ yaml_token = re.compile(
 
 
 def has_workflow_call(lines):
+    root_indent = None
     in_on = False
     for line in lines:
         for token in yaml_token.finditer(line):
             if token.lastgroup == "comment":
                 line = line[:token.start()]
                 break
-        # A sequence under on: may start with '-' in column zero.
-        if re.match(r"[^\s-]", line):
-            in_on = re.match(r"""(?:on|"on"|'on')\s*:""", line) is not None
+        content = line.lstrip(" ")
+        if content.strip() in ("", "---") or content.startswith("%"):
+            continue
+        indent = len(line) - len(content)
+        if root_indent is None:
+            root_indent = indent
+        # A sequence under on: can share the root mapping's indentation.
+        if indent == root_indent and not content.startswith("-"):
+            in_on = re.match(r"""(?:on|"on"|'on')\s*:""", content) is not None
         if in_on and re.search(r"\bworkflow_call\b", line):
             return True
     return False

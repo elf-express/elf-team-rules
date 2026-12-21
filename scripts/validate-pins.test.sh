@@ -154,3 +154,19 @@ rm "$workflows/push.yml" "$workflows/comment.yml" "$workflows/plain.yml"
 scan --shared-dir "$workflows"
 expect 0 "$workflows: no reusable workflow found"
 printf 'PASS %s\n' "$name"
+
+name='P12 --shared-dir counts both reusable workflows'
+cat > "$workflows/first.yml" <<YAML
+name: Publish
+on:
+  workflow_call:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: $checkout # v5.1.0
+YAML
+sed 's/^/  /' "$workflows/first.yml" > "$workflows/second.yml"
+scan --shared-dir "$workflows"
+expect 2 ''
+printf 'PASS %s\n' "$name"
