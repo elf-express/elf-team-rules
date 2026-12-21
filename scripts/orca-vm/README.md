@@ -212,10 +212,12 @@ SSH 模式下機器上沒有 Orca 的指令。第 3 步要用的 `orca-ide` 來�
 ### `ssh-create.sh` 做了什麼
 
 1. 用 `BatchMode=yes`（不會停下來問密碼）連進機器。
-2. `projectRoot` 不存在就 clone；存在但不是 git checkout 且非空就中止，不動它。
-3. 既有的 checkout 只做快轉（`git merge --ff-only`），而且只在它乾淨、目前分支就是 `repoRef` 時才做。有未提交變更、停在別的分支或 detached HEAD、本地有 origin 沒有的 commit，這幾種情況都**完全不動**，只在 stderr 說明原因，`create` 仍然成功。機器是共用的，腳本不重設、不切換別人的工作。
+2. `projectRoot` 不存在就 clone；存在但不是 git checkout 且非空就中止，不動它。若讀不到目錄內容，也會中止，不執行 clone。
+3. 既有的 checkout 只做快轉（`git merge --ff-only`），而且只在它乾淨、目前分支就是 `repoRef` 時才做。有未提交變更、停在別的分支或 detached HEAD、本地有 origin 沒有的 commit，這幾種情況都**完全不動**，只在 stderr 說明原因，`create` 仍然成功。即使 Git 設定隱藏未追蹤檔，這些檔案也算未提交變更。若 `git status` 失敗，腳本會中止，不執行 fetch。機器是共用的，腳本不重設、不切換別人的工作。
 4. 機器上缺 `node`、`python3`、`gh`、`skillshare`、`claude` 時只在 stderr 警告；缺 `git` 則中止。
 5. stdout 只印一個 JSON：`connection.type` 為 `ssh` 的連線資訊。
+
+回歸測試用本機 SSH 替身與暫存 Git repo，不連外。執行 `node --test scripts/orca-vm/ssh-create.test.cjs`。
 
 ### 待確認（第一次接上真的 VM 時核對）
 
@@ -232,6 +234,8 @@ SSH 模式下機器上沒有 Orca 的指令。第 3 步要用的 `orca-ide` 來�
 | `missing in …/ssh-state.json: host username projectRoot` | 建立 state 檔並填這三欄 |
 | `Host key verification failed` | 依「一次性準備」第 2 步把 host key 記進 `known_hosts`；若機器重灌過，先確認指紋再 `ssh-keygen -R <host>` |
 | `Permission denied (publickey)` | 金鑰沒裝到機器上，或要在 state 指定 `identityFile`；Orca 啟動腳本時要讀得到 `SSH_AUTH_SOCK` |
+| `cannot read …; not touching it` | 檢查主機上該目錄的讀取與存取權限 |
+| `git status failed in …; not touching it` | 到主機上的該目錄執行 `git status`，查看失敗原因 |
 | clone 失敗、`could not read Username` | 機器上還沒 `gh auth login` 與 `gh auth setup-git` |
 | `warning: <tool> is not installed on the host` | 依「一次性準備」第 3 步安裝 |
 | 機器上 `claude: command not found`，但 `ssh … 'bash -lc "command -v claude"'` 找得到 | 那個終端機是在 `~/.local/bin` 建立之前登入的；`source ~/.profile` 或重新登入 |
