@@ -170,3 +170,36 @@ sed 's/^/  /' "$workflows/first.yml" > "$workflows/second.yml"
 scan --shared-dir "$workflows"
 expect 2 ''
 printf 'PASS %s\n' "$name"
+
+variants="$fixture/variants"
+mkdir "$variants"
+cat > "$variants/P13.yml" <<'YAML'
+{on: workflow_call, jobs: {test: {runs-on: ubuntu-latest, steps: [{uses: actions/checkout@v5}]}}}
+YAML
+cat > "$variants/P14.yml" <<'YAML'
+{
+  "on": {workflow_call: {}},
+  jobs: {test: {runs-on: ubuntu-latest, steps: [{uses: actions/checkout@v5}]}}
+}
+YAML
+printf '\357\273\277' > "$variants/P15.yml"
+sed '1d' "$workflows/first.yml" >> "$variants/P15.yml"
+
+failed=0
+for case_id in P13 P14 P15; do
+    name="$case_id --shared-dir checks reusable workflow"
+    dir="$fixture/$case_id"
+    mkdir "$dir"
+    cp "$workflows/first.yml" "$dir/first.yml"
+    cp "$variants/$case_id.yml" "$dir/second.yml"
+    scan --shared-dir "$dir"
+    if [[ $case_id == P15 ]]; then
+        (expect 2 '') || { failed=1; continue; }
+    else
+        line=1
+        if [[ $case_id == P14 ]]; then line=3; fi
+        (expect 1 "$dir/second.yml:$line actions/checkout@v5 — tag reference; write \"<action> vN（SHA 見 elf-stack 3.5）\" or pin the SHA") || { failed=1; continue; }
+    fi
+    printf 'PASS %s\n' "$name"
+done
+exit "$failed"
