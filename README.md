@@ -242,6 +242,7 @@ elf-team-rules/
 ├── tools/
 │   ├── elf-file-search/           ★ 找檔案：es、專案內 Glob／Grep／rg、禁止掃整顆磁碟
 │   ├── elf-codegraph/             ★ 讀程式碼：有索引先用 codegraph、改動前查影響範圍、worktree 建索引
+│   ├── orca-browser/              Orca 分頁操作與驗證、Mac 連接遠端沙箱、macOS 原生螢幕錄影
 │   └── agent-browser/  find-skills/  project-planner/  audit-website/   第三方工具（find-skills、project-planner 已停用，不同步）；code-review-skill/ 是追蹤內容，不要手動改
 ├── agents/                        ★ 團隊 AI 助手（見下方與 agents/README.md）
 ├── skillshare/                      skillshare 內建 skill（由 `skillshare update skillshare` 更新）

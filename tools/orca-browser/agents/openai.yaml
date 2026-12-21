@@ -1,0 +1,4 @@
+interface:
+  display_name: "Orca Browser"
+  short_description: "Control Orca tabs, verify workflows, and record on macOS"
+  default_prompt: "Use $orca-browser to check the page I specify and report what you verified and what remains untested."
