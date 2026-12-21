@@ -35,15 +35,16 @@ test('updateVersionsIsIdempotent', () => {
 
 test('updateProjectsAndIndex', () => {
   const versions = updateVersions(null, 'v1.0.0');
-  const first = updateProjects(null, { id: 'b', name: '<b>&', versions });
-  const second = updateProjects(first, { id: 'a', name: 'A', versions: updateVersions(null, 'v2.0.0') });
+  const first = updateProjects(null, { id: 'b', name: '<b>&', repositoryId: '100', versions });
+  const second = updateProjects(first, { id: 'a', name: 'A', repositoryId: '200', versions: updateVersions(null, 'v2.0.0') });
   assert.deepEqual(second.projects.map(p => p.id), ['a', 'b']);
+  assert.deepEqual(second.projects.map(p => p.repositoryId), ['200', '100']);
   const html = renderIndex(second);
   assert.ok(html.includes('<a href="/a/v2.0.0/">'));
   assert.ok(html.includes('<a href="/b/v1.0.0/">&lt;b&gt;&amp;</a>'));
   assert.ok(!html.includes('預發布'));
   const preview = updateVersions(null, 'v3.0.0-rc');
-  const third = updateProjects(second, { id: 'c', name: 'C', versions: preview });
+  const third = updateProjects(second, { id: 'c', name: 'C', repositoryId: '300', versions: preview });
   assert.ok(renderIndex(third).includes('<a href="/c/v3.0.0-rc/">'));
   assert.ok(renderIndex(third).includes('預發布'));
   const fourth = updateProjects(third, { id: 'c', name: 'D', repositoryId: '100', versions: updateVersions(preview, 'v2.0.0') });
@@ -52,7 +53,7 @@ test('updateProjectsAndIndex', () => {
     id: 'c', name: 'D', repositoryId: '100', latest: 'v2.0.0', newest: 'v3.0.0-rc', prerelease: false,
   });
   assert.ok(renderIndex(fourth).includes('<a href="/c/v2.0.0/">'));
-  assert.ok(renderIndex(updateProjects(null, { id: 'x"<&', name: 'X', versions })).includes('x&quot;&lt;&amp;'));
+  assert.ok(renderIndex(updateProjects(null, { id: 'x"<&', name: 'X', repositoryId: '400', versions })).includes('x&quot;&lt;&amp;'));
 });
 
 test('renderLatestRedirectValidatesTag', () => {
