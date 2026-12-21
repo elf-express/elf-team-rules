@@ -18,7 +18,7 @@ Matching: the last segment of a branch name starts with e-<number> followed by t
           A detached worktree matches by a standalone e-<number> in its directory name; a directory name with two or
           more different ticket numbers is skipped.
 Deleting: worktree (git worktree remove) -> local branch (git update-ref -d, with the SHA seen at check time) ->
-          remote branch (git push origin --delete). No force delete, no hook bypass.
+          remote branch (lease pinned to the reviewed SHA). No force delete, no hook bypass.
 
 Usage (run anywhere inside the repo, ideally in the main directory):
   powershell -ExecutionPolicy Bypass -File .\scripts\release-cleanup.ps1 E-391 [E-392 ...]   # fetch -> list -> type yes -> delete
@@ -600,13 +600,13 @@ foreach ($e in $plan) {
             Write-Host "  skipped remote branch origin/${nm}: the local branch was not removed, so both are kept"
         }
         else {
-            $r = Invoke-Git @('-C', $main, 'push', 'origin', '--delete', $nm)
+            $r = Invoke-Git @('-C', $main, 'push', "--force-with-lease=refs/heads/${nm}:$rr", 'origin', ":refs/heads/$nm")
             if ($r.Code -eq 0) {
                 $done.Add((New-Object psobject -Property @{ Kind = 'branch'; Text = "remote branch origin/$nm $rr" }))
                 Write-Host "  deleted remote branch origin/$nm"
             }
             else {
-                $fails.Add("remote branch origin/${nm}: git push origin --delete failed ($(Get-Combined $r))")
+                $fails.Add("remote branch origin/${nm}: deletion not confirmed, expected tip $rr ($(Get-Combined $r))")
                 Write-Host "  FAILED: remote branch origin/$nm"
             }
         }
@@ -621,7 +621,7 @@ foreach ($d in $done) {
     if ($d.Kind -eq 'branch') { $recover = $true; Write-Host "  $($d.Text)" }
 }
 if ($recover) {
-    Write-Host "To get a branch back: git branch <name> <full SHA printed above> (the deleted commits are all in origin/release, so nothing is lost)."
+    Write-Host "To get a branch back: git branch <name> <full SHA printed above>."
 }
 if ($fails.Count -gt 0) {
     Write-Host ""

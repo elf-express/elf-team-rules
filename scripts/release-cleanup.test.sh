@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # release-cleanup.test.sh — release-cleanup.sh（Git Bash 版）與 release-cleanup.ps1（PowerShell 版）共用的沙盒測試。
 #
-# 用法（在 Git Bash 執行；每個案例各建一組全新的 bare origin + clone + worktree，只斷言 git 狀態與結束碼）：
+# 用法（在 Git Bash 執行；每個案例各建一組全新的 bare origin + clone + worktree，檢查 git 狀態、結束碼與失敗摘要）：
 #   bash scripts/release-cleanup.test.sh                  # 兩版都跑（IMPL=all，預設）
 #   IMPL=sh  bash scripts/release-cleanup.test.sh         # 只跑 .sh
 #   IMPL=ps1 bash scripts/release-cleanup.test.sh         # 只跑 .ps1（優先 powershell.exe，其次 pwsh，可用 PS_EXE 指定；
@@ -158,13 +158,14 @@ run_cleanup() {
         RC=127
         return 0
       fi
-      local args=() a
+      local args=() a script=$PS1_SCRIPT
+      if command -v cygpath >/dev/null; then script=$(cygpath -w "$script"); fi
       for a in "$@"; do
         if [ "$a" = --dry-run ]; then a=-DryRun; fi
         args+=("$a")
       done
       ( cd "$cwd" && printf '%s' "$input" | "${TMO[@]}" "$PS_BIN" -NoProfile -ExecutionPolicy Bypass \
-          -File "$(cygpath -w "$PS1_SCRIPT")" "${args[@]}" ) > "$LOG" 2>&1
+          -File "$script" "${args[@]}" ) > "$LOG" 2>&1
       RC=$?
       ;;
   esac
@@ -512,9 +513,47 @@ case_C29() {
   assert_rc 0 && assert_wt_kept wt/wt-reb && assert_local_kept feat/e-27-x && assert_remote_kept feat/e-27-x && assert_protected
 }
 
+# 使用者確認後，本機分支剛刪除時，模擬另一人把新提交推到同名遠端分支。
+case_C30() {
+  local branch=feat/e-30-x ref=refs/heads/feat/e-30-x next
+  mksandbox && mkbranch "$branch" && publish "$branch" && release_merge "$branch" || return 1
+  next=$(git -C "$D/origin.git" commit-tree "$ref^{tree}" -p "$ref" -m concurrent) || return 1
+  cat > "$W/.git/hooks/reference-transaction" <<'HOOK'
+#!/bin/sh
+[ "$1" = committed ] || exit 0
+while read -r old new ref; do
+  if [ "$ref" = refs/heads/feat/e-30-x ]; then
+    unset $(git rev-parse --local-env-vars)
+    git -C ../origin.git update-ref "$ref" "$NEXT_TIP" "$old"
+  fi
+done
+HOOK
+  chmod +x "$W/.git/hooks/reference-transaction" || return 1
+  NEXT_TIP=$next run_cleanup "$W" $'yes\n' E-30
+  assert_rc 1 && assert_local_gone "$branch" && assert_remote_kept "$branch" &&
+    [ "$(git -C "$D/origin.git" rev-parse "$ref")" = "$next" ] &&
+    grep -Eq '已刪 1 項、跳過 0 項、失敗 1 項|Deleted 1, skipped 0, failed 1' "$LOG" && assert_protected
+}
+
+# 遠端拒絕刪除，須回報失敗並保留原提交。
+case_C31() { check_remote_failure receive.denyDeletes true; }
+
+# fetch 看得到，但 receive-pack 未公布該分支，不能假定已刪除。
+case_C32() { check_remote_failure receive.hideRefs refs/heads/feat/e-31-x; }
+
+check_remote_failure() {
+  local branch=feat/e-31-x old
+  mksandbox && mkbranch "$branch" && publish "$branch" && release_merge "$branch" || return 1
+  old=$(G rev-parse "$branch") || return 1
+  git -C "$D/origin.git" config "$@" || return 1
+  run_cleanup "$W" $'yes\n' E-31
+  assert_rc 1 && assert_local_gone "$branch" &&
+    [ "$(git -C "$D/origin.git" rev-parse "refs/heads/$branch")" = "$old" ] && assert_protected
+}
+
 # ---------- 執行 ----------
 
-ALL_CASES="C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C22 C23 C24 C25 C26 C27 C28 C29"
+ALL_CASES="C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C22 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32"
 if [ $# -gt 0 ]; then SEL="$*"; else SEL="$ALL_CASES"; fi
 case "$IMPL" in
   all) IMPLS="sh ps1" ;;
