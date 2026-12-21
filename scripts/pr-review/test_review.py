@@ -26,17 +26,6 @@ def stream(model=r.MODEL, reason="stop"):
 
 
 class Review(unittest.TestCase):
-    def test_workflow(self):
-        workflow = (r.HERE.parents[1] / ".github/workflows/claude-review.yml").read_text()
-        for value in ("types: [opened, synchronize, reopened, ready_for_review]", "draft == false",
-                      "head.repo.full_name == github.repository", "!endsWith(github.actor, '[bot]')",
-                      "user.type != 'Bot'", "github.event.pull_request.base.sha || 'refs/heads/dev'",
-                      "persist-credentials: false", "secrets.ZAI_API_KEY", "github.token",
-                      "contents: read", "pull-requests: write", "python3 -I scripts/pr-review/review.py"):
-            self.assertIn(value, workflow)
-        for value in ("pull_request_target:", "id-token:", "contents: write", "continue-on-error", "OAUTH"):
-            self.assertNotIn(value, workflow)
-
     def test_missing_key(self):
         with patch.dict(os.environ, {}, clear=True), self.assertRaisesRegex(SystemExit, "ZAI_API_KEY"):
             r.main()

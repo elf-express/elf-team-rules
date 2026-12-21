@@ -299,16 +299,16 @@ That 63 includes the nine bot skills in `extras/orca-bots/`, which are checked b
 caveats below never apply there.
 
 This repo uses the official OpenCode CLI in `.github/workflows/claude-review.yml` (job `review`).
-Set the GitHub **repository** Actions secret `ZAI_API_KEY` to a Z.ai international GLM Coding Plan key.
+The workflow requires the GitHub **repository** Actions secret `ZAI_API_KEY` with a valid Z.ai international GLM Coding Plan key.
 No GitHub App, OAuth or OIDC is needed. Keep the workflow filename and job name stable. The team
-template in `cicd/elf-cicd-review` remains unchanged. Update `scripts/pr-review/prompt.md` when
+template in `cicd/elf-cicd-review` remains unchanged. Run `actionlint .github/workflows/claude-review.yml` and `python3 -B scripts/pr-review/test_workflow.py` after workflow edits. Update `scripts/pr-review/prompt.md` when
 changing what the reviewer should check.
 
 - Ready same-repository human PRs send the base rules, PR description, earlier conversation comments
   and text patches to `zai-coding-plan/glm-5.4`. Bot and fork PRs need manual review. Drafts wait
   until ready. Only trusted maintainers should have access to push branches that can edit workflows.
-- The job checks out review files from the protected base (dev for other targets), never the PR tree. A base without the runner (including
-  the initial rollout PR) needs manual review. Changes to the reviewer apply after landing on the base.
+- The job checks out review files from the protected base (dev for other targets), never the PR tree. Land the standalone reviewer on dev before enabling this workflow.
+  A missing base runner fails the job. Changes to the reviewer apply after landing on the base.
   The CLI runs in an empty temporary directory with tools denied, sharing disabled and no GitHub
   credentials. Only the CLI receives `ZHIPU_API_KEY` from the runner. A loopback check verifies one
   tool-free request and the streamed model IDs at the fixed Z.ai Coding Plan endpoint. No fallback.
@@ -325,7 +325,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 
 | Changed | Run |
 |---|---|
-| `scripts/pr-review/` or `.github/workflows/claude-review.yml` | `actionlint .github/workflows/claude-review.yml` and `python3 -B scripts/pr-review/test_review.py /path/to/verified/opencode` (use the workflow version, fake data and a local mock only. Omitting the executable skips two CLI tests.) |
+| `scripts/pr-review/` | `python3 -B scripts/pr-review/test_review.py /path/to/verified/opencode` (OpenCode 2.6.6, synthetic fixtures and local mock only. Omitting the executable skips two CLI tests.) |
 | `scripts/docs-publish/` | `node --test scripts/docs-publish/*.test.cjs` |
 | `scripts/validate-pins.py` | `bash scripts/validate-pins.test.sh` |
 | `scripts/validate-docs-publish.py` | `bash scripts/validate-docs-publish.test.sh` |
