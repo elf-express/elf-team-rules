@@ -13,7 +13,7 @@
 # 比對：分支名稱最後一段以 e-<編號> 開頭、後面是結尾或 -（大小寫不分）；detached 的 worktree 依目錄名稱裡
 #       獨立的 e-<編號> 比對，目錄名稱有兩個以上不同單號就跳過。
 # 刪除順序：worktree（git worktree remove）→ 本機分支（git update-ref -d，帶檢查時的 SHA）→ 遠端分支
-#           （git push origin --delete）。不用強制刪除、不跳過 hook。
+#           （以明確的 SHA lease 限制刪除）。不用強制刪除、不跳過 hook。
 #
 # 用法（在 repo 任一位置用 Git Bash 執行，建議在主目錄）：
 #   bash scripts/release-cleanup.sh E-391 [E-392 …]             # fetch → 列「要刪／跳過」清單 → 輸入 yes → 刪除
@@ -481,11 +481,11 @@ for ((k = 0; k < ${#P_NAME[@]}; k++)); do
     if [ "$ok" = 0 ]; then
       SKIPPED_NOW=$((SKIPPED_NOW + 1))
       echo "  跳過遠端分支 origin/$nm：本機分支沒刪成，兩端一併保留"
-    elif run_git git -C "$MAIN" push origin --delete "$nm"; then
+    elif run_git git -C "$MAIN" push "--force-with-lease=refs/heads/$nm:$r" origin ":refs/heads/$nm"; then
       DONE+=("遠端分支 origin/$nm $r")
       echo "  已刪除遠端分支 origin/$nm"
     else
-      fail_item "遠端分支 origin/$nm：git push origin --delete 失敗（$OUT）"
+      fail_item "遠端分支 origin/$nm：無法確認刪除成功，預期末端 $r（$OUT）"
       echo "  失敗：遠端分支 origin/$nm"
     fi
   fi
@@ -501,7 +501,7 @@ for item in "${DONE[@]+"${DONE[@]}"}"; do
   esac
 done
 if [ "$recover" = 1 ]; then
-  echo "要找回分支：git branch <名稱> <上面印的完整 SHA>（刪掉的提交都已在 origin/release 裡，不會遺失）。"
+  echo "要找回分支：git branch <名稱> <上面印的完整 SHA>。"
 fi
 if [ "${#FAILS[@]}" -gt 0 ]; then
   echo
