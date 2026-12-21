@@ -7,7 +7,7 @@ description: |
   與 crate／Tauri plugin 版本、MSRV 或版本升級要誰核准、CI 的 setup-* 或任何 `uses:` 行、審查 Dependabot PR、
   審查 PR 時比對既有專案與團隊版本的差距、使用者要求「用最新版」、例外登記，或需要回答「團隊用哪一版」時觸發。
 metadata:
-  version: 2.3.1
+  version: 2.4.0
   owner: Elf Express
 ---
 
@@ -53,7 +53,7 @@ elf-cicd-backend…）只引用這張表，不自行寫版本號。表上沒有�
 7. **MUST NOT** 使用 `latest`、`*` 或浮動 docker tag。比該映像完整版本短的 tag（如 `mcr.microsoft.com/dotnet/sdk:10.0` 這類 `major.minor` 簡寫、`postgres:18`）與 `alpine`／`stable`／`mainline` 這類滾動別名（如 `nginx:alpine`）都算浮動；映像一律寫 3.1 容器映像表或 PostgreSQL 列的完整 tag。WHY：浮動 tag 每次 pull 可能拿到不同映像，同一份 Dockerfile 今天與下週建出來的不一樣；表上的 tag 有查證紀錄（`references/docker-images.md`）。既有專案的現值是浮動 tag 時，規則 1 的「是否跨 major」**MUST** 這樣比：`major.minor` 簡寫直接比 tag 上的 major；滾動別名比 `references/docker-images.md`「浮動別名查證日指向」記錄的完整 tag（例 `nginx:alpine` 指向 `1.31.8-alpine`，與表值同 major），並寫明比的是別名在查證日的指向、不是已部署映像的實際版本；**MUST NOT** 沒查過部署映像就說它是哪一版。WHY：滾動別名本身沒有版號，不給比較對象時只能答「無法判定」，規則 1 的五欄就缺一欄。
 8. 升級流程見第 6 節：**先改本表，再改專案**。
 9. **MUST** 範本與文件中的 `uses:` 一律釘 40 碼 commit SHA 並在行尾註解版本，SHA 與版本逐字取自 3.5 節對照表；升版先改本表再改範本。WHY：tag 可被改指；tj-actions/changed-files 於 2025-03 被改指 tag，外洩使用者 CI secrets（CVE-2025-30066，`gh api advisories/GHSA-mrrh-fwg8-r2c3`）；elf-cicd-desktop 的 release.yml 把自動更新簽章金鑰交給未釘的 action（Linear E-302 稽核）。證據見 `references/simplification-evidence.md` E1–E3。例外見規則 10。
-10. **MUST NOT** 把 `uses:` 改回 `@vN`／`@stable`／分支名，或新增未列在 3.5 對照表的 action。WHY：同規則 9。說明跨 repo 引用時，須明列例外範圍：只有 `elf-express/elf-team-rules/.github/workflows/` 直下一層的 `.yml` 或 `.yaml` 共用 workflow 可用 `@release`，不含子目錄或其他 repo。唯一例外是 action 完整符合 `^elf-express/elf-team-rules/\.github/workflows/[A-Za-z0-9._-]+\.ya?ml$` 且 ref 恰為 `release` 的共用 workflow（例如 `elf-express/elf-team-rules/.github/workflows/docs-publish.yml@release`），呼叫端免列入 3.5 表、免註解版本，共用 workflow 內的外部 action 仍須釘 40 碼 commit SHA 並註解版本。說明內部步驟（如 `actions/checkout`）時，須明示 SHA 與版本逐字取自 3.5 表，並附完整寫法。WHY：與 skill 本身跟著 `release` 發佈是同一個信任邊界（Eddie 決定，2026-12-18，E-607）。
+10. **MUST NOT** 把 `uses:` 改回 `@vN`／`@stable`／分支名，或新增未列在 3.5 對照表的 action。WHY：同規則 9。說明跨 repo 引用時，須明列例外範圍。唯一例外是 action 完整符合 `^elf-express/elf-team-rules/\.github/workflows/[A-Za-z0-9._-]+\.ya?ml$` 且 ref 恰為 `release` 的共用 workflow（只限 `.github/workflows/` 直下一層的 `.yml` 或 `.yaml`，不含子目錄或其他 repo，例如 `elf-express/elf-team-rules/.github/workflows/docs-publish.yml@release`），呼叫端免列入 3.5 表、免註解版本，共用 workflow 內的外部 action 仍須釘 40 碼 commit SHA 並註解版本。說明內部步驟（如 `actions/checkout`）時，須明示 SHA 與版本逐字取自 3.5 表，並附完整寫法。WHY：與 skill 本身跟著 `release` 發佈是同一個信任邊界（Eddie 決定，2026-12-18，E-607）。
 11. **MUST** 下游 repo 啟用 Dependabot 的 `package-ecosystem: github-actions` 更新。WHY：釘 SHA 後 action 的安全修補不會自動進來，沒有更新機制等於把舊版凍結。Dependabot 對 SHA 釘選發 PR 並同步更新同一行的版本註解（GitHub 官方文件已確認，連結見 `references/simplification-evidence.md`）。下游 `dependabot.yml` 的 `github-actions` 區塊 **MUST** 忽略主版本升級：`ignore: - dependency-name: "*"` 加 `update-types: ["version-update:semver-major"]`（寫法同 `mcp/elf-mcp-gateway` 的 `semver-major` ignore）。WHY：規則 3 禁止未經明確要求就升級，主版本升級要先改 3.5 對照表（見 6）再動專案，Dependabot 不該自行跨主版本。主版本升級不是永遠不做：要開單、規劃後再升，否則舊的主版本總有一天會停止提供安全修補。下游 repo 收到 Dependabot PR 就是通知：先更新 3.5 節，3.5 與該 PR 的 SHA／版本一致後才可合併；團隊不採用該版本就關閉 PR。
 12. **MUST** 把 peer 範圍相容和產品驗收分開說。「A 的 peer 範圍包含 B 的版本」只表示這個組合被允許，不代表 repo 的 lint、typecheck、測試、build、E2E 會過；回報時寫明實際跑了哪幾項。WHY：peer 相容常被當成「已驗證」，結果升級到產品才壞。
 
@@ -92,6 +92,7 @@ range 寫法：npm range 除註明外一律用 caret（`^`）；NuGet 套件、`
 |------|----|--------|------|----------------|
 | Vue | `^3.5.13` | **`^3.5.44`** | — | `package.json` dependencies ＋ lockfile（v1 參考專案解析 3.5.43） |
 | Vite | `^6.4.3` | **`^8.3.5`** | Vite | devDependencies ＋ lockfile。比 v1 跨兩個 major；既有 repo 照 §0 登記例外或開升級單，遷移要團隊決議 |
+| VitePress | — | **`^1.6.4`** | — | `docs/package.json` devDependencies ＋ lockfile，由 `cicd/elf-cicd-docs` 的樣板提供，VitePress 帶入的 Vite 不另外登記 |
 | @vitejs/plugin-vue | `^6.0.9` | **`^6.0.10`** | Vite | devDependencies；不與 Vite 分開升 |
 | TypeScript | `^6.0.3` | **`^6.0.3`** | TS | devDependencies ＋ lockfile；受 typescript-eslint `<6.1.0` 限制（3.6）。Eddie 指定方向是 `^7.0.2`；3.6 上限解除前維持 `^6.0.3`，由 Multica E-48（TypeScript 7 解除條件追蹤）追蹤。新 repo 用 `^6.0.3` 就是本表值，不算例外 |
 | vue-tsc | `^3.3.13` | **`^3.3.13`** | TS | devDependencies ＋ lockfile；BasicApp 例外見 `references/exceptions.md`；TS 上限解除時重新確認 |
@@ -154,7 +155,7 @@ dotnet test server/<App>.slnx -c Release \
 | `actions/setup-dotnet` | v5.4.0 | `26b0ec14cb23fa6904739307f278c14f94c95bf1` | v6.0.0 | major → 開單 |
 | `actions/setup-node` | v5.0.0 | `a0853c24544627f65ddf259abe73b1d18a591444` | v7.1.0 | major → 開單；與 Node 批次一起動 |
 | `actions/upload-artifact` | v5.0.0 | `330a01c490aca151604b8cf639adc76d48f6c5d4` | v7.0.2 | major → 開單 |
-| `actions/download-artifact` | v5.0.0 | `634f93cb2916e3fdff6788551b99b062d0335ce0` | v8.0.2 | 只出現在 elf-allure-report 的說明文字（沒有 `uses:` 行），validate.sh 對它報「未使用」警告是預期的 |
+| `actions/download-artifact` | v5.0.0 | `634f93cb2916e3fdff6788551b99b062d0335ce0` | v8.0.2 | 由 `.github/workflows/docs-publish.yml` 使用 |
 | `anthropics/claude-code-action` | v1.0.252 | `f27be6b65a4652f08a2ba3cff79114829b588967` | v1.0.264 | patch：先更新本列，再接受 Dependabot PR |
 | `docker/build-push-action` | v7.4.0 | `c3c9e263c25d99ce0380d002d59b67737d91b0dc` | v7.4.0 | docker 批次（Multica E-143 升到 Node 24 版） |
 | `docker/login-action` | v4.8.0 | `8aa5831fb8d48d8f76594c7ddde61ae58019f550` | v4.7.0 | docker 批次（Multica E-143 升到 Node 24 版） |

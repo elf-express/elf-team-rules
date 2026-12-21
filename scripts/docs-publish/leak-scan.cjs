@@ -75,24 +75,35 @@ function reportPath(file, domains) {
 function scanTree(root, opts, { exclude = [], source = true } = {}) {
   const findings = [];
   const skipped = new Set(exclude);
-  function visit(relative) {
-    const full = path.join(root, relative);
-    const stat = fs.lstatSync(full);
-    if (stat.isDirectory()) {
-      for (const name of fs.readdirSync(full)) {
-        const file = path.join(relative, name);
-        if (skipped.has(file)) continue;
-        if (source && (name === 'node_modules' || (name === 'cache' && path.basename(relative) === '.vitepress')) &&
-            fs.lstatSync(path.join(root, file)).isDirectory()) continue;
-        visit(file);
-      }
-      return;
+  const unsupported = '文件目錄含不支援的檔案類型或符號連結';
+  if (!fs.lstatSync(root).isDirectory()) throw new Error(unsupported);
+  const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = fs.constants;
+  function readRegularFile(full) {
+    const fd = fs.openSync(full, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+    try {
+      if (!fs.fstatSync(fd).isFile()) throw new Error(unsupported);
+      return fs.readFileSync(fd);
+    } finally {
+      fs.closeSync(fd);
     }
-    if (!stat.isFile() || !relative) throw new Error('文件目錄含不支援的檔案類型或符號連結');
-    const data = fs.readFileSync(full);
-    if (data.includes(0)) return;
-    const file = reportPath(relative, opts.domains);
-    for (const hit of scanText(data.toString('utf8'), opts)) findings.push({ file, ...hit });
+  }
+  function visit(relative) {
+    for (const entry of fs.readdirSync(path.join(root, relative), { withFileTypes: true })) {
+      const name = entry.name;
+      const child = path.join(relative, name);
+      if (skipped.has(child)) continue;
+      if (entry.isDirectory()) {
+        if (source && (name === 'node_modules' ||
+            (name === 'cache' && path.basename(relative) === '.vitepress'))) continue;
+        visit(child);
+        continue;
+      }
+      if (!entry.isFile()) throw new Error(unsupported);
+      const data = readRegularFile(path.join(root, child));
+      if (data.includes(0)) continue;
+      const file = reportPath(child, opts.domains);
+      for (const hit of scanText(data.toString('utf8'), opts)) findings.push({ file, ...hit });
+    }
   }
   visit('');
   return findings;

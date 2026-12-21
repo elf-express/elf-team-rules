@@ -5,10 +5,10 @@ const path = require('node:path');
 const { parseArgs } = require('node:util');
 const { parseVersion, validateInputs } = require('./version.cjs');
 const {
-  updateVersions, renderLatestRedirect, updateProjects, renderIndex, readJson, writeFileAtomic,
+  PublishError, checkOwner, reserveProject, updateVersions, renderLatestRedirect, updateProjects, renderIndex, readJson, writeFileAtomic,
 } = require('./site.cjs');
 const { parseDomainList, parseAllowlist, scanTree, formatFindings } = require('./leak-scan.cjs');
-const { replaceVersionDir, removeProject } = require('./fsops.cjs');
+const { replaceVersionDir, removeProject, claimProject } = require('./fsops.cjs');
 
 const { PagesError, requestPagesBuild } = require('./pages.cjs');
 
@@ -17,7 +17,8 @@ const commands = {
   check: ['tag', 'project', 'docs-dir', 'name'],
   'leak-scan': ['src', 'dist', 'allowlist'],
   'publish-pages': ['site', 'dist', 'tag'],
-  'publish-internal': ['root', 'project', 'name', 'staging', 'tag'],
+  'publish-internal': ['root', 'project', 'name', 'staging', 'tag', 'repository-id'],
+  'claim-project': ['root', 'project', 'repository-id'],
   'remove-project': ['root', 'project'],
 };
 
@@ -98,13 +99,14 @@ function json(value) {
 
 function validateTree(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    requireValid(entry.name.toLowerCase() !== '.git');
     if (entry.isDirectory()) validateTree(path.join(dir, entry.name));
     else requireValid(entry.isFile());
   }
 }
 
 function publish(opts, internal) {
-  const { tag, project: id, name } = opts;
+  const { tag, project: id, name, 'repository-id': repositoryId } = opts;
   const root = checkedPath(internal ? opts.root : opts.site);
   const staging = checkedPath(internal ? opts.staging : opts.dist);
   const site = internal ? checkedPath(path.join(root, id), { optional: true }) : root;
@@ -129,9 +131,14 @@ function publish(opts, internal) {
   }
   if (internal) {
     const projectsFile = outputFile(root, 'projects.json');
-    const projects = updateProjects(readJson(projectsFile, null), { id, name, versions });
+    const indexFile = outputFile(root, 'index.html');
+    const current = readJson(projectsFile, null);
+    const project = { id, name, repositoryId };
+    const reserve = checkOwner(current, { ...project, directoryExists: fs.existsSync(site) });
+    const projects = updateProjects(current, { ...project, versions });
     writes.set(projectsFile, json(projects));
-    writes.set(outputFile(root, 'index.html'), renderIndex(projects));
+    writes.set(indexFile, renderIndex(projects));
+    if (reserve) writeFileAtomic(projectsFile, json(reserveProject(current, project)));
   } else {
     writes.set(outputFile(site, '.nojekyll'), '');
   }
@@ -163,12 +170,16 @@ async function pagesBuild({ repo, 'site-sha': siteSha }) {
 
 async function main([command, ...args]) {
   const opts = optionsFor(command, args);
-  if (!opts) {
+  if (!opts || ('repository-id' in opts && !/^[1-9][0-9]*$/.test(opts['repository-id']))) {
     console.error('子命令或參數錯誤');
     return 2;
   }
   if (command === 'pages-build') return pagesBuild(opts);
   if (command === 'leak-scan') return scan(opts);
+  if (command === 'claim-project') {
+    claimProject(checkedPath(opts.root), opts.project, opts['repository-id']);
+    return 0;
+  }
   if (command === 'remove-project') {
     const root = checkedPath(opts.root);
     outputFile(root, 'index.html');
@@ -199,7 +210,7 @@ main(process.argv.slice(2)).then(code => {
   process.exitCode = code;
 }).catch(error => {
   // Node errors may include a secret-bearing filename or a fragment of malformed JSON.
-  if (error instanceof PagesError) console.error('::error::' + error.message.replaceAll('%', '%25'));
+  if (error instanceof PagesError || error instanceof PublishError) console.error('::error::' + error.message.replaceAll('%', '%25'));
   else console.error('文件處理失敗，請檢查版號、路徑與索引檔');
   process.exitCode = 1;
 });

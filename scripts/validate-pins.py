@@ -1,4 +1,4 @@
-"""Check `uses:` pins in elf-* skills against the elf-stack pin table.
+"""Check `uses:` pins in elf-* skills and shared workflows against the elf-stack pin table.
 
 Decisions:
 - Table key is the full string before '@' (subpath actions such as
@@ -13,6 +13,7 @@ sys.stdout.reconfigure(encoding="utf-8")  # messages contain an em dash
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("table_path")
 parser.add_argument("--file", action="append", default=[])
+parser.add_argument("--shared-dir", action="append", default=[])
 parser.add_argument("dirs", nargs="*")
 args = parser.parse_intermixed_args()
 table_path = args.table_path
@@ -38,9 +39,28 @@ try:
             if m:
                 table[(m.group(1), m.group(3))] = m.group(2)
 except OSError:
+    # The empty-table check below reports an unreadable pin table.
     pass
 if not table:
     print(f"ERR\taction pin table not found in {table_path}")
+
+
+# Skip quoted values (including YAML's doubled single quotes and backslash
+# escapes) when looking for a comment marker at line start or after whitespace.
+# Only begin a quoted scalar at a node boundary. An apostrophe inside a
+# plain value like "What's new" must not pair with one in the comment.
+yaml_token = re.compile(
+    r"""(?:^|[:{,\[]|(?<!\S)[?-](?=\s))\s*(?:'(?:[^']|'')*'|"(?:[^"\\]|\\.)*")"""
+    r"""|(?P<comment>(?<!\S)#)"""
+)
+
+
+def has_workflow_call(line):
+    for token in yaml_token.finditer(line):
+        if token.lastgroup == "comment":
+            line = line[:token.start()]
+            break
+    return re.search(r"\bworkflow_call\b", line)
 
 
 def paths():
@@ -51,6 +71,26 @@ def paths():
                 if name.endswith((".md", ".yml", ".yaml")):
                     yield os.path.join(root, name)
     yield from args.file
+    for directory in args.shared_dir:
+        found = False
+        try:
+            names = sorted(os.listdir(directory))
+        except OSError as exc:
+            print(f"ERR\t{directory} — {exc.strerror}")
+            continue
+        for name in names:
+            if not name.endswith((".yml", ".yaml")):
+                continue
+            path = os.path.join(directory, name)
+            try:
+                with open(path, encoding="utf-8") as workflow:
+                    if any(has_workflow_call(line) for line in workflow):
+                        found = True
+                        yield path
+            except OSError as exc:
+                print(f"ERR\t{path} — {exc.strerror}")
+        if not found:
+            print(f"ERR\t{directory}: no reusable workflow found")
 
 
 used = set()

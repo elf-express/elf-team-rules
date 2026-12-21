@@ -29,12 +29,40 @@ function renderLatestRedirect(latest) {
 `;
 }
 
-function updateProjects(current, { id, name, versions }) {
-  const projects = (current?.projects ?? []).filter(project => project.id !== id);
-  const { latest } = versions;
-  projects.push({ id, name, latest, newest: versions.versions[0].version, prerelease: latest === null });
+class PublishError extends Error {}
+
+function findProject(current, id) {
+  return current?.projects.find(project => project.id === id);
+}
+
+function putProject(current, entry) {
+  const projects = (current?.projects ?? []).filter(project => project.id !== entry.id);
+  projects.push(entry);
   projects.sort((a, b) => a.id === b.id ? 0 : a.id < b.id ? -1 : 1);
   return { projects };
+}
+
+function checkOwner(current, { id, repositoryId, directoryExists }) {
+  const entry = findProject(current, id);
+  if (!entry && !directoryExists) return true;
+  if (!entry || !Object.hasOwn(entry, 'repositoryId')) {
+    throw new PublishError(`專案代號 ${id} 已有內容但沒有登記所屬 repo，請管理員以 claim-project 補登`);
+  }
+  if (entry.repositoryId !== repositoryId) {
+    throw new PublishError(`專案代號 ${id} 已由其他 repo 使用，請換一個代號或請管理員移除舊專案`);
+  }
+  return false;
+}
+
+function reserveProject(current, { id, name, repositoryId }) {
+  return putProject(current, { id, name, repositoryId, latest: null, newest: null, prerelease: true });
+}
+
+function updateProjects(current, { id, name, versions, repositoryId }) {
+  const { latest } = versions;
+  return putProject(current, {
+    id, name, repositoryId, latest, newest: versions.versions[0].version, prerelease: latest === null,
+  });
 }
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -44,7 +72,7 @@ function escapeHtml(text) {
 }
 
 function renderIndex({ projects }) {
-  const rows = projects.map(({ id, name, latest, newest }) => {
+  const rows = projects.filter(project => project.newest !== null).map(({ id, name, latest, newest }) => {
     const url = `/${escapeHtml(id)}/${escapeHtml(latest ?? newest)}/`;
     const label = latest === null ? '（預發布）' : '';
     return `<li><a href="${url}">${escapeHtml(name)}</a>${label}</li>`;
@@ -85,5 +113,6 @@ function writeFileAtomic(file, content) {
 }
 
 module.exports = {
+  PublishError, findProject, putProject, checkOwner, reserveProject,
   updateVersions, renderLatestRedirect, updateProjects, renderIndex, readJson, writeFileAtomic,
 };

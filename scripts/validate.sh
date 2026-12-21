@@ -144,7 +144,7 @@ section "action pins"
 # External actions are pinned per elf-stack rules 9–10 and section 3.5.
 mapfile -t pin_dirs < <(for d in "${skill_dirs[@]}"; do [[ "$(basename "$d")" == elf-* ]] && echo "$d"; done)
 pin_out=$("$PY" scripts/validate-pins.py stack/elf-stack/SKILL.md "${pin_dirs[@]}" \
-  --file .github/workflows/docs-publish.yml 2>&1)
+  --shared-dir .github/workflows 2>&1)
 pin_bad=0; pin_count=0
 while IFS=$'\t' read -r kind msg; do
   case "$kind" in
@@ -154,7 +154,20 @@ while IFS=$'\t' read -r kind msg; do
     *)     err "action pin check crashed: $kind $msg"; pin_bad=1 ;;
   esac
 done <<< "$pin_out"
-[ "$pin_bad" -eq 0 ] && pass "all elf-* and docs-publish.yml uses: are pinned to the elf-stack table ($pin_count lines)"
+[ "$pin_bad" -eq 0 ] && pass "all elf-* and shared workflow uses: are pinned to the elf-stack table ($pin_count lines)"
+
+section "docs-publish isolation"
+isolation_out=$("$PY" scripts/validate-docs-publish.py .github/workflows/docs-publish.yml 2>&1)
+isolation_status=$?
+if [ -n "$isolation_out" ]; then
+  while IFS= read -r line; do
+    err "$line"
+  done <<< "$isolation_out"
+elif [ "$isolation_status" -ne 0 ]; then
+  err "docs-publish isolation checker exited $isolation_status"
+else
+  pass "docs-publish build and publishing jobs are isolated"
+fi
 
 section "skillshare CLI checks"
 if command -v skillshare >/dev/null; then
