@@ -7,6 +7,8 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from unittest.mock import patch
 
@@ -96,7 +98,9 @@ class Review(unittest.TestCase):
         with redirect_stdout(output), redirect_stderr(output), self.assertRaises(SystemExit) as caught:
             call()
         self.assertEqual(caught.exception.code, "Review failed: " + code)
-        self.assertEqual(output.getvalue(), "")
+        for line in output.getvalue().splitlines():
+            self.assertRegex(line, r"^Review (timing (input|cli|state|request|result|connect|headers|read|validate|deliver|"
+                                   r"write|readback|total) ms=[0-9]+|requests local=[0-9]+ upstream_attempts=[01])$")
 
     def test_stale_partial_or_failed_post(self):
         for args, code in [
@@ -122,13 +126,116 @@ class Review(unittest.TestCase):
         for status, code in [(401, "UPSTREAM_HTTP_401"), (429, "UPSTREAM_HTTP_429"),
                              (503, "UPSTREAM_FAILURE")]:
             with patch.object(r.http.client, "HTTPSConnection") as conn, \
-                    patch.object(r, "main", side_effect=lambda: r.upstream(b"private-data", {})):
+                    patch.object(r, "main", side_effect=lambda: r.upstream(b"private-data", {}, time.monotonic() + 5)):
                 reply = conn.return_value.getresponse.return_value
                 reply.status = status
                 reply.headers = {"Authorization": "fake-zai"}
                 reply.read.return_value = b"private-data"
                 self.check_failure(code, r.entrypoint)
                 reply.read.assert_not_called()
+
+    def test_upstream_failures(self):
+        for cause, code in [
+            (ConnectionResetError("private-data"), "UPSTREAM_CONNECTION"),
+            (TimeoutError("private-data"), "UPSTREAM_TIMEOUT"),
+            (r.http.client.IncompleteRead(b"private-data"), "STREAM_INCOMPLETE"),
+        ]:
+            with patch.object(r.http.client, "HTTPSConnection") as conn, \
+                    patch.object(r, "main", side_effect=lambda: r.upstream(b"", {}, time.monotonic() + 5)):
+                conn.return_value.getresponse.side_effect = cause
+                self.check_failure(code, r.entrypoint)
+
+    def test_stream_type_and_size(self):
+        with patch.object(r.http.client, "HTTPSConnection") as conn, \
+                patch.object(r, "main", side_effect=lambda: r.upstream(b"", {}, time.monotonic() + 5)):
+            reply = conn.return_value.getresponse.return_value
+            reply.status = 200
+            reply.headers.get_content_type.return_value = "private-data"
+            self.check_failure("STREAM_TYPE", r.entrypoint)
+            reply.read.assert_not_called()
+        with patch.object(r, "main", side_effect=lambda: r.validate_stream(b"x" * 8_000_001)):
+            self.check_failure("STREAM_SIZE", r.entrypoint)
+
+    def test_absolute_deadline_interrupts_read(self):
+        stopped = threading.Event()
+        with patch.object(r.http.client, "HTTPSConnection") as conn, \
+                patch.object(r, "main", side_effect=lambda: r.upstream(b"", {}, time.monotonic() + 0.1)):
+            conn.return_value.sock.shutdown.side_effect = lambda *_: stopped.set()
+            reply = conn.return_value.getresponse.return_value
+            reply.status = 200
+            reply.headers.get_content_type.return_value = "text/event-stream"
+            reply.read.side_effect = lambda _: stopped.wait(2) and stream()
+            self.check_failure("UPSTREAM_DEADLINE", r.entrypoint)
+            self.assertTrue(stopped.is_set())
+
+    def test_cli_timeout(self):
+        with patch.object(r.subprocess, "run", side_effect=subprocess.TimeoutExpired("private-data", 600)), \
+                patch.object(r, "main", side_effect=lambda: r.run_cli("fixture", "fake-zai", "fake")):
+            self.check_failure("CLI_TIMEOUT", r.entrypoint)
+
+    def test_request_validation_disconnect_and_repeat(self):
+        # Exercise the real loopback server with a synthetic CLI. No external network.
+        for mode, code, count in [
+            ("auth", "REQUEST_AUTH", 0), ("prompt", "REQUEST_PROMPT", 0),
+            ("repeat", "REQUEST_REPEAT", 1), ("broken", "LOCAL_DISCONNECT", 1),
+            ("bad-json", "STREAM_JSON", 1), ("missing", "STREAM_INVALID", 1),
+            ("tool", "STREAM_TOOL", 1), ("truncated", "STREAM_INCOMPLETE", 1),
+        ]:
+            def client(*args, env, **kwargs):
+                settings = json.loads(env["OPENCODE_CONFIG_CONTENT"])["providers"]["zai-coding-plan"]["settings"]
+                self.assertEqual(settings["headerTimeout"], 570000)
+                self.assertEqual(settings["timeout"], 580000)
+                port = int(settings["baseURL"].split(":")[-1].split("/")[0])
+                request = dict(model=r.MODEL, stream=True,
+                               messages=[dict(role="user", content="wrong" if mode == "prompt" else "fake")])
+                for _ in range(2):
+                    conn = r.http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+                    try:
+                        auth = "private-data" if mode == "auth" else "Bearer fake-zai"
+                        conn.request("POST", "/v4/chat/completions", json.dumps(request), {"Authorization": auth})
+                        conn.getresponse().read()
+                    except r.http.client.RemoteDisconnected:
+                        pass
+                    finally:
+                        conn.close()
+                raise subprocess.CalledProcessError(1, "private-data")
+
+            data = {"bad-json": b"data: private-data\ndata: [DONE]\n",
+                    "missing": b"data: {}\ndata: [DONE]\n",
+                    "tool": stream().replace(b'"content":', b'"tool_calls":true,"content":'),
+                    "truncated": stream()[:-15]}.get(mode, stream())
+            original = r.CheckModel.end_headers
+
+            def send_headers(handler):
+                if mode == "broken" and handler.server.calls == 1:
+                    raise BrokenPipeError("private-data")
+                original(handler)
+
+            with self.subTest(mode=mode), patch.object(r.CheckModel, "end_headers", send_headers), \
+                    patch.object(r, "upstream", return_value=data) as up, \
+                    patch.object(r.subprocess, "run", side_effect=client), \
+                    patch.object(r, "main", side_effect=lambda: r.run_cli("fixture", "fake-zai", "fake")):
+                self.check_failure(code, r.entrypoint)
+                self.assertEqual(up.call_count, count)
+
+    @unittest.skipUnless(CLI, "provide verified CLI")
+    def test_delayed_cli_response(self):
+        self.assertLess(r.UPSTREAM_SECONDS, r.HEADER_SECONDS)
+        self.assertLess(r.HEADER_SECONDS, r.REQUEST_SECONDS)
+        self.assertLess(r.REQUEST_SECONDS, r.CLI_SECONDS)
+
+        def delayed(*args):
+            time.sleep(0.25)
+            return stream()
+
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output), \
+                patch.object(r, "upstream", side_effect=delayed) as up:
+            self.assertEqual(r.run_cli(CLI, "fake-zai", "private-data"), RESULT)
+        up.assert_called_once()
+        self.assertIn("Review requests local=1 upstream_attempts=1", output.getvalue())
+        self.assertNotIn("fake-zai", output.getvalue())
+        self.assertNotIn("private-data", output.getvalue())
 
     @unittest.skipUnless(CLI, "provide verified CLI")
     def test_cli(self):
