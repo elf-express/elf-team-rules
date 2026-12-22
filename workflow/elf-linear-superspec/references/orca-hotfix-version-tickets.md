@@ -1,6 +1,6 @@
 # hotfix 單與版號單
 
-（2026-12-23 從 `orca-small-fix.md` 分出。正本是 Linear 文件，衝突時以 Linear 為準；Linear 之後再改版，這次不改，和 2026-12-23 決定不同的地方先照決定做，見 `references/open-items.md`。）
+（2026-12-23 從 `orca-small-fix.md` 分出。正本是 Linear 文件，衝突時以 Linear 為準；本次只改本檔、不改 Linear，Linear 正本已更新的地方以正本為準。）
 
 **為什麼分出來**：Eddie 2026-12-23 在卡 771 說「以後沒有小修正單」。hotfix 單與版號單不是小修正單：原本只是借用小修正單的單一工作單格式。這裡把借用的部分寫成它們自己的說明，**做法不變**；這個解讀待 Eddie 確認（`references/open-items.md`「決定 3 留下的待確認」）。
 
@@ -10,7 +10,7 @@
 - **開單時就設 estimate**（Eddie 2026-12-18）：MUST 由開單者在送審前設好；留言裡的工時預估不能取代。規格審計審的時候核對有沒有設，沒設就是 must-fix、退回開單者，不代設。範圍變動時由實作者同步更新。為什麼：E-615（2026-12-18）核准、開工、開了草稿 PR 都沒有 estimate。
 - **單上寫一行 `實作角色：`**（Eddie 2026-12-23）：開單者依要改的程式選三位主線實作者之一（`Frontend implementer`、`API implementer`、`Backend implementer`），規則同主線 Plan（`references/orca-roles.md`「主線」）；缺行、重複、不在三者之內或與工作不符，規格審計退回開單者，統籌也不派。
 - **規格部分與計畫部分**：問題、證據（錯誤要有重現步驟或會失敗的測試、它的輸出與根因，見 `references/test-evidence.md`；只有不影響程式行為的文字問題可以只寫檔案行號、影響與根因）、不做的事、可檢查的驗收條件是規格部分；「修正方式」是計畫部分。
-- **先審再開工**：開單者先做 `references/pre-submit-check.md` 的送審前自查（標「計畫」的項目對照計畫部分），送規格審計（`Spec auditor`；不在 `orca bot list` 時先請文件維護出卡建立，不代審）。送審、退回（最多 5 次）、重送的留言與 subject 沿用 `references/orca-handoff-spec.md` 表中原本給小修正單的各列（`送審：小修正`、`重送：小修正`、`計畫退回（…）`），字樣這次不改。規格審計審 `實作角色：` 一行、規格部分與計畫部分（檔案、函式、指令在基線上真的存在，改的是原因不是症狀），通過留「計畫已核准（YYYY-MM-DD，審計員：<模型>）」、改「待辦」，交統籌派工：`E-<n> hotfix 已核准，請派工`（版號單：`E-<n> 小修正已核准，請派工`）。原本小修正單的「三條都符合才能用」不是這兩種單的條件；改動大到要選方案時，一樣轉規格草擬寫 Spec＋Plan，並告訴 Eddie。
+- **先審再開工**：開單者先做 `references/pre-submit-check.md` 的送審前自查（標「計畫」的項目對照計畫部分），送規格審計（`Spec auditor`；不在 `orca bot list` 時先請文件維護出卡建立，不代審）。送審、退回（最多 5 次）、重送的留言與 subject 沿用 `references/orca-handoff-spec.md` 表中原本給小修正單的各列（`送審：小修正`、`重送：小修正`、`計畫退回（…）`），字樣怎麼處理待 Eddie 決定（`references/open-items.md` 第 15 項）。規格審計審 `實作角色：` 一行、規格部分與計畫部分（檔案、函式、指令在基線上真的存在，改的是原因不是症狀），通過留「計畫已核准（YYYY-MM-DD，審計員：<模型>）」、改「待辦」，交統籌派工：`E-<n> hotfix 已核准，請派工`（版號單：`E-<n> 小修正已核准，請派工`）。原本小修正單的「三條都符合才能用」怎麼處理，待 Eddie 決定（同第 15 項）；改動大到要選方案時，一樣轉規格草擬寫 Spec＋Plan，並告訴 Eddie。
 - **派工與開工**（Eddie 2026-12-23）：統籌照單上的 `實作角色：` 交給那位主線實作者，在單上留「已派工」；worktree 照 elf-team-rule 規則 31 建（同一台電腦由統籌建，不在同一台由實作者建），建法見 `references/step-2-worktree.md` 第 4 項。實作者收到派工才開工。要不要出派工模型卡，待 Eddie 決定（`references/open-items.md`）。計畫要改時，實作者交回統籌，統籌交規格審計。
 - 兩道保險不省略：實作者貼測試證據與「影響範圍」留言（`references/step-6-verification.md` 第 3 項）。審查的 Minor 不擋合併，去處見 `references/step-5-code-review.md`「Minor 的去處」。
 - 開單後與收尾前跑巡檢 R1、R2、R3、R4、R6。
@@ -19,10 +19,10 @@
 
 - **誰開**：錯誤調查（`Bug investigation`），照舊；要先有上面「證據」寫的內容。審計是規格審計，派工是統籌，實作是單上 `實作角色：` 的主線實作者，試車是試車員（`Test driver`），審 PR 是 PR 審查（`PR review`），卡住找統籌（Eddie 2026-12-23，卡 771 確認「緊急修正改由主線角色處理」）。
 - **分支與基線**：從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；送審前自查的基線是 `origin/release`。hotfix 一律先做，由別張單等它（Eddie 2026-12-20）。
-- **先試車再審**（Eddie 2026-12-23，卡 771：「先試車再審」）：實作者推送後照 elf-team-rule 規則 25 對 `release` 開草稿 PR（Eddie 2026-12-16），把完整 SHA、測試方式與驗收條件交試車員；試車員在唯讀 worktree 試車，通過後核實遠端 head 等於試車 SHA，在 PR 留試車報告，再用交接叫醒 PR 審查；試車失敗退原實作者，不送審。修正換了 SHA 要重新試車，沿用原 PR。草稿審查通過後仍由實作者轉正式、交接 PR 審查最終複審（卡 781 不適用 hotfix）；沒有合併卡，複審通過後 PR 審查通知發版審查出發版卡（`references/orca-handoff-pr.md`「hotfix」、elf-team-rule 規則 25）。
+- **先試車再審**（Eddie 2026-12-23，卡 771：「先試車再審」）：實作者推送後照 elf-team-rule 規則 25 對 `release` 開草稿 PR（Eddie 2026-12-16），把完整 SHA、測試方式與驗收條件交試車員；試車員在唯讀 worktree 試車，通過後核實遠端 head 等於試車 SHA，在 PR 留試車報告，再用交接叫醒 PR 審查；試車失敗退原實作者，不送審。修正換了 SHA 要重新試車，沿用原 PR。草稿審查通過後由 PR 審查轉正式並獨立複審（Linear《流程步驟 5》第 8 點）；沒有合併卡，複審通過後 PR 審查通知發版審查出發版卡（`references/orca-handoff-pr.md`「hotfix」、elf-team-rule 規則 25）。
 
 ## 版號單
 
 - **誰開**：Eddie 在發版審查的版號卡選「開版號單 vX.Y.Z」後，發版審查交接給規格草擬 `<repo> 需要版號 vX.Y.Z`，由規格草擬開單（elf-team-rule 規則 39 的版號核對、elf-cicd-versioning 規則 7）；Eddie 指定併入別張單時不另開。
 - **內容**：做版號 PR，提交訊息與 PR 標題 `chore(release): vX.Y.Z`，經 PR 合進 `dev` 後發版審查再照常出發版卡。
-- **流程**：送審、派工照上面「共通的格式」；開發、試車、草稿 PR、PR 審查轉正式與最終複審、合併卡都照主線（`references/orca-handoff-pr.md`），base 為 `dev`。合併後不自動發版。
+- **流程**：送審、派工照上面「共通的格式」；開發、試車、草稿 PR、PR 審查轉正式與最終複審、合併卡都照主線（`references/orca-handoff-pr.md`），base 為 `dev`。合併後不自動發版。整體驗收怎麼適用，待 Eddie 決定（`references/open-items.md` 第 16 項）。

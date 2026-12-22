@@ -5,8 +5,8 @@
 **開工**
 
 - 依 Plan 的檔案清單載入對應的領域 skill，照 `references/domain-skills.md` 的表；只載入符合的，不全部載入。派 worker 時把名稱寫進指示（Eddie 2026-12-20）。
-- 確認工作目錄是本 Plan 的 worktree，且本 Plan 的狀態檔已 commit：第一張 Plan 是 `E-<Spec 編號>.yaml`，同一個 Spec 第二張以後是 `E-<Plan 編號>.yaml`（步驟 2 第 7 項）。沒有就先回步驟 2 把它建好（步驟 2 排在核准之後，到這一步才建是正常順序）。
-- 確認 Plan 有「計畫已核准」留言、之後沒有還沒核准的「計畫已修改」留言（「計畫已核准」是留言，不是標籤：團隊沒有這個標籤，MUST NOT 因為工作單沒有這個標籤就判定未核准；E-622，2026-12-18）；確認核准憑證有效：照步驟 3 第 9 項把 Plan 描述與全部留言寫成暫存 JSON（描述與留言 MUST 使用建立時相同的已驗證 Linear MCP 來源。新版 Linear MCP 的讀取結果照 `references/open-items.md`「Linear MCP 憑證輸入」的轉換步驟轉換後可用於 `verify`，實測範圍只有既有 prose-v2 憑證、留言都沒有回覆的一張 Plan（2026-12-23）；有回覆的留言、其他富文字與舊版憑證還沒驗證，遇到時沒有相容來源就停下回報，不能據此撤回或重建，MUST NOT 用 `orca linear issue` 的描述，原因見該項），用建立器跑 `verify --plan E-<Plan 編號> --input <暫存 JSON>`（四個驗證時點之「開工前」）。實作者在這裡只 `verify`，MUST NOT `create` 或恢復憑證（步驟 3 第 9 項）：還沒建立憑證，或結果不是通過，一律停下請規格審計處理。exit 1 時依稽核摘要的建議動作處理：
+- 確認工作目錄是本 Plan 的 worktree；Spec／Plan 的 Plan 另確認狀態檔已 commit（單一開發工作單不建）：第一張 Plan 是 `E-<Spec 編號>.yaml`，同一個 Spec 第二張以後是 `E-<Plan 編號>.yaml`（步驟 2 第 7 項）。沒有就先回步驟 2 把它建好（步驟 2 排在核准之後，到這一步才建是正常順序）。
+- 確認 Plan 有「計畫已核准」留言、之後沒有還沒核准的「計畫已修改」留言（「計畫已核准」是留言，不是標籤：團隊沒有這個標籤，MUST NOT 因為工作單沒有這個標籤就判定未核准；E-622，2026-12-18）；Spec／Plan 的 Plan 再確認核准憑證有效（單一開發工作單沒有憑證）：照步驟 3 第 9 項把 Plan 描述與全部留言寫成暫存 JSON（描述與留言 MUST 使用建立時相同的已驗證 Linear MCP 來源。新版 Linear MCP 的讀取結果照 `references/open-items.md`「Linear MCP 憑證輸入」的轉換步驟轉換後可用於 `verify`，實測範圍只有既有 prose-v2 憑證、留言都沒有回覆的一張 Plan（2026-12-23）；有回覆的留言、其他富文字與舊版憑證還沒驗證，遇到時沒有相容來源就停下回報，不能據此撤回或重建，MUST NOT 用 `orca linear issue` 的描述，原因見該項），用建立器跑 `verify --plan E-<Plan 編號> --input <暫存 JSON>`（四個驗證時點之「開工前」）。實作者在這裡只 `verify`，MUST NOT `create` 或恢復憑證（步驟 3 第 9 項）：還沒建立憑證，或結果不是通過，一律停下請規格審計處理。exit 1 時依稽核摘要的建議動作處理：
   - `revoke`（核准已撤回或核准留言不在 Plan 上）→ 用建立器 `revoke`、停止實作、在 Plan 留言
   - `recreate`（已有更新版號的核准）→ 停下，在 Plan 留言請規格審計重建憑證；實作者不 `create`。規格審計重建後，實作者再 `verify` 一次，通過才開工
   - `stop`（雜湊不符、沒有憑證或憑證損壞）→ 停下，在 Plan 留言請規格審計處理，不開工，也不自行用目前的描述重建憑證；留言寫明這次的描述取自哪個來源（Linear MCP 或其他），來源不同造成的不符由規格審計照下面「來源不同時的重建」處理，證明不了就當成核准後被改過；「可能只是格式差異」不是理由，勾選、換行、`<issue>` 連結 `href`、Markdown 散文中的 Linear issue 自動連結與純文字 `E-<n>`（含網址編碼與 slug）的差異建立器已排除；fenced／indented／inline code、blockquote 內 code 與 HTML 字面區塊內的連結及殼層字元一律算修改（checkbox 與 `<issue>` 標籤仍依原規則）
@@ -17,7 +17,7 @@
 
   Plan 群組（規則 17）：群組的第一張開工前，逐張確認全組都有「計畫已核准」留言，並對每一張跑 `verify`；任一張不通過，全組都不開工。之後每張開工前只跑自己那張的 `verify`。為什麼：全組核准是開工條件，第一張開工時是唯一能一次確認的時點。
 
-  讀規格審計的「執行方式：」留言照做，沒有就在 Plan 留言請規格審計選定，不問 Eddie。開始第一個 Task 時 Plan 改為 **進行中**。
+  讀規格審計的「執行方式：」留言照做；Spec／Plan 的 Plan 沒有就在 Plan 留言請規格審計選定（單一開發工作單不強索），不問 Eddie。開始第一個 Task 時 Plan 改為 **進行中**。
 - **匯出計畫**（在 worktree 根目錄）：
   1. 先建 `.superpowers/sdd/`，在裡面寫一個內容只有 `*` 的 `.gitignore`。上游 `sdd-workspace` 也會建這個檔，先建是為了讓匯出檔從一開始就不被 git 看到。
   2. 僅供閱讀，用 Linear MCP `RetrieveEntities` 分別讀全兩張 Issue 的 `description`，把 Plan 描述存成 `.superpowers/sdd/E-<Plan 編號>-plan.md`，父 Spec 存成 `.superpowers/sdd/E-<Spec 編號>-spec.md`。
@@ -30,7 +30,7 @@
 
 **執行中**
 
-- 每個 Task 開始前、每個 Task 完成準備 commit 或勾選前，各重讀 Plan 描述與全部留言跑一次 `verify`（四個驗證時點的後兩個），結果不通過時照「開工」的建議動作處理（`revoke` 由實作者執行；`recreate`、`stop` 與其他不是通過的結果，實作者不 `create`，停下請規格審計處理）；看到「核准撤回」就照步驟 3 第 9 項撤回。為什麼：核准後改計畫或撤回，Guard 本身看不到。
+- Spec／Plan 的 Plan：每個 Task 開始前、每個 Task 完成準備 commit 或勾選前，各重讀 Plan 描述與全部留言跑一次 `verify`（四個驗證時點的後兩個），結果不通過時照「開工」的建議動作處理（`revoke` 由實作者執行；`recreate`、`stop` 與其他不是通過的結果，實作者不 `create`，停下請規格審計處理）；看到「核准撤回」就照步驟 3 第 9 項撤回。為什麼：核准後改計畫或撤回，Guard 本身看不到。
 - 每個 Task 完成（ledger 寫下 `Task N: complete`）時做三件事：
   1. 用 `save_issue` 的 `patch`（op `replace`）把該 Task 的每一行 `- [ ] 步驟 N.M` 改為 `- [x] 步驟 N.M`，只改這些行，不重送整份描述。Linear 會存成 `- [X]`，兩者都代表已完成。
   2. 在 Plan 留言一則：`Task N 完成（commits <a>..<b>）`、驗證結果（4-1：`task-done` 的測試結果；4-2：Task 審查的規格與品質結論、修正了幾輪）、本 Task 期間 ledger 的 `Ruling:` 行原文（開工前掃描計畫時的裁決併入 Task 1 這則）、隊友換人與原因、本 Task 的用時（寫法見下一條）。

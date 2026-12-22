@@ -11,13 +11,13 @@
     為什麼：驗收條件不標 Plan，先完成的那張可能把別張的條件一起勾掉，或兩張都以為對方會勾；估點不加總，Spec 顯示的點數和底下的 Plan 對不上，看不出還剩多少；有先後卻不設 blocked by，其他 session 與巡檢看不出哪張要先做。
     **Plan 群組**：同一個 Spec 底下的所有 Plan 是一個群組，MUST：
     - (1) 全組 Plan 都寫完（範圍、Task、檔案、驗證、相依／blocked by）才一起送審；只寫完一張、其他「晚點補」不算寫完。
-    - (2) Spec 寫一行固定格式的 `疊加順序：E-701 → E-702 → E-703`；彼此沒有相依的 Plan 也排成一條線。
+    - (2) Spec 寫一行固定格式的 `疊加順序：E-701 → E-702 → E-703`；彼此沒有相依的 Plan 也排成一條線（既有規定；卡 771 只決定每張各開 PR，要不要改見 `elf-linear-superspec` 的 `references/open-items.md` 第 14 項）。
     - (3) 全組每一張都有「計畫已核准」留言與有效的核准憑證（`elf-linear-superspec` 步驟 3 第 9 項）後，才開始實作任何一張；已核准的那張也要等。
     - (4) 統籌（Dispatcher）核對父 Spec、疊加順序、blocked by、全組核准與憑證，以及 Eddie 為每份 PR 選定的實作與審查模型。初始派工時指定各張的整合負責人與下一棒，逐張記錄來源 SHA、分支、PR、受審 SHA、證據與合併狀態。預先分工不得提前建樹或開工。
 
     為什麼（群組）：全組一起審計畫，才能先確認切法與相依。實作後每張各自試車、開 Draft PR 與獨立審查，讓每次審查聚焦於該張差異。發版前仍須驗收整個 Spec。
 
-    **疊加分支與直接交接**：以下試車、審查與合併規則適用於主線正式 Plan，單張也適用，沒有下一棒就直接進入合併程序。同一個 Spec 的多張 Plan 每張各開一份 PR，不再只由最後一張開整合 PR（Eddie 2026-12-23，卡 771，決定 1）。不再新開小修正單（Eddie 2026-12-23，卡 771：「以後沒有小修正單」；之後開哪一種單，待 Eddie 決定，見 `elf-linear-superspec` 的 `references/open-items.md`）；版號單同主線順序；hotfix 依規則 25（先試車再審）。
+    **疊加分支與直接交接**：以下試車、審查與合併規則適用於主線正式 Plan，單張也適用，沒有下一棒就直接進入合併程序。同一個 Spec 的多張 Plan 每張各開一份 PR，不再只由最後一張開整合 PR（Eddie 2026-12-23，卡 771，決定 1）。不再新開小修正單（Eddie 2026-12-23，卡 771：「以後沒有小修正單」；要 commit 的走 Spec／Plan，Linear《流程總覽》）；版號單同主線順序；hotfix 依規則 25（先試車再審）。
     - (1) 每張 Plan 用自己的分支、worktree 與狀態檔（規則 31、受控拆分 ⑦）。第一張用 `E-<Spec 編號>.yaml`，第二張起用 `E-<Plan 編號>.yaml`，不覆蓋前一張。依規則 31，同機由統籌驗憑證並建樹，實作者接手再驗；異機由實作者在執行環境驗憑證並建樹。統籌按初始派工安排建樹，不另設逐棒核准。
     - (2) 首張從最新 `origin/dev` 開，PR 目標為 `dev`。後續各張 MUST 等直接上游依 (4) 交付，從交付的完整 SHA 建樹。用 `orca worktree create … --branch '<本張分支>' --base-branch '<上游完整 SHA>'`；沒有 Orca 才用 `git worktree add <repo 外同層路徑> -b <本張分支> <上游完整 SHA>`。後續 Draft PR 暫以直接上游分支為 base，只審本張差異。若上游已合入，先核實 `origin/dev` 已包含交付 SHA，再以 `dev` 為 base。
     - (3) 各張 Task 完成、勾選並在 Linear 留步驟 6 自測證據後，整合負責人推送分支，將完整 SHA、測試方式與驗收條件直接交試車員（Test driver）。有無畫面變更都 MUST 先試車，未完成或失敗不得開 PR，失敗直接退原實作者。通過後由 Test driver 核實遠端 head 等於試車 SHA，建立本張 Draft PR，描述只寫本張 Plan 編號，附試車報告於 PR 留言並通知 PR review。回填本張 PR 連結，確認 Plan 為「驗證中」，自動化未更新時手動補正（規則 10）。
@@ -54,6 +54,6 @@
     為什麼（受控拆分）：只允許寫 Plan 時拆，實作時才發現低估就只剩硬塞進原 Plan，或違規擴大範圍（E-397 第 22 點）。
     另開**兩組以上** `[Spec]`＋`[Plan]` 時，MUST：(1) 放在同一個專案；(2) 有先後順序的，用 blocked by 標出依賴。不建里程碑（Eddie 2026-12-19 拿掉）。
     為什麼：沒有 blocked by 就看不出哪張要先做。
-    工作單結構 MUST 最多兩層：`[Spec]` → `[Plan]`，一張 Spec 預設一張 Plan，工作量大時可以有多張（見上）；**Plan 底下不開子工作單**，Task 一律是 Plan 描述裡的打勾清單。維持單一工作單、不套 Spec＋Plan 的只有：單純維運（維運單）、緊急修正（hotfix 單）與版號單；hotfix 單與版號單會 commit 到 repo，標題 `[修正] 主題`、label `Spec+Plan`，格式見 `elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`（原本借用小修正單的格式，做法不變）。明確的錯誤修正與小型改善 2026-12-23 起不再開小修正單（Eddie 2026-12-23，卡 771：「以後沒有小修正單」）；之後開哪一種單，待 Eddie 決定，見 `elf-linear-superspec` 的 `references/open-items.md`。原本「brainstorming 判斷為小變更就取消 Spec＋Plan、改開小修正單」不再適用（開發流程規範步驟 1 還沒改，Linear 之後再改版）。
+    工作單結構 MUST 最多兩層：`[Spec]` → `[Plan]`，一張 Spec 預設一張 Plan，工作量大時可以有多張（見上）；**Plan 底下不開子工作單**，Task 一律是 Plan 描述裡的打勾清單。維持單一工作單、不套 Spec＋Plan 的只有：單純維運（維運單）、緊急修正（hotfix 單）與版號單；hotfix 單與版號單會 commit 到 repo，標題 `[修正] 主題`、label `Spec+Plan`，格式見 `elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`（原本借用小修正單的格式，做法不變）。明確的錯誤修正與小型改善 2026-12-23 起不再開小修正單（Eddie 2026-12-23，卡 771：「以後沒有小修正單」）；要 commit 的走 Spec／Plan（Linear《流程總覽》）。原本「brainstorming 判斷為小變更就取消 Spec＋Plan、改開小修正單」不再適用（開發流程規範步驟 1 還沒改，Linear 之後再改版）。
     Label：階段 `Spec`／`Plan`／`Spec+Plan` 單選（`Spec+Plan` 用在 hotfix 單與版號單；原本只用在小修正單）；「工作類型」群組單選一個（`新功能`／`改善`／`錯誤`／`維運`），加在 Spec（單一工作單就加在該單），Plan 不另加；`稽核` 可另外加。
     為什麼：AI 依 label 與層級判斷流程走到哪一步；Task 拆成子工作單後要讀十幾張單才知道進度，最容易接不上。

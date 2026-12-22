@@ -4,7 +4,7 @@
 
 **寫程式的模型和審 PR 的模型在同一張卡上一起選，配成一組**，之後照選的做到 PR 審查結束，中間不再問。
 
-只管統籌派的主線 Plan（2026-12-23 起不再有寫了 `修的組：`、派給試車組或修復組實作者的 Plan）。2026-12-23 起不再開小修正單（卡 771）；小型修正之後要不要出這張卡，待 Eddie 決定（`references/open-items.md`「決定 3 留下的待確認」第 1 項）。hotfix 單與版號單也由統籌派工（`references/orca-hotfix-version-tickets.md`），照舊不出這張卡；這是「做法不變」的解讀，待 Eddie 確認（`references/open-items.md`「決定 3 留下的待確認」第 8 項）。
+只管統籌派的主線 Plan（2026-12-23 起不再有寫了 `修的組：`、派給試車組或修復組實作者的 Plan）。2026-12-23 起不再開小修正單，要 commit 的走 Spec／Plan（Linear《流程總覽》），照這裡出卡（`references/open-items.md`「決定 3 留下的待確認」）。hotfix 單與版號單也由統籌派工（`references/orca-hotfix-version-tickets.md`）；要不要出這張卡，待 Eddie 決定（同節第 9 項）。
 
 為什麼：
 
@@ -15,8 +15,8 @@
 
 主線每張 Plan 的核准版描述必須恰有一行 `實作角色：`，值只能是 `Frontend implementer`、`API implementer`、`Backend implementer` 三者之一。先依 `orca-roles.md` 核對指定角色，再選模型。主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。
 
-1. **時機**：收到「可以開工」、憑證 `verify` 通過後，建 worktree 與派工之前，MUST 先有 Eddie 的選擇。他還沒選就不派，MUST NOT 用預設值或建議值代替。
-2. **一份 PR 一題，一張卡選到底**：列出這個專案所有已核准、還沒派工的 Plan，包含還在等前一張的，依相依順序排（先做的在前）。主線依規則 17 每張 Plan 各一份 PR、各一題，列明順序。全組交叉核對，每個審查模型都須避開全組所有實作模型。選完照順序一路派，輪到後面時不再問。已派工或已開工的不列；之後才核准的另出一張卡，只問新的。卡還開著時又有新核准的 Plan，換成一張包含全部未選題目的新卡。群組裡已有 Plan 派工、之後才補核准的 Plan 怎麼選，待 Eddie 決定（`references/open-items.md`）。
+1. **時機**：收到交接卡、憑證 `verify` 通過後（統籌與實作者不同台時，先請實作者在目標機 `verify` 並回報結果；`references/step-2-worktree.md` 第 ② 項），建 worktree 與派工之前，MUST 先有 Eddie 的選擇。他還沒選就不派，MUST NOT 用預設值或建議值代替。
+2. **一份 PR 一題，一張卡選到底**：列出這個專案所有已核准、還沒派工的 Plan，包含還在等前一張的，依相依順序排（先做的在前）。主線依規則 17 每張 Plan 各一份 PR、各一題，列明順序。全組交叉核對，每個審查模型都須避開全組所有實作模型。選完照順序一路派，輪到後面時不再問。已派工或已開工的不列；之後才核准的另出一張卡，只問新的，限還沒派工的群組或另一個 Spec。卡還開著時又有新核准的 Plan，換成一張包含全部未選題目的新卡。已派工的群組內拆補，先照規則 17「群組的受控拆分與退出」停組、整組重審、重核版本與憑證，再處理模型（待 Eddie 決定，`references/open-items.md` 第 13 項），不單張直接補派。
 3. **選項是配好的組合，兩邊都 MUST 寫廠家與模型**：「<廠家> <模型> 寫／<廠家> <模型> 審」，例如「Claude `claude-opus-5-5` 寫／DeepSeek `deepseek-flash` 審」。只寫廠家不行：同一家有好幾個模型，Eddie 看不出選的是哪一個。同一家的不同模型各自是一個選項。群組可以每張用不同的寫，逐題選完後的彙總例如「E-32 Claude `claude-opus-5-5`、E-33 Codex `gpt-6.3-astra` 寫／DeepSeek `deepseek-flash` 審」。建議的放第一個，附一句理由（依下面的難度）。每題最多列 4 個最合適的，其他組合 Eddie 可以直接打字。
 4. **會撞的組合 MUST NOT 列**：審的模型和全組任何一張寫的模型相同，就不列。比的是**模型**，不是工具名稱：不同工具可能跑同一個模型。Eddie 打字選了會撞的組合時，告訴他哪裡撞，只重問那一題。寫的模型和發版審查相同時可以列，但要註明「選這個，發版審查要換模型」（elf-team-rule 規則 39）。
 5. **可派工清單**：哪幾家可以寫、哪幾家可以審，由 Eddie 決定。每台電腦不同，所以記在統籌自己的記憶，不寫在本 skill。每一項寫 `--agent` 的代號、模型、可以寫還是可以審。還沒有清單，或某一項不知道實際跑什麼模型時，先問 Eddie 再出卡；模型不明的不列進選項，並寫明原因。
@@ -65,13 +65,13 @@
    - **是別的**：用 `orca orchestration worker-start --worktree path:<唯讀 worktree> --agent <代理程式> [--model <模型>]` 開一個**只審不改**的 worker，交給它 PR 連結、head 的完整 SHA、Spec 與 Plan 單號，以及 `pr-review-checklist` 的內容。唯讀 worktree 照 `references/step-2-worktree.md` 第 4 項「試車員的唯讀 worktree」建，停在 PR 的 head，名稱改用 `e-<單號>-review-pr<PR>`、暫時分支 `test/e-<單號>-review-pr<PR>`、`--setup skip`；PR 有新提交就切到新的 SHA，不另開一個，發版後由 `release-cleanup` 清。為什麼要 worktree：審查要讀呼叫端與測試，只看 diff 不夠。MUST NOT 把它放進實作的 worktree（elf-team-rule 規則 31）。開好後 MUST 照下面「核對實際模型」核對，對不上就停掉、告訴統籌，不拿它的結果當審查。它把結果回報給 PR 審查，自己不留言、不推送、不合併。
 2. PR 審查把結果**原樣**貼到 PR，寫明實際審查的模型，不刪減、不降級；自己另外看到的問題可以加，標明是誰看的。退回次數、交接、合併卡都仍由 PR 審查做。
 3. **開始審之前核對一次**：審查模型不等於 handoff 列出的任何一個寫過程式的模型。相同就不審，告訴 Eddie 是哪一張、哪個模型。照卡上選的做不會發生；這一步擋的是中途換過模型。寫過程式的模型有任何一張沒記錄，就先問實作者，不假設不同。
-4. 單上沒有「審查模型：」時（這條規則之前開工的單、hotfix 單、版號單），照舊由 PR 審查自己審，一樣先核對第 3 項；確認不了自己的模型時視同相同，先問 Eddie。統籌派出的 Plan 沒有這一行就不審，請統籌補。為什麼：代理程式不一定答得出自己的模型（`references/open-items.md`「模型級別對應的模型名稱」：2026-10-22 三個 Codex 子代理都只回報「無法確認」）。
+4. 單上沒有「審查模型：」時不審，先請統籌補齊，補好後照第 3 項核對與所有實作模型不同（Linear《流程步驟 5》第一段第 2 點）；確認不了自己的模型時視同相同，先問 Eddie。為什麼：代理程式不一定答得出自己的模型（`references/open-items.md`「模型級別對應的模型名稱」：2026-10-22 三個 Codex 子代理都只回報「無法確認」）。
 
 ## 核對實際模型
 
 worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，看 `result.settings.runtime.model`：
 
-- **有值**：與選的相同才繼續；不同就停掉這個 worker，告訴統籌（hotfix 單與版號單沒有派工模型卡，模型不是 Eddie 在卡上選的，告訴 Eddie）。
+- **有值**：與選的相同才繼續；不同就停掉這個 worker，告訴統籌（單上的模型不是 Eddie 在派工模型卡上選的，告訴 Eddie）。
 - **沒有這個欄位**（實測 `dsh`、`qwen-code` 都沒有；不支援 `--model`、只給 `--agent` 的工具如 zcode，不論有沒有這個欄位都先看清單）：以「可派工清單」裡 Eddie 確認過的模型為準，單上寫「模型依清單，Orca 未回報」（只給 `--agent` 的再寫明「用工具自己的設定」），繼續。清單沒寫它的模型，就先停掉 worker，在單上寫「實際模型未確認」，問 Eddie，記下後才重新開。
 
 ## 選的用不了
