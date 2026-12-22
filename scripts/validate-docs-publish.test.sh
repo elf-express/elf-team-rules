@@ -12,6 +12,14 @@ source = Path(".github/workflows/docs-publish.yml").read_text(encoding="utf-8")
 checker = [sys.executable, "scripts/validate-docs-publish.py"]
 
 
+# Every checkout job must reject PR contexts before allocating a runner.
+gate = "(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted) || github.event_name == 'workflow_dispatch'"
+for job in ("check", "build", "public", "internal"):
+    block = source.split(f"\n  {job}:\n", 1)[1].split("    steps:", 1)[0]
+    condition = gate if job in ("check", "build") else f"({gate}) && needs.check.outputs.target == '{job}'"
+    assert f"    if: {condition}\n" in block, job
+assert "&& 'refs/heads/gh-pages' || needs.check.outputs.sha" in source
+
 failures = []
 
 
