@@ -7,13 +7,15 @@
  *   - components/<component>.md (per-component details)
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { lstatSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const REPO = 'unovue/shadcn-vue'
 const BRANCH = 'dev'
-const API_URL = `https://api.github.com/repos/${REPO}/contents/apps/v4/content/docs/components?ref=${BRANCH}`
+const DOCS = 'apps/v4/content/docs/components'
+const API_URL = `https://api.github.com/repos/${REPO}/contents/${DOCS}?ref=${BRANCH}`
 
 interface ComponentMetaLinks {
   doc?: string
@@ -55,7 +57,7 @@ async function fetchComponentList(): Promise<GitHubFile[]> {
   if (token)
     headers.Authorization = `Bearer ${token}`
   try {
-    const res = await fetch(API_URL, { headers })
+    const res = await fetch(API_URL, { headers, redirect: 'error' })
     if (!res.ok)
       throw new Error(`Failed to fetch component list: ${res.status} ${res.statusText}`)
     const data = await res.json()
@@ -107,27 +109,47 @@ function parseFrontmatter(content: string): { meta: ComponentFrontmatter, conten
   return { meta, content: remainingContent }
 }
 
-async function fetchComponent(file: GitHubFile): Promise<ComponentMeta | null> {
-  try {
-    const res = await fetch(file.download_url)
-    if (!res.ok)
-      return null
-    const content = await res.text()
-    const { meta, content: markdownContent } = parseFrontmatter(content)
+async function fetchComponent(file: GitHubFile): Promise<ComponentMeta> {
+  if (typeof file.name !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(file.name) || /^(?:con|prn|aux|nul|com\d|lpt\d)\./.test(file.name))
+    throw new Error('Invalid component filename')
 
-    const componentName = file.name.replace('.md', '')
+  const url = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${DOCS}/${file.name}`
+  const res = await fetch(url, { redirect: 'error' })
+  if (!res.ok)
+    throw new Error(`Failed to fetch ${file.name}: ${res.status}`)
 
-    return {
-      name: componentName,
-      title: meta.title || componentName,
-      description: meta.description || '',
-      component: meta.component || false,
-      links: meta.links,
-      content: markdownContent,
-    }
+  // Require the exact Git blob listed by the API, even if dev moved during generation.
+  const bytes = new Uint8Array(await res.arrayBuffer())
+  const sha = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex')
+  if (sha !== file.sha)
+    throw new Error(`Unexpected component revision: ${file.name}`)
+  const content = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  if (content.includes('\0'))
+    throw new Error(`Invalid Markdown: ${file.name}`)
+  const { meta, content: markdownContent } = parseFrontmatter(content)
+
+  const componentName = file.name.replace('.md', '')
+
+  return {
+    name: componentName,
+    title: meta.title || componentName,
+    description: meta.description || '',
+    component: meta.component || false,
+    links: meta.links,
+    content: markdownContent,
   }
-  catch {
-    return null
+}
+
+// Replace directory entries instead of following existing file links.
+function writeMarkdown(dir: string, filename: string, markdown: string) {
+  const temp = mkdtempSync(join(dir, '.generate-'))
+  try {
+    const staged = join(temp, filename)
+    writeFileSync(staged, markdown, { flag: 'wx' })
+    renameSync(staged, join(dir, filename))
+  }
+  finally {
+    rmSync(temp, { recursive: true, force: true })
   }
 }
 
@@ -142,7 +164,7 @@ async function main() {
   const __dirname = dirname(fileURLToPath(import.meta.url))
   const baseDir = join(__dirname, '..')
   const componentsDir = join(baseDir, 'components')
-  mkdirSync(componentsDir, { recursive: true })
+  const referencesDir = join(baseDir, 'references')
 
   console.log('Generating shadcn-vue component docs...')
 
@@ -158,9 +180,7 @@ async function main() {
 
   for (const file of files) {
     console.log(`Fetching ${file.name}...`)
-    const component = await fetchComponent(file)
-    if (component)
-      components.push(component)
+    components.push(await fetchComponent(file))
   }
 
   console.log(`Successfully parsed ${components.length} components`)
@@ -184,7 +204,13 @@ async function main() {
 
   index.push('')
 
-  writeFileSync(join(baseDir, 'references/components.md'), index.join('\n'))
+  for (const dir of [referencesDir, componentsDir]) {
+    mkdirSync(dir, { recursive: true })
+    if (!lstatSync(dir).isDirectory())
+      throw new Error(`Invalid output directory: ${dir}`)
+  }
+
+  writeMarkdown(referencesDir, 'components.md', index.join('\n'))
   console.log('✓ Generated references/components.md (index)')
 
   for (const comp of sortedComponents) {
@@ -211,11 +237,14 @@ async function main() {
     lines.push(comp.content)
 
     const filename = `${comp.name}.md`
-    writeFileSync(join(componentsDir, filename), lines.join('\n'))
+    writeMarkdown(componentsDir, filename, lines.join('\n'))
     console.log(`✓ Generated components/${filename}`)
   }
 
   console.log(`\nDone! Generated ${sortedComponents.length + 1} files.`)
 }
 
-main().catch(console.error)
+main().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})

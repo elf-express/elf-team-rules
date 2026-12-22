@@ -25,6 +25,7 @@ defaults:
 
 jobs:
   check:
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted) || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.validate.outputs.tag }}
@@ -100,6 +101,7 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
   build:
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted) || github.event_name == 'workflow_dispatch'
     needs: check
     runs-on: ubuntu-latest
     permissions:
@@ -160,7 +162,7 @@ jobs:
 
   public:
     needs: [check, build]
-    if: needs.check.outputs.target == 'public'
+    if: ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted) || github.event_name == 'workflow_dispatch') && needs.check.outputs.target == 'public'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -235,7 +237,7 @@ jobs:
           fi
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ steps.pages.outputs.exists == 'true' && 'refs/heads/gh-pages' || '' }}
+          ref: ${{ steps.pages.outputs.exists == 'true' && 'refs/heads/gh-pages' || needs.check.outputs.sha }}
           path: site
       - name: Initialize Pages branch
         if: steps.pages.outputs.exists == 'false'
@@ -269,7 +271,7 @@ jobs:
 
   internal:
     needs: [check, build]
-    if: needs.check.outputs.target == 'internal'
+    if: ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted) || github.event_name == 'workflow_dispatch') && needs.check.outputs.target == 'internal'
     runs-on: [self-hosted, docs]
     concurrency:
       group: docs-internal-${{ github.repository }}
