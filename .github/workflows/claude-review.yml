@@ -1,8 +1,9 @@
-name: OpenCode Review
+name: Isolated synthetic OpenCode review
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [test/glm220-once-base]
+    types: [opened]
 
 # One review per PR at a time. A new push cancels the review still running on
 # the previous commit, which would otherwise spend quota commenting on text
@@ -16,6 +17,8 @@ jobs:
     name: review
     # Fork and bot PRs require manual review. No pull_request_target.
     if: >-
+      github.repository == 'elf-express/elf-team-rules' && github.event.number == 221 &&
+      github.head_ref == 'test/glm220-once-example' && github.run_attempt == 1 &&
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       !endsWith(github.actor, '[bot]') && github.event.pull_request.user.type != 'Bot'
@@ -27,31 +30,59 @@ jobs:
     steps:
       # Only trusted base files. Never run the PR's reviewer or CLI configuration.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        id: base
         with:
-          ref: >-
-            ${{ (github.base_ref == 'dev' || github.base_ref == 'release' || github.base_ref == 'main')
-                && github.event.pull_request.base.sha || 'refs/heads/dev' }}
+          ref: 58a98e9284b55fc1ed1a42b65d77b21e25de0639
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /AGENTS.md
-            /scripts/pr-review/
+          sparse-checkout: /scripts/pr-review/review.py
+      - name: Prepare synthetic-only rules
+        run: |
+          echo '92dda89c29f4f86a733da374fa6906e849798fdd3df8fe8491ded3b3b4950161  scripts/pr-review/review.py' | sha256sum -c -
+          echo 'Review only the supplied Python math example. Report concrete errors with a numeric counterexample.' >AGENTS.md
+          cat >scripts/pr-review/prompt.md <<'PROMPT'
+          Review this synthetic patch. Use Traditional Chinese. No tools, commands or external data.
+          Return only one JSON object without fences. Copy the full head SHA and all changed paths.
+          {"head":"full SHA","files":["path"],"summary":"at least 20 Chinese characters about the change and correctness","findings":["file:line problem, numeric example and correction"]}
+          Use an empty findings list if no problem exists.
+          PROMPT
       - name: Install verified OpenCode CLI
-        id: install
         working-directory: ${{ runner.temp }}
         run: |
           curl -fsSL https://github.com/anomalyco/opencode/releases/download/v2.6.6/opencode-linux-x64.tar.gz -o opencode.tar.gz
           echo '66c939505a2f03124afbe472501be419ab12c41458563ae09932c8bc6aa5072e  opencode.tar.gz' | sha256sum -c -
           tar -xzf opencode.tar.gz opencode
       - name: Review patch and update summary
-        id: reviewer
         env:
           ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
-        run: python3 -I scripts/pr-review/review.py
-      - name: Report failed review stage
-        if: failure()
         run: |
-          echo 'Checkout=${{ steps.base.outcome }} Install=${{ steps.install.outcome }} Review=${{ steps.reviewer.outcome }}'
-          echo 'For runner failures, check the Review failed code above. Never dump raw logs or credentials.'
+          python3 -I - <<'PYTHON'
+          import importlib.util, json, os
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location("review", "scripts/pr-review/review.py")
+          review = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(review)
+          api = review.github
+          def fixture_only(path, *args, **kwargs):
+              if "/comments?" in path:
+                  return []
+              data = api(path, *args, **kwargs)
+              if "/files?" in path:
+                  review.require(len(data) == 1 and data[0]["filename"] == "perimeter.py")
+                  review.require(data[0]["status"] == "added" and not data[0].get("previous_filename"))
+                  review.require(data[0]["patch"].splitlines() == [
+                      "@@ -0,0 +1,3 @@",
+                      "+def square_perimeter(side):",
+                      '+    """Return the perimeter of a square of side length side."""',
+                      "+    return side * side",
+                  ])
+              return data
+          review.github = fixture_only
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          if (event["pull_request"]["title"] != "TEST ONLY - DO NOT MERGE - synthetic geometry review"
+                  or event["pull_request"]["body"] != "Synthetic example only. Do not merge."
+                  or event["number"] != 221 or event["action"] != "opened"
+                  or os.environ["GITHUB_RUN_ATTEMPT"] != "1"):
+              raise SystemExit("Fixture mismatch")
+          review.entrypoint()
+          PYTHON
