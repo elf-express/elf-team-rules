@@ -26,7 +26,7 @@
   2. **已結案**（Eddie 2026-12-23，卡 771：「緊急修正改由主線角色處理，要不要先試車？」→「先試車再審」）：hotfix 由主線角色處理，先交試車員試車，通過後才送 PR 審查（elf-team-rule `references/08-hotfix.md`、`references/orca-handoff-pr.md`「hotfix」）。開草稿 PR 的時點怎麼放，見第 9 項。原記載：hotfix 要不要先試車、角色對應待確認。
   3. Orca 上 `Test Team`、`Fix Term` 分組群組，與共用群組成員名單（`references/orca-handoff.md`）要怎麼改；已建立的六個停用角色要不要刪（先不增刪成員、不刪機器人）。
   4. `extras/orca-bots/templates/` 裡試車員、錯誤調查、規格草擬、統籌、PR 審查等範本與停用角色的範本，還寫著試車組、修復組的送審對象與分工，要另外更新（本次只改 `workflow/`）。
-  5. 疊加順序最後一張交試車前的整份 Spec 自驗，與全組合入後試車員對候選 `dev` SHA 的整體驗收，兩關都保留（`references/spec-verification.md` 第三節第 3 點）；要不要只留後者。
+  5. 疊加順序最後一張交試車前的整份 Spec 自驗（只在全組實際疊加成一條線時有），與全組合入後試車員對候選 `dev` SHA 的整體驗收，兩關都保留（`references/spec-verification.md` 第三節第 3 點）；要不要只留後者。
   6. **Linear 這次不改**（Eddie 2026-12-23，在主線群組：「linear後續我們再改版」；之後在卡 771 選「先擬修改稿給我看」）：Linear 團隊文件之後再改版，這次不改，先擬修改稿給 Eddie 看。這只描述本次 PR 的編輯範圍，不能蓋過即時的 Linear 正本，衝突時以 Linear 為準。原記載「同步前兩邊說法不同時怎麼處理待確認」。
   7. 草稿審查通過後怎麼通知實作者（卡 781 之後）：草稿 PR 由試車員送審，PR 審查的 reply 只到試車員。規則寫成：沒有下一張 Plan 時不通知；還有下一張時，PR 審查另送上手實作者一則 handoff 請他交下一棒（`references/orca-handoff-pr.md` 交接表）。只在有下一棒時通知，依據是規則 17「疊加分支」(4)；「只有需要修正才叫回負責人」是卡 781 e11575 的提案背景，不是選項，所以通知方式是推定；用 handoff 送、subject 的寫法是依原表「草稿審查通過：PR 審查 → 實作者」推定，待 Eddie 確認。
   8. hotfix 單與版號單不是小修正單的同義詞（2026-12-23 依卡 771 e11664 的解讀）：兩者原本借用小修正單格式的部分，改寫成各自獨立的說明（`references/orca-hotfix-version-tickets.md`）。這個解讀待 Eddie 確認；標題、標籤與字樣見第 15 項，派工模型卡見第 9 項。
@@ -35,6 +35,6 @@
   11. 本次只改 `workflow/`：`extras/orca-bots/templates/` 裡開小修正單、草稿通過後由實作者轉正式的寫法（例如試車員、錯誤調查、規格草擬、PR 審查的範本）還沒改，要另外更新（同第 4 項）。
   12. **待 Eddie 決定**：派工之後，統籌的監看要追到什麼時候（設計階段的監看到 Spec auditor 發交接卡為止）。
   13. **待 Eddie 決定**：群組裡已有 Plan 派工、之後才補核准的 Plan，寫與審的模型怎麼選。
-  14. **待 Eddie 決定**：同一個 Spec 裡彼此沒有相依的 Plan，要不要也排成一條線疊加（規則 17「Plan 群組」(2) 現寫「也排成一條線」；Eddie 只說每張各開一個 PR）。
+  14. **已釐清**（Linear《流程步驟 2》「先後順序」，2026-12-23 更新）：沒有相依的 Plan 可以同時派、從 `origin/dev` 開；只有要用到上游程式的才疊加。
   15. **待 Eddie 決定**：`[修正]`／`Spec+Plan` 仍會被巡檢 R3 認成小修正，hotfix 的三條門檻與版號單的標籤、送審名稱怎麼處理？（`references/orca-hotfix-version-tickets.md`）
   16. **待 Eddie 決定**：版號單沒有父 Spec，如何適用整體驗收？

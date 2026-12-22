@@ -11,7 +11,7 @@
 - **單上寫一行 `實作角色：`**（沿用主線 Plan 的規則，推定，待 Eddie 確認，`references/open-items.md` 第 8 項）：開單者依要改的程式選三位主線實作者之一（`Frontend implementer`、`API implementer`、`Backend implementer`），規則同主線 Plan（`references/orca-roles.md`「主線」）；缺行、重複、不在三者之內或與工作不符，規格審計退回開單者，統籌也不派。
 - **規格部分與計畫部分**：問題、證據（錯誤要有重現步驟或會失敗的測試、它的輸出與根因，見 `references/test-evidence.md`；只有不影響程式行為的文字問題可以只寫檔案行號、影響與根因）、不做的事、可檢查的驗收條件是規格部分；「修正方式」是計畫部分。
 - **先審再開工**：開單者先做 `references/pre-submit-check.md` 的送審前自查（標「計畫」的項目對照計畫部分），送規格審計（`Spec auditor`；不在 `orca bot list` 時先請文件維護出卡建立，不代審）。送審、退回（最多 5 次）、重送的留言與 subject 沿用 `references/orca-handoff-spec.md` 表中原本給小修正單的各列（`送審：小修正`、`重送：小修正`、`計畫退回（…）`），字樣怎麼處理待 Eddie 決定（`references/open-items.md` 第 15 項）。規格審計審 `實作角色：` 一行、規格部分與計畫部分（檔案、函式、指令在基線上真的存在，改的是原因不是症狀），通過留「計畫已核准（YYYY-MM-DD，審計員：<模型>）」、改「待辦」，交統籌派工：`E-<n> hotfix 已核准，請派工`（版號單：`E-<n> 小修正已核准，請派工`）。原本小修正單的「三條都符合才能用」怎麼處理，待 Eddie 決定（同第 15 項）；改動大到要選方案時，一樣轉規格草擬寫 Spec＋Plan，並告訴 Eddie。
-- **派工與開工**（沿用主線做法，推定，待 Eddie 確認，同第 8 項）：統籌照單上的 `實作角色：` 交給那位主線實作者，在單上留「已派工」；worktree 照 elf-team-rule 規則 31 建（同一台電腦由統籌建，不在同一台由實作者建；誰先驗照 `references/step-2-worktree.md` 第 ② 項），建法見 `references/step-2-worktree.md` 第 4 項。實作者收到派工才開工。要不要出派工模型卡，待 Eddie 決定（`references/open-items.md`）。計畫要改時，實作者交回統籌，統籌交規格審計。
+- **派工與開工**（沿用主線做法，推定，待 Eddie 確認，同第 8 項）：統籌照單上的 `實作角色：` 交給那位主線實作者，在單上留「已派工」；worktree 照 elf-team-rule 規則 31 建（同一台電腦由統籌建，不在同一台由實作者建），建法見 `references/step-2-worktree.md` 第 4 項。實作者收到派工才開工。要不要出派工模型卡，待 Eddie 決定（`references/open-items.md`）。計畫要改時，實作者交回統籌，統籌交規格審計。
 - 兩道保險不省略：實作者貼測試證據與「影響範圍」留言（`references/step-6-verification.md` 第 3 項）。審查的 Minor 不擋合併，去處見 `references/step-5-code-review.md`「Minor 的去處」。
 - 開單後與收尾前跑巡檢 R1、R2、R3、R4、R6。
 

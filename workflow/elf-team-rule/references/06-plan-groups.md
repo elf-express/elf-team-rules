@@ -11,7 +11,7 @@
     為什麼：驗收條件不標 Plan，先完成的那張可能把別張的條件一起勾掉，或兩張都以為對方會勾；估點不加總，Spec 顯示的點數和底下的 Plan 對不上，看不出還剩多少；有先後卻不設 blocked by，其他 session 與巡檢看不出哪張要先做。
     **Plan 群組**：同一個 Spec 底下的所有 Plan 是一個群組，MUST：
     - (1) 全組 Plan 都寫完（範圍、Task、檔案、驗證、相依／blocked by）才一起送審；只寫完一張、其他「晚點補」不算寫完。
-    - (2) Spec 寫一行固定格式的 `疊加順序：E-701 → E-702 → E-703`；彼此沒有相依的 Plan 也排成一條線（既有規定；卡 771 只決定每張各開 PR，要不要改見 `elf-linear-superspec` 的 `references/open-items.md` 第 14 項）。
+    - (2) Spec 寫一行固定格式的 `疊加順序：E-701 → E-702 → E-703`；只列實際疊加的 Plan，沒有相依的可以同時派（Linear《流程步驟 2》「先後順序」）。
     - (3) 全組每一張都有「計畫已核准」留言與有效的核准憑證（`elf-linear-superspec` 步驟 3 第 9 項）後，才開始實作任何一張；已核准的那張也要等。
     - (4) 統籌（Dispatcher）核對父 Spec、疊加順序、blocked by、全組核准與憑證，以及 Eddie 為每份 PR 選定的實作與審查模型。初始派工時指定各張的整合負責人與下一棒，逐張記錄來源 SHA、分支、PR、受審 SHA、證據與合併狀態。預先分工不得提前建樹或開工。
 
@@ -19,9 +19,9 @@
 
     **疊加分支與直接交接**：以下試車、審查與合併規則適用於主線正式 Plan，單張也適用，沒有下一棒就直接進入合併程序。同一個 Spec 的多張 Plan 每張各開一份 PR，不再只由最後一張開整合 PR（Eddie 2026-12-23，卡 771，決定 1）。不再新開小修正單（Eddie 2026-12-23，卡 771：「以後沒有小修正單」；要 commit 的走 Spec／Plan，Linear《流程總覽》）；版號單同主線順序；hotfix 依規則 25（先試車再審）。
     - (1) 每張 Plan 用自己的分支、worktree 與狀態檔（規則 31、受控拆分 ⑦）。第一張用 `E-<Spec 編號>.yaml`，第二張起用 `E-<Plan 編號>.yaml`，不覆蓋前一張。依規則 31，同機由統籌先驗憑證，模型與相依齊備後建樹派工，實作者接手再驗；異機由實作者在執行環境先只驗並回報，驗過才出派工模型卡，派工後才建樹（`elf-linear-superspec` 的 `references/step-2-worktree.md` 第 ② 項）。統籌按初始派工安排建樹，不另設逐棒核准。
-    - (2) 首張從最新 `origin/dev` 開，PR 目標為 `dev`。後續各張 MUST 等直接上游依 (4) 交付，從交付的完整 SHA 建樹。用 `orca worktree create … --branch '<本張分支>' --base-branch '<上游完整 SHA>'`；沒有 Orca 才用 `git worktree add <repo 外同層路徑> -b <本張分支> <上游完整 SHA>`。後續 Draft PR 暫以直接上游分支為 base，只審本張差異。若上游已合入，先核實 `origin/dev` 已包含交付 SHA，再以 `dev` 為 base。
+    - (2) 沒有相依的各張都從最新 `origin/dev` 開、可同時派，PR 目標為 `dev`；有 blocked by 的等上游完成（Task 全勾、步驟 6 證據已留言、已回報統籌）再派；要用到上游程式的才等直接上游依 (4) 交付，從交付的完整 SHA 建樹（Linear《流程步驟 2》「先後順序」）。用 `orca worktree create … --branch '<本張分支>' --base-branch '<上游完整 SHA>'`；沒有 Orca 才用 `git worktree add <repo 外同層路徑> -b <本張分支> <上游完整 SHA>`。疊加的 Draft PR 暫以直接上游分支為 base，只審本張差異。若上游已合入，先核實 `origin/dev` 已包含交付 SHA，再以 `dev` 為 base。
     - (3) 各張 Task 完成、勾選並在 Linear 留步驟 6 自測證據後，整合負責人推送分支，將完整 SHA、測試方式與驗收條件直接交試車員（Test driver）。有無畫面變更都 MUST 先試車，未完成或失敗不得開 PR，失敗直接退原實作者。通過後由 Test driver 核實遠端 head 等於試車 SHA，建立本張 Draft PR，描述只寫本張 Plan 編號，附試車報告於 PR 留言並通知 PR review。回填本張 PR 連結，確認 Plan 為「驗證中」，自動化未更新時手動補正（規則 10）。
-    - (4) PR review MUST 用全新會話及不同於所有實作模型的模型獨立審查。試車、審查、必要 CI 全過且遠端 head 仍等於受審 SHA，PR review 回報通過後，**上手實作者直接交給下手實作者**，同步通知統籌記錄。交付父 Spec、兩張 Plan、遠端分支、完整已審 SHA、PR 連結、試車報告、審查與 CI 證據、介面及遷移異動、剩餘工作。不等上游合併、發版或 Eddie、統籌逐棒批准，不經統籌轉交。交接不授權合併。
+    - (4) PR review MUST 用全新會話及不同於所有實作模型的模型獨立審查。試車、審查、必要 CI 全過且遠端 head 仍等於受審 SHA，PR review 回報通過後，實際疊加時**上手實作者直接交給下手實作者**，同步通知統籌記錄。交付父 Spec、兩張 Plan、遠端分支、完整已審 SHA、PR 連結、試車報告、審查與 CI 證據、介面及遷移異動、剩餘工作。不等上游合併、發版或 Eddie、統籌逐棒批准，不經統籌轉交。交接不授權合併。
     - (5) 接手者 MUST 核對核准憑證、上游遠端提交與新 worktree 的 HEAD，兩個提交都須等於交付 SHA。接續既有 worktree 時，確認上游 SHA 是本張 HEAD 的祖先並核對本張差異。缺提交、證據不全、基線不符、退修或其他必要前置未齊，暫停該相依鏈。Orca 的 `new-child` 只表示工作樹關係，`--deps` 和 `worker_done` 都不能代替驗證。
     - (6) 上游變動先暫停受影響的下游。PR review 將退修直接交回原實作者。合併前的 Critical、Important 與 CI／PR 檢查問題由原實作者在所屬分支與原 PR 修正，commit 註明所屬 Plan 並在該單留言，不另開 Spec 或修正單。重新整合後由 Test driver 重做試車、更新原 PR 送複審，重跑 CI，依 (4) 重新交付完整 SHA。依序同步下游，逐張重核差異、試車、審查與 CI 後才恢復。保留他人修改，衝突或需改寫歷史時停下回報，不自行強推。Minor 不擋合併，合併後交錯誤調查確認（`elf-linear-superspec` 的 `references/step-5-code-review.md`「Minor 的去處」）。
     - (7) 修法實質改動計畫時，在該 Plan 留「計畫已修改 vN」、撤回憑證。規格審計重新核准並 `create` 憑證後，實作者 `verify` 通過才繼續。
