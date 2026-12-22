@@ -19,7 +19,7 @@
 
     **疊加分支與直接交接**：以下試車、審查與合併規則適用於主線正式 Plan，單張也適用，沒有下一棒就直接進入合併程序。同一個 Spec 的多張 Plan 每張各開一份 PR，不再只由最後一張開整合 PR（Eddie 2026-12-23，卡 771，決定 1）。不再新開小修正單（Eddie 2026-12-23，卡 771：「以後沒有小修正單」；要 commit 的走 Spec／Plan，Linear《流程總覽》）；版號單同主線順序；hotfix 依規則 25（先試車再審）。
     - (1) 每張 Plan 用自己的分支、worktree 與狀態檔（規則 31、受控拆分 ⑦）。第一張用 `E-<Spec 編號>.yaml`，第二張起用 `E-<Plan 編號>.yaml`，不覆蓋前一張。依規則 31，同機由統籌先驗憑證，模型與相依齊備後建樹派工，實作者接手再驗；異機由實作者在執行環境先只驗並回報，驗過才出派工模型卡，派工後才建樹（`elf-linear-superspec` 的 `references/step-2-worktree.md` 第 ② 項）。統籌按初始派工安排建樹，不另設逐棒核准。
-    - (2) 沒有相依的各張都從最新 `origin/dev` 開、可同時派，PR 目標為 `dev`；有 blocked by 的等上游完成（Task 全勾、步驟 6 證據已留言、已回報統籌）再派；要用到上游程式的才等直接上游依 (4) 交付，從交付的完整 SHA 建樹（Linear《流程步驟 2》「先後順序」）。用 `orca worktree create … --branch '<本張分支>' --base-branch '<上游完整 SHA>'`；沒有 Orca 才用 `git worktree add <repo 外同層路徑> -b <本張分支> <上游完整 SHA>`。疊加的 Draft PR 暫以直接上游分支為 base，只審本張差異。若上游已合入，先核實 `origin/dev` 已包含交付 SHA，再以 `dev` 為 base。
+    - (2) 沒有相依的各張都從最新 `origin/dev` 開、可同時派，PR 目標為 `dev`；只等工作完成的 blocked by 等上游完成（Task 全勾、步驟 6 證據已留言、已回報統籌）再派，從 `origin/dev` 開；要用到上游程式的才等直接上游依 (4) 交付，從交付的完整 SHA 建樹（Linear《流程步驟 2》「先後順序」）。用 `orca worktree create … --branch '<本張分支>' --base-branch '<上游完整 SHA>'`；沒有 Orca 才用 `git worktree add <repo 外同層路徑> -b <本張分支> <上游完整 SHA>`。疊加的 Draft PR 暫以直接上游分支為 base，只審本張差異。若上游已合入，先核實 `origin/dev` 已包含交付 SHA，再以 `dev` 為 base。
     - (3) 各張 Task 完成、勾選並在 Linear 留步驟 6 自測證據後，整合負責人推送分支，將完整 SHA、測試方式與驗收條件直接交試車員（Test driver）。有無畫面變更都 MUST 先試車，未完成或失敗不得開 PR，失敗直接退原實作者。通過後由 Test driver 核實遠端 head 等於試車 SHA，建立本張 Draft PR，描述只寫本張 Plan 編號，附試車報告於 PR 留言並通知 PR review。回填本張 PR 連結，確認 Plan 為「驗證中」，自動化未更新時手動補正（規則 10）。
     - (4) PR review MUST 用全新會話及不同於所有實作模型的模型獨立審查。試車、審查、必要 CI 全過且遠端 head 仍等於受審 SHA，PR review 回報通過後，實際疊加時**上手實作者直接交給下手實作者**，同步通知統籌記錄。交付父 Spec、兩張 Plan、遠端分支、完整已審 SHA、PR 連結、試車報告、審查與 CI 證據、介面及遷移異動、剩餘工作。不等上游合併、發版或 Eddie、統籌逐棒批准，不經統籌轉交。交接不授權合併。
     - (5) 接手者 MUST 核對核准憑證、上游遠端提交與新 worktree 的 HEAD，兩個提交都須等於交付 SHA。接續既有 worktree 時，確認上游 SHA 是本張 HEAD 的祖先並核對本張差異。缺提交、證據不全、基線不符、退修或其他必要前置未齊，暫停該相依鏈。Orca 的 `new-child` 只表示工作樹關係，`--deps` 和 `worker_done` 都不能代替驗證。
@@ -29,7 +29,7 @@
     為什麼（疊加）：分支名稱可以指向新提交。固定交付 SHA 才能確認下游接到的版本有相符的試車、審查與 CI 證據。
 
     **依序合併與整組發版**：
-    - (1) PR review 按疊加順序處理。直接上游合入 `dev` 後，核實遠端合併提交與交付 SHA，將下游 PR 的 base 改為 `dev`。MUST NOT 把下游合入上游分支，保留仍被引用的分支。各張依規則 11 吸收最新 `origin/dev`，確認差異只有預期變更。依新 base 與最新 head 核對試車、重新審查並重跑必要 CI，提交變更即重測並依上段 (6) 處理下游。通過後由 PR review 轉正式並安排獨立複審（Eddie 2026-12-23，卡 781；成功不叫回實作者，要修正才退回），最終複審通過才請 Eddie 以 merge commit 合併至 `dev`（規則 37），AI 不自行合併。
+    - (1) 實際疊加的 PR 由 PR review 按疊加順序處理；沒有相依、對 `dev` 的 PR 只核本張 diff、head 與 CI，不等別張，可先轉正式、出合併卡；只等工作完成的 blocked by 另等上游 PR 合進 `dev` 再重核（Linear《流程步驟 5》第 8 點），不改 base。直接上游合入 `dev` 後，核實遠端合併提交與交付 SHA，將下游 PR 的 base 改為 `dev`。MUST NOT 把下游合入上游分支，保留仍被引用的分支。各張依規則 11 吸收最新 `origin/dev`，確認差異只有預期變更。依新 base 與最新 head 核對試車、重新審查並重跑必要 CI，提交變更即重測並依上段 (6) 處理下游。通過後由 PR review 轉正式並安排獨立複審（Eddie 2026-12-23，卡 781；成功不叫回實作者，要修正才退回），最終複審通過才請 Eddie 以 merge commit 合併至 `dev`（規則 37），AI 不自行合併。
     - (2) 每張合併後核實遠端提交，回填 Linear 證據，Plan 維持「驗證中」，Spec 維持「進行中」。發版審查（Release review）只登記進度。必要 PR 未全部合入或整體驗收未過，不出發版卡、不發版、不結單。
     - (3) 全部合入後，Test driver 對候選 `dev` SHA 驗收整個 Spec，列出環境、指令、退出碼、通過與失敗數及證據。失敗直接交原負責人，以關聯修正 PR 重走試車、審查、CI 與合併，再驗整體。通過後直接交 Release review。
     - (4) Release review 核對 `release` 到候選提交的全部變更與檢查。夾帶其他未完成或未通過整體驗收的 Spec 時整批暫緩。候選 SHA 改變須重新核對範圍、整體驗收與檢查。全部符合才出發版卡，由 Eddie 另行核准發版（規則 39）。

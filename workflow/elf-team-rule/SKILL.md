@@ -70,7 +70,7 @@ metadata:
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
 
     為什麼：Linear 的 PR 自動化（開草稿 PR、開 PR、合進 `dev` 都是 驗證中；PR 有審查活動也是驗證中；合進 `release` 不動；其他分支合併是已完成；2026-12-16 讀 Linear 團隊設定頁的實際值）靠分支名稱裡的 `e-<編號>` 對應工作單；`release` 是快轉推送、沒有 PR，Linear 的 PR 自動化不會觸發，所以「已完成」要手動設定。分支名稱 MUST NOT 含中文或全形符號，Linear 自動產生的 `gitBranchName` 常帶中文標題，不要直接用。
-11. 開發分支 MUST 從 `origin/dev` 開出，合回 `dev` 前先在開發分支上 `git merge origin/dev` 並跑完測試。例外有兩種：`hotfix/` 從 `origin/release` 開出、不經 PR 合回 `dev`（規則 25、26）；Plan 群組裡要用到上游程式的 Plan，從直接上游交付的完整已審 SHA 開出，Draft PR 暫以上游分支為 base，上游合進 `dev` 後改以 `dev` 為 base 並重審才合併；沒有相依的照常從 `origin/dev` 開、可同時派（規則 17）。
+11. 開發分支 MUST 從 `origin/dev` 開出，合回 `dev` 前先在開發分支上 `git merge origin/dev` 並跑完測試。例外有兩種：`hotfix/` 從 `origin/release` 開出、不經 PR 合回 `dev`（規則 25、26）；Plan 群組裡要用到上游程式的 Plan，從直接上游交付的完整已審 SHA 開出，Draft PR 暫以上游分支為 base，上游合進 `dev` 後改以 `dev` 為 base 並重審才合併；沒有相依的照常從 `origin/dev` 開、可同時派，只等工作完成的 blocked by 等上游完成後也從 `origin/dev` 開（規則 17）。
 12. 第 1 種送原作者的 PR MUST 用 `pr/<英文短名>`，從 `main` 開出，只放 cherry-pick 的提交，一個分支一個主題。
 
 **一定要停下來回報**
@@ -109,7 +109,7 @@ metadata:
     - 預設一個 Spec 一張 Plan；工作量大要拆，MUST 在**同一個 Spec 底下增加 Plan**，不另開 Spec、不重談規格。另一個獨立需求或 Spec「不做的事」才另開一組。
     - 同一個 Spec 的 Plan 是一個群組：全組寫完才一起送審，全組都有「計畫已核准」與有效憑證才開始實作任何一張。
     - 主線正式 Plan 每張自測後一律先試車，通過且遠端 head 相符才由 Test driver 開 Draft PR。沒有疊加的對 `dev`，實際疊加的暫對直接上游分支。試車、獨立審查與必要 CI 全過且遠端 head 未變，有下手時上手實作者直接交付完整已審 SHA 與證據給下手，同步通知統籌。依規則 31 從該 SHA 建樹，不等合併、發版或逐棒批准。上游變動先停下游，逐張同步重驗。
-    - 各張依序以 `dev` 為 base，上游已合入時先核實交付 SHA 已在 `dev`。改 base 後核對差異與試車、重審並重跑 CI，提交變更即重測。通過後由 PR review 轉正式並安排獨立複審，最終複審通過由 Eddie 逐張合併。整組合入、Test driver 完成候選 SHA 的 Spec 驗收且整批檢查通過才出發版卡，另由 Eddie 核准。
+    - 實際疊加的各張依序以 `dev` 為 base，上游已合入時先核實交付 SHA 已在 `dev`；沒有相依的只核本張差異、head 與 CI，不等別張，只等工作完成的另等上游合進 `dev` 再重核。改 base 後核對差異與試車、重審並重跑 CI，提交變更即重測。通過後由 PR review 轉正式並安排獨立複審，最終複審通過由 Eddie 逐張合併。整組合入、Test driver 完成候選 SHA 的 Spec 驗收且整批檢查通過才出發版卡，另由 Eddie 核准。
     - 主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。執行中要拆、要插入、取消或退出一張 Plan，MUST 先暫停整個群組；任一後續 Plan 已有 worktree、分支或 commit 時停下問 Eddie。
     - 最多兩層（Spec → Plan），Plan 底下不開子工作單。
 

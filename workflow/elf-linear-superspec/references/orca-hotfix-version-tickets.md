@@ -17,7 +17,7 @@
 
 ## hotfix 單
 
-- **誰開**：錯誤調查（`Bug investigation`），照舊；要先有上面「證據」寫的內容。審計是規格審計，派工是統籌，實作是單上 `實作角色：` 的主線實作者，試車是試車員（`Test driver`），審 PR 是 PR 審查（`PR review`），卡住找統籌（Eddie 2026-12-23，卡 771 確認「緊急修正改由主線角色處理」）。
+- **誰開**：錯誤調查（`Bug investigation`），照舊；要先有上面「證據」寫的內容。審計是規格審計，派工是統籌（沿用主線做法，推定，`references/open-items.md` 第 8 項），實作是單上 `實作角色：` 的主線實作者，試車是試車員（`Test driver`），審 PR 是 PR 審查（`PR review`），卡住找統籌（Eddie 2026-12-23，卡 771 確認「緊急修正改由主線角色處理」）。
 - **分支與基線**：從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；送審前自查的基線是 `origin/release`。hotfix 一律先做，由別張單等它（Eddie 2026-12-20）。
 - **先試車再審**（Eddie 2026-12-23，卡 771：「先試車再審」）：實作者推送後照 elf-team-rule 規則 25 對 `release` 開草稿 PR（Eddie 2026-12-16），把完整 SHA、測試方式與驗收條件交試車員；試車員在唯讀 worktree 試車，通過後核實遠端 head 等於試車 SHA，在 PR 留試車報告，再用交接叫醒 PR 審查；試車失敗退原實作者，不送審。修正換了 SHA 要重新試車，沿用原 PR。草稿審查通過後由 PR 審查轉正式並獨立複審（Linear《流程步驟 5》第 8 點；兩種 repo 的順序見 elf-team-rule `references/08-hotfix.md`「發佈順序」）；沒有合併卡，複審通過後 PR 審查通知發版審查出發版卡（`references/orca-handoff-pr.md`「hotfix」、elf-team-rule 規則 25）。
 

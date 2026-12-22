@@ -10,7 +10,7 @@
 - **未導入 dev／release 的 repo 的收尾**（已決議 2026-10-25；清理方式 2026-12-16 由 Eddie 決定：暫時不清理，等該 repo 有 `release` 並發版後才清，到時候一樣由 Orca 的「工作區清理」機器人清）：這類 repo 沒有 `release` 分支，`release-cleanup` 以 `origin/release` 為準，規則 39 也只適用於有 `release` 的 repo，規則 19 的前提又是發版審計員留下的發版證據，所以步驟 7 的發版審計員與清理實作者流程不適用；PR 合併後 Plan 自動完成；規則 19 的時點與核對原本以有 `release` 為前提（原記載：worktree 與分支怎麼清、由誰清，規則沒有明定）。這不是待實測的項目，處理方式見 elf-team-rule 規則 19「沒有 `release` 的 repo」：worktree 與分支一律保留、列在收尾留言，等該 repo 導入 dev／release、這些提交進了 `origin/release` 之後，由清理實作者（「工作區清理」機器人）在 Eddie 要它清時照規則 19 清理；要核對哪一份證據還沒決定（elf-team-rule 待確認 8），決定之前它先停下來問 Eddie；在那之前不刪，使用者在對話裡說「刪吧」不算授權。不再另開單設計以主線為準的清理方式。
 - **延後項目要不要抄進 PR 描述**：未定，等 Eddie 決定。上游 v7.1.0 起，finishing-a-development-branch 把執行者最後訊息裡延後的 Minor 與擱置的發現抄進 PR 描述的「Deferred items」。本團隊這些內容留在 Plan 的「Rulings I made」總表與後續清單（步驟 5-1），PR 描述只寫 Plan 編號。審查的 Minor 合併後交錯誤調查確認（2026-12-19；原為修復組），不抄進 PR 描述；這裡只剩擱置的發現與裁決。決定前照「與上游 superpowers 的分工」表那一列，PR 描述不加這一段。
 - **hotfix 的保險①**（已決議，Eddie 2026-12-16）：每個 hotfix 都對 `release` 開草稿 PR，PR 審查在它上面做，不用 GitHub 合併，仍用快轉發版（elf-team-rule 規則 25）。原記載「PR 審查要審哪個 PR 還沒有規則，碰到時停下問 Eddie」。還沒有 hotfix 照新規則走過，PR 審查在 base 為 `release` 的草稿 PR 上能不能運作未實測（elf-team-rule 待確認 7）。
-- **規格草擬與規格審計的 handoff 交接**（Eddie 2026-12-17 決定，只做過初步測試）：2026-12-17 從另開的 Orca 終端機送測試訊息，送出方收到帶原 message ID 的回覆，但機器人端只看得到 `Bash` 與 `NO_REPLY`，喚醒與回覆的時間沒有直接證據（`references/orca-test-records.md`）；還沒測機器人對機器人送出，也還沒用真的 Spec／Plan 跑完整個循環；對方要先回「收到」，5 分鐘沒回就再通知，連續 3 次都沒回就改通知 Eddie（Eddie 2026-12-17 決定）；Eddie 中斷機器人或要求修改不算退回次數（Eddie 2026-12-17 決定）。做法與細節見 `references/orca-handoff.md` 與 `references/orca-handoff-spec.md`，實測後更新本項。
+- **規格草擬與規格審計的 handoff 交接**（Eddie 2026-12-17 決定，只做過初步測試）：2026-12-17 從另開的 Orca 終端機送測試訊息，送出方收到帶原 message ID 的回覆，但機器人端只看得到 `Bash` 與 `NO_REPLY`，喚醒與回覆的時間沒有直接證據（`references/orca-test-records.md`）；還沒測機器人對機器人送出，也還沒用真的 Spec／Plan 跑完整個循環；對方要先回「收到」，5 分鐘沒回就再通知，連續 3 次都沒回就改通知 Eddie（Eddie 2026-12-17 決定；現行改交統籌，Linear《流程總覽》「何時停下來」、`references/orca-handoff.md`）；Eddie 中斷機器人或要求修改不算退回次數（Eddie 2026-12-17 決定）。做法與細節見 `references/orca-handoff.md` 與 `references/orca-handoff-spec.md`，實測後更新本項。
 - **規格審計與實作者不在同一台機器時如何建立核准憑證**（已決議，Eddie 2026-12-16）：由規格審計在實作者的執行環境建立，已寫進步驟 3 第 9 項。原記載「未定；確認前實作者停下，在 Plan 留言請規格審計處理」。未實測：規格審計（Orca 機器人）實際要怎麼進到實作者的遠端環境執行建立器，還沒有走過；可跨環境驗證的簽章憑證是之後才評估的方向，現在沒有。`docs/superpowers/guard.md` 談多台機器的兩句已補上「由規格審計建立」（3.5.1）；其餘的建立者說明尚未對齊本 skill，另開單處理。
 - **拆檔後會不會漏讀規則**（2026-12-18，3.8.0 拆成各步驟一檔時實測，每題只跑一次）：4 個壓力情境的 AI 都自己讀了對應步驟的檔案。`plan-group-a-done-b-not-started` 裡，拆分前的版本另外指出「審查者與實作者用同一個模型」，拆分後兩次都沒指出；無法確定是拆分的影響還是隨機差異。同一題的評分項比「前端畫面要附截圖」的規則早寫，拆分前後都會因缺截圖判定不可交接，題目要另外更新。
 - **Linear MCP 憑證輸入：`verify` 有一筆實測，其餘未驗**（實測 2026-12-23）。一般讀取可用 `RetrieveEntities`，欄位先查 `DescribeEntityTypes`。工具回傳有實體外層、分頁與巢狀回覆，不能直接拿回傳值執行 `create` 或 `verify`，要先照下面的步驟轉換。
@@ -33,8 +33,8 @@
   9. **待 Eddie 決定**：hotfix 轉正式已有依據：Linear《流程步驟 5》第 8 點由 PR 審查轉正式並獨立複審；不能審草稿的 repo 照分支規範由負責 session 為啟動審查轉 ready（elf-team-rule `references/08-hotfix.md`「發佈順序」）；另有卡 771「先試車再審」與規則 25（Eddie 2026-12-16：推送後對 `release` 開草稿 PR）。待決的只有：要不要另訂 hotfix 特例、草稿 PR 的開稿人與時點、hotfix 與版號單要不要出派工模型卡。
   10. 實作者交「請確認 bug」的時點（2026-12-23）：原本是「草稿審查通過、轉正式之後」，卡 781 起實作者成功時不會被叫回，改成交試車時一併送出（`references/orca-no-new-tickets.md` 第 4 點）。這是配合改動的寫法，不是 Eddie 的決定，待確認。
   11. 本次只改 `workflow/`：`extras/orca-bots/templates/` 裡開小修正單、草稿通過後由實作者轉正式的寫法（例如試車員、錯誤調查、規格草擬、PR 審查的範本）還沒改，要另外更新（同第 4 項）。
-  12. **待 Eddie 決定**：派工之後，統籌的監看要追到什麼時候（設計階段的監看到 Spec auditor 發交接卡為止）。
+  12. **待 Eddie 決定**：派工之後，統籌的監看要追到什麼時候（設計階段的監看到統籌確認接手交接卡為止，Linear《Task Design Team v2》§1 第 5 項）。
   13. **待 Eddie 決定**：群組裡已有 Plan 派工、之後才補核准的 Plan，寫與審的模型怎麼選。
-  14. **已釐清**（Linear《流程步驟 2》「先後順序」，2026-12-23 更新）：沒有相依的 Plan 可以同時派、從 `origin/dev` 開；只有要用到上游程式的才疊加。
+  14. **已釐清**（Linear《流程步驟 2》「先後順序」，2026-12-23 更新）：沒有相依的 Plan 可以同時派、從 `origin/dev` 開；只有要用到上游程式的才疊加。未釐清的一點：《流程步驟 5》第 8 點「有相依的 PR 等上游合進 dev」字面也含只等工作完成的 blocked by，暫照字面等上游合入再轉正式；正本是否只指疊加，待確認。
   15. **待 Eddie 決定**：`[修正]`／`Spec+Plan` 仍會被巡檢 R3 認成小修正，hotfix 的三條門檻與版號單的標籤、送審名稱怎麼處理？（`references/orca-hotfix-version-tickets.md`）
   16. **待 Eddie 決定**：版號單沒有父 Spec，如何適用整體驗收？
