@@ -49,7 +49,7 @@
 
 規格審計送核准前與統籌派工前都要對照 Task 邊界及 `orca bot list`。缺行、重複、未知、混寫或與工作不符就停，統籌將版本及衝突證據退回規格審計，不猜人、不自行拆單或改派。主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。依規則 17 重新審核全組。
 
-Dispatcher 預設不代答。Eddie 難以判斷產品問題時，Dispatcher 可協助評估，或在 Eddie 的授權範圍內代答，明標「Dispatcher 代 Eddie 回答」，不得冒充本人。沉默不算授權。合併與發版一律不代答。
+統籌代答的界線見 `references/orca-handoff.md`「統籌代答」。
 
 | 角色 | 做什麼 | 狀態 |
 |---|---|---|
