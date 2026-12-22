@@ -48,7 +48,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 | 要 commit 到 repo，但不需要設計（明確錯誤修正、小型改善） | 不再新開小修正單（Eddie 2026-12-23，卡 771：「以後沒有小修正單」；原本開單一開發工作單，即小修正單）。之後開哪一種單，待 Eddie 決定，見 `references/open-items.md`。錯誤由錯誤調查或試車員確認後把證據交規格草擬，小型改善由規格草擬寫（`references/orca-no-new-tickets.md`）；已開的小修正單見 `references/orca-small-fix.md` |
 | 緊急修正（hotfix）、版號 | 單一開發工作單，各自的格式見 `references/orca-hotfix-version-tickets.md`（原本借用小修正單的格式，做法不變） |
 | 不 commit 到 repo（備份、AG 複寫、網路、主機、憑證、帳號、稽核佐證） | **維運單**（見文末「維運單」） |
-| 不確定要不要設計 | 先開 Spec，用 brainstorming 談。brainstorming 判斷為快速小事或小變更時：**先**把 Spec 改為已取消、**再**改 Plan（子單先關可能觸發父單自動改為已取消），原本改開小修正單；2026-12-23 起不再新開小修正單（卡 771），改怎麼走待 Eddie 決定，見 `references/open-items.md` |
+| 不確定要不要設計 | 先開 Spec，用 brainstorming 談。brainstorming 判斷為快速小事或小變更時，停下問 Eddie，不取消 Spec（AI 的保守做法，待 Eddie 決定，見 `references/open-items.md`）。原本**先**把 Spec 改為已取消、**再**改 Plan（子單先關可能觸發父單自動改為已取消），改開小修正單；2026-12-23 起不再新開小修正單（卡 771） |
 
 同一件事兩者都有時拆兩張：先開維運單把事情做掉，工具化另開 Spec／Plan。
 
