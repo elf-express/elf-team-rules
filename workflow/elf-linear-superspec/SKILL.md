@@ -8,7 +8,7 @@ metadata:
 
 # Linear × superpowers 生命週期
 
-**主線 Plan 交接**依 elf-team-rule 規則 17（Eddie 2026-12-23，卡 771）：同一個 Spec 的多張 Plan 每張各開一份 PR；每張自測後先交試車員（`Test driver`）試車，通過後由試車員開草稿 PR，再由 PR 審查獨立審查、跑必要 CI；全組合入後由試車員驗收整個 Spec。草稿審查通過後由 PR 審查轉正式並安排最終複審（Eddie 2026-12-23，卡 781）。**以後沒有小修正單**（Eddie 2026-12-23，卡 771）：所有修正與小型改善都走 Spec＋Plan 主線，含核准憑證與派工模型卡；已開的小修正單照原單做完（`references/orca-small-fix.md`）；hotfix 單與版號單另有自己的格式（`references/orca-hotfix-version-tickets.md`）。試車組與修復組停用（`references/orca-roles.md`）。Linear 團隊文件之後再改版，這次不改；和上面這些決定不同的地方先照決定做（`references/open-items.md`）。
+**主線 Plan 交接**依 elf-team-rule 規則 17（Eddie 2026-12-23，卡 771）：同一個 Spec 的多張 Plan 每張各開一份 PR；每張自測後先交試車員（`Test driver`）試車，通過後由試車員開草稿 PR，再由 PR 審查獨立審查、跑必要 CI；全組合入後由試車員驗收整個 Spec。草稿審查通過後由 PR 審查轉正式並安排最終複審（Eddie 2026-12-23，卡 781）。**不再新開小修正單**（Eddie 2026-12-23，卡 771：「以後沒有小修正單」）；之後開哪一種單、已開的小修正單怎麼收尾，待 Eddie 決定，見 `references/open-items.md`（已開的單見 `references/orca-small-fix.md`）；hotfix 單與版號單另有自己的格式（`references/orca-hotfix-version-tickets.md`）。試車組與修復組停用（`references/orca-roles.md`）。Linear 團隊文件之後再改版，這次不改；和上面這些決定不同的地方先照決定做（`references/open-items.md`）。
 
 **Orca 機器人例外**：你的設定（SOUL）有「Read first」時，只讀它列的檔案，其他等做到那一步、或規則指到時才讀，開工前不用讀完本檔。這只改「什麼時候讀」，不免除任何規則：做到某一步、或規則指到某份檔案時，該處的「必讀」「MUST 先完整讀」照樣適用。沒有機器人角色的 AI（含實作者開的 worker）不適用本例外。機器人與你要做的事對應哪一份，見 `references/orca-roles.md` 開頭的表。
 
@@ -45,10 +45,10 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 | 這件事… | 走 |
 |---|---|
 | 要 commit 到 repo，且需要設計 | 本 skill 的 Spec／Plan 流程 |
-| 要 commit 到 repo，但不需要設計（明確錯誤修正、小型改善） | 一樣開 Spec＋Plan 走主線，含核准憑證與派工模型卡（Eddie 2026-12-23，卡 771：「以後沒有小修正單」；原本開單一開發工作單，即小修正單）。錯誤由錯誤調查或試車員確認後把證據交規格草擬寫，小型改善由規格草擬直接寫（`references/orca-no-new-tickets.md`）；2026-12-23 以前已開的小修正單照 `references/orca-small-fix.md` 做完 |
+| 要 commit 到 repo，但不需要設計（明確錯誤修正、小型改善） | 不再新開小修正單（Eddie 2026-12-23，卡 771：「以後沒有小修正單」；原本開單一開發工作單，即小修正單）。之後開哪一種單，待 Eddie 決定，見 `references/open-items.md`。錯誤由錯誤調查或試車員確認後把證據交規格草擬，小型改善由規格草擬寫（`references/orca-no-new-tickets.md`）；已開的小修正單見 `references/orca-small-fix.md` |
 | 緊急修正（hotfix）、版號 | 單一開發工作單，各自的格式見 `references/orca-hotfix-version-tickets.md`（原本借用小修正單的格式，做法不變） |
 | 不 commit 到 repo（備份、AG 複寫、網路、主機、憑證、帳號、稽核佐證） | **維運單**（見文末「維運單」） |
-| 不確定要不要設計 | 先開 Spec，用 brainstorming 談。brainstorming 判斷為快速小事或小變更時：**先**把 Spec 改為已取消、**再**改 Plan（子單先關可能觸發父單自動改為已取消），原本改開小修正單；2026-12-23 起沒有小修正單，照原 Spec＋Plan 繼續走主線（Eddie 2026-12-23，卡 771） |
+| 不確定要不要設計 | 先開 Spec，用 brainstorming 談。brainstorming 判斷為快速小事或小變更時：**先**把 Spec 改為已取消、**再**改 Plan（子單先關可能觸發父單自動改為已取消），原本改開小修正單；2026-12-23 起不再新開小修正單（卡 771），改怎麼走待 Eddie 決定，見 `references/open-items.md` |
 
 同一件事兩者都有時拆兩張：先開維運單把事情做掉，工具化另開 Spec／Plan。
 

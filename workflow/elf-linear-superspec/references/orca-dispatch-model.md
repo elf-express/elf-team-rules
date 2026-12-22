@@ -4,7 +4,7 @@
 
 **寫程式的模型和審 PR 的模型在同一張卡上一起選，配成一組**，之後照選的做到 PR 審查結束，中間不再問。
 
-只管統籌派的主線 Plan（2026-12-23 起不再有寫了 `修的組：`、派給試車組或修復組實作者的 Plan）。2026-12-23 起沒有小修正單（卡 771），修正與小型改善都是主線 Plan，照這張卡派。hotfix 單、版號單與還沒做完的小修正單也由統籌派工（`references/orca-hotfix-version-tickets.md`），照舊不出這張卡；這是「做法不變」的解讀，待 Eddie 確認（`references/open-items.md`「決定 3 留下的待確認」第 10 項）。
+只管統籌派的主線 Plan（2026-12-23 起不再有寫了 `修的組：`、派給試車組或修復組實作者的 Plan）。2026-12-23 起不再開小修正單（卡 771）；小型修正之後要不要出這張卡，待 Eddie 決定（`references/open-items.md`「決定 3 留下的待確認」第 1 項）。hotfix 單、版號單與還沒做完的小修正單也由統籌派工（`references/orca-hotfix-version-tickets.md`），照舊不出這張卡；這是「做法不變」的解讀，待 Eddie 確認（`references/open-items.md`「決定 3 留下的待確認」第 10 項）。
 
 為什麼：
 

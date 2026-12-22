@@ -2,9 +2,9 @@
 
 （規則原文自 `orca-roles.md` 搬出。正本是 Linear 文件，衝突時以 Linear 為準；Linear 之後再改版，這次不改，和 2026-12-23 決定不同的地方先照決定做，見 `references/open-items.md`。）
 
-**停用**（Eddie 2026-12-23，卡 771：「以後沒有小修正單」）：從 2026-12-23 起不再新開小修正單。所有修正與小型改善都走 Spec＋Plan 主線，含核准憑證與派工模型卡；開單改成錯誤調查或試車員確認 bug 後把證據交規格草擬寫 Spec 與 Plan，小型改善由規格草擬直接寫，查重與證據要求照舊（`references/orca-no-new-tickets.md`）。hotfix 單與版號單原本借用這裡的格式，改看 `references/orca-hotfix-version-tickets.md`，做法不變。
+**停用**（Eddie 2026-12-23，卡 771：「以後沒有小修正單」）：從 2026-12-23 起不再新開小修正單。之後開哪一種單，待 Eddie 決定，見 `references/open-items.md`。錯誤調查或試車員確認 bug 後把證據交規格草擬，小型改善由規格草擬寫，查重與證據要求照舊（`references/orca-no-new-tickets.md`）。hotfix 單與版號單原本借用這裡的格式，改看 `references/orca-hotfix-version-tickets.md`，做法不變。
 
-**這份只留給已開的單收尾**：2026-12-23 以前已開的小修正單（E-664、E-720、E-721）照原單、照下面的規則做完，由主線角色處理。下面「誰開單」「一律先審再開工」裡開新單的部分已不適用；寫「小修正放不下」「改走主線」的地方，對還沒做完的這幾張仍照做。
+**這份只留給已開的單**：2026-12-23 以前已開的小修正單（E-664、E-720、E-721）由主線角色處理（下一段）；怎麼收尾，待 Eddie 決定，見 `references/open-items.md`。下面「誰開單」「一律先審再開工」裡開新單的部分已不適用。
 
 **小修正單改走主線**（Eddie 2026-12-23，卡 771，決定 3；取代 2026-12-19、2026-12-21 試車組與修復組的分工）：三個條件、一張單合寫規格與計畫、先審再開工都不變；審、派、做、試車、審 PR 改由主線角色做：審計是規格審計（`Spec auditor`），派工是統籌（`Dispatcher`），實作是三位主線實作者之一（單上寫一行 `實作角色：`，值同主線 Plan：`Frontend implementer`、`API implementer`、`Backend implementer` 三選一），試車是試車員（`Test driver`），審 PR 是 PR 審查（`PR review`），卡住找統籌。試車審計員、試車實作者、試車 PR 審查、修復審計員、修復實作者、修復 PR 審查都已停用（`references/orca-roles.md`「停用的角色」），不再交給它們，也不請人建立。
 
