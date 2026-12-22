@@ -5,8 +5,8 @@
 **開工**
 
 - 依 Plan 的檔案清單載入對應的領域 skill，照 `references/domain-skills.md` 的表；只載入符合的，不全部載入。派 worker 時把名稱寫進指示（Eddie 2026-12-20）。
-- 確認工作目錄是本 Plan 的 worktree，且本 Plan 的狀態檔已 commit：第一張 Plan 是 `E-<Spec 編號>.yaml`，同一個 Spec 第二張以後是 `E-<Plan 編號>.yaml`（步驟 2 第 7 項）。沒有就先回步驟 2 把它建好（步驟 2 排在核准之後，到這一步才建是正常順序）。
-- 確認 Plan 有「計畫已核准」留言、之後沒有還沒核准的「計畫已修改」留言（「計畫已核准」是留言，不是標籤：團隊沒有這個標籤，MUST NOT 因為工作單沒有這個標籤就判定未核准；E-622，2026-12-18）；確認核准憑證有效：照步驟 3 第 9 項把 Plan 描述與全部留言寫成暫存 JSON（描述 MUST 取自 Linear MCP 的 `get_issue`，MUST NOT 用 `orca linear issue` 的描述，原因見該項），用建立器跑 `verify --plan E-<Plan 編號> --input <暫存 JSON>`（四個驗證時點之「開工前」）。實作者在這裡只 `verify`，MUST NOT `create` 或恢復憑證（步驟 3 第 9 項）：還沒建立憑證，或結果不是通過，一律停下請規格審計處理。exit 1 時依稽核摘要的建議動作處理：
+- 確認工作目錄是本 Plan 的 worktree；Spec／Plan 的 Plan 另確認狀態檔已 commit（單一開發工作單不建）：第一張 Plan 是 `E-<Spec 編號>.yaml`，同一個 Spec 第二張以後是 `E-<Plan 編號>.yaml`（步驟 2 第 7 項）。沒有就先回步驟 2 把它建好（步驟 2 排在核准之後，到這一步才建是正常順序）。
+- 確認 Plan 有「計畫已核准」留言、之後沒有還沒核准的「計畫已修改」留言（「計畫已核准」是留言，不是標籤：團隊沒有這個標籤，MUST NOT 因為工作單沒有這個標籤就判定未核准；E-622，2026-12-18）；Spec／Plan 的 Plan 再確認核准憑證有效（單一開發工作單沒有憑證）：照步驟 3 第 9 項把 Plan 描述與全部留言寫成暫存 JSON（描述與留言 MUST 使用建立時相同的已驗證 Linear MCP 來源。新版 Linear MCP 的讀取結果照 `references/open-items.md`「Linear MCP 憑證輸入」的轉換步驟轉換後可用於 `verify`，實測範圍只有既有 prose-v2 憑證、留言都沒有回覆的一張 Plan（2026-12-23）；有回覆的留言、其他富文字與舊版憑證還沒驗證，遇到時沒有相容來源就停下回報，不能據此撤回或重建，MUST NOT 用 `orca linear issue` 的描述，原因見該項），用建立器跑 `verify --plan E-<Plan 編號> --input <暫存 JSON>`（四個驗證時點之「開工前」）。實作者在這裡只 `verify`，MUST NOT `create` 或恢復憑證（步驟 3 第 9 項）：還沒建立憑證，或結果不是通過，一律停下請規格審計處理。exit 1 時依稽核摘要的建議動作處理：
   - `revoke`（核准已撤回或核准留言不在 Plan 上）→ 用建立器 `revoke`、停止實作、在 Plan 留言
   - `recreate`（已有更新版號的核准）→ 停下，在 Plan 留言請規格審計重建憑證；實作者不 `create`。規格審計重建後，實作者再 `verify` 一次，通過才開工
   - `stop`（雜湊不符、沒有憑證或憑證損壞）→ 停下，在 Plan 留言請規格審計處理，不開工，也不自行用目前的描述重建憑證；留言寫明這次的描述取自哪個來源（Linear MCP 或其他），來源不同造成的不符由規格審計照下面「來源不同時的重建」處理，證明不了就當成核准後被改過；「可能只是格式差異」不是理由，勾選、換行、`<issue>` 連結 `href`、Markdown 散文中的 Linear issue 自動連結與純文字 `E-<n>`（含網址編碼與 slug）的差異建立器已排除；fenced／indented／inline code、blockquote 內 code 與 HTML 字面區塊內的連結及殼層字元一律算修改（checkbox 與 `<issue>` 標籤仍依原規則）
@@ -15,12 +15,12 @@
 
   Guard 擋下而核准目錄只有 E-377 的舊四欄位核准檔時：舊檔一律視為未核准。實作者 MUST NOT 依舊檔或原核准留言 `create`，也不恢復憑證，只 `verify`，停下在 Plan 留言請規格審計判斷並重建。規格審計只有以下三點都能證明，才依原核准留言 `create`：Plan 尚未完成或取消、後續仍會寫實作檔；找得到原核准留言；原核准留言之後沒有未重新核准的實質修改（只有勾選變化）。Plan 的 `updatedAt` 晚於核准留言又無法逐項證明只是勾選時，規格審計不依舊留言建立新憑證，改為要求重新送審（`guard.md`「多台機器與舊格式遷移」）。
 
-  Plan 群組（規則 17）：群組的第一張開工前，逐張確認全組都有「計畫已核准」留言，並對每一張跑 `verify`；任一張不通過，全組都不開工。之後每張開工前只跑自己那張的 `verify`。為什麼：全組核准是開工條件，第一張開工時是唯一能一次確認的時點。
+  Plan 群組（規則 17）：群組的第一批（含同時派的各張）開工前，逐張確認全組都有「計畫已核准」留言，並彙整全組各目標機的 `verify` 結果；任一張不通過，全組都不開工。之後每張開工前只跑自己那張的 `verify`。為什麼：全組核准是開工條件，第一批開工時是唯一能一次確認的時點。
 
-  讀規格審計的「執行方式：」留言照做，沒有就在 Plan 留言請規格審計選定，不問 Eddie。開始第一個 Task 時 Plan 改為 **進行中**。
+  讀規格審計的「執行方式：」留言照做；Spec／Plan 的 Plan 沒有就在 Plan 留言請規格審計選定（單一開發工作單不強索），不問 Eddie。開始第一個 Task 時 Plan 改為 **進行中**。
 - **匯出計畫**（在 worktree 根目錄）：
   1. 先建 `.superpowers/sdd/`，在裡面寫一個內容只有 `*` 的 `.gitignore`。上游 `sdd-workspace` 也會建這個檔，先建是為了讓匯出檔從一開始就不被 git 看到。
-  2. 用 `get_issue` 把 Plan 描述存成 `.superpowers/sdd/E-<Plan 編號>-plan.md`，父 Spec 存成 `.superpowers/sdd/E-<Spec 編號>-spec.md`。
+  2. 僅供閱讀，用 Linear MCP `RetrieveEntities` 分別讀全兩張 Issue 的 `description`，把 Plan 描述存成 `.superpowers/sdd/E-<Plan 編號>-plan.md`，父 Spec 存成 `.superpowers/sdd/E-<Spec 編號>-spec.md`。
   3. 匯出的 Plan 拿掉「## 完成檢查」一節。v7.1.0 起，上游在最終審查前會讀最後一個 Task 之後的計畫層章節，把裡面的檢查逐項執行；「完成檢查」的項目（驗證證據、PR、發版、清理）是步驟 6、7 才做的，留在匯出檔裡會被當成這時要跑的檢查。v7.0.2 以前拿掉它的原因不同：當時 task brief 會把最後一個 Task 標題之後的內容全部切進該 Task。
   4. 把匯出 Plan 的「**Spec：**」整行換成 `**Spec：** .superpowers/sdd/E-<Spec 編號>-spec.md`，讓執行者讀得到規格。
   5. 一律以這個相對路徑當 `PLAN_FILE`（ledger 第一行靠它對應本 Plan）；ledger 在 `.superpowers/sdd/E-<Plan 編號>-plan/progress.md`。
@@ -30,13 +30,13 @@
 
 **執行中**
 
-- 每個 Task 開始前、每個 Task 完成準備 commit 或勾選前，各重讀 Plan 描述與全部留言跑一次 `verify`（四個驗證時點的後兩個），結果不通過時照「開工」的建議動作處理（`revoke` 由實作者執行；`recreate`、`stop` 與其他不是通過的結果，實作者不 `create`，停下請規格審計處理）；看到「核准撤回」就照步驟 3 第 9 項撤回。為什麼：核准後改計畫或撤回，Guard 本身看不到。
+- Spec／Plan 的 Plan：每個 Task 開始前、每個 Task 完成準備 commit 或勾選前，各重讀 Plan 描述與全部留言跑一次 `verify`（四個驗證時點的後兩個），結果不通過時照「開工」的建議動作處理（`revoke` 由實作者執行；`recreate`、`stop` 與其他不是通過的結果，實作者不 `create`，停下請規格審計處理）；看到「核准撤回」就照步驟 3 第 9 項撤回。為什麼：核准後改計畫或撤回，Guard 本身看不到。
 - 每個 Task 完成（ledger 寫下 `Task N: complete`）時做三件事：
   1. 用 `save_issue` 的 `patch`（op `replace`）把該 Task 的每一行 `- [ ] 步驟 N.M` 改為 `- [x] 步驟 N.M`，只改這些行，不重送整份描述。Linear 會存成 `- [X]`，兩者都代表已完成。
   2. 在 Plan 留言一則：`Task N 完成（commits <a>..<b>）`、驗證結果（4-1：`task-done` 的測試結果；4-2：Task 審查的規格與品質結論、修正了幾輪）、本 Task 期間 ledger 的 `Ruling:` 行原文（開工前掃描計畫時的裁決併入 Task 1 這則）、隊友換人與原因、本 Task 的用時（寫法見下一條）。
-  3. 把本單的開發分支推到 `origin`（`git push -u origin <分支>`，MUST NOT `--force`）。疊加 Plan 中不是最後一張的也照推，只是照舊不開 PR。為什麼：worktree 或本機分支被刪時，推過的提交還在遠端；2026-12-20 00:49 E-635 的 worktree 被移除時，最後幾個提交還沒推送，幸好本機分支留了下來（elf-team-rule 規則 19「Orca 的自動清理」）。
+  3. 把本單的開發分支推到 `origin`（`git push -u origin <分支>`，MUST NOT `--force`）。疊加 Plan 中不是最後一張的也照推，主線每張依規則 17 交試車員試車後開 PR。為什麼：worktree 或本機分支被刪時，推過的提交還在遠端；2026-12-20 00:49 E-635 的 worktree 被移除時，最後幾個提交還沒推送，幸好本機分支留了下來（elf-team-rule 規則 19「Orca 的自動清理」）。
 - 每個 Task 記用時，寫進上面那則完成留言。時間一律用 `TZ=Asia/Taipei date '+%Y-%m-%d %H:%M'` 的輸出（下面寫成 `<時間>`）：
-  1. **記在哪裡**：有 ledger 的 Plan 記在 ledger。單一開發工作單（含小修正單）不匯出、沒有 ledger，記在該 worktree 的 `"$(git rev-parse --git-dir)/elf-task-times"`，這個檔在 git 目錄裡，不會被提交。ledger 還不存在時（4-1 的第一個 Task，上游要到第一次 `task-done` 才建立），先建立並寫第一行 `# SDD ledger — plan: <PLAN_FILE>`，再加時間行；第一行不是這一行，上游會當成別張 Plan 的 ledger。之後 `task-done` 看到 ledger 已存在就只往檔尾附加，不會覆寫（2026-12-18 讀 `executing-plans/scripts/task-done` 確認：`[ -f "$ledger" ] ||` 才建立，寫入用 `>>`）。
+  1. **記在哪裡**：有 ledger 的 Plan 記在 ledger。單一開發工作單（hotfix 單、版號單）不匯出、沒有 ledger，記在該 worktree 的 `"$(git rev-parse --git-dir)/elf-task-times"`，這個檔在 git 目錄裡，不會被提交。ledger 還不存在時（4-1 的第一個 Task，上游要到第一次 `task-done` 才建立），先建立並寫第一行 `# SDD ledger — plan: <PLAN_FILE>`，再加時間行；第一行不是這一行，上游會當成別張 Plan 的 ledger。之後 `task-done` 看到 ledger 已存在就只往檔尾附加，不會覆寫（2026-12-18 讀 `executing-plans/scripts/task-done` 確認：`[ -f "$ledger" ] ||` 才建立，寫入用 `>>`）。
   2. **起點**：開始做一個 Task 時（4-1 的 `task-start` 之後、4-2 派出實作隊友之前、單一開發工作單開始寫該 Task 的測試之前）加一行 `Task N: start <時間>`。上游的 `task-start` 只印 brief 與 BASE，不記時間（2026-12-18 讀 `_superpowers` 的 `executing-plans/scripts/task-start` 確認）。
   3. **終點**：Task 做完時加一行 `Task N: end <時間>`。有 ledger 時是 ledger 寫下 `Task N: complete` 之後緊接著加（4-1 是 `task-done` 通過，4-2 是 Task 審查與修正都結束），所以審查與修正算在內；上游的 `complete` 行只有提交範圍，沒有時間，不能拿來當終點。單一開發工作單是該 Task 的測試全部通過並 commit 的時候。
   4. **等 Eddie**：停下來等 Eddie 回覆時加一行 `Task N: wait <時間>`，收到回覆繼續做時加一行 `Task N: resume <時間>`；M 是這些區間的分鐘數加總。
@@ -45,11 +45,12 @@
   為什麼：用時是之後估每個 Task 要多久的唯一依據。2026-12-18 回頭算基準時只能從提交時間推，開工到第一個提交、等人的空檔都分不出來；VM 與 CI 的時鐘預設是 UTC，不指定時區會差 8 小時。上游續跑只認 `Task N: complete` 與修正輪的行（`subagent-driven-development` 的 `references/resuming.md`），多出來的 `start`／`wait`／`resume`／`end` 行不會讓它重派或跳過 Task；這一點是讀文件得出的，還沒有實際續跑驗證過。
 - **改之前查影響範圍**（Eddie 2026-12-19）：改函式簽名、搬移、重構或刪除程式前，寫程式的人（含隊友與修正隊友）MUST 照 `elf-codegraph` 查：這個 worktree 沒有索引而主工作樹有時，先 `codegraph init -y --local-only`；接著 `codegraph sync`，再 `codegraph impact <符號>` 或 `codegraph callers <符號>`，逐一處理查到的呼叫者，並用 Grep／`rg` 補查名稱與相關字串。這個 worktree 與主工作樹都沒有索引、沒裝或指令失敗時，只用文字搜尋並註明，不停工、不自行安裝。實作者開 worker、實作負責人派隊友或修正隊友時，MUST 把這一條交代清楚；寫程式的人回報符號、用的指令、查到的呼叫者與處理方式，沒有這類修改也要說沒有，步驟 6 第 3 項留言要用。為什麼：AI 最常見的退化是改了 A 漏改 B；codegraph 又抓不全執行時才決定的呼叫，所以文字補查不能省（`elf-codegraph` 第 3、4 條）。
 - commit 訊息附 Plan 編號，例如 `feat(E-32): 新增匯率同步排程`。
-- Plan 群組裡發現前面 Plan 的問題（規則 17「疊加分支」(4)）：最後一張的分支已存在就在它上面修；還不存在就在目前最末端、已存在的分支上修，下一張再從修正後的完成點開。已被後續 Plan 當作基線的分支不再加 commit，即使它的 worktree 還開著。修正的 commit 訊息寫所屬 Plan 的編號（例 `fix(E-701): …`），並在那張 Plan 留言。整合 PR 的審查或 CI／PR 檢查要修時也一樣在 PR 所在的最後一張分支修、重跑受影響的測試與 PR 檢查，不另開 Spec 或修正單；修法是某張 Plan 的實質變更（例如要加 Task），那張 Plan 照步驟 3 第 8 項留言「計畫已修改 vN」、`revoke`，規格審計重新核准並 `create` 後，實作者 `verify` 通過才繼續。為什麼：往已被當作基線的分支加 commit，後續分支就不含這個修正，只能再合併或改寫歷史。
-- **計畫與實際不符：照上游的裁決制**，不停下來等。以 Spec 為最高依據自己決定，記進 ledger：`Ruling: <決定> — <理由> — <錯了的代價>`，然後繼續。超出 Spec 範圍的需求不裁決（團隊補充）：照 Spec 也能完成 Plan、只是發現 Spec 沒涵蓋的新需求，就不做，寫進本單「後續清單」留言（用 superpowers 時同時記在 ledger），繼續原 Task，不開新單、回覆也不提議開單（鐵則 9，格式見 `references/orca-no-new-tickets.md`）；範圍內的小問題三個條件都符合（改動在本單已列的檔案內、不改對外介面、不需要新的設計判斷）就當場修，在完成留言記一筆；不改 Spec 就完成不了 Plan，屬於下面的「需要改規格」。停下來問使用者的情況：上游的四種（不可逆或破壞性的操作；安全相關的動作；worktree 以外的副作用，例如合併、推送共用分支、發佈；計畫壞到每條路都只能猜），加上本團隊的兩種（需要改規格；elf-team-rule 規則 13 列的 git 停止條件，例如 `--ff-only` 失敗、衝突、push 被拒）。上游本來也要求停下來的：基線測試不乾淨（using-git-worktrees）、連續 3 次修不好（systematic-debugging；4-2 的做法見 S2）。
+- 主線上游有問題時依規則 17 暫停受影響下游，由原實作者在所屬分支修正，註明 Plan 編號並在原單留言。重做試車、審查與 CI，重新交付完整 SHA，逐張重驗後恢復。
+- 主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。照規則 17 受控拆分，未重新核准及驗證前不得恢復。以下自行裁決不適用拆單。
+- **計畫與實際不符：照上游的裁決制**，不停下來等。以 Spec 為最高依據自己決定，記進 ledger：`Ruling: <決定> — <理由> — <錯了的代價>`，然後繼續。超出 Spec 範圍的需求不裁決（團隊補充）：照 Spec 也能完成 Plan、只是發現 Spec 沒涵蓋的新需求，就不做，寫進本單「後續清單」留言（用 superpowers 時同時記在 ledger），繼續原 Task，不開新單、回覆也不提議開單（Linear《流程總覽》鐵則 6，格式見 `references/orca-no-new-tickets.md`）；範圍內的小問題三個條件都符合（改動在本單已列的檔案內、不改對外介面、不需要新的設計判斷）就當場修，在完成留言記一筆；不改 Spec 就完成不了 Plan，屬於下面的「需要改規格」。停下來問使用者的情況：上游的四種（不可逆或破壞性的操作；安全相關的動作；worktree 以外的副作用，例如合併、推送共用分支、發佈；計畫壞到每條路都只能猜），加上本團隊的兩種（需要改規格；elf-team-rule 規則 13 列的 git 停止條件，例如 `--ff-only` 失敗、衝突、push 被拒）。上游本來也要求停下來的：基線測試不乾淨（using-git-worktrees）、連續 3 次修不好（systematic-debugging；4-2 的做法見 S2）。
 - 主線誰寫、誰審由 Eddie 在「派工模型卡」成對選好，實作者照「已派工」留言的「實作模型：」開 worker，不自己決定、用不了也不自行換一家；單上沒有這一行時退回統籌，不自己問 Eddie 誰寫、誰審；統籌不在 `orca bot list` 時先請文件維護（`Docs upkeep`）出卡建立（`references/orca-dispatch-model.md`，Eddie 2026-12-20）。
 - 派發 subagent **一律明確指定模型**（上游 Model Selection；省略會繼承 session 模型）。各角色用哪一級見「隊友（subagent）規則摘要」。
-- 4-1 Native：照 executing-plans，本 session 就是實作者，用 `task-start`／`task-done` 記 ledger；最後一樣照步驟 6 貼證據、照步驟 5-1 開草稿 PR。
+- 4-1 Native：照 executing-plans，本 session 就是實作者，用 `task-start`／`task-done` 記 ledger；最後一樣照步驟 6 貼證據，推送後交試車員試車，由它開草稿 PR（步驟 5-1）。
 - 4-2 Subagent-driven：照 subagent-driven-development，每個 Task 一位全新實作者、一位 Task 審查者。同一張 Plan 的實作隊友一次只派一個（上游規定，避免衝突）；實作負責人不自己修程式，審查發現的問題交回實作隊友。
 - S1：必須親眼看到失敗、親眼看到通過才能勾。
 - S2：修好後留言現象、根因、修法、新測試。4-1 由本 session 照 systematic-debugging，連續 3 次修不好就停下質疑架構並問使用者；4-2 的實作隊友回報 BLOCKED 或 NEEDS_CONTEXT 時，實作負責人照上游處理：補資訊、換更強的模型、拆小；計畫本身有誤時照裁決制決定修正、記進 ledger、帶著裁決重派。需要改規格，或計畫壞到每條路都只能猜時，才停下來問使用者；需改規格時，使用者同意後回 Spec 修改並留言。
