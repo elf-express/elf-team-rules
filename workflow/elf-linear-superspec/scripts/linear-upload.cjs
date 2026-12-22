@@ -51,10 +51,17 @@ function contentType(file) {
   return TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
 }
 
+// 存檔與送出前使用相同檢查，錯誤訊息不得帶出金鑰內容。
+function normalizeKey(value) {
+  const key = value.trim();
+  if (/[^\x20-\x7e]/.test(key)) throw new Error('Linear API key 格式錯誤');
+  return key;
+}
+
 function readKey() {
-  if (process.env.LINEAR_API_KEY) return process.env.LINEAR_API_KEY.trim();
+  if (process.env.LINEAR_API_KEY) return normalizeKey(process.env.LINEAR_API_KEY);
   try {
-    return readRegularFile(KEY_FILE, true).toString('utf8').trim();
+    return normalizeKey(readRegularFile(KEY_FILE, true).toString('utf8'));
   } catch (err) {
     if (err.code !== 'ENOENT') throw err;
     return '';
@@ -90,15 +97,24 @@ async function findIssue(key, identifier) {
 // 開檔一次，用同一個 fd 判斷是不是一般檔案並讀出內容：先 stat 路徑再讀路徑，中間檔案可能被換掉。
 function readRegularFile(file, credential = false) {
   const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = fs.constants;
-  if (fs.lstatSync(file).isSymbolicLink()) throw new Error('不接受符號連結');
-  const fd = fs.openSync(file, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+  let fd;
   try {
-    const stat = fs.fstatSync(fd);
-    if (credential && process.platform !== 'win32' && (stat.uid !== process.getuid() || (stat.mode & 0o077))) {
+    fd = fs.openSync(file, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+  } catch (err) {
+    if (err.code === 'ELOOP') throw new Error('不接受符號連結');
+    throw err;
+  }
+  try {
+    // 開檔後才比對路徑，沒有 O_NOFOLLOW 的平台也要拒絕符號連結。後續只讀同一個 fd。
+    const stat = fs.fstatSync(fd, { bigint: true });
+    const entry = fs.lstatSync(file, { bigint: true });
+    if (entry.isSymbolicLink()) throw new Error('不接受符號連結');
+    if (entry.dev !== stat.dev || entry.ino !== stat.ino) throw new Error('開啟後檔案已變更');
+    if (credential && process.platform !== 'win32' && (stat.uid !== BigInt(process.getuid()) || (stat.mode & 0o077n))) {
       throw new Error('key 檔須由本人持有且只允許本人存取');
     }
     if (!credential) {
-      const key = fs.statSync(KEY_FILE, { throwIfNoEntry: false });
+      const key = fs.statSync(KEY_FILE, { bigint: true, throwIfNoEntry: false });
       if (key && key.dev === stat.dev && key.ino === stat.ino) throw new Error('禁止上傳 key 檔');
     }
     if (!stat.isFile()) throw new Error(`${file} 不是檔案`);
@@ -191,6 +207,11 @@ async function upload(argv) {
     console.error(`沒有 Linear API key：先執行 node ${path.basename(__filename)} --set-key（存到 ${KEY_FILE}），或設定 LINEAR_API_KEY`);
     return 1;
   }
+  // 檔案身分比對無法辨識另存的副本。只比對完整內容，避免把大型錄影轉成字串。
+  const copies = [key, key + '\n', key + '\r\n'].map((value) => Buffer.from(value));
+  if (heading.trim() === key || body.trim() === key || contents.some((data) => copies.some(copy => data.equals(copy)))) {
+    throw new Error('禁止上傳 key 內容');
+  }
   const issue = await findIssue(key, identifier.toUpperCase());
   const uploads = [];
   for (let i = 0; i < files.length; i += 1) uploads.push(await uploadOne(key, issue, files[i], contents[i]));
@@ -210,7 +231,7 @@ async function upload(argv) {
 
 function setKey() {
   const save = (value) => {
-    const key = value.trim();
+    const key = normalizeKey(value);
     if (!key) throw new Error('沒有輸入 key');
     fs.mkdirSync(path.dirname(KEY_FILE), { recursive: true, mode: 0o700 });
     fs.writeFileSync(KEY_FILE, key + '\n', { mode: 0o600 });

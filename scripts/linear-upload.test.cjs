@@ -71,7 +71,7 @@ function fakeLinear(opts = {}) {
 function run(args, env, input) {
   return new Promise((resolve) => {
     const p = spawn(process.execPath, ['--require', preload, SCRIPT, ...args], {
-      env: { ...process.env, LINEAR_API_KEY: '', ELF_LINEAR_KEY_FILE: keyFile, ...env,
+      env: { ...process.env, MOCK_SWAP: '', LINEAR_API_KEY: '', ELF_LINEAR_KEY_FILE: keyFile, ...env,
         MOCK_URL: env.LINEAR_API_URL || '', LINEAR_API_URL: 'https://ignored.invalid/graphql' }
     });
     let out = '';
@@ -95,6 +95,21 @@ const keyFile = path.join(tmp, 'key');
 
 const preload = path.join(tmp, 'mock.cjs');
 fs.writeFileSync(preload, `
+// Deterministically replace a fixture pathname immediately after open, before any read.
+if (process.env.MOCK_SWAP === '1') {
+  const fs = require('node:fs');
+  const open = fs.openSync;
+  fs.openSync = (file, ...args) => {
+    const fd = open(file, ...args);
+    const path = require('node:path');
+    if (file === path.join(path.dirname(process.env.ELF_LINEAR_KEY_FILE), 'swap.png')) {
+      fs.openSync = open;
+      fs.renameSync(file, file + '.old');
+      fs.writeFileSync(file, 'replacement', { flag: 'wx' });
+    }
+    return fd;
+  };
+}
 const request = global.fetch;
 global.fetch = (input, init) => {
   const url = new URL(input);
@@ -268,6 +283,102 @@ test('U12 reject key aliases as attachments and comment bodies', async () => {
     const r = await run(['E-9', ...args], { LINEAR_API_KEY: 'k' });
     assert.match(r.err, /禁止上傳 key/);
   }
+});
+
+test('U13 reject a replaced pathname before any API call', async () => {
+  const f = await fakeLinear();
+  const file = path.join(tmp, 'swap.png');
+  fs.writeFileSync(file, 'original');
+  try {
+    const r = await run(['E-9', file], {
+      LINEAR_API_KEY: 'k', MOCK_SWAP: '1', LINEAR_API_URL: `http://127.0.0.1:${f.server.address().port}/graphql`
+    });
+    assert.equal(fs.readFileSync(file, 'utf8'), 'replacement');
+    assert.equal(r.code, 2);
+    assert.match(r.err, /檔案已變更/);
+    assert.equal(f.calls.length, 0);
+  } finally { f.server.close(); }
+});
+
+test('U14 reject symlinks for attachments, comment bodies and stored keys', async () => {
+  const link = path.join(tmp, 'link.png');
+  fs.symlinkSync(shot, link);
+  const f = await fakeLinear();
+  try {
+    const env = { LINEAR_API_KEY: 'k', LINEAR_API_URL: `http://127.0.0.1:${f.server.address().port}/graphql` };
+    for (const args of [[link], [shot, '--comment', 'test', '--body-file', link]]) {
+      const r = await run(['E-9', ...args], env);
+      assert.match(r.err, /符號連結/);
+    }
+    const r = await run(['--check'], { ...env, LINEAR_API_KEY: '', ELF_LINEAR_KEY_FILE: link });
+    assert.match(r.err, /符號連結/);
+    assert.equal(f.calls.length, 0);
+  } finally { f.server.close(); }
+});
+
+test('U15 malformed keys cannot replace a saved key or reach GraphQL', async () => {
+  const f = await fakeLinear();
+  const file = path.join(tmp, 'saved-key');
+  const env = { ELF_LINEAR_KEY_FILE: file, LINEAR_API_URL: `http://127.0.0.1:${f.server.address().port}/graphql` };
+  const invalid = 'first-line\nsecond-line';
+  try {
+    fs.writeFileSync(file, 'original', { mode: 0o600 });
+    const saved = await run(['--set-key'], env, invalid);
+    assert.equal(saved.code, 1);
+    assert.equal(fs.readFileSync(file, 'utf8'), 'original');
+    fs.writeFileSync(file, invalid);
+    for (const source of ['', invalid]) {
+      const r = await run(['--check'], { ...env, LINEAR_API_KEY: source });
+      assert.equal(r.code, 1);
+      assert.match(r.err, /key 格式/);
+      assert.ok(!r.err.includes('first-line'));
+    }
+    assert.equal(f.calls.length, 0);
+  } finally { f.server.close(); }
+});
+
+test('U16 reject copies of the active key before sending any file or comment', async () => {
+  const f = await fakeLinear();
+  const copy = path.join(tmp, 'copy.txt');
+  const env = { LINEAR_API_KEY: 'fixture-token', LINEAR_API_URL: `http://127.0.0.1:${f.server.address().port}/graphql` };
+  try {
+    for (const ending of ['', '\n', '\r\n']) {
+      fs.writeFileSync(copy, env.LINEAR_API_KEY + ending);
+      for (const args of [[shot, copy], [shot, '--comment', env.LINEAR_API_KEY], [shot, '--comment', 'test', '--body-file', copy]]) {
+        const r = await run(['E-9', ...args], env);
+        assert.notEqual(r.code, 0);
+        assert.match(r.err, /禁止上傳 key/);
+        assert.ok(!r.err.includes(env.LINEAR_API_KEY));
+      }
+    }
+    assert.equal(f.calls.length, 0);
+    assert.equal(f.puts.length, 0);
+  } finally { f.server.close(); }
+});
+
+test('U17 stored key authorizes GraphQL only and retains file permissions', async () => {
+  const f = await fakeLinear();
+  const file = path.join(tmp, 'upload-key');
+  const env = { ELF_LINEAR_KEY_FILE: file, LINEAR_API_URL: `http://127.0.0.1:${f.server.address().port}/graphql` };
+  try {
+    fs.writeFileSync(file, 'fixture-stored\n', { mode: 0o600 });
+    if (process.platform !== 'win32') {
+      fs.chmodSync(file, 0o644);
+      const denied = await run(['--check'], env);
+      assert.equal(denied.code, 1);
+      assert.match(denied.err, /本人/);
+      assert.equal(f.calls.length, 0);
+      fs.chmodSync(file, 0o600);
+    }
+    const r = await run(['E-9', video, '--comment', 'test', '--body-file', body], env);
+    assert.equal(r.code, 0, r.err);
+    assert.equal(f.calls.length, 4);
+    assert.ok(f.calls.every(c => c.auth === 'fixture-stored'));
+    assert.equal(f.puts.length, 1);
+    assert.equal(f.puts[0].headers.authorization, undefined);
+    assert.equal(f.puts[0].size, 1234);
+    assert.ok(!r.out.includes('fixture-stored'));
+  } finally { f.server.close(); }
 });
 
 (async () => {
