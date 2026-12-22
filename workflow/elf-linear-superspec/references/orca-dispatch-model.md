@@ -15,7 +15,7 @@
 
 主線每張 Plan 的核准版描述必須恰有一行 `實作角色：`，值只能是 `Frontend implementer`、`API implementer`、`Backend implementer` 三者之一。先依 `orca-roles.md` 核對指定角色，再選模型。主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。
 
-1. **時機**：收到交接卡、憑證 `verify` 通過後（統籌與實作者不同台時，先請實作者在目標機 `verify` 並回報結果；`references/step-2-worktree.md` 第 ② 項），建 worktree 與派工之前，MUST 先有 Eddie 的選擇。他還沒選就不派，MUST NOT 用預設值或建議值代替。
+1. **時機**：收到交接卡、憑證 `verify` 通過後（不同台時先請實作者在目標機只 `verify`，回報 Plan、版本與結果；驗過才出卡、失敗退回規格審計；請驗不算派工，不提前建樹。`references/step-2-worktree.md` 第 ② 項），建 worktree 與派工之前，MUST 先有 Eddie 的選擇。他還沒選就不派，MUST NOT 用預設值或建議值代替。
 2. **一份 PR 一題，一張卡選到底**：列出這個專案所有已核准、還沒派工的 Plan，包含還在等前一張的，依相依順序排（先做的在前）。主線依規則 17 每張 Plan 各一份 PR、各一題，列明順序。全組交叉核對，每個審查模型都須避開全組所有實作模型。選完照順序一路派，輪到後面時不再問。已派工或已開工的不列；之後才核准的另出一張卡，只問新的，限還沒派工的群組或另一個 Spec。卡還開著時又有新核准的 Plan，換成一張包含全部未選題目的新卡。已派工的群組內拆補，先照規則 17「群組的受控拆分與退出」停組、整組重審、重核版本與憑證，再處理模型（待 Eddie 決定，`references/open-items.md` 第 13 項），不單張直接補派。
 3. **選項是配好的組合，兩邊都 MUST 寫廠家與模型**：「<廠家> <模型> 寫／<廠家> <模型> 審」，例如「Claude `claude-opus-5-5` 寫／DeepSeek `deepseek-flash` 審」。只寫廠家不行：同一家有好幾個模型，Eddie 看不出選的是哪一個。同一家的不同模型各自是一個選項。群組可以每張用不同的寫，逐題選完後的彙總例如「E-32 Claude `claude-opus-5-5`、E-33 Codex `gpt-6.3-astra` 寫／DeepSeek `deepseek-flash` 審」。建議的放第一個，附一句理由（依下面的難度）。每題最多列 4 個最合適的，其他組合 Eddie 可以直接打字。
 4. **會撞的組合 MUST NOT 列**：審的模型和全組任何一張寫的模型相同，就不列。比的是**模型**，不是工具名稱：不同工具可能跑同一個模型。Eddie 打字選了會撞的組合時，告訴他哪裡撞，只重問那一題。寫的模型和發版審查相同時可以列，但要註明「選這個，發版審查要換模型」（elf-team-rule 規則 39）。
