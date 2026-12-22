@@ -298,11 +298,31 @@ run there. CI has none of the three gitignored `_` checkouts and checks 63 folde
 That 63 includes the nine bot skills in `extras/orca-bots/`, which are checked but never synced, and is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
 caveats below never apply there.
 
-`.github/workflows/claude-review.yml` has Claude review every non-draft pull request that is not opened by a bot
-(job `review`, from the `cicd/elf-cicd-review` template with a prompt written for this repo). It needs the
-organization secret `CLAUDE_CODE_OAUTH_TOKEN` and posts one comment per PR, updated on each push. It is a
-reviewer, not a gate: `validate` stays the only check a release depends on unless `review` is made required
-in the `dev` ruleset. When a rule in this file changes what a reviewer should look for, update that prompt too.
+This repo uses the official OpenCode CLI in `.github/workflows/claude-review.yml` (job `review`).
+The workflow requires the GitHub **repository** Actions secret `ZAI_API_KEY` with a valid Z.ai international GLM Coding Plan key.
+No GitHub App, OAuth or OIDC is needed. Keep the workflow filename and job name stable. The team
+defaults remain unchanged outside this repo. See the local exception in `cicd/elf-cicd-review/SKILL.md` and `agents/elf-devops.md`.
+Run `actionlint .github/workflows/claude-review.yml` and `python3 -B scripts/pr-review/test_workflow.py` after workflow edits. Update `scripts/pr-review/prompt.md` when
+changing what the reviewer should check.
+
+- Ready same-repository human PRs send the base rules, PR description, earlier conversation comments
+  and text patches to `zai-coding-plan/glm-5.4`. Bot and fork PRs need manual review. Drafts wait
+  until ready. Only trusted maintainers should have access to push branches that can edit workflows.
+- The job checks out review files from the protected base (dev for other targets), never the PR tree. Land the standalone reviewer on dev before enabling this workflow.
+  A missing base runner fails the job. Changes to the reviewer apply after landing on the base.
+  The CLI runs in an empty temporary directory with tools denied, sharing disabled and no GitHub
+  credentials. Only the CLI receives `ZHIPU_API_KEY` from the runner. A loopback check verifies one
+  tool-free request and the streamed model IDs at the fixed Z.ai Coding Plan endpoint. No fallback.
+- Only grant `contents: read` and `pull-requests: write`. The runner posts one summary with file
+  and line references, updates it on later pushes and checks it with a separate GET. No inline tool.
+  A successful review can still report findings.
+- Keep the `if: failure()` step. It reports step outcomes. The runner emits fixed codes only.
+  `UPSTREAM_HTTP_401` and `UPSTREAM_HTTP_429` report observed status codes without inferring
+  account or quota state. `COMMENT_WRITE` covers the write and its acknowledgement.
+  `COMMENT_READBACK` means the subsequent GET failed or did not match. Never dump raw output.
+- `PATCH_INCOMPLETE` requires manual inspection. Apart from a zero-change rename, missing patches
+  fail closed because empty files, mode-only changes and binary files cannot reliably be distinguished.
+- `validate` remains the release gate unless `review` is explicitly made required.
 
 ### Script tests (not run by CI)
 
@@ -311,6 +331,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 
 | Changed | Run |
 |---|---|
+| `scripts/pr-review/` | `python3 -B scripts/pr-review/test_review.py /path/to/verified/opencode` (OpenCode 2.6.6, synthetic fixtures and local mock only. Omitting the executable skips two CLI tests.) |
 | `scripts/docs-publish/` | `node --test scripts/docs-publish/*.test.cjs` |
 | `scripts/validate-pins.py` | `bash scripts/validate-pins.test.sh` |
 | `scripts/validate-docs-publish.py` | `bash scripts/validate-docs-publish.test.sh` |
