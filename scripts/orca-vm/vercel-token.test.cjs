@@ -1,0 +1,132 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const { tmpdir } = require('node:os');
+const { dirname, join } = require('node:path');
+
+const options = { skip: process.platform === 'win32' };
+const token = 'ghp_FAKE_TOKEN_OFFLINE_0001';
+const resourceId = 'orca-vercel-sandbox-fixture';
+const state = { snapshotId: 'snap_FIXTUREAUTH', authSourceSnapshotId: 'snap_FIXTUREBASE' };
+
+function fixture(t) {
+  const home = fs.mkdtempSync(join(tmpdir(), 'vercel-token-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const stateFile = join(home, 'state.json');
+  fs.writeFileSync(join(home, 'gh'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  fs.writeFileSync(join(home, 'vercel'), String.raw`#!/bin/bash
+set -eu
+printf '%s\n' CALL "$@" >> "$HOME/vercel-calls.log"
+sub="$2"
+case "$sub" in
+  write) cat >/dev/null ;;
+  list|create|snapshots|stop|remove) exit 0 ;;
+  domain) echo https://fixture.invalid ;;
+  snapshot) echo snap_FIXTUREBASE1 ;;
+  exec)
+    { echo EXEC_STDIN; cat; echo EXEC_END; } >> "$HOME/vercel-exec-stdin.log"
+    case " $* " in
+      *"ORCA_BASE_READY;"*) echo ORCA_BASE_READY ;;
+      *"/tmp/orca-vm-start-serve.sh"*) echo '{"pairingCode":"fixture-code","projectRoot":"/vercel/sandbox/skillshare-source"}' ;;
+      *) if [ "$FAKE_EXEC_FAIL" = 1 ]; then exit 17; fi ;;
+    esac ;;
+  *) echo "unexpected command: $sub" >&2; exit 91 ;;
+esac
+`, { mode: 0o755 });
+
+  function read(name) {
+    const path = join(home, name);
+    return fs.existsSync(path) ? fs.readFileSync(path, 'utf8') : '';
+  }
+
+  return function run(script, { missing = false, fail = false, input = '' } = {}) {
+    if (script !== 'base-snapshot') fs.writeFileSync(stateFile, JSON.stringify(state));
+    const result = spawnSync('/bin/bash', [join(__dirname, 'vercel-' + script + '.sh')], {
+      encoding: 'utf8', input,
+      env: {
+        HOME: home,
+        PATH: [home, dirname(process.execPath), '/usr/bin', '/bin', '/usr/sbin', '/sbin'].join(':'),
+        GIT_CONFIG_NOSYSTEM: '1',
+        ORCA_VERCEL_STATE_FILE: stateFile,
+        ORCA_VERCEL_SCOPE: 'team-fixture',
+        ORCA_VERCEL_PROJECT: 'project-fixture',
+        ORCA_VM_INSTANCE_ID: 'fixture',
+        ORCA_RECIPE_ID: 'vercel-sandbox',
+        FAKE_EXEC_FAIL: fail ? '1' : '0',
+        ...(!missing && { GH_TOKEN: token }),
+      },
+    });
+    assert.ifError(result.error);
+    return { ...result, calls: read('vercel-calls.log'), stdinLog: read('vercel-exec-stdin.log'),
+      saved: read('state.json'), stateExists: fs.existsSync(stateFile) };
+  };
+}
+
+function checkTransfer({ calls, stdout, stderr, saved, stdinLog }, count) {
+  for (const [field, value] of Object.entries({ argv: calls, stdout, stderr, state: saved })) {
+    assert.ok(!value.includes(token), field + ' contains the fixture token');
+  }
+  const execs = calls.split('CALL\n').filter(call => call.startsWith('sandbox\nexec\n'));
+  const inputs = stdinLog.split('EXEC_STDIN\n').slice(1);
+  assert.equal(inputs.length, execs.length);
+  let transfers = 0;
+  execs.forEach((call, i) => {
+    const remote = call.includes('/tmp/orca-vm-');
+    assert.equal(call.includes('\n--stdin\n'), remote);
+    assert.equal(inputs[i], (remote ? token + '\n' : '') + 'EXEC_END\n');
+    if (remote) transfers++;
+  });
+  assert.equal(transfers, count);
+}
+
+test('base snapshot passes the token via stdin, never argv/output/state', options, t => {
+  const result = fixture(t)('base-snapshot');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).snapshotId, 'snap_FIXTUREBASE1');
+  assert.deepEqual(JSON.parse(result.saved), JSON.parse(result.stdout));
+  checkTransfer(result, 1);
+});
+
+function checkRecipe(result, snapshotId) {
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), {
+    pairingCode: 'fixture-code', projectRoot: '/vercel/sandbox/skillshare-source',
+    schemaVersion: 1, userData: { provider: 'vercel-sandbox', resourceId, snapshotId },
+  });
+  assert.deepEqual(JSON.parse(result.saved), state);
+}
+
+test('create passes the token via stdin, never argv/output/state', options, t => {
+  const result = fixture(t)('create');
+  checkRecipe(result, state.snapshotId);
+  checkTransfer(result, 2);
+});
+
+test('resume passes the token via stdin, never argv/output/state', options, t => {
+  const snapshotId = state.authSourceSnapshotId;
+  const input = JSON.stringify({ recipeResult: { userData: { resourceId, snapshotId } }, instanceId: 'fixture' });
+  const result = fixture(t)('resume', { input });
+  checkRecipe(result, snapshotId);
+  checkTransfer(result, 1);
+});
+
+test('missing token stops before any sandbox call', options, t => {
+  const run = fixture(t);
+  for (const script of ['base-snapshot', 'create']) {
+    const result = run(script, { missing: true });
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /no Git token/);
+    assert.equal(result.calls, '');
+  }
+});
+
+test('failed install removes the build sandbox without leaking the token', options, t => {
+  const result = fixture(t)('base-snapshot', { fail: true });
+  assert.equal(result.status, 17);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stateExists, false);
+  assert.match(result.calls, /^remove$/m);
+  checkTransfer(result, 1);
+});
