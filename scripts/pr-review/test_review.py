@@ -10,7 +10,7 @@ import tempfile
 import threading
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import review as r
 
@@ -29,7 +29,44 @@ def stream(model=r.MODEL, reason="stop"):
     return ("".join(chunks) + "data: [DONE]\n\n").encode()
 
 
+def read_response(conn, mode, attempt):
+    try:
+        conn.getresponse().read()
+    except r.http.client.RemoteDisconnected:
+        # Only the first broken-mode response deliberately fails before headers.
+        if mode != "broken" or attempt != 1:
+            raise
+
+
 class Review(unittest.TestCase):
+    def test_disconnect_scope(self):
+        conn = Mock()
+        conn.getresponse.side_effect = r.http.client.RemoteDisconnected("private-data")
+        read_response(conn, "broken", 1)
+        for mode, attempt in [("broken", 2), ("repeat", 1), ("auth", 2)]:
+            with self.subTest(mode=mode, attempt=attempt), self.assertRaises(r.http.client.RemoteDisconnected):
+                read_response(conn, mode, attempt)
+
+    def test_stream_structure(self):
+        for index, (chunk, code) in enumerate([
+            ({"model": r.MODEL, "error": "private-data"}, "STREAM_MISSING_CHOICES"),
+            ([], "STREAM_STRUCTURE"),
+            ({}, "STREAM_STRUCTURE"),
+            ({"model": r.MODEL, "choices": None}, "STREAM_STRUCTURE"),
+            ({"model": r.MODEL, "choices": {}}, "STREAM_STRUCTURE"),
+            ({"model": r.MODEL, "choices": [None]}, "STREAM_STRUCTURE"),
+            ({"model": r.MODEL, "choices": [{"delta": []}]}, "STREAM_STRUCTURE"),
+            ({"model": "other"}, "MODEL_MISMATCH"),
+        ]):
+            data = b"data: " + json.dumps(chunk).encode() + b"\n" + stream()
+            with self.subTest(index=index), patch.object(r, "main", side_effect=lambda: r.validate_stream(data)):
+                self.check_failure(code, r.entrypoint)
+
+    def test_stream_usage_and_finish_without_delta(self):
+        data = stream().replace(b"data: [DONE]", b'data: {"model":"glm-5.4","choices":[]}\ndata: [DONE]')
+        r.validate_stream(data)
+        r.validate_stream(b'data: {"model":"glm-5.4","choices":[{"finish_reason":"stop"}]}\ndata: [DONE]\n')
+
     def test_missing_key(self):
         with patch.dict(os.environ, {}, clear=True), self.assertRaisesRegex(SystemExit, "ZAI_API_KEY"):
             r.entrypoint()
@@ -205,9 +242,12 @@ class Review(unittest.TestCase):
         for mode, code, count in [
             ("auth", "REQUEST_AUTH", 0), ("prompt", "REQUEST_PROMPT", 0),
             ("repeat", "REQUEST_REPEAT", 1), ("broken", "LOCAL_DISCONNECT", 1),
-            ("bad-json", "STREAM_JSON", 1), ("missing", "STREAM_INVALID", 1),
+            ("bad-json", "STREAM_JSON", 1), ("missing", "STREAM_MISSING_CHOICES", 1),
             ("tool", "STREAM_TOOL", 1), ("truncated", "STREAM_INCOMPLETE", 1),
         ]:
+            # run_cli translates client exceptions. Check both reads outside that boundary.
+            completed = []
+
             def client(*args, env, **kwargs):
                 settings = json.loads(env["OPENCODE_CONFIG_CONTENT"])["providers"]["zai-coding-plan"]["settings"]
                 self.assertEqual(settings["headerTimeout"], 570000)
@@ -215,20 +255,19 @@ class Review(unittest.TestCase):
                 port = int(settings["baseURL"].split(":")[-1].split("/")[0])
                 request = dict(model=r.MODEL, stream=True,
                                messages=[dict(role="user", content="wrong" if mode == "prompt" else "fake")])
-                for _ in range(2):
+                for attempt in (1, 2):
                     conn = r.http.client.HTTPConnection("127.0.0.1", port, timeout=2)
                     try:
                         auth = "private-data" if mode == "auth" else "Bearer fake-zai"
                         conn.request("POST", "/v4/chat/completions", json.dumps(request), {"Authorization": auth})
-                        conn.getresponse().read()
-                    except r.http.client.RemoteDisconnected:
-                        pass
+                        read_response(conn, mode, attempt)
+                        completed.append(attempt)
                     finally:
                         conn.close()
                 raise subprocess.CalledProcessError(1, "private-data")
 
             data = {"bad-json": b"data: private-data\ndata: [DONE]\n",
-                    "missing": b"data: {}\ndata: [DONE]\n",
+                    "missing": b'data: {"model":"glm-5.4"}\ndata: [DONE]\n',
                     "tool": stream().replace(b'"content":', b'"tool_calls":true,"content":'),
                     "truncated": stream()[:-15]}.get(mode, stream())
             original = r.CheckModel.end_headers
@@ -243,6 +282,7 @@ class Review(unittest.TestCase):
                     patch.object(r.subprocess, "run", side_effect=client), \
                     patch.object(r, "main", side_effect=lambda: r.run_cli("fixture", "fake-zai", "fake")):
                 self.check_failure(code, r.entrypoint)
+                self.assertEqual(completed, [1, 2])
                 self.assertEqual(up.call_count, count)
 
     @unittest.skipUnless(CLI, "provide verified CLI")

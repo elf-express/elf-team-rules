@@ -48,6 +48,8 @@ class Code(Enum):
     STREAM_TYPE = auto()
     STREAM_SIZE = auto()
     STREAM_JSON = auto()
+    STREAM_MISSING_CHOICES = auto()
+    STREAM_STRUCTURE = auto()
     STREAM_TOOL = auto()
     UPSTREAM_FAILURE = auto()
     UPSTREAM_HTTP_401 = auto()
@@ -166,9 +168,15 @@ def validate_stream(data):
     for event in events:
         with stage(Code.STREAM_JSON):
             chunk = json.loads(event)
+        require(isinstance(chunk, dict) and "model" in chunk, Code.STREAM_STRUCTURE)
         require(chunk["model"] == MODEL, Code.MODEL_MISMATCH)
+        require("choices" in chunk, Code.STREAM_MISSING_CHOICES)
+        require(isinstance(chunk["choices"], list), Code.STREAM_STRUCTURE)
         for choice in chunk["choices"]:
-            require(not choice.get("delta", {}).get("tool_calls"), Code.STREAM_TOOL)
+            require(isinstance(choice, dict), Code.STREAM_STRUCTURE)
+            delta = choice.get("delta", {})
+            require(isinstance(delta, dict), Code.STREAM_STRUCTURE)
+            require(not delta.get("tool_calls"), Code.STREAM_TOOL)
             if choice.get("finish_reason"):
                 finished.append(choice["finish_reason"])
     require(finished == ["stop"], Code.STREAM_INCOMPLETE)
