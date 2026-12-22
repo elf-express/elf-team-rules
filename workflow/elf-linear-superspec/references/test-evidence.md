@@ -15,7 +15,7 @@
 ```
 
 - 確認 bug 只填「修改前」；不是問題就寫測試通過；跑不出來只寫「未證實」，不開單、不修，列給 Eddie。
-- PR 審查只靠讀程式推測的 Critical、Important 標「未證實」：實作者先寫測試，失敗才修，通過就貼表回覆，由審查者決定收不收回。Minor 由修復組確認時才跑。
+- PR 審查只靠讀程式推測的 Critical、Important 標「未證實」：實作者先寫測試，失敗才修，通過就貼表回覆，由審查者決定收不收回。Minor 由錯誤調查確認時才跑。
 - 行涵蓋率及格線 55%（同 `elf-unit`）；還沒到的舊專案不能比修改前低。不調低門檻、不為了過門檻新增排除檔案（專案原本就有的排除照舊）。上游專案（例如 XiHan）依 Linear《<專案> 專屬補充（分支規範附錄）》。
 - 數字從報告讀，不拿門檻設定值充數：Java `target/site/jacoco/jacoco.csv`（把 `LINE_COVERED`、`LINE_MISSED` 兩欄各自加總再算）、C# `coverage/coverage.cobertura.xml`、Vitest 終端機摘要。
 - 只改錯字、說明文字不用附。外洩、資料可能遺失的，沒證實也先告訴 Eddie。

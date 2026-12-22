@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.23.0
+  version: 1.24.0
   owner: Elf Express
 ---
 
@@ -144,7 +144,7 @@ metadata:
 **hotfix 與發佈前 CI**
 
 25. 正式版要緊急修正、而 `dev` 上有未測完的內容時，MUST 走 hotfix（第 1、2、3 種皆同），**MUST 先完整讀 `references/08-hotfix.md`**（規則 25、26）。不讀也不能違反的：
-    - 從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；先開單、由該組的審計員審過才修。
+    - 從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；先開單、由規格審計審過才修（2026-12-23 起比照主線角色，見 `references/08-hotfix.md`）。
     - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
     - 該提交 MUST 有 CI 結果；發佈照規則 28、39。
     - PR 審查不可用或沒有回應時，停下來告訴 Eddie，不自審、不派人代審、不當成通過；快轉失敗依規則 13 停下回報。
@@ -167,7 +167,7 @@ metadata:
 
 **多 AI 並行**
 
-31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Eddie 2026-12-17 決定，Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立，Eddie 2026-12-20）。小修正單不由統籌派工，worktree 由該組的實作者自己建，一次一張。建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱，worktree 的位置由 Orca 的專案設定「工作樹位置」決定，本規範不指定路徑（團隊專案設 `.orca/worktrees`，用「ELF 機器人範本」面板的「檢查設定」核對；要用路徑時看指令回傳的 `worktree.path` 或 `git worktree list`，不自己拼），MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增；沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
+31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Eddie 2026-12-17 決定，Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立，Eddie 2026-12-20）。小修正單與 hotfix 也由統籌在審計核准後派工、照這條建樹（Eddie 2026-12-23；原本由試車組或修復組的實作者自己建），一次一張。建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱，worktree 的位置由 Orca 的專案設定「工作樹位置」決定，本規範不指定路徑（團隊專案設 `.orca/worktrees`，用「ELF 機器人範本」面板的「檢查設定」核對；要用路徑時看指令回傳的 `worktree.path` 或 `git worktree list`，不自己拼），MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增；沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
     本條的 worktree 要求從 `elf-linear-superspec` 步驟 2 起適用：Spec 討論（步驟 1）與寫計畫（步驟 3）階段還沒有 worktree，MUST 在主目錄唯讀探索，MUST NOT 為了符合本條提前建 worktree 或分支。為什麼：worktree、分支與狀態檔要等 Plan 取得「計畫已核准」之後才建（E-424，2026-10-25），核准前就要求 session 待在 worktree 裡會自相矛盾。
     為什麼：E-302（2026-10-17）停在 Orca 建的中文分支目錄，後來另開 worktree，舊的那個因為正是當下的工作目錄而刪不掉。
     為什麼（不指定路徑）：每個人的 Orca 設定不同，規則寫死 `~/orca/workspaces` 或「repo 外」，設定一改就要跟著改規則與腳本（Eddie 2026-12-20）；位置交給 Orca 的專案設定，對不對用官方指令 `orca project setups` 檢查。
