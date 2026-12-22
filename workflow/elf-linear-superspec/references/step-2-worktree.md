@@ -2,13 +2,13 @@
 
 （原文自 `SKILL.md` 搬出；文中的「步驟 N」「與上游 superpowers 的分工」「待確認」等名稱，對照 `SKILL.md` 同名標題下寫的檔案。）
 
-**前置條件只適用 Spec／Plan**：單一開發工作單（hotfix 單、版號單與還沒做完的小修正單；2026-12-23 起不再新開小修正單）沒有核准憑證這一關：它們在規格審計留「計畫已核准」、統籌派工後（Eddie 2026-12-17 第 3 版；2026-12-23 起審計改由規格審計、派工由統籌、實作由單上 `實作角色：` 指定的主線實作者，原本是該組的審計員與實作者；更早開單者留言「小修正：三條符合」或開單後就可以開工），做下面第 1–6 項、不建狀態檔（見「先分流」）。
+**前置條件只適用 Spec／Plan**：單一開發工作單（hotfix 單與版號單）沒有核准憑證這一關：它們在規格審計留「計畫已核准」、統籌派工後（Eddie 2026-12-17 第 3 版；2026-12-23 起審計改由規格審計、派工由統籌、實作由單上 `實作角色：` 指定的主線實作者，原本是該組的審計員與實作者；更早開單者留言「小修正：三條符合」或開單後就可以開工），做下面第 1–6 項、不建狀態檔（見「先分流」）。
 
 **Spec／Plan 的 Plan 要三項都成立才執行本節**：① Plan 上有有效的「計畫已核准（…）」留言，且之後沒有未重新核准的「計畫已修改 vN」或「核准撤回」；② 核准憑證已由規格審計依步驟 3 第 9 項建立，實作者 `verify` 通過；③ 相依條件已確認——blocked by 的單都已到達本 Plan 需要的狀態：會改 repo 的單以**已合進 `dev`** 為準，本 Plan 的基線是它們合併後的 `origin/dev`；Plan 群組內的 blocked by 以直接上游依規則 17「疊加分支」(4) 交付為準（試車、PR 審查與必要 CI 全過，遠端 head 等於受審 SHA），基線是它交付的完整已審 SHA，不是 `origin/dev`；`[維運]` 單以狀態**已完成**為準；相依單已取消時，要先確認本 Plan 不再依賴它才算成立，仍依賴就回步驟 1 和使用者談。
 
 **三項齊備、Eddie 選好派工模型就建**：核准、憑證與相依都成立，再加 Eddie 已選好派工模型（下一段；卡在憑證驗過就出，包含還在等前一張的 Plan，不等相依成立），就建，不必再等其他決定（Eddie 2026-10-25；派工模型卡 2026-12-18 加入）；統籌不在 `orca bot list` 時不建，先請文件維護（`Docs upkeep`）出卡建立，建好後照上面做（Eddie 2026-12-20：沒有替代路線）。任一項不成立就停在步驟 3，不建 worktree、不開分支、不 commit 狀態檔；使用者催促、指令已就緒、「只是先開好暖機」都不是例外，要提前建只能由使用者明確推翻本條。為什麼：核准前沒有本 Plan 的 worktree，Guard 沒有保護對象——主目錄的分支不符合 Guard 認得的格式，判斷順序第 5 條一律放行，核准前不在主目錄寫實作檔靠 elf-team-rule 規則 31 與步驟 3 第 1 項；計畫被退回或相依單改了基線時，先建的分支、狀態檔與基線測試都要回頭清掉重做（E-423 審計，2026-10-25）。
 
-**主線派工前先由 Eddie 選誰寫、誰審**（Eddie 2026-12-18 決定）：統籌在建 worktree 與派工之前，MUST 依相依順序把所有待派的 Plan 放進一張「派工模型卡」，一份 PR 一題，選項是配好的「寫／審」模型組合，Eddie 一次選到底；還沒選就不派。做法、選項與記錄格式 MUST 先讀 `references/orca-dispatch-model.md`。hotfix 單與版號單 2026-12-23 起也由統籌派工，但照舊不出這張卡（解讀待確認，見 `references/open-items.md`「決定 3 留下的待確認」第 10 項）；修正與小型改善 2026-12-23 起都是主線 Plan，照這張卡派。
+**主線派工前先由 Eddie 選誰寫、誰審**（Eddie 2026-12-18 決定）：統籌在建 worktree 與派工之前，MUST 依相依順序把所有待派的 Plan 放進一張「派工模型卡」，一份 PR 一題，選項是配好的「寫／審」模型組合，Eddie 一次選到底；還沒選就不派。做法、選項與記錄格式 MUST 先讀 `references/orca-dispatch-model.md`。hotfix 單與版號單 2026-12-23 起也由統籌派工，但照舊不出這張卡（解讀待確認，見 `references/open-items.md`「決定 3 留下的待確認」第 8 項）；小型修正之後要不要出這張卡，待 Eddie 決定（同一節第 1 項）。
 
 1. 動手前先確認 repo 屬於分支規範的第幾種（看根目錄 `BRANCHING.md` 或 README 開頭），不確定就問。
 2. 分支名稱 `<類型>/e-<Plan 編號>-<英文短名>`，例如 `feat/e-32-fx-rate-sync`。類型：`feat`、`fix`、`docs`、`chore`、`test`、`hotfix`。英文短名小寫 kebab-case。GitHub PR 自動化靠分支名稱裡的編號對應到 Plan。**不要**用 Linear 產生的 `gitBranchName`（會帶中文與全形符號，在 Windows、CI、shell 容易出問題），也不要用個人前綴（如舊的 `tw199501/`）。
@@ -25,8 +25,8 @@
      - `--setup`：預設 `inherit`，照專案 `orca.yaml` 的 setup 執行。setup 會在宿主機執行 Plan「測試環境」不准在宿主機跑的指令時用 `skip`，並在派工留言寫明。例如 nginxWebUI 的 setup 會跑 `npm ci` 與 `mvn`，它的 Plan 卻規定宿主機不直接執行 Maven、npm。`skip` 只是不在宿主機跑 setup，依賴仍 MUST 照 Plan 的「測試環境」安裝（例如在容器裡跑 `npm ci`），才跑基線測試。
      - `--no-parent`：不要把 worktree 記成呼叫者（例如統籌機器人的資料夾）底下的子工作區。Orca 側邊欄要把 Plan 排在 Spec 的工作區下面時，把 `--no-parent` 換成 `--parent-worktree path:<Spec 工作區的路徑>`（實測可用）。
      - 建好後讀 `--json` 輸出，確認 `path`、`branch`、`head` 符合預期：`head` 等於 `--base-branch` 的 SHA，分支沒有設定上游。
-     - **hotfix 單、版號單與還沒做完的小修正單**：照 elf-team-rule 規則 31 由統籌建（不在實作者同一台電腦時由實作者建；2026-12-23 起，原本由試車實作者、修復實作者自己建），用同一個指令，`<Plan 編號>` 換成該單編號；版號單與小修正單從 `origin/dev`、hotfix 從 `origin/release` 開。
-     - **試車員的唯讀 worktree**（只試車，不 commit）：不佔用開發分支，停在要試的提交上。主線（含版號單與還沒做完的小修正單）在開 PR 之前試車（規則 17），所以通常還沒有 PR；hotfix 試車時已有對 `release` 的草稿 PR：`git fetch origin <交接附的分支>`，SHA 用交接附的那個，下面的 `pr<PR>` 換成 SHA 前 7 碼；已經有 PR 時（例如重做試車）先 `git fetch origin pull/<PR>/head`，用 `git rev-parse FETCH_HEAD` 讀出提交 SHA，再建：
+     - **hotfix 單與版號單**：照 elf-team-rule 規則 31 由統籌建（不在實作者同一台電腦時由實作者建；2026-12-23 起，原本由試車實作者、修復實作者自己建），用同一個指令，`<Plan 編號>` 換成該單編號；版號單從 `origin/dev`、hotfix 從 `origin/release` 開。
+     - **試車員的唯讀 worktree**（只試車，不 commit）：不佔用開發分支，停在要試的提交上。主線（含版號單）在開 PR 之前試車（規則 17），所以通常還沒有 PR；hotfix 試車時已有對 `release` 的草稿 PR：`git fetch origin <交接附的分支>`，SHA 用交接附的那個，下面的 `pr<PR>` 換成 SHA 前 7 碼；已經有 PR 時（例如重做試車）先 `git fetch origin pull/<PR>/head`，用 `git rev-parse FETCH_HEAD` 讀出提交 SHA，再建：
        ```bash
        orca worktree create --repo path:<主倉庫路徑> --name e-<單號>-trial-pr<PR> \
          --branch test/e-<單號>-trial-pr<PR> --base-branch <PR 提交的 SHA> \
