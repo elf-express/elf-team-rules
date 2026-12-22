@@ -12,7 +12,8 @@
 | 規格審計 | `Spec auditor` | 試車審計員 | `Test auditor` |
 | UIUX 設計師 | `UIUX designer` | 試車實作者 | `Test implementer` |
 | 統籌 | `Dispatcher` | 試車 PR 審查 | `Test PR review` |
-| 實作者 | `Implementer` | 安全性檢查 | `Security check` |
+| 前端實作者 | `Frontend implementer` | 安全性檢查 | `Security check` |
+| API 實作者 | `API implementer` | 後端實作者 | `Backend implementer` |
 | PR 審查 | `PR review` | 錯誤調查 | `Bug investigation` |
 | 發版審查 | `Release review` | 修復審計員 | `Fix auditor` |
 | 工作區清理 | `Workspace cleanup` | 修復實作者 | `Fix implementer` |
@@ -51,13 +52,19 @@
 
 **主線**
 
+主線每張 Plan 的核准版描述必須恰有一行 `實作角色：`，值只能是 `Frontend implementer`、`API implementer`、`Backend implementer` 三者之一。例如 `實作角色：API implementer`。前端負責介面與用戶端行為，API 負責 HTTP 端點、傳輸模型與契約測試，後端負責業務邏輯、交易與資料存取。下文主線的「實作者」指該張 Plan 指定者。角色不是模型，也不決定相依順序。
+
+規格審計送核准前與統籌派工前都要對照 Task 邊界及 `orca bot list`。缺行、重複、未知、混寫或與工作不符就停，統籌將版本及衝突證據退回規格審計，不猜人、不自行拆單或改派。主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。依規則 17 重新審核全組。
+
+Dispatcher 預設不代答。Eddie 難以判斷產品問題時，Dispatcher 可協助評估，或在 Eddie 的授權範圍內代答，明標「Dispatcher 代 Eddie 回答」，不得冒充本人。沉默不算授權。合併與發版一律不代答。
+
 | 角色 | 做什麼 | 狀態 |
 |---|---|---|
 | 規格草擬 | Eddie 提需求時開 Spec＋Plan，寫規格與計畫、送規格審計；小型改善寫成一張小修正單，送要做它的那一組的審計員（改畫面的給試車審計員，其他給修復審計員）；接手試車員或錯誤調查轉來、小修正放不下的大改動；Eddie 想看時彙整各單的後續清單 | 已建立 |
 | 規格審計（原名「審計員」） | 只審規格與計畫：留「規格已定案」「計畫已核准」、選定執行方式、建核准憑證，核准後交給統籌。**不再發版**（Eddie 2026-12-17）。不寫規格、不審程式、不跑測試 | 已建立 |
 | UIUX 設計師 | 需要時畫流程圖或操作畫面 | 已建立 |
-| 統籌 | **機器人裡的總負責**（Eddie 2026-12-20）：掌握所有進行中的單，含小修正單與 hotfix；決定先後；也是開發主線的組主管與三組的最高主管（Eddie 2026-12-21）：處理主線的交接卡住與機器人說法不一致，並接試車組、修復組組主管轉來、跨組或它們解決不了的事（`references/orca-handoff.md`「交接卡住先找組主管」），自己也解決不了才整理成一則告訴 Eddie。不代 Eddie 選合併或發版、不代審計員核准、不判 PR 通過、不寫程式。派工：收到規格審計核准的 Plan（含憑證），`verify` 憑證、依 blocked by 排先後、出「派工模型卡」讓 Eddie 成對選誰寫、誰審（`references/orca-dispatch-model.md`）、建分支與 worktree，在 Plan 留「已派工」後交給實作者；Plan 寫了 `修的組：試車組` 或 `修的組：修復組` 時改交該組的實作者（Eddie 2026-12-19）；疊加的後續 Plan 等前一張做完，從前一張回報的完成點 SHA 開出。憑證不過或計畫有誤，交回規格審計 | 已建立 |
-| 實作者 | 在統籌建好的 worktree 照計畫做（先寫測試），貼測試證據、開草稿 PR、送 PR 審查，草稿通過後轉正式再送複審。不合併、不發版、不推 `dev` | 已建立 |
+| 統籌 | **機器人裡的總負責**（Eddie 2026-12-20）：掌握所有進行中的單，含小修正單與 hotfix；決定先後；也是開發主線的組主管與三組的最高主管（Eddie 2026-12-21）：處理主線的交接卡住與機器人說法不一致，並接試車組、修復組組主管轉來、跨組或它們解決不了的事（`references/orca-handoff.md`「交接卡住先找組主管」），自己也解決不了才整理成一則告訴 Eddie。不代 Eddie 選合併或發版、不代審計員核准、不判 PR 通過、不寫程式。派工：收到規格審計核准的 Plan（含憑證），`verify` 憑證、依 blocked by 排先後、出「派工模型卡」讓 Eddie 成對選誰寫、誰審（`references/orca-dispatch-model.md`）、依規則 31 安排建樹，在 Plan 留「已派工」後交給指定實作者；Plan 寫了 `修的組：試車組` 或 `修的組：修復組` 時改交該組的實作者（Eddie 2026-12-19）；疊加的後續 Plan 等前一張做完，依規則 17 從直接上游交付的完整已審 SHA 開出。憑證不過或計畫有誤，交回規格審計 | 已建立 |
+| 前端、API、後端實作者 | 各自在本張 worktree 照計畫做（先寫測試），貼測試證據並交試車員。依規則 17 試車通過且遠端 head 相符後由試車員開草稿 PR、送 PR 審查，草稿通過後轉正式再送複審。不合併、不發版、不推 `dev` | 已建立 |
 | PR 審查 | 步驟 5：草稿審查到通過、正式 PR 最終複審，通過後出合併卡給 Eddie；選「已經完成合併」後確認真的合併了，再通知發版審查（主線另通知試車員）。留言含驗收條件逐條對照。**合併前必經的機器人只有它** | 已建立 |
 | 發版審查 | elf-team-rule 規則 39 的發版審計員：收到 PR 審查的通知後列出還沒發版的合併、整理發行說明與版號、出發版選項卡；Eddie 選「發版」才記錄並快轉，結這一版包含的單與卡上列出的已上線未結單，通知安全性檢查 | 已建立 |
 | 工作區清理 | 步驟 7 發版後：擔任 elf-team-rule 規則 19 的清理實作者，清理統一由它做（Eddie 2026-12-16 決定）；發版審查留下發版證據後，Eddie 通知它清才用 `release-cleanup` 清，平常只列清單回報。見 `references/orca-cleanup.md` | 已建立（2026-12-16） |

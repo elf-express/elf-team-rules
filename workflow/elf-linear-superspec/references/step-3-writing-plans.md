@@ -4,6 +4,7 @@
 
 1. 以 Spec 最新內容為輸入（取代 superpowers 預設的設計文件路徑），並探索程式結構。這一步還沒有本 Plan 的 worktree（步驟 2 在核准之後），在主目錄唯讀探索即可，不開分支、不寫 repo 內的檔（步驟 1 的 Spec 暫存檔與第 9 項的暫存 JSON 都放 repo 外）；elf-team-rule 規則 31 的 worktree 要求從步驟 2 起適用。
 2. 照 writing-plans 寫，填進 Plan 描述，保留模板結構：
+   - 主線每張 Plan 的核准版描述必須恰有一行 `實作角色：`，值只能是 `Frontend implementer`、`API implementer`、`Backend implementer` 三者之一。跨角色先拆單，逐張標明驗收歸屬與相依，避免錯派。
    - 標頭：目標、Spec（父 issue 編號）、架構、技術棧
    - 全域限制（上游的 Global Constraints）：規格中全專案適用的要求，一條一行，數值照抄規格
    - 檢查重點（上游的 Review Focus）：規格沒寫、但最可能讓使用者出問題的輸入或情況，最多五種；每一條都在負責那段程式的 Task 加一個測試；沒有就寫「已檢查，沒有」
@@ -24,7 +25,7 @@
    - **實作者 MUST NOT `create` 或恢復憑證**，在這些情況下一樣：Guard 擋下寫檔、核准目錄只有舊格式核准檔、憑證遺失、雜湊不符、`verify` 回 `recreate`。實作者只用 `verify` 檢查；結果不是通過就停下，在 Plan 留言請規格審計處理，不開工、不繼續寫檔。即使使用者催促、Linear 上核准留言明明存在，也不例外。
    - **規格審計與實作者不在同一個執行環境時**（不同電腦、Orca 的遠端 VM 或 SSH 主機）：憑證 MUST 由規格審計在**實作者的執行環境**裡 `create`，也就是實作者的 worktree 所在、Guard 實際執行的那台機器（Eddie 2026-12-16 決定）。在規格審計自己機器上建的憑證，實作者那邊的 Guard 讀不到，不算建好。建立者仍是規格審計：實作者 MUST NOT 因為憑證在別台機器就自己 `create`，也 MUST NOT 把憑證檔從別台機器複製過來。規格審計進不了實作者的環境時，雙方都停下，在 Plan 留言告訴 Eddie。為什麼：核准憑證是本機快取，要放在 Guard 讀得到的地方才有用；由被擋的人自己產生或搬運憑證，建立者與檢查者分開這件事就沒了。
    - 有效的核准留言：在對應的 Plan 上；作者在核准者名單內（Linear user ID `f7c5792e-6252-49dd-8210-b15b30c5229d`，或 Multica Gatekeeper agent id `2c8a076b-e4c0-4fc7-81b9-3ea21cd3ac82`，見 guard.md「有效的核准留言」）；文字開頭是「計畫已核准（YYYY-MM-DD，審計員：<模型>）」或「計畫已核准 vN（…）」；依 `createdAt` 由舊到新看，「計畫已修改 vN」之後要有版號 ≥ N 的核准、「核准撤回」之後要有新的核准。
-   - 做法（規格審計）：用 Linear MCP 的 `get_issue`／`list_comments` 取 Plan 描述與全部留言（MUST NOT 用 `orca linear issue` 的描述：兩個來源對 issue 提及的寫法不同，建立器不把它們當成相同，雜湊會和實作者用 Linear MCP 算的不同；`create` 與之後每一次 `verify` 都用同一個來源。E-622，2026-12-18：憑證用 `orca linear issue --json` 的描述建立，雜湊 `1737391f…`，實作者用 Linear MCP 的描述算出 `7d7efba5…`，`verify` exit 1、未開工。兩種原文的實際形狀還沒逐字比對，見 `references/open-items.md`；已經用錯來源時的重建見步驟 4「來源不同時的重建」），寫成 repo 外的暫存 JSON（例 `%TEMP%/E-<Plan 編號>-approval.json`，格式見 `guard.md`「建立器用法」），執行 `node "$HOME/.claude/hooks/skillshare/elf-guard/elf-approval.cjs" create --plan E-<Plan 編號> --input <暫存 JSON>`；把 stdout 的稽核摘要留言到 Plan，再刪掉暫存 JSON。
+   - 做法（規格審計）：取 Plan 描述與全部留言。**新版 Linear MCP 憑證輸入待驗**，見 `references/open-items.md`。未證明描述原文一致、留言與回覆完整且符合建立器格式前，不用新版回傳建立或驗證憑證；缺少已驗證來源時停下回報。以下只適用已驗證的來源（MUST NOT 用 `orca linear issue` 的描述：兩個來源對 issue 提及的寫法不同，建立器不把它們當成相同，雜湊會和實作者用 Linear MCP 算的不同；`create` 與之後每一次 `verify` 都用同一個來源。E-622，2026-12-18：憑證用 `orca linear issue --json` 的描述建立，雜湊 `1737391f…`，實作者用 Linear MCP 的描述算出 `7d7efba5…`，`verify` exit 1、未開工。兩種原文的實際形狀還沒逐字比對，見 `references/open-items.md`；已經用錯來源時的重建見步驟 4「來源不同時的重建」），寫成 repo 外的暫存 JSON（例 `%TEMP%/E-<Plan 編號>-approval.json`，格式見 `guard.md`「建立器用法」），執行 `node "$HOME/.claude/hooks/skillshare/elf-guard/elf-approval.cjs" create --plan E-<Plan 編號> --input <暫存 JSON>`；把 stdout 的稽核摘要留言到 Plan，再刪掉暫存 JSON。
    - 建立器拒絕（exit 1）或 Linear 讀不到時：規格審計不建立，回報 Eddie；實作者不開工。
    - 只透過建立器碰核准憑證：不用 Write／Edit／Bash／PowerShell 直接讀寫或刪除核准目錄，指令裡也不寫核准目錄的路徑（Guard 會擋）。要確認憑證內容時用 Read。
    - user ID 比對只能排除其他帳號，不是防止 AI 自我核准的安全邊界，限制說明見 `guard.md`「有效的核准留言」。
@@ -40,4 +41,4 @@
 - 新 Plan 只寫計畫；碰到 Spec 沒涵蓋的設計，回步驟 1 和使用者談，不在 Plan 裡自己決定。
 - 同一個 Spec 底下的 Plan 是一個群組（規則 17「Plan 群組」）：全組都寫完（範圍、Task、檔案、驗證、相依）才一起送審，並在 Spec 寫一行 `疊加順序：E-<第一張> → E-<第二張> → …`，彼此沒有相依的也排成一條線。為什麼：規格審計要看到整件事的切法才審得出相依與遺漏。
 - 群組裡每張 Plan 都要先在 Linear 寫完、全組一起送審；這就是一般規則，每張都在全組核准、自己的憑證 `verify` 通過、輪到它開工前才做步驟 2（worktree、基線、狀態檔）。
-- 執行中拆分照規則 17「群組的受控拆分與退出」：先暫停整個群組；後續 Plan 都沒建 worktree、分支、也沒開工才可插入新 Plan，否則停下請 Eddie 決定，不自行插入、重排或 rebase。原 Plan 照第 8 項留言「計畫已修改 vN」重新送審，新 Plan 獨立寫計畫與送審；恢復前全組重新符合核准與憑證條件。群組中途取消或退出一張 Plan 也先問 Eddie。
+- 主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。執行中拆分照規則 17「群組的受控拆分與退出」：先暫停整個群組；後續 Plan 都沒建 worktree、分支、也沒開工才可插入新 Plan，否則停下請 Eddie 決定，不自行插入、重排或 rebase。原 Plan 照第 8 項留言「計畫已修改 vN」重新送審，新 Plan 獨立寫計畫與送審；恢復前全組重新符合核准與憑證條件。群組中途取消或退出一張 Plan 也先問 Eddie。

@@ -110,7 +110,7 @@ metadata:
     - 同一個 Spec 的 Plan 是一個群組：全組寫完才一起送審，全組都有「計畫已核准」與有效憑證才開始實作任何一張。
     - 主線正式 Plan 每張自測後一律先試車，通過且遠端 head 相符才由 Test driver 開 Draft PR。首張對 `dev`，後續暫對直接上游分支。試車、獨立審查與必要 CI 全過且遠端 head 未變，上手實作者直接交付完整已審 SHA 與證據給下手，同步通知統籌。依規則 31 從該 SHA 建樹，不等合併、發版或逐棒批准。上游變動先停下游，逐張同步重驗。
     - 各張依序以 `dev` 為 base，上游已合入時先核實交付 SHA 已在 `dev`。改 base 後核對差異與試車、重審並重跑 CI，提交變更即重測。通過後轉正式，最終複審通過由 Eddie 逐張合併。整組合入、Test driver 完成候選 SHA 的 Spec 驗收且整批檢查通過才出發版卡，另由 Eddie 核准。
-    - 執行中要拆、要插入、取消或退出一張 Plan，MUST 先暫停整個群組；任一後續 Plan 已有 worktree、分支或 commit 時停下問 Eddie。
+    - 主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。執行中要拆、要插入、取消或退出一張 Plan，MUST 先暫停整個群組；任一後續 Plan 已有 worktree、分支或 commit 時停下問 Eddie。
     - 最多兩層（Spec → Plan），Plan 底下不開子工作單。
 
 **衝突處理與分支清理**
