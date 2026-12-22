@@ -25,6 +25,19 @@ case "$sub" in
   domain) echo https://fixture.invalid ;;
   snapshot) echo snap_FIXTUREBASE1 ;;
   exec)
+    if [ "$FAKE_EXEC_RUN_REMOTE" = 1 ]; then
+      cat > "$HOME/exec-stdin.capture"
+      { echo EXEC_STDIN; cat "$HOME/exec-stdin.capture"; echo EXEC_END; } >> "$HOME/vercel-exec-stdin.log"
+      while [ "$#" -gt 0 ] && [ "$1" != "--" ]; do shift; done
+      if [ "$#" -ne 6 ] || [ "$2" != bash ] || [ "$3" != -c ] || [ "$5" != _ ]; then
+        echo "unexpected remote command" >&2
+        exit 90
+      fi
+      shift
+      input="$HOME/exec-stdin.capture"
+      if [ "$FAKE_EXEC_EMPTY_STDIN" = 1 ]; then input=/dev/null; fi
+      exec /bin/bash "$2" "$3" "$4" "$HOME/remote-probe.sh" < "$input"
+    fi
     { echo EXEC_STDIN; cat; echo EXEC_END; } >> "$HOME/vercel-exec-stdin.log"
     case " $* " in
       *"ORCA_BASE_READY;"*) echo ORCA_BASE_READY ;;
@@ -40,7 +53,7 @@ esac
     return fs.existsSync(path) ? fs.readFileSync(path, 'utf8') : '';
   }
 
-  return function run(script, { missing = false, fail = false, input = '' } = {}) {
+  function run(script, { missing = false, fail = false, input = '' } = {}) {
     if (script !== 'base-snapshot') fs.writeFileSync(stateFile, JSON.stringify(state));
     const result = spawnSync('/bin/bash', [join(__dirname, 'vercel-' + script + '.sh')], {
       encoding: 'utf8', input,
@@ -53,6 +66,8 @@ esac
         ORCA_VERCEL_PROJECT: 'project-fixture',
         ORCA_VM_INSTANCE_ID: 'fixture',
         ORCA_RECIPE_ID: 'vercel-sandbox',
+        FAKE_EXEC_RUN_REMOTE: '0',
+        FAKE_EXEC_EMPTY_STDIN: '0',
         FAKE_EXEC_FAIL: fail ? '1' : '0',
         ...(!missing && { GH_TOKEN: token }),
       },
@@ -60,7 +75,10 @@ esac
     assert.ifError(result.error);
     return { ...result, calls: read('vercel-calls.log'), stdinLog: read('vercel-exec-stdin.log'),
       saved: read('state.json'), stateExists: fs.existsSync(stateFile) };
-  };
+  }
+  run.home = home;
+  run.read = read;
+  return run;
 }
 
 function checkTransfer({ calls, stdout, stderr, saved, stdinLog }, count) {
@@ -129,4 +147,49 @@ test('failed install removes the build sandbox without leaking the token', optio
   assert.equal(result.stateExists, false);
   assert.match(result.calls, /^remove$/m);
   checkTransfer(result, 1);
+});
+
+function runRemoteWrapper(t, { emptyStdin = false } = {}) {
+  const run = fixture(t);
+  const read = run.read;
+  const remoteDir = join(run.home, 'remote');
+  fs.mkdirSync(remoteDir);
+  const probeName = 'wrapper-probe.sh';
+  fs.writeFileSync(join(remoteDir, probeName), '#!/bin/bash\nexit 99\n', { mode: 0o755 });
+  fs.writeFileSync(join(run.home, 'remote-probe.sh'),
+    '#!/bin/bash\nprintf "%s" "${GH_TOKEN:-}" > "$HOME/remote-seen-token"\n', { mode: 0o755 });
+  const harness = '. "$1"; remote_dir="$2"; gh_token="$3"; vercel_args=(); remote_run fixture "$4" 30s';
+  const result = spawnSync('/bin/bash', ['-c', harness, '_',
+    join(__dirname, 'vercel-lib.sh'), remoteDir, token, probeName], {
+    encoding: 'utf8',
+    env: {
+      HOME: run.home,
+      PATH: [run.home, dirname(process.execPath), '/usr/bin', '/bin', '/usr/sbin', '/sbin'].join(':'),
+      GIT_CONFIG_NOSYSTEM: '1',
+      FAKE_EXEC_RUN_REMOTE: '1',
+      FAKE_EXEC_EMPTY_STDIN: emptyStdin ? '1' : '0',
+      FAKE_EXEC_FAIL: '0',
+    },
+  });
+  assert.ifError(result.error);
+  return { ...result, read };
+}
+
+test('remote wrapper passes the token from stdin to the remote script', options, t => {
+  const result = runRemoteWrapper(t);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.read('remote-seen-token'), token);
+  assert.ok(!result.stdout.includes(token));
+  assert.ok(!result.stderr.includes(token));
+  assert.ok(!result.read('vercel-calls.log').includes(token));
+  assert.match(result.read('vercel-calls.log'), /^sandbox\nexec\n/m);
+});
+
+test('remote wrapper rejects empty stdin', options, t => {
+  const result = runRemoteWrapper(t, { emptyStdin: true });
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /no Git token on stdin/);
+  assert.equal(result.read('remote-seen-token'), '');
+  assert.ok(!result.read('vercel-calls.log').includes(token));
 });
