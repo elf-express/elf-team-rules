@@ -134,6 +134,33 @@ class Review(unittest.TestCase):
                 self.check_failure(code, r.entrypoint)
                 reply.read.assert_not_called()
 
+    def test_connect_budget(self):
+        for budget, expected_timeout, elapsed, error, code in [
+            (0, None, 0, None, "UPSTREAM_DEADLINE"),
+            (0.125, 0.125, 0.125, TimeoutError, "UPSTREAM_DEADLINE"),
+            (0.125, 0.125, 0.25, None, "UPSTREAM_DEADLINE"),
+            (60, 30, 30, TimeoutError, "UPSTREAM_TIMEOUT"),
+            (60, 30, 1, ConnectionResetError, "UPSTREAM_CONNECTION"),
+        ]:
+            with self.subTest(budget=budget, code=code), patch.object(r, "time") as clock, \
+                    patch.object(r.http.client, "HTTPSConnection") as conn, \
+                    patch.object(r, "main", side_effect=lambda: r.upstream(b"", {}, 100 + budget)):
+                clock.monotonic.return_value = 100
+
+                def connect():
+                    clock.monotonic.return_value += elapsed
+                    if error:
+                        raise error("private-data")
+
+                conn.return_value.connect.side_effect = connect
+                self.check_failure(code, r.entrypoint)
+                if expected_timeout is None:
+                    conn.return_value.connect.assert_not_called()
+                else:
+                    conn.assert_called_once_with("api.z.ai", timeout=expected_timeout)
+                    conn.return_value.connect.assert_called_once()
+                conn.return_value.request.assert_not_called()
+
     def test_upstream_failures(self):
         for cause, code in [
             (ConnectionResetError("private-data"), "UPSTREAM_CONNECTION"),

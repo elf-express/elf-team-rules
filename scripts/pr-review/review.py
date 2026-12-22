@@ -109,7 +109,6 @@ def github(path, method="GET", body=None, pages=False):
 def upstream(payload, headers, deadline):
     # A socket timeout limits idle periods only. Interrupt a trickling response
     # at the absolute deadline too, including when HTTPResponse owns the socket.
-    conn = http.client.HTTPSConnection("api.z.ai", timeout=30)
     expired = threading.Event()
     timer = None
 
@@ -120,8 +119,12 @@ def upstream(payload, headers, deadline):
         except OSError:
             pass  # already closed
 
+    # Bound the socket timeout before a socket exists for the interrupt timer.
+    # DNS and multiple address attempts may still outlast this per-socket limit.
+    remaining = deadline - time.monotonic()
+    require(remaining > 0, Code.UPSTREAM_DEADLINE)
+    conn = http.client.HTTPSConnection("api.z.ai", timeout=min(30, remaining))
     try:
-        require(time.monotonic() < deadline, Code.UPSTREAM_DEADLINE)
         with elapsed("connect"):
             conn.connect()
         remaining = deadline - time.monotonic()

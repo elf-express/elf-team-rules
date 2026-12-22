@@ -321,7 +321,9 @@ changing what the reviewer should check.
   timings include nested stages. An upstream attempt does not prove the provider processed a request.
   A second POST fails locally. The first failure takes precedence over later retries or disconnects.
   The proxy checks the entire stream before sending headers. Its 540-second budget starts before
-  CLI launch, with a 300-second socket idle timeout after connection. OpenCode waits up to 570 seconds
+  CLI launch. Connect and subsequent socket idle timeouts are capped by the remaining budget
+  and by 30 and 300 seconds respectively. DNS and multiple address attempts may take longer,
+  so the runner checks the budget again before sending the request. OpenCode waits up to 570 seconds
   for headers and 580 seconds per request. The outer CLI limit stays at 600 seconds.
   `UPSTREAM_HTTP_401` and `UPSTREAM_HTTP_429` report observed status codes without inferring
   account or quota state. `COMMENT_WRITE` covers the write and its acknowledgement.
@@ -337,7 +339,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 
 | Changed | Run |
 |---|---|
-| `scripts/pr-review/` | `python3 -B scripts/pr-review/test_review.py /path/to/verified/opencode` (OpenCode 2.6.6, synthetic fixtures and local mock only. Omitting the executable skips two CLI tests.) |
+| `scripts/pr-review/` | `python3 -B scripts/pr-review/test_review.py /path/to/verified/opencode` (OpenCode 2.6.6, synthetic fixtures and local mock only. Omitting the executable skips three CLI tests.) |
 | `scripts/docs-publish/` | `node --test scripts/docs-publish/*.test.cjs` |
 | `scripts/validate-pins.py` | `bash scripts/validate-pins.test.sh` |
 | `scripts/validate-docs-publish.py` | `bash scripts/validate-docs-publish.test.sh` |
