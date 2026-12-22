@@ -4,8 +4,9 @@
 # Contract for every script that sources this file:
 #   - stdout carries exactly one JSON object (the script's result); everything
 #     else goes to stderr.
-#   - no secret is written to a file, the state file, or a commit. Tokens travel
-#     only through `vercel sandbox exec --env`.
+#   - Git tokens travel only via `vercel sandbox exec --stdin`. The remote
+#     shell reads and exports GH_TOKEN. Keep secrets out of argv, output,
+#     files, state, snapshots and commits.
 #   - bash 3.2 compatible (macOS /bin/bash): no mapfile, no associative arrays.
 
 orca_vm_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -240,8 +241,10 @@ remote_run() {
   shift 3
   local remote_path="/tmp/orca-vm-$script"
   [ -f "$remote_dir/$script" ] || die "missing remote script: $remote_dir/$script"
+  [ -n "${gh_token:-}" ] || die "no Git token to hand to the sandbox"
   vsb write "$name" "$remote_path" --mode 700 <"$remote_dir/$script" >&2
-  vsb exec "$name" --timeout "$run_timeout" "$@" -- bash "$remote_path"
+  printf '%s\n' "$gh_token" | vsb exec "$name" --stdin --timeout "$run_timeout" "$@" -- \
+    bash -c 'IFS= read -r GH_TOKEN; [ -n "$GH_TOKEN" ] || { echo "no Git token on stdin" >&2; exit 1; }; export GH_TOKEN; exec bash "$1"' _ "$remote_path"
 }
 
 # sandbox_pairing_address <sandbox>: wss:// address of the published port.
@@ -273,8 +276,7 @@ start_serve() {
     --env "ORCA_PAIRING_ADDRESS=$pairing" \
     --env "ORCA_INSTANCE_ID=$instance" \
     --env "ORCA_GIT_USER_NAME=$(git -C "$repo_root" config user.name 2>/dev/null || true)" \
-    --env "ORCA_GIT_USER_EMAIL=$(git -C "$repo_root" config user.email 2>/dev/null || true)" \
-    --env "GH_TOKEN=$gh_token")"
+    --env "ORCA_GIT_USER_EMAIL=$(git -C "$repo_root" config user.email 2>/dev/null || true)")"
   node -e '
     const lines = process.argv[1].split("\n").map((line) => line.trim()).filter(Boolean);
     const parsed = JSON.parse(lines[lines.length - 1]);

@@ -43,8 +43,7 @@ fi
 
 remote_run "$name" sync-repo.sh 5m \
   --env "ORCA_PROJECT_ROOT=$project_root" \
-  --env "ORCA_REPO_REF=$repo_ref" \
-  --env "GH_TOKEN=$gh_token" >&2
+  --env "ORCA_REPO_REF=$repo_ref" >&2
 
 start_serve "$name" "$instance_id"
 trap - EXIT

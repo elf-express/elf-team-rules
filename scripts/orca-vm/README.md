@@ -96,16 +96,18 @@ Orca 的建立畫面只從**主要 checkout** 讀 `environmentRecipes`，所以�
 
 ## 固定規則
 
-1. **不把任何憑證寫進檔案。** Git token 只經 `vercel sandbox exec --env` 傳入。sandbox 裡 git 透過 `gh auth git-credential` 取得憑證，`gh` 從行程環境讀 `GH_TOKEN`，映像與 state 都不含 token。`merge_state` 會拒絕名稱像憑證的欄位。
+1. **不把任何憑證寫進檔案。** Git token 只經 `vercel sandbox exec --stdin` 從標準輸入送進 sandbox，由遠端 shell 讀入並匯出為環境變數 `GH_TOKEN`。權杖不會出現在 `vercel` 的指令參數、輸出、state 檔或快照中。sandbox 裡 git 透過 `gh auth git-credential` 取得憑證，`gh` 從行程環境讀 `GH_TOKEN`，映像與 state 都不含 token。`merge_state` 會拒絕名稱像憑證的欄位。
 2. **Orca server 跑過的機器不做快照。** server 第一次啟動會寫入身分（配對金鑰、裝置清單），做成快照後每個 workspace 都共用同一組。`base-install.sh` 與兩支快照腳本在快照前都會檢查 `~/.config/orca` 不存在，存在就中止。另外 `start-serve.sh` 以 `ORCA_INSTANCE_ID` 讓每台 sandbox 有自己的身分。
 3. **失敗就清掉付費資源。** 快照腳本與 `create` 在建立 sandbox 前就掛好清理；清理失敗會明講要手動移除哪一台。
 4. **`destroy` 只刪自己命名的 sandbox。** 名稱必須是 `orca-<recipe>-<instance>`，而且不是快照用的建置機；找不到時視為已刪除。`create` 失敗後 Orca 只給 instance id，`destroy` 會用同一套規則推回名稱。
 5. **Orca server 版本與 checksum 釘在 `vercel-lib.sh`。** 升級時三個值一起改，並重建兩層快照。目前是 1.4.299，與撰寫時的桌面版相同。
 6. **skillshare 版本讀 `.github/workflows/validate.yml` 的 `SKILLSHARE_VERSION`**，與 CI 同一個來源；checksum 取自該 release 的 `checksums.txt`。
 
+離線回歸測試執行 `node --test scripts/orca-vm/vercel-token.test.cjs`，使用假資料與替身，不連外也不讀取真實權杖。
+
 ## 安全上要知道的事
 
-- `GH_TOKEN` 會留在 sandbox 內 Orca server 的行程環境裡（終端機繼承它，agent 才能 fetch／push／開 PR）。用 `gh auth token` 時那是你完整權限的 token；想縮小範圍就自己 export 一個只給這個 repo 的 fine-grained token 當 `GH_TOKEN`。
+- 本機端權杖不再經過 `vercel` 指令參數。`GH_TOKEN` 會留在 sandbox 內 Orca server 的行程環境裡（終端機繼承它，agent 才能 fetch／push／開 PR）。用 `gh auth token` 時那是你完整權限的 token；想縮小範圍就自己 export 一個只給這個 repo 的 fine-grained token 當 `GH_TOKEN`。
 - Server 綁在 `0.0.0.0`，經 Vercel 的公開網域（`*.vercel.run`）對外。能連到的人都可以嘗試配對，擋住他們的是 `pairingCode`。Orca 文件建議走私有網路；這是用 Vercel Sandbox 當 provider 的既有取捨。`pairingCode` 等同密碼，不要貼到任何地方。
 - 登入快照裡有 Claude 的登入狀態。能讀到那個 Vercel project 快照的人就能用它。
 - `git-guard` 已裝進映像，sandbox 內一樣擋住對 `release`／`main`／`dev` 的推送。

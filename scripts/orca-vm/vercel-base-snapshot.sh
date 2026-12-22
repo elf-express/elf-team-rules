@@ -45,8 +45,7 @@ remote_run "$build" base-install.sh 25m \
   --env "SKILLSHARE_VERSION=$skillshare_version" \
   --env "ORCA_REPO_URL=$repo_url" \
   --env "ORCA_REPO_REF=$repo_ref" \
-  --env "ORCA_PROJECT_ROOT=$project_root" \
-  --env "GH_TOKEN=$gh_token" >&2
+  --env "ORCA_PROJECT_ROOT=$project_root" >&2
 
 # `exec` may not propagate the remote exit code, so ask for a sentinel.
 verdict="$(vsb exec "$build" --timeout 30s -- bash -c \
