@@ -171,6 +171,24 @@ function commentBody(heading, body, uploads) {
   return lines.join('\n');
 }
 
+// 等同 data.toString('utf8').trim() === key，但只解碼固定大小的區塊。
+// key 已去除首尾空白。只從第一個非空白字元開始比對，遇到不同內容就停止。
+function isKeyCopy(data, key) {
+  const decoder = new TextDecoder();
+  const chunkSize = 64 * 1024;
+  let matched = 0;
+  for (let offset = 0; offset < data.length; offset += chunkSize) {
+    const end = offset + chunkSize;
+    const text = decoder.decode(data.subarray(offset, end), { stream: end < data.length });
+    const chunk = matched === 0 ? text.trimStart() : text;
+    const count = Math.min(chunk.length, key.length - matched);
+    if (!key.startsWith(chunk.slice(0, count), matched)) return false;
+    matched += count;
+    if (chunk.slice(count).trim()) return false;
+  }
+  return matched === key.length;
+}
+
 async function upload(argv) {
   const files = [];
   let heading = '';
@@ -207,9 +225,7 @@ async function upload(argv) {
     console.error(`沒有 Linear API key：先執行 node ${path.basename(__filename)} --set-key（存到 ${KEY_FILE}），或設定 LINEAR_API_KEY`);
     return 1;
   }
-  // 檔案身分比對無法辨識另存的副本。只比對完整內容，避免把大型錄影轉成字串。
-  const copies = [key, key + '\n', key + '\r\n'].map((value) => Buffer.from(value));
-  if (heading.trim() === key || body.trim() === key || contents.some((data) => copies.some(copy => data.equals(copy)))) {
+  if (heading.trim() === key || body.trim() === key || contents.some((data) => isKeyCopy(data, key))) {
     throw new Error('禁止上傳 key 內容');
   }
   const issue = await findIssue(key, identifier.toUpperCase());

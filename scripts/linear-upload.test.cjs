@@ -22,7 +22,7 @@ function fakeLinear(opts = {}) {
     req.on('end', () => {
       const raw = Buffer.concat(chunks);
       if (req.method === 'PUT') {
-        puts.push({ url: req.url, headers: req.headers, size: raw.length });
+        puts.push({ url: req.url, headers: req.headers, size: raw.length, raw });
         res.writeHead(opts.putStatus || 200);
         return res.end();
       }
@@ -96,13 +96,13 @@ const keyFile = path.join(tmp, 'key');
 const preload = path.join(tmp, 'mock.cjs');
 fs.writeFileSync(preload, `
 // Deterministically replace a fixture pathname immediately after open, before any read.
-if (process.env.MOCK_SWAP === '1') {
+if (['swap.png', 'swap.md', 'swap.key'].includes(process.env.MOCK_SWAP)) {
   const fs = require('node:fs');
   const open = fs.openSync;
   fs.openSync = (file, ...args) => {
     const fd = open(file, ...args);
     const path = require('node:path');
-    if (file === path.join(path.dirname(process.env.ELF_LINEAR_KEY_FILE), 'swap.png')) {
+    if (file === path.join(path.dirname(process.env.ELF_LINEAR_KEY_FILE), process.env.MOCK_SWAP)) {
       fs.openSync = open;
       fs.renameSync(file, file + '.old');
       fs.writeFileSync(file, 'replacement', { flag: 'wx' });
@@ -291,7 +291,7 @@ test('U13 reject a replaced pathname before any API call', async () => {
   fs.writeFileSync(file, 'original');
   try {
     const r = await run(['E-9', file], {
-      LINEAR_API_KEY: 'k', MOCK_SWAP: '1', LINEAR_API_URL: `http://127.0.0.1:${f.server.address().port}/graphql`
+      LINEAR_API_KEY: 'k', MOCK_SWAP: 'swap.png', LINEAR_API_URL: `http://127.0.0.1:${f.server.address().port}/graphql`
     });
     assert.equal(fs.readFileSync(file, 'utf8'), 'replacement');
     assert.equal(r.code, 2);
@@ -378,6 +378,79 @@ test('U17 stored key authorizes GraphQL only and retains file permissions', asyn
     assert.equal(f.puts[0].headers.authorization, undefined);
     assert.equal(f.puts[0].size, 1234);
     assert.ok(!r.out.includes('fixture-stored'));
+  } finally { f.server.close(); }
+});
+
+for (const source of ['environment', 'file']) {
+  test(`U${source === 'environment' ? 18 : 19} refuse padded whole-key copies from ${source} before any request`, async () => {
+    const f = await fakeLinear();
+    const key = 'fixture-padded-token';
+    const copy = path.join(tmp, 'padded.txt');
+    const env = {
+      LINEAR_API_URL: `http://127.0.0.1:${f.server.address().port}/graphql`,
+      ELF_LINEAR_KEY_FILE: path.join(tmp, 'stored-' + source),
+      LINEAR_API_KEY: source === 'environment' ? key : ''
+    };
+    if (source === 'file') fs.writeFileSync(env.ELF_LINEAR_KEY_FILE, key + '\n', { mode: 0o600 });
+    try {
+      for (const value of [
+        ` \t${key}\r\n\n \t`, `\uFEFF\u00a0${key}\u3000`,
+        ' '.repeat(65535) + '\u3000' + key + '\n\n', ' '.repeat(65534) + key + '\n'
+      ]) {
+        fs.writeFileSync(copy, value);
+        for (const args of [[shot, '--comment', 'test', '--body-file', copy], [shot, copy]]) {
+          const r = await run(['E-9', ...args], env);
+          assert.ok(!(r.out + r.err).includes(key), 'key disclosed');
+          assert.equal(r.code, 1);
+          assert.match(r.err, /禁止上傳 key/);
+        }
+      }
+      assert.equal(f.calls.length, 0);
+      assert.equal(f.puts.length, 0);
+    } finally { f.server.close(); }
+  });
+}
+
+test('U20 preserve binary, empty and text bytes including partial matches', async () => {
+  const f = await fakeLinear();
+  const key = 'fixture-partial';
+  const samples = [
+    Buffer.alloc(0), Buffer.from(' \t普通文字\r\n\n'), Buffer.from('prefix ' + key),
+    Buffer.from(key + ' '.repeat(131072) + 'suffix'),
+    Buffer.concat([Buffer.from(key), Buffer.from([0xff, 0, 0x80]), Buffer.alloc(1048576)])
+  ];
+  const names = samples.map((sample, i) => {
+    const file = path.join(tmp, 'sample-' + i + '.bin');
+    fs.writeFileSync(file, sample);
+    return file;
+  });
+  try {
+    const r = await run(['E-9', ...names], {
+      LINEAR_API_KEY: key, LINEAR_API_URL: `http://127.0.0.1:${f.server.address().port}/graphql`
+    });
+    assert.equal(r.code, 0);
+    assert.equal(f.puts.length, samples.length);
+    samples.forEach((sample, i) => assert.ok(sample.equals(f.puts[i].raw), 'changed bytes'));
+  } finally { f.server.close(); }
+});
+
+test('U21 reject replaced comment and key paths before GraphQL or PUT', async () => {
+  const f = await fakeLinear();
+  try {
+    for (const name of ['swap.md', 'swap.key']) {
+      const file = path.join(tmp, name);
+      fs.writeFileSync(file, 'fixture-original', { mode: 0o600 });
+      const isKey = name === 'swap.key';
+      const r = await run(isKey ? ['--check'] : ['E-9', shot, '--comment', 'test', '--body-file', file], {
+        MOCK_SWAP: name, ELF_LINEAR_KEY_FILE: isKey ? file : keyFile,
+        LINEAR_API_KEY: isKey ? '' : 'k', LINEAR_API_URL: `http://127.0.0.1:${f.server.address().port}/graphql`
+      });
+      assert.equal(fs.readFileSync(file, 'utf8'), 'replacement');
+      assert.equal(r.code, 1);
+      assert.match(r.err, /檔案已變更/);
+    }
+    assert.equal(f.calls.length, 0);
+    assert.equal(f.puts.length, 0);
   } finally { f.server.close(); }
 });
 
