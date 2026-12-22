@@ -38,15 +38,15 @@ function fakeLinear(opts = {}) {
       }
       if (query.includes('fileUpload')) {
         const n = calls.filter((c) => c.query.includes('fileUpload')).length;
-        const base = `http://127.0.0.1:${server.address().port}`;
+        const base = 'https://storage.example.test';
         return send({
           data: {
             fileUpload: {
               success: true,
               uploadFile: {
-                uploadUrl: `${base}/put/${n}`,
+                uploadUrl: opts.uploadUrl || `${base}/put/${n}`,
                 assetUrl: `https://uploads.linear.app/asset-${n}`,
-                headers: [{ key: 'x-goog-meta-test', value: 'ok' }]
+                headers: opts.headers || [{ key: 'x-goog-meta-test', value: 'ok' }]
               }
             }
           }
@@ -70,7 +70,10 @@ function fakeLinear(opts = {}) {
 
 function run(args, env, input) {
   return new Promise((resolve) => {
-    const p = spawn(process.execPath, [SCRIPT, ...args], { env: { ...process.env, ...env } });
+    const p = spawn(process.execPath, ['--require', preload, SCRIPT, ...args], {
+      env: { ...process.env, LINEAR_API_KEY: '', ELF_LINEAR_KEY_FILE: keyFile, ...env,
+        MOCK_URL: env.LINEAR_API_URL || '', LINEAR_API_URL: 'https://ignored.invalid/graphql' }
+    });
     let out = '';
     let err = '';
     p.stdout.on('data', (d) => (out += d));
@@ -89,6 +92,20 @@ fs.writeFileSync(video, Buffer.alloc(1234, 1));
 fs.writeFileSync(shot, Buffer.alloc(56, 2));
 fs.writeFileSync(body, '1. 開首頁\n2. 按儲存\n');
 const keyFile = path.join(tmp, 'key');
+
+const preload = path.join(tmp, 'mock.cjs');
+fs.writeFileSync(preload, `
+const request = global.fetch;
+global.fetch = (input, init) => {
+  const url = new URL(input);
+  const local = new URL(process.env.MOCK_URL);
+  if (local.hostname !== '127.0.0.1' || init.redirect !== 'error') throw Error('unsafe request');
+  if (init.method === 'POST' ? url.href !== 'https://api.linear.app/graphql'
+      : url.origin !== 'https://storage.example.test') throw Error('unexpected destination');
+  local.pathname = url.pathname;
+  return request(local, init);
+};
+`);
 
 const cases = [];
 const test = (name, fn) => cases.push({ name, fn });
@@ -127,6 +144,7 @@ test('U03 uploads every file, attaches it, comments with heading and body', asyn
     assert.deepEqual(fu[0], { contentType: 'video/webm', filename: 'trial.webm', size: 1234 });
     assert.deepEqual(fu[1], { contentType: 'image/png', filename: 'step-1.png', size: 56 });
     assert.equal(f.puts.length, 2);
+    assert.equal(f.puts[0].headers.authorization, undefined);
     assert.equal(f.puts[0].size, 1234);
     assert.equal(f.puts[0].headers['content-type'], 'video/webm');
     assert.equal(f.puts[0].headers['x-goog-meta-test'], 'ok', 'headers from fileUpload are sent');
@@ -227,6 +245,28 @@ test('U10 --check with a rejected key: exit 1 with Linear’s message', async ()
     assert.match(r.err, /Authentication required/);
   } finally {
     f.server.close();
+  }
+});
+
+test('U11 reject unsafe upload locations and credential headers before PUT', async () => {
+  for (const opts of [{ uploadUrl: 'http://storage.example.test' }, { headers: [{ key: 'Authorization', value: 'fake' }] }]) {
+    const f = await fakeLinear(opts);
+    try {
+      const r = await run(['E-9', shot], { LINEAR_API_URL: `http://127.0.0.1:${f.server.address().port}/graphql`, LINEAR_API_KEY: 'k' });
+      assert.equal(r.code, 1);
+      assert.match(r.err, /不接受此上傳/);
+      assert.equal(f.puts.length, 0);
+    } finally { f.server.close(); }
+  }
+});
+
+test('U12 reject key aliases as attachments and comment bodies', async () => {
+  fs.writeFileSync(keyFile, 'dummy', { mode: 0o600 });
+  const alias = path.join(tmp, 'alias.txt');
+  fs.linkSync(keyFile, alias);
+  for (const args of [[alias], [shot, '--comment', 'test', '--body-file', alias]]) {
+    const r = await run(['E-9', ...args], { LINEAR_API_KEY: 'k' });
+    assert.match(r.err, /禁止上傳 key/);
   }
 });
 

@@ -18,7 +18,7 @@
 // key 依序取自環境變數 LINEAR_API_KEY、檔案 ~/.config/elf-linear/api-key（權限 600）。
 // 結束碼：0 成功；1 失敗（訊息在 stderr）；2 用法錯誤。
 //
-// CodeQL 的「File data in outbound network request」（medium）在這支會報兩處，都是用途本身，改不掉：
+// 檔案內容僅送往固定 Linear API 授權的 HTTPS 位置，兩種請求都禁止重新導向。
 // 上傳時把使用者指定的檔案送到 Linear 給的上傳網址；把 key 檔裡的 key 放進 Linear API 的 Authorization。
 // key 不改成只讀環境變數：Orca 啟動機器人時不一定帶到使用者 shell 設的變數，機器人會拿不到 key
 // （2026-12-20 決定照現狀，Eddie 交由 AI 判斷）。檔案只在開頭讀一次（readRegularFile），避免先查再讀的競爭。
@@ -27,7 +27,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const API_URL = process.env.LINEAR_API_URL || 'https://api.linear.app/graphql';
+const API_URL = 'https://api.linear.app/graphql';
 const KEY_FILE = path.resolve(
   process.env.ELF_LINEAR_KEY_FILE || path.join(os.homedir(), '.config', 'elf-linear', 'api-key')
 );
@@ -54,15 +54,16 @@ function contentType(file) {
 function readKey() {
   if (process.env.LINEAR_API_KEY) return process.env.LINEAR_API_KEY.trim();
   try {
-    return fs.readFileSync(KEY_FILE, 'utf8').trim();
-  } catch {
+    return readRegularFile(KEY_FILE, true).toString('utf8').trim();
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
     return '';
   }
 }
 
 async function gql(key, query, variables) {
   const res = await fetch(API_URL, {
-    method: 'POST',
+    method: 'POST', redirect: 'error',
     headers: { 'Content-Type': 'application/json', Authorization: key },
     body: JSON.stringify({ query, variables })
   });
@@ -87,10 +88,20 @@ async function findIssue(key, identifier) {
 }
 
 // 開檔一次，用同一個 fd 判斷是不是一般檔案並讀出內容：先 stat 路徑再讀路徑，中間檔案可能被換掉。
-function readRegularFile(file) {
-  const fd = fs.openSync(file, 'r');
+function readRegularFile(file, credential = false) {
+  const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = fs.constants;
+  if (fs.lstatSync(file).isSymbolicLink()) throw new Error('不接受符號連結');
+  const fd = fs.openSync(file, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
   try {
-    if (!fs.fstatSync(fd).isFile()) throw new Error(`${file} 不是檔案`);
+    const stat = fs.fstatSync(fd);
+    if (credential && process.platform !== 'win32' && (stat.uid !== process.getuid() || (stat.mode & 0o077))) {
+      throw new Error('key 檔須由本人持有且只允許本人存取');
+    }
+    if (!credential) {
+      const key = fs.statSync(KEY_FILE, { throwIfNoEntry: false });
+      if (key && key.dev === stat.dev && key.ino === stat.ino) throw new Error('禁止上傳 key 檔');
+    }
+    if (!stat.isFile()) throw new Error(`${file} 不是檔案`);
     return fs.readFileSync(fd);
   } finally {
     fs.closeSync(fd);
@@ -112,9 +123,16 @@ async function uploadOne(key, issue, file, content) {
   );
   const up = data && data.fileUpload && data.fileUpload.uploadFile;
   if (!data.fileUpload.success || !up) throw new Error(`${name}：Linear 沒有給上傳位置`);
-  const headers = { 'Content-Type': type, 'Cache-Control': 'public, max-age=31536000' };
-  for (const h of up.headers || []) headers[h.key] = h.value;
-  const put = await fetch(up.uploadUrl, { method: 'PUT', headers, body: content });
+  const target = new URL(up.uploadUrl);
+  if (target.protocol !== 'https:' || target.username || target.password || target.port || target.hash) {
+    throw new Error('不接受此上傳位置');
+  }
+  const headers = new Headers({ 'Content-Type': type, 'Cache-Control': 'public, max-age=31536000' });
+  for (const h of up.headers || []) {
+    if (/^(authorization|proxy-authorization|cookie|host)$/i.test(h.key)) throw new Error('不接受此上傳標頭');
+    headers.set(h.key, h.value);
+  }
+  const put = await fetch(target, { method: 'PUT', redirect: 'error', headers, body: content });
   if (!put.ok) throw new Error(`${name}：上傳失敗，HTTP ${put.status}`);
   const att = await gql(
     key,
@@ -157,6 +175,7 @@ async function upload(argv) {
     console.error('--comment 要給開頭字，例如「畫面實測」');
     return 2;
   }
+  let body = '';
   const contents = [];
   for (const f of files) {
     try {
@@ -166,6 +185,7 @@ async function upload(argv) {
       return 2;
     }
   }
+  if (heading && bodyFile) body = readRegularFile(bodyFile).toString('utf8');
   const key = readKey();
   if (!key) {
     console.error(`沒有 Linear API key：先執行 node ${path.basename(__filename)} --set-key（存到 ${KEY_FILE}），或設定 LINEAR_API_KEY`);
@@ -176,7 +196,6 @@ async function upload(argv) {
   for (let i = 0; i < files.length; i += 1) uploads.push(await uploadOne(key, issue, files[i], contents[i]));
   let comment = null;
   if (heading) {
-    const body = bodyFile ? fs.readFileSync(bodyFile, 'utf8') : '';
     const data = await gql(
       key,
       `mutation($input: CommentCreateInput!) { commentCreate(input: $input) { success comment { id url } } }`,
