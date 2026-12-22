@@ -4,7 +4,7 @@
 
 **寫程式的模型和審 PR 的模型在同一張卡上一起選，配成一組**，之後照選的做到 PR 審查結束，中間不再問。
 
-只管統籌派的主線 Plan（2026-12-23 起不再有寫了 `修的組：`、派給試車組或修復組實作者的 Plan）。小修正單與 hotfix 2026-12-23 起也由統籌派工（`references/orca-small-fix.md`），但照舊不出這張卡；要不要改成也出，待 Eddie 確認（`references/open-items.md`）。
+只管統籌派的主線 Plan（2026-12-23 起不再有寫了 `修的組：`、派給試車組或修復組實作者的 Plan）。2026-12-23 起沒有小修正單（卡 771），修正與小型改善都是主線 Plan，照這張卡派。hotfix 單、版號單與還沒做完的小修正單也由統籌派工（`references/orca-hotfix-version-tickets.md`），照舊不出這張卡；這是「做法不變」的解讀，待 Eddie 確認（`references/open-items.md`「決定 3 留下的待確認」第 10 項）。
 
 為什麼：
 
@@ -65,13 +65,13 @@
    - **是別的**：用 `orca orchestration worker-start --worktree path:<唯讀 worktree> --agent <代理程式> [--model <模型>]` 開一個**只審不改**的 worker，交給它 PR 連結、head 的完整 SHA、Spec 與 Plan 單號，以及 `pr-review-checklist` 的內容。唯讀 worktree 照 `references/step-2-worktree.md` 第 4 項「試車員的唯讀 worktree」建，停在 PR 的 head，名稱改用 `e-<單號>-review-pr<PR>`、暫時分支 `test/e-<單號>-review-pr<PR>`、`--setup skip`；PR 有新提交就切到新的 SHA，不另開一個，發版後由 `release-cleanup` 清。為什麼要 worktree：審查要讀呼叫端與測試，只看 diff 不夠。MUST NOT 把它放進實作的 worktree（elf-team-rule 規則 31）。開好後 MUST 照下面「核對實際模型」核對，對不上就停掉、告訴統籌，不拿它的結果當審查。它把結果回報給 PR 審查，自己不留言、不推送、不合併。
 2. PR 審查把結果**原樣**貼到 PR，寫明實際審查的模型，不刪減、不降級；自己另外看到的問題可以加，標明是誰看的。退回次數、交接、合併卡都仍由 PR 審查做。
 3. **開始審之前核對一次**：審查模型不等於 handoff 列出的任何一個寫過程式的模型。相同就不審，告訴 Eddie 是哪一張、哪個模型。照卡上選的做不會發生；這一步擋的是中途換過模型。寫過程式的模型有任何一張沒記錄，就先問實作者，不假設不同。
-4. 單上沒有「審查模型：」時（這條規則之前開工的單、小修正單、hotfix），照舊由 PR 審查自己審，一樣先核對第 3 項；確認不了自己的模型時視同相同，先問 Eddie。統籌派出的 Plan 沒有這一行就不審，請統籌補。為什麼：代理程式不一定答得出自己的模型（`references/open-items.md`「模型級別對應的模型名稱」：2026-10-22 三個 Codex 子代理都只回報「無法確認」）。
+4. 單上沒有「審查模型：」時（這條規則之前開工的單、hotfix 單、版號單、還沒做完的小修正單），照舊由 PR 審查自己審，一樣先核對第 3 項；確認不了自己的模型時視同相同，先問 Eddie。統籌派出的 Plan 沒有這一行就不審，請統籌補。為什麼：代理程式不一定答得出自己的模型（`references/open-items.md`「模型級別對應的模型名稱」：2026-10-22 三個 Codex 子代理都只回報「無法確認」）。
 
 ## 核對實際模型
 
 worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，看 `result.settings.runtime.model`：
 
-- **有值**：與選的相同才繼續；不同就停掉這個 worker，告訴統籌（小修正單與 hotfix 沒有派工模型卡，模型不是 Eddie 在卡上選的，告訴 Eddie）。
+- **有值**：與選的相同才繼續；不同就停掉這個 worker，告訴統籌（hotfix 單、版號單與還沒做完的小修正單沒有派工模型卡，模型不是 Eddie 在卡上選的，告訴 Eddie）。
 - **沒有這個欄位**（實測 `dsh`、`qwen-code` 都沒有；不支援 `--model`、只給 `--agent` 的工具如 zcode，不論有沒有這個欄位都先看清單）：以「可派工清單」裡 Eddie 確認過的模型為準，單上寫「模型依清單，Orca 未回報」（只給 `--agent` 的再寫明「用工具自己的設定」），繼續。清單沒寫它的模型，就先停掉 worker，在單上寫「實際模型未確認」，問 Eddie，記下後才重新開。
 
 ## 選的用不了
