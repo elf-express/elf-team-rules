@@ -321,6 +321,11 @@ file when changing what the reviewer should check. What this repo adds to the te
 
 - Drafts wait until ready; bot PRs and PRs from forks are skipped and need manual review. One review
   runs per PR at a time (`cancel-in-progress`), and a re-review edits the earlier summary comment.
+- The job checks out the PR's base commit, not the PR, so the AGENTS.md the reviewer follows comes from
+  merged history; the action restores `.claude/`, `CLAUDE.md` and `.mcp.json` from the base by itself,
+  but not `AGENTS.md`, which `CLAUDE.md` imports. The PR's changes reach the reviewer only through
+  `gh pr diff`. The team template checks out the PR instead (Vercel Security Review flagged that here
+  as prompt injection on PR #228, 2026-12-24).
 - The prompt lists this repo's directories and pitfalls, taken from this file. Keep it in step when a
   rule here changes.
 - This repo is public, so anyone can read its Actions logs. The failure step therefore prints only the
