@@ -16,9 +16,9 @@
 | API 實作者 | `API implementer` | 後端實作者 | `Backend implementer` |
 | PR 審查 | `PR review` | 錯誤調查 | `Bug investigation` |
 | 發版審查 | `Release review` | 修復審計員（停用） | `Fix auditor` |
-| 工作區清理 | `Workspace cleanup` | 修復實作者（停用） | `Fix implementer` |
-| 文件維護 | `Docs upkeep` | 修復 PR 審查（停用） | `Fix PR review` |
-| 維運 | `Ops` | 資料庫守門員 | `Database gatekeeper` |
+| 文件維護 | `Docs upkeep` | 修復實作者（停用） | `Fix implementer` |
+| 維運（含原「工作區清理」，Eddie 2026-12-24） | `Ops` | 修復 PR 審查（停用） | `Fix PR review` |
+|  |  | 資料庫守門員 | `Database gatekeeper` |
 
 ## 先看這裡：只讀自己用得到的
 
@@ -33,13 +33,13 @@
 | 小修正單已停用 | `orca-small-fix.md` |
 | 派工前選誰寫誰審、照選的寫與審（統籌、實作者、PR 審查） | `orca-dispatch-model.md` |
 | 發現範圍外的事、想開單（《流程總覽》鐵則 6） | `orca-no-new-tickets.md` |
-| 清理 worktree 與分支（「工作區清理機器人」） | `orca-cleanup.md` |
+| 清理 worktree 與分支（維運（`Ops`）機器人） | `orca-cleanup.md` |
 | 排查交接問題、查哪些還沒實測 | `orca-test-records.md` |
 | 查某個角色做什麼、有沒有建立、沒建立時怎麼辦 | 本檔「機器人分工」 |
 
 ## 機器人分工
 
-機器人的團隊範本在 elf-team-rules 的 `extras/orca-bots/templates/`（19 份），用 `extras/orca-bots/` 插件套用；在 Orca 是否已建立以 `orca bot list` 為準。**角色一定要先補齊**（Eddie 2026-12-20，Linear《流程總覽》）：不走替代路線。要交接的角色不在 `orca bot list`，就通知文件維護（`Docs upkeep`）`缺角色 <角色的英文名稱> E-<單號>`、停在原地等；建角色的卡一律由文件維護出（插件有範本的，請 Eddie 在 ELF Bot Templates 面板建；沒有範本的，用 `orca bot create --offer` 出建立卡），建好後它回 `<角色的英文名稱> 已建立`，再照原路線交接；Eddie 在卡上選「這張單先不用這個角色」時，它把 Eddie 的原話轉給提出要求的機器人，那位照 Eddie 說的做（沒說怎麼做就回報 Eddie 它改怎麼做），不自己走替代路線；Eddie 選「其他（直接打字）」時，它照 Eddie 寫的做，把原話轉給提出要求的機器人，角色還不在 `orca bot list` 就讓卡留著。文件維護是用 Orca 內建範本建的，它的 SOUL 不在 repo、插件的「全部更新」也不會改到它：每台電腦要自己把「缺角色」的規則改成英文名稱，文字見插件 README「文件維護（Docs upkeep）」。
+機器人的團隊範本在 elf-team-rules 的 `extras/orca-bots/templates/`（18 份；2026-12-24 `workspace-cleanup` 併入 `ops`），用 `extras/orca-bots/` 插件套用；在 Orca 是否已建立以 `orca bot list` 為準。**角色一定要先補齊**（Eddie 2026-12-20，Linear《流程總覽》）：不走替代路線。要交接的角色不在 `orca bot list`，就通知文件維護（`Docs upkeep`）`缺角色 <角色的英文名稱> E-<單號>`、停在原地等；建角色的卡一律由文件維護出（插件有範本的，請 Eddie 在 ELF Bot Templates 面板建；沒有範本的，用 `orca bot create --offer` 出建立卡），建好後它回 `<角色的英文名稱> 已建立`，再照原路線交接；Eddie 在卡上選「這張單先不用這個角色」時，它把 Eddie 的原話轉給提出要求的機器人，那位照 Eddie 說的做（沒說怎麼做就回報 Eddie 它改怎麼做），不自己走替代路線；Eddie 選「其他（直接打字）」時，它照 Eddie 寫的做，把原話轉給提出要求的機器人，角色還不在 `orca bot list` 就讓卡留著。文件維護是用 Orca 內建範本建的，它的 SOUL 不在 repo、插件的「全部更新」也不會改到它：每台電腦要自己把「缺角色」的規則改成英文名稱，文字見插件 README「文件維護（Docs upkeep）」。
 
 **試車組與修復組停用，只剩開發主線**（Eddie 2026-12-23，卡 771，決定 3；取代 2026-12-19 的兩組分工與 2026-12-21 的「三組與組主管」）：bug 與 hotfix 都改由主線角色處理（elf-team-rule 規則 25）；同日 Eddie 說「以後沒有小修正單」（卡 771），不再新開小修正單；要 commit 的走 Spec／Plan（Linear《流程總覽》；`references/orca-small-fix.md` 改成停用說明）。試車審計員、試車實作者、試車 PR 審查、修復審計員、修復實作者、修復 PR 審查停用（見下方「停用的角色」），不再交接給它們，也不再請文件維護出卡建立。單上不再寫 `修的組：`，派工只看 `實作角色：`。交接卡住一律找統籌（`references/orca-handoff.md`「交接卡住先找統籌」）；文件維護與錯誤調查不再是組主管。試車員與錯誤調查照常工作，分工見下方各表。Orca 上的 `Test Team`、`Fix Term` 分組群組與共用群組的成員名單要不要改，待 Eddie 決定（`references/open-items.md`）。
 
@@ -60,7 +60,7 @@
 | 前端、API、後端實作者 | 各自在本張 worktree 照計畫做（先寫測試），貼測試證據並交試車員。依規則 17 試車通過且遠端 head 相符後由試車員開草稿 PR、送 PR 審查；轉正式與最終複審由 PR 審查做（Eddie 2026-12-23，卡 781），實作者收到退回才修（hotfix 也是）。hotfix 單與版號單也照單上的 `實作角色：` 由其中一位做（沿用主線，推定，`references/open-items.md` 第 8 項）；hotfix 的草稿 PR 對 `release`、由實作者自己開（elf-team-rule 規則 25），開好後一樣先交試車員試車（Eddie 2026-12-23，卡 771：「先試車再審」）。不合併、不發版、不推 `dev` | 已建立 |
 | PR 審查 | 步驟 5：草稿審查到通過（能審草稿的 repo；不能審草稿的照 elf-team-rule `references/08-hotfix.md`「發佈順序」），結果回覆送件的試車員；必要 CI 全過（實際疊加的並已改 base 重核；沒有相依或只等工作完成的不等上游合入）、遠端 head 等於已審與試車的 SHA 後自己轉正式、安排獨立的最終複審（主線依卡 781，hotfix 依步驟 5 第 8 點；不拿草稿審查結果當複審，審查模型與所有實作模型不同），轉正式後才觸發的 CI 也通過、複審通過後出合併卡給 Eddie；成功不叫回實作者，只在要修正時退回原實作者，或實際疊加還有下一張時通知上手實作者交下一棒；選「已經完成合併」後確認真的合併了，只通知試車員「E-xxx 已合併」（附合併 SHA；全組合入後由它驗收整份 Spec），不通知發版審查（Linear《流程步驟 5》「Eddie 選 1 之後」第 2 點）。hotfix 與版號單的 PR 也由它審（Eddie 2026-12-23，取代試車 PR 審查、修復 PR 審查）；hotfix 沒有合併卡，最終複審通過直接通知發版審查。留言含驗收條件逐條對照。**主線合併前必經試車員試車與它的獨立審查** | 已建立 |
 | 發版審查 | elf-team-rule 規則 39 的發版審計員：收到試車員驗收整份 Spec 通過的通知（hotfix 是 PR 審查複審通過的通知；Linear《流程步驟 7》「發版選項卡」第 1 點）後列出還沒發版的合併、整理發行說明與版號、出發版選項卡；Eddie 選「發版」才記錄並快轉，結這一版包含的單與卡上列出的已上線未結單，通知安全性檢查。elf-team-rules 與 elf-team-tools 這兩個 repo 不由它發版，改由統籌審核、合併並發版（Eddie 2026-12-24） | 已建立 |
-| 工作區清理 | 步驟 7 發版後：擔任 elf-team-rule 規則 19 的清理實作者，清理統一由它做（Eddie 2026-12-16 決定）；發版審查留下發版證據後，Eddie 通知它清才用 `release-cleanup` 清，平常只列清單回報。見 `references/orca-cleanup.md` | 已建立（2026-12-16） |
+| 維運（`Ops`） | 三件事（Eddie 2026-12-24 把原「工作區清理」併入：「另外請將工作區清理跟OPS，合並，兩個人腳色有重復，所以OPS負責工作區清理跟本機還有遠端主機的運維，還有我指定的環境部署」；Linear《隊友規範》維運列）：① 工作區清理：步驟 7 發版後擔任 elf-team-rule 規則 19 的清理實作者，清理統一由它做（原由「工作區清理」機器人做，Eddie 2026-12-16 決定）；發版審查留下發版證據後，Eddie 通知它清才用 `release-cleanup` 清，在 Plan 留言結果並回報 Eddie，平常只列清單回報，見 `references/orca-cleanup.md`；② 主機運維：這台電腦與遠端主機（`~/.config/elf-ops/config.json`）的資源檢查，用 `elf-ops.cjs` 清測試殘留，Eddie 同意的自動清理只涵蓋測試容器、資料卷與沙箱，不涵蓋 worktree 與分支；裝東西、改設定或停掉、移除 `elf-ops.cjs` 以外的東西，要 Eddie 在對話裡點名；③ 部署 Eddie 指定的環境與版本，正式環境照 Linear《流程：維運單》「正式環境的安全規則」（先寫回復方式、Eddie 明確同意）。不發版、不快轉 `release`、不打 tag（發版審查做，規則 39）。Eddie 叫才出場；每小時的 `elf-ops` 排程與每週清單除外 | 已建立（Orca 上原本的 `Workspace cleanup` 機器人還在，要不要刪由 Eddie 決定） |
 | 試車員 | 主線的試車與整體驗收（Eddie 2026-12-23 重新建立，elf-team-rule 規則 17「疊加分支」(3)、「依序合併與整組發版」(3)）：實作者自測、推送後交來完整 SHA、測試方式與驗收條件，它在自己唯讀的 worktree（建法見 `references/step-2-worktree.md` 第 4 項，停在交來的提交、不留分支）實際操作，有沒有畫面變更都試車，錄影與截圖上傳成單上附件、留「試車報告」；通過後核實遠端 head 等於試車 SHA，開本張的草稿 PR，把試車報告留在 PR、叫醒 PR 審查並回填 PR 連結；失敗直接退原實作者，不開 PR。版號單照同樣順序試車；hotfix 由實作者先對 `release` 開好草稿 PR，它試車通過後叫醒 PR 審查（Eddie 2026-12-23，卡 771）。整個 Spec 的必要 PR 都合入後，對候選 `dev` SHA 驗收整個 Spec，通過交發版審查，失敗交原負責人。2026-12-23 起不再開單（沒有小修正單）：試車找到與其他機器人交來的 bug 由它確認，真的有風險就寫進原單後續清單並回在原 PR，Eddie 挑了才由規格草擬開單（`references/orca-no-new-tickets.md`） | 已建立 |
 
 **其他**

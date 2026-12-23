@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.29.0
+  version: 3.30.0
   owner: Elf Express
 ---
 
@@ -195,7 +195,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 - 開發分支只能走 PR 合進 `dev`，由 Eddie 合併（elf-team-rules 與 elf-team-tools 由統籌審核後合併，規則 39 例外）；巡檢全部規則跑完才告訴 Eddie 可以合併。
 - 發版只由發版審查在 Eddie 選「發版」後執行（elf-team-rules 與 elf-team-tools 例外：統籌審核通過後發版，規則 39）；發版完成、規則 10 的三個條件都滿足才改已完成。這兩個 repo 不開單，沒有 Plan 可結，規則 10 的結單與本步驟的清理條件不是它們要照的條件；它們的分支與 worktree 一樣保留，等 Eddie 指定由誰清理哪些（elf-team-rules 根目錄 `AGENTS.md`「Branch workflow」）。
-- 發版完成前不刪本單的分支與 worktree；清理只由「工作區清理」機器人用 `release-cleanup` 做，先 dry-run，不預先管線輸入 `yes`。
+- 發版完成前不刪本單的分支與 worktree；清理只由維運（`Ops`）機器人用 `release-cleanup` 做（Eddie 2026-12-24 把原「工作區清理」併入），先 dry-run，不預先管線輸入 `yes`。
 - `discard` 與「已取消的 Plan」只改 Linear 狀態；AI 不刪分支或 worktree，也不給刪除指令。
 
 ## 隊友（subagent）規則摘要

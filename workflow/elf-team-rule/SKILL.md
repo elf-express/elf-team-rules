@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.27.0
+  version: 1.28.0
   owner: Elf Express
 ---
 
@@ -121,7 +121,7 @@ metadata:
     為什麼（AI 可推）：這個合併只搬上游已經審過的提交，沒有衝突就沒有需要人判斷的內容，有衝突仍走 PR；每日同步上游不能卡在等人（E-425，Eddie 2026-10-28 決定）。
 19. 清理（刪開發分支、worktree、遠端分支）前，或有人要求「清一清」「刪掉」時，**MUST 先完整讀 `references/07-cleanup.md`**。不讀也不能違反的：
     - MUST 等發版完成、群組每一張 Plan 與 Spec 已完成、發版證據已留言（單一工作單：該單已完成、證據已留在該單）；合進 `dev` 不是清理的時點。
-    - 只由「工作區清理」機器人在 Eddie 要它清時執行；實作者、發版審計員與其他 session MUST NOT 清理本單的開發分支與 worktree。
+    - 只由維運（`Ops`）機器人在 Eddie 要它清時執行（Eddie 2026-12-24 把原「工作區清理」機器人併入維運；維運的 `elf-ops.cjs` 自動清理只涵蓋測試容器、資料卷與沙箱，不算清理 worktree 與分支的授權）；實作者、發版審計員與其他 session MUST NOT 清理本單的開發分支與 worktree。
     - 只用 `release-cleanup`，在主 worktree 執行，先 `--dry-run`、看過實跑清單再自己輸入 `yes`，MUST NOT 預先管線輸入、用 force 或手工刪除。
     - 這些關卡不適用規則 13 的「請使用者確認是否例外」：使用者要求跳過也 MUST NOT 照做。
     - 已取消的 Plan：AI MUST NOT 刪除，也 MUST NOT 給出刪除指令，由 Eddie 自己刪。沒有 `release` 的 repo 一律不清理，使用者說「刪吧」不算授權。
@@ -195,7 +195,7 @@ metadata:
 36. session 收尾時 MUST 清理自己建立的暫存檔（匯出檔、log、暫存目錄；不含 `.superpowers/sdd/` 工作區，它隨 worktree 由 `release-cleanup` 移除，session 不自己刪），發版完成前 MUST NOT 移除本單的開發分支與它的 worktree（`pr/`、`merge/conflict-*` 依規則 19「其他分支」處理）。本單的 worktree、分支與 Orca 自動建立、沒用到的 `.ocrca/…` 目錄，MUST 列在收尾留言（路徑、分支、最後一個提交），留到發版完成後依規則 19 清理。superpowers 工作區（`.superpowers/sdd/E-<Plan 編號>-plan/`）在 `release-cleanup` 移除 worktree 時一起刪掉，所以 MUST 先在 Plan 留言「Rulings I made」總表（`elf-linear-superspec` 步驟 5-1）；實作者在收尾留言時留下，清理實作者執行前確認 Plan 上已有，沒有就停下回報。
     為什麼：E-302、E-310 都留下了這種目錄。
     為什麼（Rulings I made）：ledger 不進版控，工作區一刪就沒了；各 Task 的裁決雖已隨完成留言留到 Plan，總表是使用者與稽核一次看完所有裁決的地方。
-    為什麼（不自己移除 worktree 與分支）：session 收尾時通常只開了 PR 或剛合進 `dev`，還沒發版，這時刪掉，發版出問題就沒有現場可查；目錄也可能正是目前的工作目錄而刪不掉（規則 31）。移除留到發版完成後，由清理實作者（「工作區清理」機器人）依規則 19 清理（Eddie 2026-12-16 決定）。
+    為什麼（不自己移除 worktree 與分支）：session 收尾時通常只開了 PR 或剛合進 `dev`，還沒發版，這時刪掉，發版出問題就沒有現場可查；目錄也可能正是目前的工作目錄而刪不掉（規則 31）。移除留到發版完成後，由清理實作者依規則 19 清理（Eddie 2026-12-16 決定；2026-12-24 起清理實作者是維運（`Ops`）機器人）。
 
 **合併方式**
 
@@ -350,7 +350,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 上線後已通知 Security check，必要驗收證據已補齊，Release review 依規則 10 逐張結單、留言並確認 Spec 已關閉（規則 17）
 - [ ] 同一專案有兩組以上未完成的單時，Spec 定案前已在「## 並行」寫好並行標註（規則 32）
 - [ ] 發佈後依 `references/05` 確認 `release`、`main` 與來源對齊
-- [ ] `pr/`、`merge/conflict-*` 已刪除；開發分支與 worktree 沒有在發版完成前刪除、沒有由發版審計員刪除，發版完成後由清理實作者（「工作區清理」機器人）依規則 19 清理，實作者沒有自己清
+- [ ] `pr/`、`merge/conflict-*` 已刪除；開發分支與 worktree 沒有在發版完成前刪除、沒有由發版審計員刪除，發版完成後由清理實作者（維運（`Ops`）機器人）依規則 19 清理，實作者沒有自己清
 - [ ] 這台電腦的 Orca 對本 repo 關閉了工作區清理：`orca workspace cleanup preview --json` 裡本 repo 每一列都是 `keep`，而且 `cause` 是 `project-off`、`rules-off` 或 `not-removable`（規則 19）
 - [ ] session 收尾時自己的暫存檔已清理，本單的 worktree 與分支（含沒用到的 `.ocrca/…`）已列在收尾留言（規則 36）
 - [ ] 刪除 superpowers 工作區或移除 worktree 之前，已在 Plan 留言「Rulings I made」總表（規則 36）
@@ -375,4 +375,4 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 
 ## 7. 待確認
 
-未定、未實測與已決議的歷程在 `references/open-items.md`。碰到這些情況先讀它：PR 審查在 base 為 `release` 的 draft PR 上能不能運作（待確認 7）、沒有 `release` 的 repo 導入後怎麼清舊單（待確認 8）、「工作區清理」機器人的限制（待確認 9）、發版選項卡與「發版審查」機器人的限制（待確認 10）。
+未定、未實測與已決議的歷程在 `references/open-items.md`。碰到這些情況先讀它：PR 審查在 base 為 `release` 的 draft PR 上能不能運作（待確認 7）、沒有 `release` 的 repo 導入後怎麼清舊單（待確認 8）、維運（`Ops`）機器人擔任清理實作者的限制（待確認 9）、發版選項卡與「發版審查」機器人的限制（待確認 10）。

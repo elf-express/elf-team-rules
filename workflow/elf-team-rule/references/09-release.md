@@ -40,7 +40,7 @@
     - 單的範圍寫「不發版」時，MUST 同時寫明由哪張單或誰負責發版。
 
     為什麼：E-316 與 E-309 一起發版時，兩個 session 都準備快轉 `release`／`main`，由審計員臨時指定 E-309 執行才沒有重複（2026-10-18）；nginxWebUI E-286／E-287 寫了「不發版」，合併後沒有任何一張單負責發版（後來另開 E-330）。
-    為什麼（發版審計員）：避免同一個 AI 自己審、自己上線；實作與發版拆給不同模型與全新 session（清理在發版後由「工作區清理」機器人依規則 19 執行，Eddie 2026-12-16 決定），上線的最終業務決定仍留在 Eddie 的「允許發版」（E-391）。
+    為什麼（發版審計員）：避免同一個 AI 自己審、自己上線；實作與發版拆給不同模型與全新 session（清理在發版後由清理實作者依規則 19 執行：Eddie 2026-12-16 決定統一由一個機器人做，2026-12-24 起是維運（`Ops`）機器人），上線的最終業務決定仍留在 Eddie 的「允許發版」（E-391）。
     為什麼（過渡）：新規則發佈前 `release` 上的 AGENTS.md 還是舊的，這一次若讓 AI 推 `release`，等於規則還沒生效就先違反現行 AGENTS.md；只限定這一個群組，是為了不讓例外變成常態（E-391，Eddie 2026-10-25 決定）。
 40. 沒有產品版號檔的 repo（elf-team-rules、mcp-library），目前的發版方式是：依規則 24、28 快轉 `release`，再快轉 `main`；有派發步驟的照做（elf-team-rules：統籌（規則 39「elf-team-rules 與 elf-team-tools 例外」）審核通過並合併後執行快轉 `release`、`main` 與 `skillshare sync`，並依規則 39 負責列出提交、查 check runs、發版後驗證與通知，E-425 發佈前的這一次例外見規則 39 的過渡條款；mcp-library：由 push `release` 觸發 Docker Publish）。
     - **elf-team-rules 每次發版 MUST 打 tag**（Eddie 2026-12-16 決定）：`release`、`main` 快轉並推送後，在 `release` 指向的提交打 annotated tag `vX.Y.Z` 並 `git push origin vX.Y.Z`；tag 推上去才算發版完成（規則 10 的條件 ③）。版號由統籌依上一個版號定，做完把版號告訴 Eddie（Eddie 2026-12-24，規則 39「elf-team-rules 與 elf-team-tools 例外」；2026-12-17 起原本由發版審查提議、寫在發版選項卡上，Eddie 選「發版」才同意，更早由 Eddie 在「允許發版」留言寫明）。已推送的 tag MUST NOT 移動或刪除。沒有版號檔要改，不走 `cicd/elf-cicd-versioning` 的版號 PR。
