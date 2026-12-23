@@ -145,7 +145,7 @@ metadata:
 
 25. 正式版要緊急修正、而 `dev` 上有未測完的內容時，MUST 走 hotfix（第 1、2、3 種皆同），**MUST 先完整讀 `references/08-hotfix.md`**（規則 25、26）。不讀也不能違反的：
     - 從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；先開單、由規格審計審過才修（2026-12-23 起由主線角色處理，Eddie 卡 771 確認，見 `references/08-hotfix.md`）。
-    - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；先交試車員（`Test driver`）試車，通過後才送 PR 審查（Eddie 2026-12-23，卡 771：「先試車再審」）；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
+    - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；先交試車員（`Test driver`）試車，通過後才送 PR 審查（Eddie 2026-12-23，卡 771：「先試車再審」；elf-team-rules 例外：由統籌在 draft PR 上審核，不送試車員與 PR 審查，見 `references/08-hotfix.md`）；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
     - 該提交 MUST 有 CI 結果；發佈照規則 28、39。
     - PR 審查不可用或沒有回應時，停下來告訴 Eddie，不自審、不派人代審、不當成通過；快轉失敗依規則 13 停下回報。
 26. hotfix 發佈後 MUST 立刻把 `release` 合回 `dev`（做法在 `references/08-hotfix.md`）：由發版審計員在「允許發版」後推送（repo 的 `AGENTS.md` 或 `BRANCHING.md` 規定 AI 不推 `dev` 時由 Eddie 推）；有衝突就 `git merge --abort`、依規則 13 停下回報。

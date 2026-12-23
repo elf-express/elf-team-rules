@@ -21,9 +21,10 @@ and agents (AI helpers that apply those rules) — fanned out by the
 the rules are written; changing the rules under the rules being changed makes the process block itself.
 Every other repo follows what this repo publishes.
 
-- Eddie talks a change through with an AI (this session or another) and the AI then edits directly.
-  No Linear `[Spec]` / `[Plan]` or 小修正單, no auditor approval, no approval credential, and no required
-  RED / GREEN run or acceptance-criteria comment. Do them only when Eddie asks.
+- Any session may help Eddie discuss or draft a change, but the formal change is agreed between Eddie and
+  Docs upkeep, which makes it (a worker it starts may do the editing) and hands it to the Dispatcher (see
+  the next bullet). No Linear `[Spec]` / `[Plan]` or 小修正單, no auditor approval, no approval credential,
+  and no required RED / GREEN run or acceptance-criteria comment. Do them only when Eddie asks.
 - Who does what (Eddie, 2026-12-24; Linear 《開發流程規範》「修改本規範」, 《隊友規範》 Dispatcher row,
   《分支規範》「發版由誰執行」): Docs upkeep talks the change through with Eddie, hands it to the Dispatcher
   for review, and once the review passes the Dispatcher merges the PR into `dev` and releases it without

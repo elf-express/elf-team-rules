@@ -47,4 +47,4 @@
     - mcp-library：不打 tag、不改版號。mcp-library 的 `docker-publish.yml` 已經接受 `v*.*.*` tag，但在 E-337 導入產品版號與 `vX.Y.Z` tag 之前不推 tag。
     為什麼：`cicd/elf-cicd-versioning` 只涵蓋有產品版號與 `release.yml` 的應用程式，這兩個 repo 的發版方式原本沒有寫在任何規則裡（2026-10-19 查證：`gh api repos/elf-express/{mcp-library,skillshare-source}/tags` 都是空的）。
     為什麼（elf-team-rules 打 tag）：各機器的自動更新（`scripts/elf-auto-update.cjs`）只跟 `origin/release` 上版號最大的 `v*` tag，已經有 `v1.0.0`；只快轉不打新 tag，裝了自動更新的機器會停在舊版。
-    為什麼（elf-team-rules 改由發版審計員）：與規則 39 相同，避免同一個 AI 自己審、自己上線（E-391）；發版仍要有 Eddie 的「允許發版」。
+    為什麼（elf-team-rules 改由發版審計員）：與規則 39 相同，避免同一個 AI 自己審、自己上線（E-391）；發版仍要有 Eddie 的「允許發版」。這是 2026-12-24 以前適用的理由；之後這個 repo 改由統籌審核、合併並發版，不等「允許發版」，見規則 39「elf-team-rules 例外」。
