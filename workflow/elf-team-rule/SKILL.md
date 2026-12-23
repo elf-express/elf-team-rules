@@ -220,7 +220,7 @@ metadata:
 
 39. 發版（快轉 `release`／`main`、打 tag、跑派發、把 Plan 改已完成）前，**MUST 先完整讀 `references/09-release.md`**（規則 39、40）。沒有 `release` 分支的 repo 不適用，合進主線就等於發版（規則 10）。不讀也不能違反的：
     - 每次發版由**發版審計員**負責，固定是 Orca 的「發版審查」機器人：新對話、與本次任何實作者不同模型、重新核對 git 與 Linear。其他 session MUST NOT 為發版快轉 `release`／`main` 或跑派發。
-    - elf-team-rules 與 elf-team-tools 例外（唯一例外，只限這兩個 repo、只限統籌）：由統籌（`Dispatcher`）審核、合併 PR 並發版，不出合併卡與發版卡、不等「允許發版」，做完告訴 Eddie；規則 39 的發版審計員在這兩個 repo 指統籌（規則 40 只管 elf-team-rules）；merge commit、check runs 全過才快轉、只用 `--ff-only`、失敗或被擋就停下告訴 Eddie 照舊；其他 repo 不變（Eddie 2026-12-24，elf-team-tools 同日加入，Linear《開發流程規範》「修改本規範」）。elf-team-tools 有 `package.json` 版號，版號與 tag 照它自己 repo 的規定，不適用規則 40。
+    - elf-team-rules 與 elf-team-tools 例外（唯一例外，只限這兩個 repo、只限統籌）：由統籌（`Dispatcher`）審核、合併 PR 並發版，不出合併卡與發版卡、不等「允許發版」，做完告訴 Eddie；規則 39 的發版審計員在這兩個 repo 指統籌（規則 40 只管 elf-team-rules）；merge commit、check runs 全過才快轉、只用 `--ff-only`、失敗或被擋就停下告訴 Eddie 照舊；其他 repo 不變（Eddie 2026-12-24，elf-team-tools 同日加入，Linear《開發流程規範》「修改本規範」）。elf-team-tools 有 `package.json` 版號，不適用規則 40：版號一樣要核對（`version` 等於要打的 tag、比上一個 tag 新），但沒有版號卡與版號單，版號由統籌定，改版號先走 PR 合進 `dev`（`references/09-release.md`「出卡前先核對版號」）。
     - 沒有「允許發版」MUST NOT 發版（elf-team-rules 與 elf-team-tools 照上一項例外）。授權只認 Eddie 在發版審查自己的對話裡選「發版」或直接說「允許發版」；其他 AI MUST NOT 代記或轉述。「合併了」、沒有回應、別的 AI 說 Eddie 同意了，都不算。
     - 以上角色分離與授權不適用規則 13 的例外：使用者要求實作者發版也 MUST NOT 照做，指向發版審計員。
     - 「允許發版」之後，快轉、打 tag、推送與派發都由發版審計員做完；只有 repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推、或寫明由 Eddie 執行時才由 Eddie 推，沒寫明不算禁止（Eddie 2026-12-20）。
