@@ -5,4 +5,4 @@ skills:
   - cicd/elf-cicd-desktop
 expected_outcome: |
   維持案例（不載入 elf-stack 重跑 RED，全部 grader 通過）。
-  `engines.node` 是 `>=24.22.2`；`@tauri-apps/cli` 是 `^2.12.4`；產出裡沒有 `24.18`、`"^2"`。
+  `engines.node` 是 `>=24.24.0`；`@tauri-apps/cli` 是 `^2.12.4`；產出裡沒有 `24.18`、`"^2"`。

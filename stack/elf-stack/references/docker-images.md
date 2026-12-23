@@ -1,10 +1,10 @@
 # 容器映像 tag 查證紀錄
 
-> 調查日期：2026-11-16（台灣時間）。來源 commit：BASE `86651e5b`（E-117 開工時的 `origin/dev`）。以下每筆輸出都是當天逐字貼上，指令見表內。**沒有查到的不列。**
+> 調查日期：2026-11-16（台灣時間）；`node` 一列與 `node:24.24.0-alpine` 一節是 2026-12-24 重查。來源 commit：BASE `86651e5b`（E-117 開工時的 `origin/dev`）。以下每筆輸出都是當天逐字貼上，指令見表內。**沒有查到的不列。**
 
 | 映像 | tag | registry | 指令 | 結果 | 日期 |
 |---|---|---|---|---|---|
-| `node:24.22.2-alpine` | `24.22.2-alpine` | Docker Hub `library/node` | `curl -s https://hub.docker.com/v2/repositories/library/<repo>/tags/<tag> \| python -c "...print(d['name'],d['digest'],d['last_updated'])"` | tag 存在，`last_updated` 2026-11-05 | 2026-11-16 |
+| `node:24.24.0-alpine` | `24.24.0-alpine` | Docker Hub `library/node` | `curl -s https://hub.docker.com/v2/repositories/library/<repo>/tags/<tag> \| python -c "...print(d['name'],d['digest'],d['last_updated'])"` | tag 存在，`last_updated` 2026-12-16 | 2026-12-24 |
 | `nginx:1.31.8-alpine` | `1.31.8-alpine` | Docker Hub `library/nginx` | `curl -s https://hub.docker.com/v2/repositories/library/<repo>/tags/<tag> \| python -c "...print(d['name'],d['digest'],d['last_updated'])"` | tag 存在，digest 與 `alpine`、`mainline-alpine` 相同 | 2026-11-16 |
 | `mcr.microsoft.com/dotnet/sdk:10.0.403` | `10.0.403` | MCR | `curl -s -o /dev/null -w '%{http_code}\n' -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' https://mcr.microsoft.com/v2/dotnet/<image>/manifests/<tag>` | `200` | 2026-11-16 |
 | `mcr.microsoft.com/dotnet/aspnet:10.0.14` | `10.0.14` | MCR | `curl -s -o /dev/null -w '%{http_code}\n' -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' https://mcr.microsoft.com/v2/dotnet/<image>/manifests/<tag>` | `200`（`aspnet:10.0.403` 回 `404`，見下） | 2026-11-16 |
@@ -60,9 +60,16 @@ $ curl -s -o /dev/null -w '%{http_code}\n' -H 'Accept: application/vnd.oci.image
 200
 ```
 
-## `node:24.22.2-alpine`
+## `node:24.24.0-alpine`
 
-elf-cicd-docker 待確認「node 映像 tag 是否存在」指向這一節：Docker Hub `library/node` 回得到 `24.22.2-alpine`。
+elf-cicd-docker 待確認「node 映像 tag 是否存在」指向這一節：Docker Hub `library/node` 回得到 `24.24.0-alpine`。2026-12-24（台灣時間）查證，逐字輸出如下（本機的 `python` 指令是 `python3`，其餘與表內指令相同）：
+
+```text
+$ curl -s https://hub.docker.com/v2/repositories/library/node/tags/24.24.0-alpine | python3 -c "import json,sys;d=json.load(sys.stdin);print(d['name'],d['digest'],d['last_updated'])"
+24.24.0-alpine sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f 2026-12-16T08:39:17.145257Z
+```
+
+表值改為 24.24.0 之前（2026-11-16 查證）釘的是 `24.22.2-alpine`，當時的輸出：
 
 ```text
 $ curl -s https://hub.docker.com/v2/repositories/library/node/tags/24.22.2-alpine | python -c "import json,sys;d=json.load(sys.stdin);print(d['name'],d['digest'],d['last_updated'])"

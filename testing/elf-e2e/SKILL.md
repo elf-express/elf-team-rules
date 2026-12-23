@@ -7,7 +7,7 @@ description: |
   當任務涉及 Playwright 設定、撰寫或重構 `e2e/*.spec.ts`、selector 選擇、POM、登入狀態重用、
   flaky 測試排查、CI 上跑 E2E、或 jsdom 測不到的焦點 / IME / 版面行為時觸發。
 metadata:
-  version: 1.0.2
+  version: 1.0.3
   owner: Elf Express
   upstream:
     name: Playwright
@@ -18,7 +18,7 @@ metadata:
 # Elf Express E2E 測試規範
 
 > 相關 skill：`elf-unit`（邏輯用 Vitest 測）、`elf-integration`（API / DB）、`elf-allure-report`（報告 UI）、
-> `elf-vue`（`data-testid` 命名）、`elf-cicd-frontend`（完整 workflow）、`elf-stack`（Node 24.22.2 / pnpm）。
+> `elf-vue`（`data-testid` 命名）、`elf-cicd-frontend`（完整 workflow）、`elf-stack`（Node 24.24.0 / pnpm）。
 >
 > 參考專案：`TypingTrainer` 的 `playwright.config.ts`、`e2e/*.spec.ts`、`.github/workflows/ci.yml`（`e2e` job）。
 

@@ -7,13 +7,13 @@ description: |
   mock fixtures、apps/src/api/ 下的 client、.env 的 VITE_API_BASE_URL / VITE_USE_MOCK、nginx /api 代理，
   或審查可能改動 API 契約的 PR 時觸發。
 metadata:
-  version: 1.1.0
+  version: 1.1.1
   owner: Elf Express
 ---
 
 # Elf Express 前後端 API 契約同步規範
 
-前端 Vue 3 + TS（Node 24.22.2、pnpm 12）與後端 ASP.NET Core 10 之間的「線上格式」只有一份，分別寫在三個地方，**必須同時更新**：
+前端 Vue 3 + TS（Node 24.24.0、pnpm 12）與後端 ASP.NET Core 10 之間的「線上格式」只有一份，分別寫在三個地方，**必須同時更新**：
 
 | 位置 | 角色 | 誰讀 |
 |---|---|---|

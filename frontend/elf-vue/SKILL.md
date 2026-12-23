@@ -6,14 +6,14 @@ description: |
   `@/` 路徑別名、`apps/` 前端目錄、`VITE_*` 環境變數、ant-design-vue 元件註冊、eslint / prettier / vue-tsc 設定、
   前端 `*.test.ts`（Vitest + @vue/test-utils）或覆蓋率門檻時觸發。
 metadata:
-  version: 1.2.1
+  version: 1.2.2
   owner: Elf Express
 ---
 
 # Elf Express Vue 3 + TypeScript 規範
 
 > 事實來源：參考專案 `TypingTrainer/apps`（Vue 3.5、Vite 6、Pinia、vue-i18n、Vitest、ant-design-vue）。
-> 團隊標準（Node 24.22.2、pnpm、UI 函式庫 ant-design-vue 4）覆蓋參考專案（參考專案用 npm）。
+> 團隊標準（Node 24.24.0、pnpm、UI 函式庫 ant-design-vue 4）覆蓋參考專案（參考專案用 npm）。
 > 完整範本：[`references/templates.md`](references/templates.md)；設定檔：[`references/config.md`](references/config.md)。
 
 相關 skill：
@@ -155,7 +155,7 @@ apps/
 
 ### 2.9 工具鏈（MUST）
 
-44. **MUST** Node `>=24.22.2`（`package.json` `engines`；repo 根目錄 `.nvmrc` = `24.22.2`），engine-strict **只**寫在 `pnpm-workspace.yaml`（`engineStrict: true`）；`.npmrc` 只放 registry / auth（見 references/config.md、`elf-stack`）。既有專案的版本落差依 `elf-stack` §0 與規則 1 處理。
+44. **MUST** Node `>=24.24.0`（`package.json` `engines`；repo 根目錄 `.nvmrc` = `24.24.0`），engine-strict **只**寫在 `pnpm-workspace.yaml`（`engineStrict: true`）；`.npmrc` 只放 registry / auth（見 references/config.md、`elf-stack`）。既有專案的版本落差依 `elf-stack` §0 與規則 1 處理。
 45. **MUST** 使用 pnpm，`packageManager` 寫 `pnpm@<PNPM_VERSION>` 完整版號（版號見 `elf-stack`）。**MUST NOT** 使用 corepack。**MUST NOT** 提交 `package-lock.json` / `yarn.lock`；只提交 `pnpm-lock.yaml`。
 46. **MUST** CI 安裝用 `pnpm install --frozen-lockfile`（CI 細節見 `elf-cicd-frontend`）。前端依賴 **MUST** 加在 `apps`（`pnpm --filter ./apps add`），不加在 repo 根目錄。
 
