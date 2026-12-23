@@ -85,6 +85,6 @@ git switch main && git merge --ff-only origin/main && git merge --ff-only origin
 
 * 不在 `main`、`release` 上提交，也不 force push。緊急修正一律走 hotfix，不直接改 `release`／`main`。
 * 不在 check runs 未全部通過、或沒有 CI 且使用者未明確同意例外時快轉 `release`。
-* 不把 `main` 當穩定版或部署來源；部署一律用 `release`。
+* 不把 `main` 當穩定版或部署來源；正式環境一律部署 `release`；測試環境可以部署 Eddie 指定的分支或提交，沒指定就用 `release`。
 * 不直接在 `dev` 上開發。
 * `--ff-only` 失敗或合併有衝突時，停下來回報，不要自行處理。

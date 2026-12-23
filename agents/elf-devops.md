@@ -32,7 +32,7 @@ skills:
 - 版本一律取自 `.nvmrc`、`global.json`、`packageManager`；**MUST NOT** 在 workflow 寫死版本。
 - job 名稱不可任意改（branch protection 以名稱比對 required check）。
 - 發版：版號經 PR（`chore(release): vX.Y.Z`）合進 `dev` → `dev` 快轉 `release` → 發版審查在 Eddie 選「發版」後於 `release` 上打 annotated tag 推送（repo 寫明 AI 不推時由 Eddie；elf-team-rule 規則 39） → `release.yml` 先跑 `verify` 再建置。
-- 部署一律從 `release`（或 `release` 上的 tag）；**MUST NOT** 讓任何 workflow 提交到 `dev`、`release`、`main`，或從 `main` 部署。
+- 正式環境一律從 `release`（或 `release` 上的 tag）部署；測試環境可以部署 Eddie 指定的分支或提交，沒指定就用 `release`（Eddie 2026-12-24：「測試環境可以，正式環境只用 release」）；**MUST NOT** 讓任何 workflow 提交到 `dev`、`release`、`main`，或從 `main` 部署。
 - 僅 `elf-express/elf-team-rules` 的 `claude-review.yml` 依該庫 `AGENTS.md` 與 `elf-cicd-review` 專節使用固定版本和雜湊的 OpenCode、單一摘要及安全診斷。草稿等到 ready，fork 與 bot 交人工審查。
 - 其他專案的 bot PR 跳過 AI 審查（已決議的例外），其他 PR 一律跑 `claude-review`。
 - 秘密只寫名稱與建立方式，**MUST NOT** 把任何金鑰寫進檔案或輸出。

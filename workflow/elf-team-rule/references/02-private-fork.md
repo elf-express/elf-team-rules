@@ -130,7 +130,7 @@ git merge --ff-only origin/dev
 git push origin release
 ```
 
-* 部署一律使用 `release`。
+* 正式環境一律部署 `release`；測試環境可以部署 Eddie 指定的分支或提交，沒指定就用 `release`（Eddie 2026-12-24：「測試環境可以，正式環境只用 release」）。
 * 發佈後依 `references/04-release-ci-check.md` 核對 `release` 指向的提交在 GitHub 上的 check runs 與部署結果，依 `references/05-alignment-check.md` 確認分支對齊。
 * `release` 不 force push。
 
@@ -190,7 +190,7 @@ git push origin dev              # 被拒 → 停下來回報，不要 pull --re
 不行。第 2 種的同步來源只能是第 1 種的 `release`。需要上游的新東西，請使用者先在第 1 種做同步上游、測試、發佈 release。
 
 **可以把 main 拿來部署嗎？**
-不行。`main` 只是第 1 種 `release` 的鏡像，沒有我們私有的改動。部署一律用 `release`。
+不行。`main` 只是第 1 種 `release` 的鏡像，沒有我們私有的改動。正式環境一律部署 `release`。
 
 **為什麼 main 要獨立出來，不直接把 upstream/release 合進 dev？**
 `main` 是乾淨的對照點。任何時候執行 `git diff main dev`，就能看到「我們私有版本跟上游差在哪裡」，排查問題和同步衝突時很有用。
@@ -198,7 +198,7 @@ git push origin dev              # 被拒 → 停下來回報，不要 pull --re
 ## D. 禁止事項
 
 * 不在 `main`、`release` 上提交，也不 force push。緊急修正一律走 hotfix，不直接改 `release`／`main`。
-* 不把 `main` 當穩定版或部署來源；部署一律用 `release`。
+* 不把 `main` 當穩定版或部署來源；正式環境一律部署 `release`；測試環境可以部署 Eddie 指定的分支或提交，沒指定就用 `release`。
 * 同步來源只能是第 1 種的 `release`，不是它的 `main` 或 `dev`，也不是原作者的 repo。
 * 不直接在 `dev` 上開發。
 * 不在 check runs 未全部通過、或沒有 CI 且使用者未明確同意例外時快轉 `release`。

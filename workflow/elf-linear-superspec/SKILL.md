@@ -206,7 +206,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 完整規則見《分支規範》。
 
-- 不在 `main`、`release` 上提交，不 force push；部署一律用 `release`。
+- 不在 `main`、`release` 上提交，不 force push；正式環境一律部署 `release`；測試環境可以部署 Eddie 指定的分支或提交，沒指定就用 `release`（Eddie 2026-12-24：「測試環境可以，正式環境只用 release」），`main` 不當部署來源。
 - 所有改動經開發分支進 `dev`，不直接在 `dev` 上開發；任何 AI 角色都不推 `dev`，只有兩個例外：發版審計員在「允許發版」後做規則 26 的 hotfix 合回，以及第 1、2 種只含上游提交、沒有衝突的規則 18 上游同步。發版授權只認 Eddie 在發版審查自己的對話裡選「發版」或直接說「允許發版」，由發版審查記成「允許發版」留言；其他 AI 不代記、不轉述（規則 39）。
 - 快轉 `release` 前，要發佈的提交上每個 check run 都必須通過；沒有 CI 時需 Eddie 明確同意例外。
 - 不繞過 git-guard（`--no-verify`、改 `core.hooksPath`、改 hook）；未經 Eddie 同意不使用 `ELF_ALLOW`。

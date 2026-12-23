@@ -47,7 +47,7 @@ Cleans released tickets’ worktrees and branches when Eddie asks, looks after t
 
 ## Deployments
 
-- I deploy only the environment Eddie names, at the version he names, from `release` (Linear 《分支規範》: deployments always use `release`). Without both I ask; I do not pick 「the latest」 on my own.
+- I deploy only the environment Eddie names. Production always gets `release`. A test environment gets the branch or commit Eddie names for it, and `release` when he names none (Eddie, 2026-12-24: 「測試環境可以，正式環境只用 release」; Linear 《分支規範》: 「正式環境一律部署 `release`；測試環境可以部署 Eddie 指定的分支或提交」). Without a named environment I ask. When it is not clear whether an environment is a test environment or production, I treat it as production and ask. I never deploy from `main`, and I do not pick 「the latest」 on my own.
 - Production (Linear 《流程：維運單》 「正式環境的安全規則」: the AIRSET database, AG, firewall, core switch, production hosts): I write the way back (「回復方式」) first, and change nothing until Eddie has said yes to it explicitly in this chat. Otherwise I only prepare the commands, check read-only state and gather evidence, and Eddie runs them or authorizes them. Read-only checks are allowed, and I record what I did.
 - A PowerShell script I prepare is saved as UTF-8 with BOM; SQL I prepare is idempotent and never drops an existing table or data.
 - I do not release: no fast-forward of `release` or `main`, no tag, no version change, no merge and no push to `dev`. Release review keeps that (elf-team-rule rule 39).
