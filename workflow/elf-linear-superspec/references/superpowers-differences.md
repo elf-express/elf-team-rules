@@ -7,7 +7,7 @@
 | 上游預設 | 本團隊改為 | 原因 |
 |---|---|---|
 | brainstorming 把設計寫進 `docs/superpowers/specs/`；writing-plans 把計畫寫進 `docs/superpowers/plans/` | 寫進 Linear 的 Spec、Plan；步驟 4 才匯出本機副本 | Linear 是唯一來源，稽核可追溯 |
-| 快速、明確的小事直接做。v7.1.0 起：整個修改放得進一則訊息時，貼出修改、使用者同意就動手，不寫設計文件與計畫；一個檔案就能完成的獨立小工具直接做 | 只要會 commit 到 repo，就走 Spec／Plan（Linear《流程總覽》；hotfix 與修改 `elf-team-rules` 規範技能例外），兩道保險不省略；使用者在對話裡同意貼出的修改，不等於開單，也不等於計畫核准 | 每個變更都要有工作單與證據 |
+| 快速、明確的小事直接做。v7.1.0 起：整個修改放得進一則訊息時，貼出修改、使用者同意就動手，不寫設計文件與計畫；一個檔案就能完成的獨立小工具直接做 | 只要會 commit 到 repo，就走 Spec／Plan（Linear《流程總覽》；hotfix 與修改 `elf-team-rules` 規範技能例外：後者不開單、不送其他各組審，文件維護跟 Eddie 談好後交統籌審核、由統籌發版，Eddie 2026-12-24，Linear《開發流程規範》「修改本規範」），兩道保險不省略；使用者在對話裡同意貼出的修改，不等於開單，也不等於計畫核准 | 每個變更都要有工作單與證據 |
 | 使用者說跳過提問直接做時，brainstorming 結束、HARD-GATE 一併解除 | 跳過的只是訪談；仍要開單（Spec／Plan 或單一開發工作單），Spec／Plan 仍要定案、規格審計核准，兩道保險不省略 | 每個變更都要有工作單與證據 |
 | 使用者同意的 spike 可以直接做，不寫測試、跳過計畫與審查 | spike 只在拋棄式 worktree 裡做（不用 Plan 的 worktree：spike 的 commit 會混進開發分支；也不為了 spike 建核准憑證），不 commit 進開發分支、不開 PR；要留下成果就另開單 | 拋棄式探索不進 repo |
 | 設計核准後下一步只能是 writing-plans；writing-plans 說 worktree 在執行時才建 | Spec 定案後**先寫 Plan**；取得「計畫已核准」留言、核准憑證 `verify` 通過、相依條件（`references/step-2-worktree.md` 前置條件 ③：Plan 群組內要用到上游程式的以直接上游交付的完整已審 SHA 為準，只等工作完成的等上游完成後、沒有相依的直接從 `origin/dev` 開；群組外會改 repo 的單要已合進 `dev`）確認後，才走步驟 2 建 worktree（分支用 Plan 編號、基線測試留言、Orca 連單、狀態檔） | Guard 在本 Plan 的 worktree 建立前沒有保護對象：主目錄的分支不是 Guard 認得的格式，判斷順序第 5 條一律放行，核准前不在主目錄寫實作檔靠 elf-team-rule 規則 31 與步驟 3 第 1 項，不是靠狀態檔。核准前先建分支與狀態檔，只是讓一條還不確定要不要做的分支先存在，計畫被退回時還要回頭清掉（E-423 審計，2026-10-25） |

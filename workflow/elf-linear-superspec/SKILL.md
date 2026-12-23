@@ -2,13 +2,13 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.27.0
+  version: 3.28.0
   owner: Elf Express
 ---
 
 # Linear × superpowers 生命週期
 
-**主線 Plan 交接**依 elf-team-rule 規則 17（Eddie 2026-12-23，卡 771）：同一個 Spec 的多張 Plan 每張各開一份 PR；每張自測後先交試車員（`Test driver`）試車，通過後由試車員開草稿 PR，再由 PR 審查獨立審查、跑必要 CI；全組合入後由試車員驗收整個 Spec。草稿審查通過後由 PR 審查轉正式並安排最終複審（Eddie 2026-12-23，卡 781）。**不再新開小修正單**（Eddie 2026-12-23，卡 771：「以後沒有小修正單」）；要 commit 的走 Spec／Plan（Linear《流程總覽》）；hotfix 單與版號單另有自己的格式（`references/orca-hotfix-version-tickets.md`）。試車組與修復組停用（`references/orca-roles.md`）。本次只改本 skill、不改 Linear；Linear 正本已更新的地方以正本為準。
+**主線 Plan 交接**依 elf-team-rule 規則 17（Eddie 2026-12-23，卡 771）：同一個 Spec 的多張 Plan 每張各開一份 PR；每張自測後先交試車員（`Test driver`）試車，通過後由試車員開草稿 PR，再由 PR 審查獨立審查、跑必要 CI；全組合入後由試車員驗收整個 Spec。草稿審查通過後由 PR 審查轉正式並安排最終複審（Eddie 2026-12-23，卡 781）。**不再新開小修正單**（Eddie 2026-12-23，卡 771：「以後沒有小修正單」）；要 commit 的走 Spec／Plan（Linear《流程總覽》）；hotfix 單與版號單另有自己的格式（`references/orca-hotfix-version-tickets.md`）。試車組與修復組停用（`references/orca-roles.md`）。Linear 正本已同步更新（2026-12-24），兩邊衝突時以 Linear 為準。
 
 **Orca 機器人例外**：你的設定（SOUL）有「Read first」時，只讀它列的檔案，其他等做到那一步、或規則指到時才讀，開工前不用讀完本檔。這只改「什麼時候讀」，不免除任何規則：做到某一步、或規則指到某份檔案時，該處的「必讀」「MUST 先完整讀」照樣適用。沒有機器人角色的 AI（含實作者開的 worker）不適用本例外。機器人與你要做的事對應哪一份，見 `references/orca-roles.md` 開頭的表。
 
@@ -26,7 +26,7 @@ metadata:
 > | 隊友規範：角色、命名與回報 | 實作負責人與 subagent 的角色、命名、回報 |
 > | 分支規範：三種 repo 類型 | 分支用途、命名、發佈、hotfix、git-guard |
 > | 流程：維運單 | 不改 repo 的維運工作 |
-> | Linear 巡檢規則 | 可自動檢查的規則 R1–R14、W1–W9 |
+> | Linear 巡檢規則 | 可自動檢查的規則 R1–R15、W1–W9（R10、R11、W9 已停用） |
 >
 > 版本紀錄在 `references/changelog.md`。
 
@@ -46,6 +46,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 |---|---|
 | 要 commit 到 repo，且需要設計 | 本 skill 的 Spec／Plan 流程 |
 | 要 commit 到 repo，但不需要設計（明確錯誤修正、小型改善） | 不再新開小修正單（Eddie 2026-12-23，卡 771：「以後沒有小修正單」；原本開單一開發工作單，即小修正單）。之後走 Spec／Plan（Linear《流程總覽》：要 commit 的走 Spec／Plan）。範圍外發現的錯誤由錯誤調查或試車員確認後寫進原單後續清單，Eddie 挑了才把證據交規格草擬（Linear《流程總覽》鐵則 6），小型改善由規格草擬寫（`references/orca-no-new-tickets.md`） |
+| 修改 Linear 流程文件與 `elf-team-rules` 的規範、技能 | 不開 Spec／Plan、不送規格審計或其他各組審查、不需要核准憑證：文件維護（`Docs upkeep`）跟 Eddie 談好 → 交統籌（`Dispatcher`）審核 → 通過後由統籌發版（Eddie 2026-12-24，Linear《開發流程規範》「修改本規範」；`references/superpowers-differences.md` 與 elf-team-rules 根目錄 `AGENTS.md`）。先改 Linear，再照 Linear 改 skill |
 | 緊急修正（hotfix）、版號 | 單一開發工作單，各自的格式見 `references/orca-hotfix-version-tickets.md`（原本借用小修正單的格式，做法不變） |
 | 不 commit 到 repo（備份、AG 複寫、網路、主機、憑證、帳號、稽核佐證） | **維運單**（見文末「維運單」） |
 | 不確定要不要設計 | 先開 Spec，用 brainstorming 談。brainstorming 判斷為快速小事或小變更時，照樣寫 Spec＋Plan，不取消 Spec（Linear《流程總覽》：要 commit 的走 Spec／Plan）。原本**先**把 Spec 改為已取消、**再**改 Plan（子單先關可能觸發父單自動改為已取消），改開小修正單；2026-12-23 起不再新開小修正單（卡 771） |
@@ -83,7 +84,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 | S1 | test-driven-development | 必經（每個 Task） | Plan | — | 即 Task 的 5 個步驟；executing-plans 規定開工就載入，subagent-driven-development 的實作者照 Task 的步驟做 |
 | S2 | systematic-debugging | 按需 | Plan | — | 現象、根因、修法、新測試留言 |
 | S3 | dispatching-parallel-agents | 按需 | Plan | — | 只用在彼此獨立的問題調查；同一張 Plan 的實作 Task 不並行；並行清單與整合結果留言 |
-| S4 | writing-skills | 必經（新增或修改 skill 的單） | Plan | — | 每個要改的 skill 先跑壓力情境（RED），改完用同一組情境再跑（GREEN）；兩次的結果留言 |
+| S4 | writing-skills | 必經（新增或修改 skill 的單；修改 `elf-team-rules` 的規範與技能不開單，照「先分流」） | Plan | — | 每個要改的 skill 先跑壓力情境（RED），改完用同一組情境再跑（GREEN）；兩次的結果留言 |
 | 6 | verification-before-completion | 必經・保險② | Plan＋Spec | 維持進行中 | 所有 Task 勾完後不手動改狀態；實作者自己跑驗證、貼證據，開草稿 PR 之前完成；有前端畫面變更時在 Orca 內建瀏覽器實測，錄影並截圖，用 `scripts/linear-upload.cjs` 上傳成單上的附件（「畫面實測」留言）；證據分兩段留言：程式本身的證據合進 `dev` 前必須完成，與 `release` 有關的證據發版完成前補齊；勾 Spec 驗收條件 |
 | 5-1 | requesting-code-review | 必經・保險① | Plan | 進行中 → 驗證中（開草稿 PR 時自動；沒有變才手動改） | 推送分支，主線由 Test driver 試車通過後開草稿 PR（依規則 17 選 base，描述只寫本張 Plan 編號）、在 Plan 留言 PR 連結並交 PR 審查，修到草稿通過、必要 CI 全過（實際疊加的先等上游合入、改 base 重核；沒有相依或只等工作完成的不等）後由 PR 審查轉正式並安排最終複審（主線依卡 781；hotfix 依步驟 5 第 8 點，順序見 elf-team-rule `references/08-hotfix.md`「發佈順序」），審查留言含驗收條件逐條對照；PR 審查不可用時停下來告訴 Eddie；結果依嚴重度留言；審查後留言「Rulings I made」總表 |
 | 5-2 | receiving-code-review | 必經 | Plan | 維持驗證中 | 逐項處理方式留言；修到通過（4-2 派修正隊友＋範圍重審；4-1 自己修、用測試驗證），每次修完交接回 PR 審查重審（有新提交時先交試車員重做試車，規則 17），同一份 PR 最多退回 5 次，之後由使用者決定；Critical／Important 不能延後；Minor 不擋合併，合併後交錯誤調查確認（Eddie 2026-12-19） |
@@ -229,12 +230,12 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - 步驟 0 開單後：對新建的兩張單跑 R1–R7。
 - 步驟 2 執行前：Plan 已有「計畫已核准」留言、核准憑證 `verify` 通過、blocked by 的單都已到達步驟 2 前置條件 ③ 要求的狀態；三項不全就不建 worktree、分支與狀態檔；另外還要 Eddie 已選好派工模型，統籌不在 `orca bot list` 時不建，先請文件維護出卡建立。
 - 步驟 4 開工前：確認 R13（Plan 已有「計畫已核准」留言），以及 verify 通過（見步驟 4「開工」）；本 Plan 的狀態檔已建立（同一個 Spec 第二張以後是 `E-<Plan 編號>.yaml`）；Plan 群組的第一張開工前，全組都已核准、每張的 verify 都通過。
-- 步驟 7 收尾前：對該 Spec＋Plan 跑全部規則，有錯誤先修正再收尾；實際疊加的 Plan 另確認直接上游已留言 PR 連結，且狀態是驗證中（沒有疊加的不等其他 Plan）（逐張開草稿 PR 時確認，改為已完成由發版審計員做）。適用規格層時，最後一張適用的 Plan 開草稿 PR 前（步驟 5-1 之前）確認本 Spec 的 change（`e-<Spec 編號>-<名稱>`）已歸檔；別張工作單的活躍 change 不算。
+- 步驟 7 收尾前：對該 Spec＋Plan 跑全部規則，有錯誤先修正再收尾；實際疊加的 Plan 另確認直接上游已留言 PR 連結，且狀態是驗證中（沒有疊加的不等其他 Plan）（逐張開草稿 PR 時確認，改為已完成由發版審計員做）。適用規格層時，最後一張適用的 Plan 交試車員試車與開草稿 PR 前（步驟 6 內、步驟 5-1 之前，Linear《流程步驟 6》）確認本 Spec 的 change（`e-<Spec 編號>-<名稱>`）已歸檔；別張工作單的活躍 change 不算。
 - 維運單收尾前：跑 R1、R2、R6、R7。
 
 ## 舊單轉換規則
 
-- **不需要設計的小型程式修正**（明確錯誤修正）：不套用本流程，維持單一工作單。
+- **不需要設計的小型程式修正**（明確錯誤修正）：不再走單一工作單（不再開小修正單，Eddie 2026-12-23，卡 771）；要 commit 的走 Spec／Plan，hotfix 照 `references/orca-hotfix-version-tickets.md`（Linear《流程總覽》「先判斷走哪條路」）。
 - **不改 repo 的維運工作**：改走維運單，標題改為 `[維運] 主題`。
 - **需要設計與實作、尚未動工的舊單**：舊單改名為 `[Spec] 主題`、加 label `Spec`，原描述整理進 Spec 模板章節（原文保留在「背景與限制」）。再建立子 issue `[Plan] 主題`（label `Plan`、parent 為此 Spec）；狀態依規格是否定案設定。
 - **已在實作中的舊單**：同上，並把已完成的工作寫進 Plan 且勾選，Plan 狀態照實際進度設定，Spec 維持進行中。

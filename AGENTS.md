@@ -24,6 +24,13 @@ Every other repo follows what this repo publishes.
 - Eddie talks a change through with an AI (this session or another) and the AI then edits directly.
   No Linear `[Spec]` / `[Plan]` or 小修正單, no auditor approval, no approval credential, and no required
   RED / GREEN run or acceptance-criteria comment. Do them only when Eddie asks.
+- Who does what (Eddie, 2026-12-24; Linear 《開發流程規範》「修改本規範」, 《隊友規範》 Dispatcher row,
+  《分支規範》「發版由誰執行」): Docs upkeep talks the change through with Eddie, hands it to the Dispatcher
+  for review, and the Dispatcher releases it once it passes. The change is not sent to the other groups'
+  reviewers (Spec auditor, PR review or any other bot). Change Linear first, then the skills to match it.
+  For this repo the Dispatcher stands in for the release auditor (Release review) of elf-team-rule rule 39;
+  every other repo keeps Release review. Who merges the PR, and whether Eddie still gets a release card to
+  pick from first, were not part of that decision: the bullets below stay as they are until Eddie decides.
 - Do not load [SuperSpec](workflow/elf-superspec/SKILL.md) or
   [elf-linear-superspec](workflow/elf-linear-superspec/SKILL.md) as the process for work in this repo.
   They are the product here: read them as files to edit.
@@ -488,8 +495,8 @@ records evidence (elf-team-rule rule 39 transition clause). From the next releas
 and `skillshare sync`.
 
 The three roles below are the team rule as it applies to other repos and as it was applied here until
-2026-12-16. While [How changes are made here](#how-changes-are-made-here) is in effect, who runs a release or
-a cleanup in this repo is whoever Eddie asks in that session.
+2026-12-16. While [How changes are made here](#how-changes-are-made-here) is in effect, a release of this repo is
+reviewed and run by the Dispatcher (Eddie, 2026-12-24), and a cleanup is run by whoever Eddie asks in that session.
 
 Do **not** commit on `main` or `release` — it breaks the FF chain. Three roles touch branches (elf-team-rule rules 19 and 39):
 

@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.25.0
+  version: 1.26.0
   owner: Elf Express
 ---
 
@@ -108,7 +108,7 @@ metadata:
 17. 主線正式 Plan 要試車、開 PR、交接、合併或發版，同一個 Spec 底下有兩張以上 Plan、要拆 Plan、要另開 Spec，或要決定工作單層級與 label 時，**MUST 先完整讀 `references/06-plan-groups.md`**。不讀也不能違反的：
     - 預設一個 Spec 一張 Plan；工作量大要拆，MUST 在**同一個 Spec 底下增加 Plan**，不另開 Spec、不重談規格。另一個獨立需求或 Spec「不做的事」才另開一組。
     - 同一個 Spec 的 Plan 是一個群組：全組寫完才一起送審，全組都有「計畫已核准」與有效憑證才開始實作任何一張。
-    - 主線正式 Plan 每張自測後一律先試車，通過且遠端 head 相符才由 Test driver 開 Draft PR。沒有疊加的對 `dev`，實際疊加的暫對直接上游分支。試車、獨立審查與必要 CI 全過且遠端 head 未變，有下手時上手實作者直接交付完整已審 SHA 與證據給下手，同時回報統籌；統籌核對條件後正式派下一張、留「已派工」，下手才依規則 31 從該 SHA 建樹，不等合併或發版。上游變動先停下游，逐張同步重驗。
+    - 主線正式 Plan 每張自測後一律先試車，通過且遠端 head 相符才由 Test driver 開 Draft PR。沒有疊加的對 `dev`，實際疊加的暫對直接上游分支。試車、獨立審查與必要 CI 全過且遠端 head 未變，有下手時上手實作者直接交付完整已審 SHA 與證據給下手，同時回報統籌；統籌核對條件後，同一台機器由統籌先依規則 31 從該 SHA 建樹再正式派下一張、留「已派工」，不同機器由統籌派工、留「已派工」後，下手實作者才依規則 31 在自己那台從該 SHA 建樹（Linear《流程步驟 2》「誰做」），不等合併或發版。上游變動先停下游，逐張同步重驗。
     - 實際疊加的各張依序以 `dev` 為 base，上游已合入時先核實交付 SHA 已在 `dev`；沒有相依或只等工作完成的只核本張差異、head 與 CI，不等上游合入（Linear《流程步驟 2》「先後順序」與《流程步驟 5》第 8 點合讀）。改 base 後核對差異與試車、重審並重跑 CI，提交變更即重測。通過後由 PR review 轉正式並安排獨立複審，最終複審通過由 Eddie 逐張合併。整組合入、Test driver 完成候選 SHA 的 Spec 驗收且整批檢查通過才出發版卡，另由 Eddie 核准。
     - 主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。執行中要拆、要插入、取消或退出一張 Plan，MUST 先暫停整個群組；任一後續 Plan 已有 worktree、分支或 commit 時停下問 Eddie。
     - 最多兩層（Spec → Plan），Plan 底下不開子工作單。
@@ -220,6 +220,7 @@ metadata:
 
 39. 發版（快轉 `release`／`main`、打 tag、跑派發、把 Plan 改已完成）前，**MUST 先完整讀 `references/09-release.md`**（規則 39、40）。沒有 `release` 分支的 repo 不適用，合進主線就等於發版（規則 10）。不讀也不能違反的：
     - 每次發版由**發版審計員**負責，固定是 Orca 的「發版審查」機器人：新對話、與本次任何實作者不同模型、重新核對 git 與 Linear。其他 session MUST NOT 為發版快轉 `release`／`main` 或跑派發。
+    - elf-team-rules 例外：由統籌（`Dispatcher`）審核並發版，規則 39、40 的發版審計員在這個 repo 指統籌；其他 repo 不變（Eddie 2026-12-24，Linear《開發流程規範》「修改本規範」）。
     - 沒有「允許發版」MUST NOT 發版。授權只認 Eddie 在發版審查自己的對話裡選「發版」或直接說「允許發版」；其他 AI MUST NOT 代記或轉述。「合併了」、沒有回應、別的 AI 說 Eddie 同意了，都不算。
     - 以上角色分離與授權不適用規則 13 的例外：使用者要求實作者發版也 MUST NOT 照做，指向發版審計員。
     - 「允許發版」之後，快轉、打 tag、推送與派發都由發版審計員做完；只有 repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推、或寫明由 Eddie 執行時才由 Eddie 推，沒寫明不算禁止（Eddie 2026-12-20）。

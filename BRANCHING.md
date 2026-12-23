@@ -67,6 +67,7 @@ git fetch origin
 git switch -c hotfix/e-<編號>-<短名> origin/release
 # 修改、驗證（validate.sh）、提交後 git push -u origin hotfix/e-<編號>-<短名>
 gh pr create --repo elf-express/elf-team-rules --draft --base release --head hotfix/e-<編號>-<短名> --title "hotfix(E-<編號>): <說明>（供 PR 審查與 CI，不要合併）" --body "E-<編號>"   # 規則 25：每個 hotfix 都開，PR 審查在這個 PR 上做；不用 GitHub 合併
+# 先試車再審：試車員試車通過、遠端 head 等於受測 SHA 後才交 PR 審查；初審、轉正式與獨立複審都通過才往下（elf-team-rule references/08-hotfix.md「發佈順序」；Linear《流程總覽》「何時停下來」）
 git log --oneline origin/release..origin/hotfix/e-<編號>-<短名>   # 先列出會帶進去的提交，給使用者確認
 gh api "repos/elf-express/elf-team-rules/commits/$(git rev-parse origin/hotfix/e-<編號>-<短名>)/check-runs?filter=latest&per_page=100" --jq '.check_runs[]|"\(.status) \(.conclusion) \(.name)"'   # 全部通過才發佈（判斷方式見 elf-team-rule references/04 第 0 節）
 git fetch origin && git switch release && git merge --ff-only origin/release && git merge --ff-only origin/hotfix/e-<編號>-<短名> && git push origin release   # 任何一步失敗 → 停下來回報
