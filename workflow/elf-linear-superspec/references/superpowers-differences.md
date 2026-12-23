@@ -7,7 +7,7 @@
 | 上游預設 | 本團隊改為 | 原因 |
 |---|---|---|
 | brainstorming 把設計寫進 `docs/superpowers/specs/`；writing-plans 把計畫寫進 `docs/superpowers/plans/` | 寫進 Linear 的 Spec、Plan；步驟 4 才匯出本機副本 | Linear 是唯一來源，稽核可追溯 |
-| 快速、明確的小事直接做。v7.1.0 起：整個修改放得進一則訊息時，貼出修改、使用者同意就動手，不寫設計文件與計畫；一個檔案就能完成的獨立小工具直接做 | 只要會 commit 到 repo，就走 Spec／Plan（Linear《流程總覽》；hotfix 與修改 `elf-team-rules` 規範技能例外），兩道保險不省略；使用者在對話裡同意貼出的修改，不等於開單，也不等於計畫核准 | 每個變更都要有工作單與證據 |
+| 快速、明確的小事直接做。v7.1.0 起：整個修改放得進一則訊息時，貼出修改、使用者同意就動手，不寫設計文件與計畫；一個檔案就能完成的獨立小工具直接做 | 只要會 commit 到 repo，就走 Spec／Plan（Linear《流程總覽》；hotfix 與修改 `elf-team-rules` 規範技能例外：後者不開單、不送其他各組審，文件維護跟 Eddie 談好後交統籌審核、由統籌合併並發版，Eddie 2026-12-24，Linear《開發流程規範》「修改本規範」），兩道保險不省略；使用者在對話裡同意貼出的修改，不等於開單，也不等於計畫核准 | 每個變更都要有工作單與證據 |
 | 使用者說跳過提問直接做時，brainstorming 結束、HARD-GATE 一併解除 | 跳過的只是訪談；仍要開單（Spec／Plan 或單一開發工作單），Spec／Plan 仍要定案、規格審計核准，兩道保險不省略 | 每個變更都要有工作單與證據 |
 | 使用者同意的 spike 可以直接做，不寫測試、跳過計畫與審查 | spike 只在拋棄式 worktree 裡做（不用 Plan 的 worktree：spike 的 commit 會混進開發分支；也不為了 spike 建核准憑證），不 commit 進開發分支、不開 PR；要留下成果就另開單 | 拋棄式探索不進 repo |
 | 設計核准後下一步只能是 writing-plans；writing-plans 說 worktree 在執行時才建 | Spec 定案後**先寫 Plan**；取得「計畫已核准」留言、核准憑證 `verify` 通過、相依條件（`references/step-2-worktree.md` 前置條件 ③：Plan 群組內要用到上游程式的以直接上游交付的完整已審 SHA 為準，只等工作完成的等上游完成後、沒有相依的直接從 `origin/dev` 開；群組外會改 repo 的單要已合進 `dev`）確認後，才走步驟 2 建 worktree（分支用 Plan 編號、基線測試留言、Orca 連單、狀態檔） | Guard 在本 Plan 的 worktree 建立前沒有保護對象：主目錄的分支不是 Guard 認得的格式，判斷順序第 5 條一律放行，核准前不在主目錄寫實作檔靠 elf-team-rule 規則 31 與步驟 3 第 1 項，不是靠狀態檔。核准前先建分支與狀態檔，只是讓一條還不確定要不要做的分支先存在，計畫被退回時還要回頭清掉（E-423 審計，2026-10-25） |
@@ -24,6 +24,6 @@
 | 上游 OpenSpec（含通用入口 `openspec`）可建 change 或執行 tasks | 有、無 `openspec/` 的 repo 都由 SuperSpec（`elf-superspec`）依團隊工作單分流；通用入口 `openspec` MUST NOT 主導 propose／apply。進行中的舊工作單照原流程續做 | 上游入口同步到各工具；依工作單分流才能保留核准關卡與 TDD（E-373 決定 6、E-94、E-516） |
 | `code-review-skill` 寫著可用於 PR review、code review | 審查（4-2、5-1、步驟 7）一律照既有步驟：全新審查者、指定模型、結果留言；`code-review-skill` MUST NOT 取代它們，用它自己審也不算審過。它只當審查者查各語言重點的參考：直接讀 `reference/<語言>.md`，MUST NOT 載入這個 skill。它和團隊規範衝突時以團隊規範為準；資料夾裡的 `.hive/` 是上游工具的 agent 協定，不是本團隊流程，一律不照做 | 描述範圍很廣，誤觸時會少掉全新審查者與留言，而且不會報錯；`allowed-tools` 宣告 `Bash`、`WebFetch`，載入後這兩個工具免確認；`.hive/PROTOCOL.md` 叫 agent 不要用自己的 subagent，與派全新審查者衝突（E-99） |
 
-另有幾項是團隊另加的限制，上游沒有規定、也不衝突：單一 Plan 的 Task 建議 3–5 個、超過 10 個必拆（elf-team-rule 規則 16）；工作量大時在同一個 Spec 底下增加 Plan（規則 17）；超出 Spec 的需求不裁決（見步驟 4）；並行的問題調查同時最多兩條線；計畫可以交給計畫撰寫隊友寫（見隊友表）；階段 Guard（E-377，Claude Code 的 hook）在核准失效（「計畫已修改 vN」或「核准撤回」使憑證被 `revoke`）或本機還沒有憑證時，擋檔案工具寫 repo 裡 `docs/superpowers/` 以外的檔案，靠步驟 2 的狀態檔與步驟 3 第 9 項的核准憑證運作（憑證由留下核准的規格審計依 Linear 核准留言用建立器建立，實作者只 `verify`；Linear 留言是唯一正本、憑證只是快取），說明見 elf-team-rules 的 `docs/superpowers/guard.md`。
+另有幾項是團隊另加的限制，上游沒有規定、也不衝突：單一 Plan 的 Task 建議 3–5 個、超過 10 個必拆（elf-team-rule 規則 16）；工作量大時在同一個 Spec 底下增加 Plan（規則 17）；超出 Spec 的需求不裁決（見步驟 4）；並行的問題調查同時最多兩條線；階段 Guard（E-377，Claude Code 的 hook）在核准失效（「計畫已修改 vN」或「核准撤回」使憑證被 `revoke`）或本機還沒有憑證時，擋檔案工具寫 repo 裡 `docs/superpowers/` 以外的檔案，靠步驟 2 的狀態檔與步驟 3 第 9 項的核准憑證運作（憑證由留下核准的規格審計依 Linear 核准留言用建立器建立，實作者只 `verify`；Linear 留言是唯一正本、憑證只是快取），說明見 elf-team-rules 的 `docs/superpowers/guard.md`。
 
 更新 superpowers（`skillshare update _superpowers`）前先讀上游 `RELEASE-NOTES.md`；行為有變動就開單同步本 skill 與團隊範本，同步後更新本節的版本。

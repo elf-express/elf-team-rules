@@ -1,6 +1,6 @@
 # hotfix 單與版號單
 
-（2026-12-23 從 `orca-small-fix.md` 分出。正本是 Linear 文件，衝突時以 Linear 為準；本次只改本檔、不改 Linear，Linear 正本已更新的地方以正本為準。）
+（2026-12-23 從 `orca-small-fix.md` 分出。正本是 Linear 文件，衝突時以 Linear 為準；Linear 已於 2026-12-24 同步更新。）
 
 **為什麼分出來**：Eddie 2026-12-23 在卡 771 說「以後沒有小修正單」。hotfix 單與版號單不是小修正單：原本只是借用小修正單的單一工作單格式。這裡把借用的部分寫成它們自己的說明，**做法不變**；這個解讀待 Eddie 確認（`references/open-items.md`「決定 3 留下的待確認」）。
 
