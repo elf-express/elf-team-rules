@@ -328,13 +328,14 @@ file when changing what the reviewer should check. What this repo adds to the te
   as prompt injection on PR #228, 2026-12-24).
 - The prompt lists this repo's directories and pitfalls, taken from this file. Keep it in step when a
   rule here changes.
-- This repo is public, so anyone can read its Actions logs. The failure step therefore prints only the
-  fields of the final result message from `$RUNNER_TEMP/claude-execution-output.json`, not the whole
-  file (elf-cicd-review rule 10). The action's `docs/security.md` warns that the full output holds every
-  tool result and file read, and that such logs are public in a public repo.
 - The action skips itself when the workflow file differs from the one on the default branch
   (`dev`), so a PR that edits this workflow is not reviewed by it; check it by hand.
 - `validate` remains the release gate unless `review` is explicitly made required.
+
+The failure step is the template's own (elf-cicd-review rule 10), not a difference: it prints only the
+fields of the final result message from `$RUNNER_TEMP/claude-execution-output.json`, never the whole file.
+This repo is public, so anyone can read its Actions logs, and the action's `docs/security.md` warns that the
+full output holds every tool result and file read.
 
 ### Script tests (not run by CI)
 
