@@ -19,7 +19,10 @@ and agents (AI helpers that apply those rules) — fanned out by the
 
 **This repo does not follow the team workflow it defines** (Eddie, 2026-12-16, "for now"). It is where
 the rules are written; changing the rules under the rules being changed makes the process block itself.
-Every other repo follows what this repo publishes.
+Every other repo follows what this repo publishes, except `elf-team-tools`, where the team's rule tooling
+lives: since 2026-12-24 (Eddie) the Linear flow documents, this repo and `elf-team-tools` are maintained by
+Eddie, Docs upkeep and the Dispatcher, and both repos take the exception below (Linear 《開發流程規範》
+「修改本規範」).
 
 - Any session may help Eddie discuss or draft a change, but the formal change is agreed between Eddie and
   Docs upkeep, which makes it (a worker it starts may do the editing) and hands it to the Dispatcher (see
@@ -33,7 +36,8 @@ Every other repo follows what this repo publishes.
   upkeep is Eddie's authorization: no merge card, no release card, no 「允許發版」. The Dispatcher picks the
   version from the previous one. Change Linear first, then the skills to match it. For this repo the
   Dispatcher stands in for the release auditor (Release review) of elf-team-rule rule 39; this is the only
-  exception (this repo only, the Dispatcher only), and every other repo keeps Release review.
+  exception (this repo and `elf-team-tools` only, the Dispatcher only), and every other repo keeps Release
+  review. Neither repo gets a Linear ticket for such a change.
 - Do not load [SuperSpec](workflow/elf-superspec/SKILL.md) or
   [elf-linear-superspec](workflow/elf-linear-superspec/SKILL.md) as the process for work in this repo.
   They are the product here: read them as files to edit.
