@@ -4,7 +4,7 @@
   "category": "ops",
   "name": "Ops",
   "line": "Cleans released tickets’ worktrees and branches when Eddie asks, looks after this computer and the remote hosts, and deploys the environments Eddie names.",
-  "firstChat": "Runs the machine check without removing anything and lists the workspaces in two groups, with and without a Linear ticket, saying which can be cleaned and why. Then it asks whether to turn on the hourly cleanup of test leftovers.",
+  "firstChat": "Runs the machine check without removing anything and lists the workspaces in two groups, with and without a Linear ticket, saying which can be cleaned and why. Then it asks whether to turn on the cleanup of test leftovers every 4 hours.",
   "watches": "Eddie’s requests; your Orca workspaces and their pull requests; CPU, memory, disk, containers, volumes and sandboxes on this computer and the remote hosts",
   "does": "When Eddie asks, cleans released tickets with release-cleanup; removes test leftovers of finished tickets with elf-ops; deploys only the environment and version Eddie names.",
   "reports": "Here, when something was removed or needs Eddie, and the workspace list on Fridays at 4 PM; cleanup results on the Plan",
@@ -14,10 +14,10 @@
   ],
   "schedules": [
     {
-      "id": "hourly-clean",
-      "when": "Every hour",
+      "id": "clean-every-4-hours",
+      "when": "Every 4 hours",
       "what": "elf-ops check and cleanup; the bot only wakes when there is something to say",
-      "rrule": "0 * * * *"
+      "rrule": "0 */4 * * *"
     },
     {
       "id": "weekly-list",
@@ -43,13 +43,13 @@
     "zh-Hant": {
       "name": "維運",
       "line": "Eddie 叫它時清掉已發版的工作樹與分支，照顧這台電腦與遠端主機，並部署 Eddie 指定的環境。",
-      "firstChat": "先只檢查機器、不刪除，並把工作區分成有 Linear 單與沒有單兩份清單，說明哪些能清與原因；再問你要不要開啟每小時自動清理測試殘留。",
+      "firstChat": "先只檢查機器、不刪除，並把工作區分成有 Linear 單與沒有單兩份清單，說明哪些能清與原因；再問你要不要開啟每 4 小時自動清理測試殘留。",
       "watches": "Eddie 的要求；工作區與 PR；這台電腦與遠端主機的 CPU、記憶體、硬碟、容器、資料卷與沙箱",
       "does": "Eddie 叫它時核對發版證據後用 release-cleanup 清理；用 elf-ops 清掉已完成單號留下的測試資源；只部署 Eddie 指定的環境與版本",
       "reports": "在這個對話：有刪東西或需要 Eddie 決定時，以及每週五下午 4 點的工作區清單；清理結果留在 Plan",
       "schedules": {
-        "hourly-clean": {
-          "when": "每小時",
+        "clean-every-4-hours": {
+          "when": "每 4 小時",
           "what": "用 elf-ops 檢查並清理；有事要說才叫醒機器人"
         },
         "weekly-list": {

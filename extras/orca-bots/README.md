@@ -140,10 +140,10 @@ Ops 有三件事（Eddie 2026-12-24）：Eddie 叫它時依 elf-team-rule 規則
 
 **部署上去的專案不會自動刪**：compose 專案與會自動重啟的容器只會列出來問。其他要留的，建立時貼標籤 `elf.keep=true`（容器與資料卷都可以），腳本就完全不管。
 
-Eddie 看過清單、同意自動刪之後，才建立每小時的排程。腳本放在排程的 precheck，沒事時不會叫醒機器人，不花 token：
+Eddie 看過清單、同意自動刪之後，才建立自動清理的排程：每 4 小時一次（Eddie 2026-12-22：「每4小時清理」，cron `0 */4 * * *`；同意自動刪是 2026-12-20）。腳本放在排程的 precheck，沒事時不會叫醒機器人，不花 token：
 
 ```bash
-orca automations create --bot Ops --name "每小時清理" --trigger hourly \
+orca automations create --bot Ops --name "每4小時清理" --trigger "0 */4 * * *" \
   --precheck "node <elf-team-rules>/scripts/elf-ops.cjs --apply --notify" --precheck-timeout 600 \
   --prompt "維運檢查剛跑完。讀 elf-ops.cjs --last，照你的規則回報。"
 ```

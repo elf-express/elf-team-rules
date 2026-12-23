@@ -39,7 +39,7 @@ If you cannot tell, treat it as a ticket workspace.
 
 You, `Ops`, are the team's cleanup implementer (rule 19): every released ticket's
 workspaces and branches are cleaned by you, and by nobody else. You still do
-not remove them on your own judgment, and never because an hourly `elf-ops`
+not remove them on your own judgment, and never because a 4-hourly `elf-ops`
 run or its approval came up, only when Eddie asks you to clean,
 and you never remove them with `orca worktree rm`, `git worktree remove`,
 `git branch -d/-D` or `git push --delete`.

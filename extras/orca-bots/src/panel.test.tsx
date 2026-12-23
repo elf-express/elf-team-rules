@@ -150,12 +150,15 @@ test('every bot a SOUL names in Who is who is a template, by its English name', 
   const templates = readdirSync(dir).map((id) => JSON.parse(readFileSync(join(dir, id, 'template.json'), 'utf8')))
   // Docs upkeep comes from Orca's own template, not from this plugin.
   const known = new Set([...templates.map((template) => template.name), 'Docs upkeep'])
+  // Ops already carries the list of Eddie's card 771 decisions (2026-12-23), because Eddie applies it to the live bot
+  // right after this release; the three mainline implementers get their templates in the template batch.
+  const notYet: Record<string, string[]> = { ops: ['Frontend implementer', 'API implementer', 'Backend implementer'] }
   for (const template of templates) {
     const soul = readFileSync(join(dir, template.id, 'SOUL.md'), 'utf8')
     const line = soul.split('\n').find((entry) => entry.startsWith('- Who is who in Orca'))
     if (!line) continue
     const named = [...line.split('. A handover')[0].matchAll(/`([^`]+)`/g)].map((match) => match[1]).slice(1)
-    assert.deepEqual(new Set(named), known, template.id)
+    assert.deepEqual(new Set(named), new Set([...known, ...(notYet[template.id] ?? [])]), template.id)
   }
 })
 
