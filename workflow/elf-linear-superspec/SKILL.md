@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.28.0
+  version: 3.29.0
   owner: Elf Express
 ---
 
@@ -46,7 +46,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 |---|---|
 | 要 commit 到 repo，且需要設計 | 本 skill 的 Spec／Plan 流程 |
 | 要 commit 到 repo，但不需要設計（明確錯誤修正、小型改善） | 不再新開小修正單（Eddie 2026-12-23，卡 771：「以後沒有小修正單」；原本開單一開發工作單，即小修正單）。之後走 Spec／Plan（Linear《流程總覽》：要 commit 的走 Spec／Plan）。範圍外發現的錯誤由錯誤調查或試車員確認後寫進原單後續清單，Eddie 挑了才把證據交規格草擬（Linear《流程總覽》鐵則 6），小型改善由規格草擬寫（`references/orca-no-new-tickets.md`） |
-| 修改 Linear 流程文件與 `elf-team-rules` 的規範、技能 | 不開 Spec／Plan、不送規格審計或其他各組審查、不需要核准憑證：文件維護（`Docs upkeep`）跟 Eddie 談好 → 交統籌（`Dispatcher`）審核 → 通過後由統籌合併 PR 並發版，不用再經過 Eddie，做完告訴他（Eddie 2026-12-24，Linear《開發流程規範》「修改本規範」；`references/superpowers-differences.md` 與 elf-team-rules 根目錄 `AGENTS.md`）。先改 Linear，再照 Linear 改 skill |
+| 修改 Linear 流程文件、`elf-team-rules` 的規範與技能，或 `elf-team-tools` | 不開 Linear 單（兩個 repo 都不開）、不開 Spec／Plan、不送規格審計或其他各組審查、不需要核准憑證：文件維護（`Docs upkeep`）跟 Eddie 談好 → 交統籌（`Dispatcher`）審核 → 通過後由統籌合併 PR 並發版，不用再經過 Eddie，做完告訴他。為什麼：這三項是交給 AI 走的流程本身，由 Eddie、文件維護與統籌一起維護；範圍只限這兩個 repo，各是整個 repo（Eddie 2026-12-24，`elf-team-tools` 同日加入，Linear《開發流程規範》「修改本規範」；`references/superpowers-differences.md` 與 elf-team-rules 根目錄 `AGENTS.md`）。先改 Linear，再照 Linear 改 skill |
 | 緊急修正（hotfix）、版號 | 單一開發工作單，各自的格式見 `references/orca-hotfix-version-tickets.md`（原本借用小修正單的格式，做法不變） |
 | 不 commit 到 repo（備份、AG 複寫、網路、主機、憑證、帳號、稽核佐證） | **維運單**（見文末「維運單」） |
 | 不確定要不要設計 | 先開 Spec，用 brainstorming 談。brainstorming 判斷為快速小事或小變更時，照樣寫 Spec＋Plan，不取消 Spec（Linear《流程總覽》：要 commit 的走 Spec／Plan）。原本**先**把 Spec 改為已取消、**再**改 Plan（子單先關可能觸發父單自動改為已取消），改開小修正單；2026-12-23 起不再新開小修正單（卡 771） |
@@ -88,7 +88,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 | 6 | verification-before-completion | 必經・保險② | Plan＋Spec | 維持進行中 | 所有 Task 勾完後不手動改狀態；實作者自己跑驗證、貼證據，開草稿 PR 之前完成；有前端畫面變更時在 Orca 內建瀏覽器實測，錄影並截圖，用 `scripts/linear-upload.cjs` 上傳成單上的附件（「畫面實測」留言）；證據分兩段留言：程式本身的證據合進 `dev` 前必須完成，與 `release` 有關的證據發版完成前補齊；勾 Spec 驗收條件 |
 | 5-1 | requesting-code-review | 必經・保險① | Plan | 進行中 → 驗證中（開草稿 PR 時自動；沒有變才手動改） | 推送分支，主線由 Test driver 試車通過後開草稿 PR（依規則 17 選 base，描述只寫本張 Plan 編號）、在 Plan 留言 PR 連結並交 PR 審查，修到草稿通過、必要 CI 全過（實際疊加的先等上游合入、改 base 重核；沒有相依或只等工作完成的不等）後由 PR 審查轉正式並安排最終複審（主線依卡 781；hotfix 依步驟 5 第 8 點，順序見 elf-team-rule `references/08-hotfix.md`「發佈順序」），審查留言含驗收條件逐條對照；PR 審查不可用時停下來告訴 Eddie；結果依嚴重度留言；審查後留言「Rulings I made」總表 |
 | 5-2 | receiving-code-review | 必經 | Plan | 維持驗證中 | 逐項處理方式留言；修到通過（4-2 派修正隊友＋範圍重審；4-1 自己修、用測試驗證），每次修完交接回 PR 審查重審（有新提交時先交試車員重做試車，規則 17），同一份 PR 最多退回 5 次，之後由使用者決定；Critical／Important 不能延後；Minor 不擋合併，合併後交錯誤調查確認（Eddie 2026-12-19） |
-| 7 | finishing-a-development-branch | 必經 | Plan →（自動）Spec | 開草稿 PR／開 PR／合進 `dev` → 驗證中（自動）；發版完成 → 已完成（手動）；或 已取消 | 草稿 PR 已在 5-1 開出；最終複審通過後 PR 審查出合併卡，Eddie 合進 `dev` 並實測，合併前不經過規格審計；發版審查出發版卡，Eddie 選「發版」後由發版審查記錄並快轉（規則 39）；巡檢全規則自查；收尾選項與結果留言；已完成的三個條件見 elf-team-rule 規則 10 |
+| 7 | finishing-a-development-branch | 必經 | Plan →（自動）Spec | 開草稿 PR／開 PR／合進 `dev` → 驗證中（自動）；發版完成 → 已完成（手動）；或 已取消 | 草稿 PR 已在 5-1 開出；最終複審通過後 PR 審查出合併卡，Eddie 合進 `dev` 並實測，合併前不經過規格審計；發版審查出發版卡，Eddie 選「發版」後由發版審查記錄並快轉（規則 39；elf-team-rules 與 elf-team-tools 由統籌審核後合併並發版）；巡檢全規則自查；收尾選項與結果留言；已完成的三個條件見 elf-team-rule 規則 10 |
 
 ## 各步驟做法
 
@@ -173,7 +173,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 - 主線：步驟 6 的證據已留言、試車通過才開草稿 PR（由試車員開，base 依規則 17，描述只寫 Plan 編號）；hotfix 照規則 25 先對 `release` 開草稿 PR 再試車（elf-team-rule `references/08-hotfix.md`「發佈順序」）。再用 handoff 叫醒 PR 審查；不自審、不另派人代審，PR 審查不可用就停下告訴 Eddie。
 - PR 審查用與實作者**不同的模型**；模型相同、或由實作者的 session 自己派出的審查，都不算保險①。
-- 任何 AI 都不合併 PR（唯一例外：elf-team-rules 由統籌審核通過後合併並發版，elf-team-rule 規則 39「elf-team-rules 例外」）；草稿審查通過後才轉正式，由 PR 審查轉（主線依卡 781；hotfix 依 Linear《流程步驟 5》第 8 點，不能審草稿的 repo 例外見 elf-team-rule `references/08-hotfix.md`「發佈順序」）。
+- 任何 AI 都不合併 PR（唯一例外：elf-team-rules 與 elf-team-tools 由統籌審核通過後合併並發版，elf-team-rule 規則 39「elf-team-rules 與 elf-team-tools 例外」）；草稿審查通過後才轉正式，由 PR 審查轉（主線依卡 781；hotfix 依 Linear《流程步驟 5》第 8 點，不能審草稿的 repo 例外見 elf-team-rule `references/08-hotfix.md`「發佈順序」）。
 - Critical、Important 不能延後，在原 PR 修好。Minor 先放行、不退回，合併後由 PR 審查交給錯誤調查確認。同一份 PR 最多退回 5 次，之後停下問 Eddie。
 
 ### 5-2. receiving-code-review
@@ -193,8 +193,8 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 **MUST 先完整讀 `references/step-7-finishing.md` 再收尾、發版、清理或取消 Plan。** 不讀也不能違反的：
 
-- 開發分支只能走 PR 合進 `dev`，由 Eddie 合併（elf-team-rules 由統籌審核後合併，規則 39 例外）；巡檢全部規則跑完才告訴 Eddie 可以合併。
-- 發版只由發版審查在 Eddie 選「發版」後執行；發版完成、規則 10 的三個條件都滿足才改已完成。
+- 開發分支只能走 PR 合進 `dev`，由 Eddie 合併（elf-team-rules 與 elf-team-tools 由統籌審核後合併，規則 39 例外）；巡檢全部規則跑完才告訴 Eddie 可以合併。
+- 發版只由發版審查在 Eddie 選「發版」後執行（elf-team-rules 與 elf-team-tools 例外：統籌審核通過後發版，規則 39）；發版完成、規則 10 的三個條件都滿足才改已完成。這兩個 repo 不開單，沒有 Plan 可結，規則 10 的結單與本步驟的清理條件不是它們要照的條件；它們的分支與 worktree 一樣保留，等 Eddie 指定由誰清理哪些（elf-team-rules 根目錄 `AGENTS.md`「Branch workflow」）。
 - 發版完成前不刪本單的分支與 worktree；清理只由「工作區清理」機器人用 `release-cleanup` 做，先 dry-run，不預先管線輸入 `yes`。
 - `discard` 與「已取消的 Plan」只改 Linear 狀態；AI 不刪分支或 worktree，也不給刪除指令。
 
