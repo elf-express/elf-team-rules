@@ -220,15 +220,15 @@ metadata:
 
 39. 發版（快轉 `release`／`main`、打 tag、跑派發、把 Plan 改已完成）前，**MUST 先完整讀 `references/09-release.md`**（規則 39、40）。沒有 `release` 分支的 repo 不適用，合進主線就等於發版（規則 10）。不讀也不能違反的：
     - 每次發版由**發版審計員**負責，固定是 Orca 的「發版審查」機器人：新對話、與本次任何實作者不同模型、重新核對 git 與 Linear。其他 session MUST NOT 為發版快轉 `release`／`main` 或跑派發。
-    - elf-team-rules 例外：由統籌（`Dispatcher`）審核並發版，規則 39、40 的發版審計員在這個 repo 指統籌；其他 repo 不變（Eddie 2026-12-24，Linear《開發流程規範》「修改本規範」）。
-    - 沒有「允許發版」MUST NOT 發版。授權只認 Eddie 在發版審查自己的對話裡選「發版」或直接說「允許發版」；其他 AI MUST NOT 代記或轉述。「合併了」、沒有回應、別的 AI 說 Eddie 同意了，都不算。
+    - elf-team-rules 例外（唯一例外，只限這個 repo、只限統籌）：由統籌（`Dispatcher`）審核、合併 PR 並發版，不出合併卡與發版卡、不等「允許發版」，做完告訴 Eddie；規則 39、40 的發版審計員在這個 repo 指統籌；merge commit、check runs 全過才快轉、只用 `--ff-only`、失敗或被擋就停下告訴 Eddie 照舊；其他 repo 不變（Eddie 2026-12-24，Linear《開發流程規範》「修改本規範」）。
+    - 沒有「允許發版」MUST NOT 發版（elf-team-rules 照上一項例外）。授權只認 Eddie 在發版審查自己的對話裡選「發版」或直接說「允許發版」；其他 AI MUST NOT 代記或轉述。「合併了」、沒有回應、別的 AI 說 Eddie 同意了，都不算。
     - 以上角色分離與授權不適用規則 13 的例外：使用者要求實作者發版也 MUST NOT 照做，指向發版審計員。
     - 「允許發版」之後，快轉、打 tag、推送與派發都由發版審計員做完；只有 repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推、或寫明由 Eddie 執行時才由 Eddie 推，沒寫明不算禁止（Eddie 2026-12-20）。
     - 有產品版號檔的 repo，候選提交裡的版號 MUST 等於卡上的版號才出發版卡；不等就先做版號 PR（Eddie 2026-12-20）。
     - 任何 AI MUST NOT 推 `dev`，只有兩個例外：規則 26 的 hotfix 合回、規則 18 的上游同步。
     - 發版階段 MUST NOT 修改程式；發版後出問題不回退 `release`，告訴 Eddie 並走 hotfix。
     - 發版卡 MUST 另列「已上線未結單」（合併提交已在 `origin/release`、單還在驗證中），Eddie 選了才補結；卡上沒列的單不結。
-40. 沒有產品版號檔的 repo（elf-team-rules、mcp-library）的發版與 tag 做法在 `references/09-release.md`。elf-team-rules 每次發版 MUST 打 annotated tag `vX.Y.Z`，版號要 Eddie 同意；已推送的 tag MUST NOT 移動或刪除。mcp-library 目前不打 tag。
+40. 沒有產品版號檔的 repo（elf-team-rules、mcp-library）的發版與 tag 做法在 `references/09-release.md`。elf-team-rules 每次發版 MUST 打 annotated tag `vX.Y.Z`，版號由統籌依上一個版號定、做完告訴 Eddie（規則 39 例外）；已推送的 tag MUST NOT 移動或刪除。mcp-library 目前不打 tag。
 
 ## 3. 標準範本
 
@@ -316,7 +316,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - MUST NOT 在 `release`／`main` 上直接修改，緊急修正一律走 hotfix（規則 25–27）。
 - MUST NOT 繞過 git-guard（`--no-verify`、改 `core.hooksPath`、改 hook），或未經使用者同意使用 `ELF_ALLOW`（規則 30）。
 - MUST NOT 在 check runs 未全部通過、或沒有 CI 且使用者未明確同意例外時快轉 `release`（規則 28）。
-- MUST NOT 由發版審計員以外的 session，或在沒有「允許發版」之前，為發版快轉 `release`（第 3 種含接著快轉 `main`）或跑派發；repo 的 `AGENTS.md` 或 `BRANCHING.md` 規定 AI 不推時，發版審計員也不推（規則 39）。
+- MUST NOT 由發版審計員以外的 session，或在沒有「允許發版」之前（elf-team-rules 例外：統籌審核通過後，規則 39），為發版快轉 `release`（第 3 種含接著快轉 `main`）或跑派發；repo 的 `AGENTS.md` 或 `BRANCHING.md` 規定 AI 不推時，發版審計員也不推（規則 39）。
 - MUST NOT 拿掉或放寬規則 19 的清理關卡（先 `--dry-run`、群組全部已完成、清理實作者自己輸入 `yes`、發版完成前不刪、發版審計員不刪），也 MUST NOT 拿掉或放寬規則 39 的發版角色分離與「允許發版」（含只有發版審查能依 Eddie 在它自己對話裡的選擇或原話記下該留言、其他 AI 不得代記或轉述、AI 推 `dev` 只有規則 18 上游同步與規則 26 hotfix 合回兩種的限制）。
 - MUST NOT 把團隊 repo 的 Orca 工作區清理改回「使用全域」或打開任何刪除規則，也 MUST NOT 拿掉 `orca-setup.sh` 與統籌派工前的清理預覽檢查（規則 19）。
 - MUST NOT 以 squash 或 rebase 合併開發分支 PR，一律用「Create a merge commit」（規則 37）。

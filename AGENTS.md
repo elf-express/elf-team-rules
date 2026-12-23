@@ -26,11 +26,13 @@ Every other repo follows what this repo publishes.
   RED / GREEN run or acceptance-criteria comment. Do them only when Eddie asks.
 - Who does what (Eddie, 2026-12-24; Linear 《開發流程規範》「修改本規範」, 《隊友規範》 Dispatcher row,
   《分支規範》「發版由誰執行」): Docs upkeep talks the change through with Eddie, hands it to the Dispatcher
-  for review, and the Dispatcher releases it once it passes. The change is not sent to the other groups'
-  reviewers (Spec auditor, PR review or any other bot). Change Linear first, then the skills to match it.
-  For this repo the Dispatcher stands in for the release auditor (Release review) of elf-team-rule rule 39;
-  every other repo keeps Release review. Who merges the PR, and whether Eddie still gets a release card to
-  pick from first, were not part of that decision: the bullets below stay as they are until Eddie decides.
+  for review, and once the review passes the Dispatcher merges the PR into `dev` and releases it without
+  going back to Eddie, then tells him the version, commit and result. The change is not sent to the other
+  groups' reviewers (Spec auditor, Test driver, PR review or any other bot). Agreeing the change with Docs
+  upkeep is Eddie's authorization: no merge card, no release card, no 「允許發版」. The Dispatcher picks the
+  version from the previous one. Change Linear first, then the skills to match it. For this repo the
+  Dispatcher stands in for the release auditor (Release review) of elf-team-rule rule 39; this is the only
+  exception (this repo only, the Dispatcher only), and every other repo keeps Release review.
 - Do not load [SuperSpec](workflow/elf-superspec/SKILL.md) or
   [elf-linear-superspec](workflow/elf-linear-superspec/SKILL.md) as the process for work in this repo.
   They are the product here: read them as files to edit.
@@ -38,9 +40,14 @@ Every other repo follows what this repo publishes.
   [Tracked content](#tracked-content--do-not-hand-edit), the authoring rules in
   [Writing or editing a team skill](#writing-or-editing-a-team-skill) (never guess, do not simplify existing
   rules, run `validate.sh`), and the fast-forward-only branch chain in [Branch workflow](#branch-workflow).
-- Ask Eddie in the same session before each of these, whatever was agreed earlier: pushing to `dev`,
-  `release` or `main`; force push; deleting a remote branch; the release fast-forward; `skillshare sync`
-  to real targets. Work on a branch and push that; Eddie opens and merges the PR unless he says otherwise.
+- Ask Eddie in the same session before each of these, whatever was agreed earlier: force push; deleting a
+  remote branch. For any session other than the Dispatcher, also ask before pushing to `dev`, `release` or
+  `main`, the release fast-forward and `skillshare sync` to real targets; such sessions work on a branch,
+  push that and never merge. The Dispatcher, after its review passes, merges the PR and runs the
+  fast-forward of `release` and `main`, the tag, the pushes and `skillshare sync` without asking
+  (Eddie, 2026-12-24). The git rules do not loosen: merge into `dev` with a merge commit, fast-forward
+  only after every check run passed, use `--ff-only` only, and when a step fails, conflicts or is blocked
+  by git-guard or a ruleset, stop and tell Eddie; never bypass a hook or ruleset.
 - Other repos only see what is on `release` after `skillshare sync`, so a change merged into `dev` is not
   in effect for them yet.
 
@@ -482,7 +489,7 @@ git log --oneline origin/release..origin/dev     # show what is about to ship
 git switch release && git merge --ff-only origin/dev     && git push origin release
 git log --oneline origin/main..origin/release
 git switch main    && git merge --ff-only origin/release && git push origin main
-git tag -a vX.Y.Z -m "vX.Y.Z" origin/release && git push origin vX.Y.Z     # version comes from Eddie
+git tag -a vX.Y.Z -m "vX.Y.Z" origin/release && git push origin vX.Y.Z     # the Dispatcher picks the version from the previous one and tells Eddie
 ```
 
 `scripts/release-ff.sh` (Git Bash) and `scripts/release-ff.ps1` (Windows PowerShell 5.1 / PowerShell 7) run the
@@ -492,11 +499,12 @@ Eddie picks 「發版」 on the release review bot's release card, or says 「�
 (rule 39 since 2026-12-17; before that only Eddie's own Linear comment counted; no other AI may record or relay it). Transition, for the E-392/E-425 group only:
 in the release that ships these rules, Eddie runs the fast-forward and `skillshare sync`, and the auditor only checks and
 records evidence (elf-team-rule rule 39 transition clause). From the next release the release auditor runs the fast-forward
-and `skillshare sync`.
+and `skillshare sync`. Since 2026-12-24 (Eddie) the release auditor of this repo is the Dispatcher: it runs these
+steps once its review passes, with no release card and no 「允許發版」, and tells Eddie afterwards.
 
 The three roles below are the team rule as it applies to other repos and as it was applied here until
 2026-12-16. While [How changes are made here](#how-changes-are-made-here) is in effect, a release of this repo is
-reviewed and run by the Dispatcher (Eddie, 2026-12-24), and a cleanup is run by whoever Eddie asks in that session.
+reviewed, merged and run by the Dispatcher with no release card (Eddie, 2026-12-24), and a cleanup is run by whoever Eddie asks in that session.
 
 Do **not** commit on `main` or `release` — it breaks the FF chain. Three roles touch branches (elf-team-rule rules 19 and 39):
 
