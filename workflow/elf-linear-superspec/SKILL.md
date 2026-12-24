@@ -48,7 +48,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 |---|---|
 | 要 commit 到 repo，且需要設計 | 本 skill 的 Spec／Plan 流程 |
 | 要 commit 到 repo，但不需要設計（明確錯誤修正、小型改善） | 不再新開小修正單，一樣走 Spec／Plan（Linear《流程總覽》）。範圍外發現的錯誤由試車員確認後寫進原單後續清單，Eddie 挑了才把證據交規格草擬（Linear《流程總覽》鐵則 6），小型改善由規格草擬寫（`references/orca-no-new-tickets.md`） |
-| 修改 Linear 流程文件、`elf-team-rules` 的規範與技能，或 `elf-team-tools` | 不開 Linear 單（兩個 repo 都不開）、不開 Spec／Plan、不送規格審計或其他各組審查、不需要核准憑證：文件維護（`Docs upkeep`）跟 Eddie 談好 → 交統籌（`Dispatcher`）審核 → 通過後由統籌合併 PR 並發版，不用再經過 Eddie，做完告訴他。範圍只限這兩個 repo，各是整個 repo（Linear《開發流程規範》「修改本規範」；`references/superpowers-differences.md` 與 elf-team-rules 根目錄 `AGENTS.md`）。先改 Linear，再照 Linear 改 skill |
+| 修改 Linear 流程文件、`elf-team-rules` 的規範與技能，或 `elf-team-tools` | 不開 Linear 單（兩個 repo 都不開）、不開 Spec／Plan、不送規格審計或其他各組審查、不需要核准憑證：文件維護（`Docs upkeep`）跟 Eddie 談好 → 交統籌（`Dispatcher`）審核 → 通過後由統籌合併 PR 並發版，不用再經過 Eddie，做完告訴他。為什麼：這三項是交給 AI 走的流程本身，由 Eddie、文件維護與統籌一起維護。範圍只限這兩個 repo，各是整個 repo（Linear《開發流程規範》「修改本規範」；`references/superpowers-differences.md` 與 elf-team-rules 根目錄 `AGENTS.md`）。先改 Linear，再照 Linear 改 skill |
 | 緊急修正（hotfix）、版號 | 單一開發工作單，各自的格式見 `references/orca-hotfix-version-tickets.md` |
 | 不 commit 到 repo（備份、AG 複寫、網路、主機、憑證、帳號、稽核佐證） | **維運單**（見文末「維運單」） |
 | 不確定要不要設計 | 先開 Spec，用 brainstorming 談。brainstorming 判斷為快速小事或小變更時，照樣寫 Spec＋Plan，不取消 Spec（Linear《流程總覽》） |
@@ -102,7 +102,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 ## 各步驟做法
 
-每一步的完整做法在 `references/step-*.md`，**做到哪一步就先完整讀那一份**；下面每一步只列最不能違反的幾條，不能代替該檔。
+每一步的完整做法在 `references/step-*.md`，**做到哪一步就先完整讀那一份**；下面每一步只列最不能違反的幾條，不能代替該檔。為什麼：全部放在一個檔時，每次載入都要約 28k token；拆開後只讀用得到的部分。
 
 ### 0. 找到或建立工作單
 

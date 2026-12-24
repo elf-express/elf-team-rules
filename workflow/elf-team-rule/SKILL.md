@@ -106,7 +106,8 @@ metadata:
 
     本規則約束的是**單一 Plan**，不是 Spec 的總估點：Spec 可以是 13 點，底下由 5 點與 8 點兩張 Plan 組成（規則 17）。
 
-    為什麼：Task 數是計畫的切法，估點是工作量，兩者不能互相取代，兩種門檻都要看。
+    為什麼：Task 太多時上下文切換成本高、審查與測試會塞車，整個 Plan 的進度一起被拖慢。
+    為什麼（兩種門檻都要看）：Task 數是計畫的切法，估點是工作量，兩者不能互相取代。依 2026-10-17 查到的 Linear 狀態歷程，E-240（13 點）審查後退回重改、E-122（8 點）在已完成與進行中之間來回 3 次，E-237、E-239 都估 8 點卻只花 27 分鐘～2 小時，E-307 照 5 個 Task 切、約 1 小時完成沒有退回。
 17. 主線正式 Plan 要試車、開 PR、交接、合併或發版，同一個 Spec 底下有兩張以上 Plan、要拆 Plan、要另開 Spec，或要決定工作單層級與 label 時，**MUST 先完整讀 `references/06-plan-groups.md`**。不讀也不能違反的：
     - 預設一個 Spec 一張 Plan；工作量大要拆，MUST 在**同一個 Spec 底下增加 Plan**，不另開 Spec、不重談規格。另一個獨立需求或 Spec「不做的事」才另開一組。
     - 同一個 Spec 的 Plan 是一個群組：全組寫完才一起送審，全組都有「計畫已核准」與有效憑證才開始實作任何一張。
@@ -119,6 +120,7 @@ metadata:
 
 18. 第 1、2 種的 `main` → `dev` 同步合併，合併內容只含上游提交（`main` 帶進來的）且沒有衝突時，AI 或維護者都可以直接 `git push origin dev`；有衝突、或合併含上游提交以外的內容時 MUST 先回報，使用者同意後改在 `merge/conflict-<YYYYMMDD>` 分支處理（同一天已有就加 `-2`），經 PR 合回 `dev`；這個 PR MUST 用「Create a merge commit」合併，MUST NOT squash 或 rebase。
     為什麼（merge commit）：squash 或 rebase 會產生新提交，`main`（或 hotfix 的 `release`）就不再是 `dev` 的祖先，下次同步又衝突、下次發佈無法快轉。
+    為什麼（不經 PR、AI 可推）：同步合併只搬上游已經審過的提交，沒有衝突就沒有需要人判斷的內容，強制走 PR 只是多一道手續；有衝突時才需要留下可審查的紀錄，所以仍走 PR。每日同步上游不能卡在等人。
 19. 清理（刪開發分支、worktree、遠端分支）前，或有人要求「清一清」「刪掉」時，**MUST 先完整讀 `references/07-cleanup.md`**。不讀也不能違反的：
     - MUST 等發版完成、群組每一張 Plan 與 Spec 已完成、發版證據已留言（單一工作單：該單已完成、證據已留在該單）；合進 `dev` 不是清理的時點。
     - 只由維運（`Ops`）機器人在 Eddie 要它清時執行（維運的 `elf-ops.cjs` 自動清理只涵蓋測試容器、資料卷與沙箱，不算清理 worktree 與分支的授權）；實作者、發版審計員與其他 session MUST NOT 清理本單的開發分支與 worktree。
@@ -132,7 +134,7 @@ metadata:
 
 20. `main`、`release` MUST 設定：禁止 force push、禁止刪除、只允許維護者 push。MUST NOT 設定「必須經過 PR」。
     為什麼：這兩條分支是在本機 `merge --ff-only` 後直接 push 更新的；GitHub 的 PR 合併都會產生新提交，無法快轉，設了「必須 PR」之後同步與發佈就推不上去。
-21. `dev` MUST 設定：禁止 force push、禁止刪除；開發分支與規則 26 的 hotfix 合回一律經 PR，維護者帳號保留直接 push 權限給規則 18 的同步合併（AI 或維護者執行）。`dev` 設了 required status checks（elf-cicd-review 規則 17）時，規則 18 的同步合併要維護者列在 bypass 名單才推得上去：required status checks 對直接推送也生效，本機做出的合併提交沒有任何 check。repo 設了屬性 `has_ci=true`（組織 `elf-require-ci` 只套用在這種 repo）或自己的必要檢查，又沒有 bypass 名單時，規則 18 的推送會被擋；2026-12-24 查，`has_ci=true` 的 repo 都是第 3 種，遇到第 1、2 種 repo 這樣設時停下問 Eddie（待確認 2）。
+21. `dev` MUST 設定：禁止 force push、禁止刪除；開發分支與規則 26 的 hotfix 合回一律經 PR，維護者帳號保留直接 push 權限給規則 18 的同步合併（AI 或維護者執行）。`dev` 設了 required status checks（elf-cicd-review 規則 17）時，規則 18 的同步合併要維護者列在 bypass 名單才推得上去：本機做出的合併提交沒有任何 check（2026-10-13 沙盒實測：required status checks 對直接推送也生效，admin 列入 bypass 後才推得上去；E-244）。repo 設了屬性 `has_ci=true`（組織 `elf-require-ci` 只套用在這種 repo）或自己的必要檢查，又沒有 bypass 名單時，規則 18 的推送會被擋；2026-12-24 查，`has_ci=true` 的 repo 都是第 3 種，遇到第 1、2 種 repo 這樣設時停下問 Eddie（待確認 2）。
 
 **核對 CI/CD 與對齊**
 
@@ -169,6 +171,7 @@ metadata:
 
 31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者先在自己那台只驗並回報，派工後自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立）。hotfix 單與版號單也由統籌在審計核准後派工、照這條建樹，一次一張；派工前由 Eddie 在派工模型卡上選模型（`elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`「派工與開工」）。不再新開小修正單。
     建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱。worktree 的位置由 Orca 的專案設定「工作樹位置」決定，本規範不指定路徑（團隊專案設 `.orca/worktrees`，用「ELF 機器人範本」面板的「檢查設定」或 `orca project setups` 核對；要用路徑時看指令回傳的 `worktree.path` 或 `git worktree list`，不自己拼）。MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增，那樣建出的分支名稱不符合規則 10。沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
+    為什麼（確認工作目錄）：E-302 停在 Orca 建的中文分支目錄，後來另開 worktree，舊的那個因為正是當下的工作目錄而刪不掉。為什麼（不指定路徑）：每個人的 Orca 設定不同，規則寫死路徑，設定一改就要跟著改規則與腳本。為什麼（用 `orca worktree create`）：worktree 放在兩種地方時，要找、要清都得看兩個地方，完整理由見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。
     本條的 worktree 要求從 `elf-linear-superspec` 步驟 2 起適用：Spec 討論（步驟 1）與寫計畫（步驟 3）階段還沒有 worktree，MUST 在主目錄唯讀探索，MUST NOT 為了符合本條提前建 worktree 或分支，因為 worktree、分支與狀態檔要等 Plan 取得「計畫已核准」之後才建。
     **接回既有分支**：Plan 已核准並指定沿用某條本機分支，而那條分支沒有工作樹時，由統籌接回，其他前提照舊；只是不從最新的 `origin/dev` 開，仍 MUST 用 `orca worktree create`。(1) 接回前確認：憑證 `verify` 通過；分支最新提交等於 Plan 指定的完整 SHA；`git worktree list` 與 `orca worktree list` 都沒有佔用；Orca 自動清理已關閉。(2) 用 `orca worktree create`，`--branch` 填原分支，`--base-branch` 填該完整 SHA，並連上原 Plan；setup 照該 Plan「測試環境」的限制，不准在宿主機跑就跳過。(3) 接回後確認：分支名稱與 SHA 都和原本相同、連到原 Plan、`git status` 乾淨、狀態檔對得到原 Plan，實作者再跑一次 `verify`。(4) 任一項不符就停下回報，不改用別的指令、不重試、不自己刪多出來的分支或工作樹，也不改寫原分支歷史；只有遠端有這條分支時不適用，也停下回報。指令與實測見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項「接回既有分支」。前後都要核對，因為給錯 `--base-branch`、分支已被掛上或只有遠端有這條分支時，Orca 仍回報成功，卻另開一條加數字後綴的新分支（Orca 1.4.321 在本機 macOS 實測；之後的版本可能改，遠端主機與 Windows 未測）。
 32. 會改到同一批檔案的單 MUST 用 blocked by 排序（例：E-308 blocked by E-307）。
@@ -182,12 +185,16 @@ metadata:
     - 下一行 `理由：` 一句寫可否並行的原因，不列檔案；共改檔案寫在 Plan「檔案結構」的 `與其他單共改：`，據此發現 `並行：` 或 blocked by 錯屬改規格，清單錯屬改計畫。
 
     為什麼：沒標 blocked by 不等於確認可並行，可能只是沒人查。
+    為什麼（blocks、交錯）：只有 `blocked by` 時，擋住別張的關係只能塞進「理由：」，巡檢 W6 與其他 session 看不到；兩張互等時 blocked by 只能單向，只寫在留言就進不了「## 並行」（E-315、E-318、E-346、E-365）。
 33. 只改自己負責的單；對別張單 MUST 只用留言，由負責那張單的 session 更新描述。
     為什麼：Linear 描述是後寫的覆蓋先寫的，兩邊同時修改時，一邊的內容會悄悄消失。
 34. 會改動共用本機狀態的操作（skillshare 設定與 `skillshare sync`、全域 git 設定、Credential Manager）執行前，MUST 確認沒有其他 session 依賴它，並在相關的單留言告知。
+    為什麼：一個 session 改了共用狀態，另一個 session 就拿不同的基準在比對（E-303 跑 sync 時，E-302 正在比對 audit 數字）。
 35. 刪除或移動共用路徑前，MUST 在相關的單上確認沒有人在用。
+    為什麼：別人還在讀的路徑會在他手下消失（E-303 刪了舊 clone，稍早的稽核正在讀那份）。
     - 規則 34、35 的「確認有沒有人在用」：查同一專案裡狀態為「進行中」或「驗證中」的 Plan，有就在那張單留言；判斷不了就問使用者。
 36. session 收尾時 MUST 清理自己建立的暫存檔（匯出檔、log、暫存目錄；不含 `.superpowers/sdd/` 工作區，它隨 worktree 由 `release-cleanup` 移除，session 不自己刪），發版完成前 MUST NOT 移除本單的開發分支與它的 worktree（`pr/`、`merge/conflict-*` 依規則 19「其他分支」處理）。本單的 worktree、分支與 Orca 自動建立、沒用到的 `.ocrca/…` 目錄，MUST 列在收尾留言（路徑、分支、最後一個提交），留到發版完成後依規則 19 清理。superpowers 工作區（`.superpowers/sdd/E-<Plan 編號>-plan/`）在 `release-cleanup` 移除 worktree 時一起刪掉，所以 MUST 先在 Plan 留言「Rulings I made」總表（`elf-linear-superspec` 步驟 5-1）；實作者在收尾留言時留下，清理實作者執行前確認 Plan 上已有，沒有就停下回報。
+    為什麼（列出 `.ocrca/…`）：E-302、E-310 都留下了這種目錄。
     為什麼（Rulings I made）：ledger 不進版控，工作區一刪就沒了；總表是使用者與稽核一次看完所有裁決的地方。
     為什麼（不自己移除 worktree 與分支）：session 收尾時通常還沒發版，這時刪掉，發版出問題就沒有現場可查。移除留到發版完成後，由清理實作者（維運（`Ops`）機器人）依規則 19 清理。
 

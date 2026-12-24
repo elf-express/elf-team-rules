@@ -1,6 +1,6 @@
 # 規則 25、26：hotfix 與合回 dev
 
-（原文自 `SKILL.md` 搬出，規則編號不變；文中提到的其他規則對照 `SKILL.md` 同編號、同名標題，「待確認」對照 `references/open-items.md` 同編號。）
+（文中提到的其他規則對照 `SKILL.md` 同編號、同名標題，「待確認」對照 `references/open-items.md` 同編號。）
 
 25. 正式版要緊急修正、而 `dev` 上有未測完的內容時，MUST 走 hotfix（第 1、2、3 種皆同）：
     - **elf-team-rules 與 elf-team-tools 例外**（Linear《開發流程規範》「修改本規範」、《分支規範》「4a. 緊急修正（hotfix）」開頭）：這兩個 repo 的 hotfix 由統籌（`Dispatcher`）在 draft PR 上審核，不送試車員（`Test driver`）、PR 審查或其他組；要帶進去的提交由統籌核對，不等使用者確認，做完把版號、提交與結果告訴 Eddie。PR 上的自動檢查（CI，含自動審查）照常跑，不算送其他組審查。對 `release` 開的 hotfix PR 一樣 MUST NOT 用 GitHub 合併；check runs（規則 28）、只快轉與停止條件都照舊。本規則下面寫到試車員、PR 審查與「給使用者確認」的地方，在這兩個 repo 照本項；其他 repo 不變。
