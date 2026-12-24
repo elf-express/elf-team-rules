@@ -209,7 +209,7 @@ the history: `skillshare install https://github.com/elf-express/org-skills.git`.
 
 Two tools are now maintained in the private repo `elf-express/elf-team-tools` (Eddie, 2026-12-24, 「依照你建議執行」: move the
 application layer there step by step, switch once the new copy is proven the same, keep the old copy one more version as
-the way back). In elf-team-tools v0.2.0 both scripts are byte-identical to the copies here, a real upload worked from it, and the
+the way back; for the copies here that time was changed, see the batch 2 list below). In elf-team-tools v0.2.0 both scripts are byte-identical to the copies here, a real upload worked from it, and the
 4-hourly Ops run uses it.
 
 | Tool | Use | Frozen copy here (the way back) |
@@ -223,7 +223,8 @@ the way back). In elf-team-tools v0.2.0 both scripts are byte-identical to the c
   `scripts/linear-upload.test.cjs`) are frozen: do not edit them, not even a comment. Both scripts and
   `linear-upload.test.cjs` are byte-identical to the elf-team-tools copies; `elf-ops.test.cjs` differs on purpose, in the
   test setup only: the elf-team-tools copy adds mock `docker`, `sbx`, `ssh`, `gh` and `orca` commands and
-  `GIT_CEILING_DIRECTORIES`, so its tests stay off real hosts. They are removed in the next version.
+  `GIT_CEILING_DIRECTORIES`, so its tests stay off real hosts. They stay until the Windows computer has been switched and checked (Eddie's
+  decision is quoted in the batch 2 list below), and are removed after that.
 - No script, test or CI here may depend on elf-team-tools: it is private and this repo is public.
 - Not tested: the `~/` in these commands needs a shell that expands it; on Windows and in PowerShell the path is untested.
 - To check the scripts are still the same on a computer with the clone:
@@ -246,7 +247,9 @@ in the install clone. `scripts/orca-vm/` followed after the Vercel trial (item 8
 
 - Same rules as batch 1: change these only in elf-team-tools, do not edit the frozen copies (not even a comment), use the
   copy here when the install clone cannot be used (below), and no script, test or CI here may depend on elf-team-tools.
-- The frozen copies are deleted in the version after this one, except `scripts/git-guard/`. The elf-search-guard half of
+- Every frozen copy in this section stays until the Windows computer has been switched to elf-team-tools and checked
+  (Eddie, 2026-12-24, item 833: 「下次用到 Windows 時再做，舊副本先留著」). After that, the batch 2 copies are
+  deleted, except `scripts/git-guard/`. The elf-search-guard half of
   `scripts/make-hooks-yaml.cjs` (`SEARCH_*`, `generateSearchGuard` and its entry in `outputs`) goes with them; the
   `elf-guard.hooks.yaml` half stays, because elf-guard, elf-sessionstart and elf-approval stay here.
 - `scripts/git-guard/` stays as long as the frozen `scripts/orca-vm/` does: the frozen base image script installs

@@ -56,6 +56,12 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+3.43.0（Eddie 2026-12-24：「你要想一個辦法，能讓統籌找我目前orca中配置的模型有哪些，不然永遠要一直改，他可以用orca cil去查詢」；做法由文件維護擬定）：`references/orca-dispatch-model.md` 第 5 項「可派工清單」不再寫模型版本，每一項的模型寫「預設」「系列」或「工具設定」（codebuddy 用 `codebuddy config get model`，qwen-code、opencode2 讀設定檔的模型那一欄），都不行時才寫固定 id；統籌每次出卡前在 worker 實際會跑的那一台用 `orca agent installed`、`orca agent models --agent <代號> --json`（遠端加 `--environment`）查，選項寫查到的實際模型 id；只有固定 id 或系列不見了、查不到、工具不在清單時才問 Eddie，單純換版本不問；已選或已派工的單不換模型。PR 審查第 1 項與「核對實際模型」改成比對出卡時查到、寫在單上的模型 id；「依據」加 2026-12-24 實測，舊紀錄不改。另照 Eddie 2026-12-24（item 833）把 `references/step-6-verification.md` 的「凍結副本下一版拿掉」改成留到 Windows 電腦切換並檢查完才刪。
+
+3.42.0（Eddie 2026-12-24，item 986：「兩種都一樣，派工前請我選模型」）：hotfix 單與版號單由統籌照單上的 `實作角色：` 派給主線實作者，派工前一樣出派工模型卡給 Eddie 選寫與審的模型，拿掉這兩點的「推定」與「待 Eddie 決定」；決定寫在 `references/orca-hotfix-version-tickets.md`「派工與開工」，`orca-handoff-spec.md`、`orca-dispatch-model.md`、`step-2-worktree.md`、`orca-roles.md`（統籌列與實作者列）指過去；`open-items.md`「決定 3 留下的待確認」第 1、8、9 項只結掉這部分，其餘照舊待決（第 15、16 項也不變）。elf-team-rule 1.35.0 的規則 31 與 `references/08-hotfix.md` 同步。另照 Eddie 同日「Opus 已更新到 5.6」，`orca-dispatch-model.md` 派工模型卡範例的 `claude-opus-5-5` 改成 `claude-opus-5-6`；「依據」裡實測的 `worker-show` 輸出照當時原樣。
+
+3.41.1（2026-12-24，照 Eddie 2026-12-17 的決定改寫，不改規則）：`references/orca-handoff-spec.md` 最後一段的「他留言要求修改 Spec 時視同「規格退回」」讀起來像要算退回次數，改成照「規格退回」的流程修改並重送、但不算退回次數；同檔「退回次數每張單分開算」一項補一句：Eddie 要求的修改不留 `規格退回（`、`計畫退回（` 留言，所以不算。和 `references/open-items.md` 第 13 項、`references/orca-handoff.md`「subject 的次數」與 `references/orca-handoff-pr.md` 一致。
+
 3.41.0（Eddie 2026-12-24：「補上」；Linear《Linear 巡檢規則》與《分支規範》已先改）：巡檢新增 R16：Plan 已留完成 SHA、還沒發版時，GitHub 上必須有那條分支，而且包含那個 SHA，不符就列為錯誤，交統籌處理；補回由統籌交維運（`Ops`），用原本的完整 SHA 推回原名分支、不強推，推完留言「只是備份，未復工，不開 PR」。起因是 2026-12-20 E-556、E-633、E-634、E-635 的遠端分支被刪，到 12-24 補回前沒人發現。本檔「Linear 巡檢規則」一列與 `orca-roles.md` 維運巡檢員一列改為到 R16；elf-team-rule 1.34.0 規則 19 與疑難排解表同步。
 
 3.40.0（Eddie 2026-12-24：「可以，照這樣寫」）：新增「接回既有分支」：Plan 已核准並指定沿用某條沒有工作樹的本機分支時，由統籌用 `orca worktree create`（`--branch` 原分支、`--base-branch` 它最新提交的完整 SHA、連原 Plan）接回，前後各核對一次，任一項不符就停下回報；只有遠端有這條分支時不適用。依據是 Orca 1.4.321 的實測：SHA 不對、分支已被掛上或只在遠端時，Orca 回報成功卻另開加後綴的新分支。步驟 2 第 3、4、7 項與本檔「worktree」摘要同步；elf-team-rule 1.33.0 規則 31 同步。

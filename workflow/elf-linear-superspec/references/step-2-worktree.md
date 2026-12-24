@@ -8,7 +8,7 @@
 
 **三項齊備、Eddie 選好派工模型就建**：核准、憑證與相依都成立，再加 Eddie 已選好派工模型（下一段；卡在憑證驗過就出，包含還在等前一張的 Plan，不等相依成立），就建，不必再等其他決定（Eddie 2026-10-25；派工模型卡 2026-12-18 加入）；統籌不在 `orca bot list` 時不建，先請文件維護（`Docs upkeep`）出卡建立，建好後照上面做（Eddie 2026-12-20：沒有替代路線）。任一項不成立就停在步驟 3，不建 worktree、不開分支、不 commit 狀態檔；使用者催促、指令已就緒、「只是先開好暖機」都不是例外，要提前建只能由使用者明確推翻本條。為什麼：核准前沒有本 Plan 的 worktree，Guard 沒有保護對象——主目錄的分支不符合 Guard 認得的格式，判斷順序第 5 條一律放行，核准前不在主目錄寫實作檔靠 elf-team-rule 規則 31 與步驟 3 第 1 項；計畫被退回或相依單改了基線時，先建的分支、狀態檔與基線測試都要回頭清掉重做（E-423 審計，2026-10-25）。
 
-**主線派工前先由 Eddie 選誰寫、誰審**（Eddie 2026-12-18 決定）：統籌在建 worktree 與派工之前，MUST 依相依順序把所有待派的 Plan 放進一張「派工模型卡」，一份 PR 一題，選項是配好的「寫／審」模型組合，Eddie 一次選到底；還沒選就不派。做法、選項與記錄格式 MUST 先讀 `references/orca-dispatch-model.md`。hotfix 單與版號單也由統籌派工，要不要出這張卡待 Eddie 決定（`references/open-items.md`「決定 3 留下的待確認」第 9 項）。
+**主線派工前先由 Eddie 選誰寫、誰審**（Eddie 2026-12-18 決定）：統籌在建 worktree 與派工之前，MUST 依相依順序把所有待派的 Plan 放進一張「派工模型卡」，一份 PR 一題，選項是配好的「寫／審」模型組合，Eddie 一次選到底；還沒選就不派。做法、選項與記錄格式 MUST 先讀 `references/orca-dispatch-model.md`。hotfix 單與版號單也由統籌派工，派工前一樣出這張卡（Eddie 2026-12-24，`references/orca-hotfix-version-tickets.md`「派工與開工」）。
 
 1. 動手前先確認 repo 屬於分支規範的第幾種（看根目錄 `BRANCHING.md` 或 README 開頭），不確定就問。
 2. 分支名稱 `<類型>/e-<Plan 編號>-<英文短名>`，例如 `feat/e-32-fx-rate-sync`。類型：`feat`、`fix`、`docs`、`chore`、`test`、`hotfix`。英文短名小寫 kebab-case。GitHub PR 自動化靠分支名稱裡的編號對應到 Plan。**不要**用 Linear 產生的 `gitBranchName`（會帶中文與全形符號，在 Windows、CI、shell 容易出問題），也不要用個人前綴（如舊的 `tw199501/`）。
