@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+3.55.1（2026-12-25，配合 elf-team-rule 1.41.1；不新增規則）：hotfix 草稿 PR 的開稿人與時點改為已決議，依據是 Eddie 2026-12-25 定案的流程圖第四段：單上那一位實作者在試車前開草稿 PR。`open-items.md` 第 9 項只剩「要不要另訂 hotfix 特例」待決；elf-team-rule `references/08-hotfix.md` 與本 skill `orca-handoff-pr.md`「hotfix」刪掉「待 Eddie 決定」那句。
+
 3.55.0（2026-12-25，配合 elf-team-rule 1.41.0；Eddie 的原話與選項只有：「這個我認同」（不急的錯誤照一般流程、修法要選方案轉 Spec／Plan 並告訴他、兩個規範庫不開單）、「邊界要寫清楚」、選「我決定，試車員出卡給我選」、「一張 Plan 超過 8 個 Task 就要拆，Task 10基本上都失敗」、「只有 hotfix：合成一張，超過 8 個 Task 就改走 Spec＋Plan」、「每一個plan只能指定一個實作者」「如果一個spec牽連到前端後端db，那一定會有3個plan」「不過是什麼單，都要按這個規則」；其餘是做法）：走哪條路只寫在 Linear《流程總覽》「先判斷走哪條路」，本 skill、`orca-hotfix-version-tickets.md` 與 elf-team-rule 規則 25 指過去；hotfix 由 Eddie 在試車員的卡上選緊急才開，只屬於一類、不超過 8 個 Task，做到一半不符就轉 Spec＋Plan 並告訴 Eddie。`orca-roles.md`「主線」：每張 Plan、hotfix 單、版號單只屬於前端、後端、DB 一類，`實作角色：` 依序填 `Frontend implementer`、`Backend implementer`、`Database gatekeeper`；定義資料表、欄位、索引的 CodeFirst 實體類別算 DB；資料庫守門員兼做 DB 的 Plan，檢查別人的腳本時照舊不改、不推；其他檔的重述改成指過去。規則 16 改成超過 8 個 Task 必拆。`open-items.md` 決定 3 的第 1、8 項與第 15 項的 hotfix 條件改為已決議。
 
 3.55.0 補充（2026-12-25，配合 elf-team-rule 1.41.0）：hotfix 的條件拿掉「`dev` 有未測完的內容」；三份 `BRANCHING-type*.md` 範本與 elf-team-rule `references/01`–`03` 改成指向 Linear《流程總覽》「先判斷走哪條路」第 4 列，本 repo 的 `BRANCHING.md` 改成「正式版出問題要緊急修正時」（本 repo 的修改走邊界表第 1 列，不指第 4 列），`08-hotfix.md` 的理由改成從 `dev` 發佈「可能」連同未測完的內容一起出去，所以從 `release` 開分支。
