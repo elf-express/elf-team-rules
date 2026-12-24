@@ -74,6 +74,8 @@
 
 3.55.0 補充八（2026-12-25，配合 elf-team-rule 1.41.0；Eddie 被問「DB 的腳本，開 PR 前要由試車員實際跑過嗎？」答「要的」，其餘是做法）：`實作角色：Database gatekeeper` 的 Plan 與 DB 類 hotfix 單，開 PR（hotfix：交 PR 審查）前由試車員在試車環境裡自己起的臨時資料庫服務（例如容器，不在共用的資料庫伺服器上另建資料庫；這是我們定的）實際跑：引擎與大版本同目標、先建到基線、放少量測試資料；腳本連跑兩次（第二次成功且沒有再變）→ 回復腳本 → 核對結構回到基線、測試資料沒少，資料搬移另核筆數；不碰任何已存在的資料庫，用完刪掉。試車報告寫引擎版本、指令、exit code、每次跑完的結構與筆數，沒過退資料庫守門員、不開 PR。資料庫守門員交件附腳本、回復腳本、怎麼建到基線、怎樣算過，沒有回復腳本不能交試車，做不到回復的在 Plan 寫原因由規格審計審。PR 審查看到 DB 的 PR 沒有這份報告算交件不齊。正本在 `step-6-verification.md`，`orca-roles.md` 試車員與資料庫守門員兩列、`orca-hotfix-version-tickets.md` 指過去。
 
+3.55.0 補充九（2026-12-25，配合 elf-team-rule 1.41.0；Eddie 在卡片「CI、Dockerfile、BRANCHING.md 這類專案設定，要由誰做？」選「後端實作者；純前端的專案由前端實作者做」，其餘是做法）：專案設定（CI／發版 workflow 與腳本、Dockerfile 與 compose、部署用的伺服器設定檔、相依套件與鎖定檔的整體升級、`.gitignore`、`BRANCHING.md` 這類 repo 規範檔）算後端，填 `Backend implementer`；整個 repo 都是前端的專案填 `Frontend implementer`。只為某個 Task 順手改到的設定跟著那個 Task 走；版號單就是專案設定；已核准或已開工的單不回頭改角色；技術文件照舊由做那部分的人寫；兩個規範庫不開單，不適用。正本在 `orca-roles.md`「主線」（Linear《流程步驟 3》第 1 項）。同時補記現況：UIUX 設計師由規格草擬需要時叫，Eddie 也可以直接交辦（`orca-roles.md` 分工表）。
+
 3.54.0（Eddie 2026-12-25 在卡片「Coolify 預覽的殘留，Ops 可以不用你點名就清嗎？」選「可以，只限 bot-previews 的殘留和映像」；他的決定只有：只清 Coolify 主機上 `bot-previews` 專案的殘留預覽和它們用過的映像、先確認沒有人在用才刪、其他照舊要點名）：`orca-roles.md` 維運列 ② 加這一句；交接方式（建立預覽的機器人直接交維運）是做法。
 
 3.53.1（2026-12-25，配合 elf-team-rule 1.40.1；Eddie 2026-12-25「全部改，照你建議做」與同日的 30 分鐘、hotfix 版號決定，發版後複查找到的漏改）：`superpowers-differences.md` 本地合併只剩規則 18（規則 26 的 hotfix 合回開 PR），並補「收尾前派 subagent 審整個分支 → 改由 PR 審查機器人審」一列；`orca-handoff.md`「其他等待」沒有進展時先交統籌一次，統籌解決不了才告訴 Eddie（等 Eddie 本人不催、統籌沒接時直接找 Eddie 照舊）；`orca-handoff-pr.md`、`orca-roles.md` 實作者交試車員時同時回報統籌。elf-team-rule 1.40.1：`open-items.md` 第 10 項 (b2) 改為已決議（hotfix 同分支改版號）。`extras/agents-md/AGENTS.md` 補 hotfix 改版號不必另外確認。
