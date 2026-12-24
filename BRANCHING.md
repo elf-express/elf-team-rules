@@ -24,7 +24,7 @@
 | `release`               | 唯一的穩定版，同事安裝與更新用 | **不提交，只快轉** | 測過的 `dev`（緊急修正時 `hotfix/`） |
 | `hotfix/`               | 緊急修正正式版 | 可以 | 從 `origin/release` 開出 |
 
-開發分支命名 `<類型>/e-<編號>-<英文短名>`，例如 `feat/e-235-elf-team-rule`（類型：`feat`、`fix`、`docs`、`chore`、`test`、`hotfix`；有 Spec／Plan 用 Plan 編號，單一工作單用該單編號）。
+開發分支命名 `<類型>/<英文短名>`，例如 `docs/align-linear-rules`（類型：`feat`、`fix`、`docs`、`chore`、`test`、`hotfix`）。本 repo 不開 Linear 單，分支、提交與 PR 都不帶單號。
 
 ## 常用指令
 
@@ -32,7 +32,7 @@
 
 ```
 git fetch origin
-git switch -c feat/e-<編號>-<短名> origin/dev
+git switch -c <類型>/<英文短名> origin/dev
 ```
 
 合回 `dev` 前先 `bash scripts/validate.sh`，經 PR 合併（PR 會跑 Claude AI code review）。

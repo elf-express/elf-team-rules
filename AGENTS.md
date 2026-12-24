@@ -620,7 +620,7 @@ feature branch → PR → `dev` → `release` → `main`.
 
 | Branch | Role |
 |---|---|
-| `dev`     | integration — feature branches (`feat/e-<id>-<name>` etc.) merge here via PR; GitHub default branch |
+| `dev`     | integration — feature branches (`<type>/<short-name>`, e.g. `docs/align-linear-rules`; no Linear ticket, so no ticket number) merge here via PR; GitHub default branch |
 | `release` | the only stable version — teammates' skillshare sources sit on it; fast-forwarded from `origin/dev` |
 | `main`    | 主庫 — the protected main line and the external baseline; only fast-forwarded from `origin/release`, never committed to, never used as the stable version or install source (renamed from `master` on 2026-10-11) |
 
