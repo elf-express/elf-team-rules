@@ -4,7 +4,7 @@
 
 17. 預設一個 Spec 對應一個 Plan。Spec 定案後，Plan 因工作量大（規則 16）要拆時，MUST 在**同一個 Spec 底下增加 Plan**，不另開 Spec；新增的 Plan 只寫計畫，MUST NOT 重談規格，碰到 Spec 沒涵蓋的設計就回 Spec 談。只有要做 Spec「不做的事」列出的範圍，或拆出來的是另一個獨立需求時，才另開 `[Spec]`＋`[Plan]` 一組。
     為什麼：拆 Plan 是為了讓 AI 每次處理的 Task 不要太多，不是另一件事；放在同一個 Spec 底下才看得出要一起做哪些。
-    主線每張 Plan 的核准版描述必須恰有一行 `實作角色：`，值只能是 `Frontend implementer` 或 `Backend implementer`（API 也填 `Backend implementer`）。跨角色工作拆成不同 Plan，各條驗收只歸一張勾驗。
+    每張 Plan、hotfix 單與版號單只屬於一類（前端、後端、DB）、只指定一位實作者，規則見 `elf-linear-superspec` 的 `references/orca-roles.md`「主線」。各條驗收只歸一張勾驗。
 
     拆分原則：優先按模組（不同業務領域分開）；其次按依賴（前置任務獨立成一個 Plan，完成並測試後再啟動後續）；拆完每份都要能獨立開發、測試、交付，太小不能獨立交付的就併入同角色的 Plan，當成其中一個 Task（打勾清單），不開子工作單。
     同一個 Spec 底下有兩張以上 Plan 時，MUST：(1) Spec 的驗收條件每一條結尾標明由哪張 Plan 勾（例 `（E-387）`），各 Plan 只勾自己的；(2) Spec 估點等於各 Plan 估點加總；(3) Plan 之間有先後就用 blocked by。這些 Plan 不寫規則 32 的「## 並行」（跨 Spec 才用）。

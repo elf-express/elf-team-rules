@@ -2,9 +2,9 @@
 
 （文中提到的其他規則對照 `SKILL.md` 同編號、同名標題，「待確認」對照 `references/open-items.md` 同編號。）
 
-25. 正式版要緊急修正、而 `dev` 上有未測完的內容時，MUST 走 hotfix（第 1、2、3 種皆同）：
+25. 符合 Linear《流程總覽》「先判斷走哪條路」第 4 列時 MUST 走 hotfix（第 1、2、3 種皆同）：
     - **elf-team-rules 與 elf-team-tools 例外**（Linear《開發流程規範》「修改本規範」、《分支規範》「4a. 緊急修正（hotfix）」開頭）：這兩個 repo 的 hotfix 由統籌（`Dispatcher`）在 draft PR 上審核，不送試車員（`Test driver`）、PR 審查或其他組；要帶進去的提交由統籌核對，不等使用者確認，做完把版號、提交與結果告訴 Eddie。PR 上的自動檢查（CI，含自動審查）照常跑，不算送其他組審查；自動審查不審草稿（略過的 check 不算通過），統籌審過後 MUST 先用 `gh pr ready` 轉正式，等 `review` 跑完通過才快轉。對 `release` 開的 hotfix PR 一樣 MUST NOT 用 GitHub 合併；check runs（規則 28）、只快轉與停止條件都照舊。本規則下面寫到試車員、PR 審查與「給使用者確認」的地方，在這兩個 repo 照本項；其他 repo 不變。
-    - 誰做（緊急修正由主線角色處理）：「規格草擬」機器人開單，重現步驟與根因由「試車員」交來；「規格審計」審；統籌（見 `elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`「派工與開工」）照單上一行 `實作角色：` 派給兩位主線實作者之一（`Frontend implementer` 或 `Backend implementer`，API 由 `Backend implementer` 做）；試車由「試車員」（`Test driver`）做；PR 審查由「PR 審查」做；卡住找統籌。修復審計員、修復實作者、修復 PR 審查與錯誤調查已停用（`elf-linear-superspec` 的 `references/orca-roles.md`「停用的角色」），不再請人建立；其他角色不在 `orca bot list` 時，照該檔開頭的做法先請文件維護出卡建立。分支、先做（hotfix 一律先做，由別張單等它）、開草稿 PR 的人與 base、下面的放行順序都照本規則。
+    - 誰做（緊急修正由主線角色處理）：「規格草擬」機器人開單，重現步驟與根因由「試車員」交來；「規格審計」審；統籌（見 `elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`「派工與開工」）照單上一行 `實作角色：` 派給那一位（`elf-linear-superspec` 的 `references/orca-roles.md`「主線」）；試車由「試車員」（`Test driver`）做；PR 審查由「PR 審查」做；卡住找統籌。修復審計員、修復實作者、修復 PR 審查與錯誤調查已停用（`elf-linear-superspec` 的 `references/orca-roles.md`「停用的角色」），不再請人建立；其他角色不在 `orca bot list` 時，照該檔開頭的做法先請文件維護出卡建立。分支、先做（hotfix 一律先做，由別張單等它）、開草稿 PR 的人與 base、下面的放行順序都照本規則。
       **先試車再審**：實作者推送、照下一點開好草稿 PR 後，把完整 SHA、測試方式與驗收條件交試車員；試車通過、核實遠端 head 後由試車員叫醒 PR 審查，失敗退原實作者、不送審；有新提交要重新試車，沿用原 PR。開草稿 PR 照下一點；轉正式與獨立複審由 PR 審查做（Linear《流程步驟 5》第 8 點），兩種 repo 的順序見下面「發佈順序」。開稿人與相對試車的時點要不要改，待 Eddie 決定（`elf-linear-superspec` 的 `references/open-items.md`）。
       單的格式見 `elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`；派工前等 Eddie 在派工模型卡上選好寫與審的模型，還沒選就不派（同一份「派工與開工」），hotfix 仍一律先做。
     - **版號**（有產品版號檔的 repo，`cicd/elf-cicd-versioning`）：在 hotfix 同一個分支一起改版號，不另開版號單；hotfix 單的計畫部分 MUST 有「改版號」這一步，和修正一起試車、審查（`elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`）。發版審查出卡前發現版號沒改（規則 39「出卡前先核對版號」），就退回這張 hotfix 的實作者補改，不出版號卡；補改後是新的 SHA，照下面「發佈順序」重新試車與審查。合回 `dev`（規則 26）時版號衝突，依規則 13 停下回報。一般發版的版號卡與版號單不變。

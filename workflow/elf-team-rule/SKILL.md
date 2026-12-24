@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.40.1
+  version: 1.41.0
   owner: Elf Express
 ---
 
@@ -92,12 +92,12 @@ metadata:
 
 **Plan 容量（Plan & Task Capacity）**
 
-16. 單一 Plan 的 Task 數分三級：
+16. 單一 Plan 的 Task 數分三級（Eddie 2026-12-25：「Task 10基本上都失敗，模型撐不住」）：
     - **3–5 個**：建議範圍。
-    - **6–10 個**：允許不拆。
-    - **超過 10 個**：MUST 拆：停止新增 Task，在同一個 Spec 底下增加 Plan（規則 17）。
+    - **6–8 個**：允許不拆。
+    - **超過 8 個**：MUST 拆：停止新增 Task，在同一個 Spec 底下增加 Plan（規則 17）；實作途中要加到超過 8 個也一樣，照計畫要改的流程交回統籌。已核准或已開工的 Plan 不回頭拆。
 
-    不到 10 個時，仍可能因估點或獨立交付的邊界而拆；不是「超過 10 個才准拆」。預估總工時是否超過團隊標準容量，依 Plan 的估點分三級：
+    不到 8 個時，仍可能因估點、類別（前端、後端、DB，`elf-linear-superspec` 的 `references/orca-roles.md`「主線」）或獨立交付的邊界而拆；不是「超過 8 個才准拆」。預估總工時是否超過團隊標準容量，依 Plan 的估點分三級：
     - 估點 **13 以上**：MUST 拆單。
     - 估點 **8**：可以不拆，但 MUST 在 Plan 留言說明不拆的理由。
     - 估點 **5 以下**：照常進行。
@@ -145,7 +145,7 @@ metadata:
 
 **hotfix 與發佈前 CI**
 
-25. 正式版要緊急修正、而 `dev` 上有未測完的內容時，MUST 走 hotfix（第 1、2、3 種皆同），**MUST 先完整讀 `references/08-hotfix.md`**（規則 25、26）。不讀也不能違反的：
+25. 符合 Linear《流程總覽》「先判斷走哪條路」第 4 列時 MUST 走 hotfix（第 1、2、3 種皆同），**MUST 先完整讀 `references/08-hotfix.md`**（規則 25、26）。不讀也不能違反的：
     - 從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；先開單、由規格審計審過才修，由主線角色處理（`references/08-hotfix.md`）。
     - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；先交試車員（`Test driver`）試車，通過後才送 PR 審查（elf-team-rules 與 elf-team-tools 例外：由統籌在 draft PR 上審核，不送試車員與 PR 審查，見 `references/08-hotfix.md`；自動審查不審草稿，統籌審過後先轉正式、等 `review` 通過才快轉）；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
     - 該提交 MUST 有 CI 結果；發佈照規則 28、39。
@@ -360,7 +360,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 這台電腦的 Orca 對本 repo 關閉了工作區清理：`orca workspace cleanup preview --json` 裡本 repo 每一列都是 `keep`，而且 `cause` 是 `project-off`、`rules-off` 或 `not-removable`（規則 19）
 - [ ] session 收尾時自己的暫存檔已清理，本單的 worktree 與分支（含沒用到的 `.ocrca/…`）已列在收尾留言（規則 36）
 - [ ] 刪除 superpowers 工作區或移除 worktree 之前，已在 Plan 留言「Rulings I made」總表（規則 36）
-- [ ] 單一 Plan 的 Task 數不超過 10；6–10 個時已考慮依估點或交付邊界拆（規則 16）
+- [ ] 單一 Plan 的 Task 數不超過 8；6–8 個時已考慮依估點或交付邊界拆（規則 16）
 
 ## 6. 常見錯誤
 
