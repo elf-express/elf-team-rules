@@ -87,11 +87,11 @@ worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，�
 - 一張卡多題已實際使用：這台電腦的機器人項目紀錄裡有 69 次一張卡多題（例：UIUX 設計師在 E-555 一次問 4 題），最多一張 5 題、每題 4 個選項。新題目會取代沒答的舊題目：「A new set of questions replaces any earlier ones still unanswered」。題目一行、140 字元以內、以問號結尾（同一份 `--help`）。
 - `orca orchestration worker-start --help`：`--model` 支援 Claude、Codex、Copilot、Cursor、Antigravity、Grok、Muse、OMP、OpenCode（有條件）、Pi、dsh；「Other agents, including zcode, launch with the model from their own config」。
 - `orca orchestration worker-show --dispatch <id> --json` 實際輸出：claude 為 `result.settings.runtime` ＝ `{"source": "admitted", "model": "claude-opus-5-5", "effort": "medium"}`，codex 的 `model` 為 `gpt-6.3-astra`；dsh 與 qwen-code 的派工沒有這個欄位。
-- 2026-12-24 在這台 Mac 實測 `orca agent installed` 與 `orca agent models --agent <代號> --json`：claude 17 個、預設 `claude-opus-5-6`；codex 9 個、預設 `gpt-6.3-astra`；dsh 在 Eddie 同日設好預設後列 5 個、預設 `["deepseek-account","deepseek-flash"]`（id 是來源加模型的兩段寫法，同一個模型另有 `deepseek-official` 來源）；codebuddy 列 24 個、沒標預設，回傳的 `listingNamesConfiguredModel` 是 false，`codebuddy config get model` 得到 `hy4std`，在清單裡；qwen-code、opencode2、zcode 回「Agent … does not support --model at launch.」，讀設定檔的那一欄得到 `qwen3.8-max` 與 `zhipuai-coding-plan/glm-5.4`。文件維護同日查遠端：192.168.25.237 的 claude 預設是 `claude-opus-5-5`，和這台不同；192.168.25.236 的 claude 回「The provider did not return a model listing」（這兩台本 PR 沒有重跑，也還沒設 dsh、codebuddy 的預設）。
+- 2026-12-24 在這台 Mac 實測 `orca agent installed` 與 `orca agent models --agent <代號> --json`：claude 17 個、預設 `claude-opus-5-6`；codex 9 個、預設 `gpt-6.3-astra`；dsh 在 Eddie 同日設好預設後列 5 個、預設 `["deepseek-account","deepseek-flash"]`（id 是來源加模型的兩段寫法，同一個模型另有 `deepseek-official` 來源）；codebuddy 列 24 個、沒標預設，回傳的 `listingNamesConfiguredModel` 是 false，`codebuddy config get model` 得到 `hy4std`，在清單裡；qwen-code、opencode2、zcode 回「Agent … does not support --model at launch.」，讀設定檔的那一欄得到 `qwen3.8-max` 與 `zhipuai-coding-plan/glm-5.4`。文件維護同日查兩台遠端主機：一台的 claude 預設是 `claude-opus-5-5`，和這台不同；另一台的 claude 回「The provider did not return a model listing」（這兩台本 PR 沒有重跑，也還沒設 dsh、codebuddy 的預設）。
 
 ## 尚未實測
 
-- 在遠端主機用 `--environment` 查模型、讀工具設定，只由文件維護在 192.168.25.237、192.168.25.236 查過 claude，其他工具與統籌實際出卡還沒走過。
+- 在遠端主機用 `--environment` 查模型、讀工具設定，只由文件維護在兩台遠端主機查過 claude，其他工具與統籌實際出卡還沒走過。
 - `settings.runtime.model` 是 Orca 啟動時採用的值；供應商端實際回應的模型是否相同，沒有獨立驗證過。
 
 - 派工模型卡本身還沒出過；只回答一部分時收到的內容也還沒看過。
