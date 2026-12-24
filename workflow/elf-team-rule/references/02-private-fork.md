@@ -172,7 +172,7 @@ gh pr create --base dev --head merge/release-<YYYYMMDD> --title "chore: merge re
 ```
 
 * 快轉 hotfix 失敗代表開出 hotfix 後 `release` 又被更新 → **停下來回報**；使用者同意後在 hotfix 分支上 `git merge --no-edit origin/release`、測試、`git push`（draft PR 會跟著更新，CI 在新提交上重新執行，不是在舊提交上重跑），再從頭判斷 check runs 後發佈。
-* 合回經 PR（Eddie 2026-12-24：「改用 PR 合回」）：`dev` 有必要檢查、ruleset 沒有 bypass，直接推會被擋。PR 由發版審計員開，不再經 PR 審查，必要檢查全部通過後由 Eddie 合併（Eddie 2026-12-24：「不用再審，必要檢查全過就由我合併」）；elf-team-rules 與 elf-team-tools 照舊要 `review` 通過、由統籌合併。衝突後改開的 `merge/conflict-*` PR 不適用這一句。不拿 `release` 當 head：在 PR 上按 Update branch 會把 `dev` 合進 `release`。合回後由開它的 session 刪掉 `merge/release-*`（規則 19「其他分支」）。
+* 合回經 PR（Eddie 2026-12-24：「改用 PR 合回」）：`dev` 設了必要檢查時，直接推會被擋。PR 由發版審計員開，不再經 PR 審查，必要檢查全部通過後由 Eddie 合併（Eddie 2026-12-24：「不用再審，必要檢查全過就由我合併」）；elf-team-rules 與 elf-team-tools 照舊要 `review` 通過、由統籌合併。衝突後改開的 `merge/conflict-*` PR 不適用這一句。不拿 `release` 當 head：在 PR 上按 Update branch 會把 `dev` 合進 `release`。合回後由開它的 session 刪掉 `merge/release-*`（規則 19「其他分支」）。
 * 合回 `dev` 的 PR 有衝突 → **停下來回報**；使用者同意後從 `origin/dev` 開出 `merge/conflict-<YYYYMMDD>`（同一天已有就加 `-2`），合併 `origin/release`、解衝突、測試後經 PR 合回 `dev`、關掉原本的 PR，**MUST 用「Create a merge commit」合併**，不可 squash 或 rebase，否則 `release` 不再是 `dev` 的祖先，下次發佈無法快轉。
 * 每個 hotfix 都要開這個 draft PR（規則 25），CI 已有 `hotfix/**` 推送觸發（`elf-cicd-*` 現行範本）或 repo 沒有任何 workflow 時也一樣：PR 審查在它上面做，也讓 `pull_request` 觸發的 CI 執行。PR 審查不審草稿 PR 的 repo，可以把它轉成 ready 讓審查跑（規則 25；時點與兩種 repo 的順序見 `references/08-hotfix.md`「發佈順序」）；草稿或 ready 都不用 GitHub 合併它：`release` 快轉後 GitHub 會自動把它標成已合併；放棄發佈時關閉它。開了卻沒有任何 check run（例如 workflow 的 `pull_request` 只篩 `main`、`dev`）→ 依規則 28、29 處理，不要一直等。
 * 只在本 repo 修，不回饋第 1 種或原作者。問題如果出在上游，另外跟使用者確認是否到第 1 種修正（見 C 節第一題）。

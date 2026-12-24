@@ -132,7 +132,7 @@ metadata:
 
 20. `main`、`release` MUST 設定：禁止 force push、禁止刪除、只允許維護者 push。MUST NOT 設定「必須經過 PR」。
     為什麼：這兩條分支是在本機 `merge --ff-only` 後直接 push 更新的；GitHub 的 PR 合併（merge commit／squash／rebase）都會產生新提交或新 SHA，無法快轉，設了「必須 PR」之後同步與發佈就推不上去。
-21. `dev` MUST 設定：禁止 force push、禁止刪除；開發分支與規則 26 的 hotfix 合回一律經 PR，維護者帳號保留直接 push 權限給規則 18 的同步合併（AI 或維護者執行）。`dev` 設了 required status checks（elf-cicd-review 規則 17）時，規則 18 的同步合併要維護者列在 bypass 名單才推得上去：本機做出的合併提交沒有任何 check（2026-10-13 沙盒實測：required status checks 對直接推送也生效，admin 列入 bypass 後才推得上去；E-244）。目前組織的 `elf-require-ci` 與 elf-team-rules、elf-team-tools 的 `dev-require-review` 都沒有 bypass 名單，規則 18 的推送會被擋，怎麼處理待 Eddie 決定（待確認 2）。
+21. `dev` MUST 設定：禁止 force push、禁止刪除；開發分支與規則 26 的 hotfix 合回一律經 PR，維護者帳號保留直接 push 權限給規則 18 的同步合併（AI 或維護者執行）。`dev` 設了 required status checks（elf-cicd-review 規則 17）時，規則 18 的同步合併要維護者列在 bypass 名單才推得上去：本機做出的合併提交沒有任何 check（2026-10-13 沙盒實測：required status checks 對直接推送也生效，admin 列入 bypass 後才推得上去；E-244）。repo 設了屬性 `has_ci=true`（組織 `elf-require-ci` 只套用在這種 repo）或自己的必要檢查，又沒有 bypass 名單時，規則 18 的推送才會被擋；2026-12-24 查，`has_ci=true` 的 repo 都是第 3 種，目前沒有第 1、2 種 repo 是這樣，遇到時停下問 Eddie（待確認 2）。
 
 **核對 CI/CD 與對齊**
 

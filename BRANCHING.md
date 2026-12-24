@@ -68,19 +68,19 @@ git push origin vX.Y.Z
 
 發佈後提醒同事執行 `skillshare pull`（停在 `release` 的 source 會拿到這次發佈的內容）。
 
-緊急修正（hotfix，`dev` 有未測完的內容時；完整步驟見 `workflow/elf-team-rule/references/03-own-project.md`）：
+緊急修正（hotfix，`dev` 有未測完的內容時；本 repo 不開 Linear 單，分支與 PR 不帶單號；完整步驟見 `workflow/elf-team-rule/references/03-own-project.md`）：
 
 ```
 git fetch origin
-git switch -c hotfix/e-<編號>-<短名> origin/release
-# 修改、驗證（validate.sh）、提交後 git push -u origin hotfix/e-<編號>-<短名>
-gh pr create --repo elf-express/elf-team-rules --draft --base release --head hotfix/e-<編號>-<短名> --title "hotfix(E-<編號>): <說明>（供統籌審核與 CI，不要合併）" --body "E-<編號>"   # 規則 25：每個 hotfix 都開，審核在這個 PR 上做；不用 GitHub 合併
+git switch -c hotfix/<英文短名> origin/release
+# 修改、驗證（validate.sh）、提交後 git push -u origin hotfix/<英文短名>
+gh pr create --repo elf-express/elf-team-rules --draft --base release --head hotfix/<英文短名> --title "hotfix: <說明>（供統籌審核與 CI，不要合併）" --body "<說明>"   # 規則 25：每個 hotfix 都開，審核在這個 PR 上做；不用 GitHub 合併
 # 這個 repo 的 hotfix 由統籌（Dispatcher）在這個草稿 PR 上審核，通過才往下；不送試車員、PR 審查或其他組（Eddie 2026-12-24，Linear《開發流程規範》「修改本規範」）
-git log --oneline origin/release..origin/hotfix/e-<編號>-<短名>   # 先列出會帶進去的提交，由統籌核對；做完把版號、提交與結果告訴 Eddie
-gh api "repos/elf-express/elf-team-rules/commits/$(git rev-parse origin/hotfix/e-<編號>-<短名>)/check-runs?filter=latest&per_page=100" --jq '.check_runs[]|"\(.status) \(.conclusion) \(.name)"'   # 全部通過才發佈（判斷方式見 elf-team-rule references/04 第 0 節）
-git fetch origin && git switch release && git merge --ff-only origin/release && git merge --ff-only origin/hotfix/e-<編號>-<短名> && git push origin release   # 任何一步失敗 → 停下來回報
+git log --oneline origin/release..origin/hotfix/<英文短名>   # 先列出會帶進去的提交，由統籌核對；做完把版號、提交與結果告訴 Eddie
+gh api "repos/elf-express/elf-team-rules/commits/$(git rev-parse origin/hotfix/<英文短名>)/check-runs?filter=latest&per_page=100" --jq '.check_runs[]|"\(.status) \(.conclusion) \(.name)"'   # 全部通過才發佈（判斷方式見 elf-team-rule references/04 第 0 節）
+git fetch origin && git switch release && git merge --ff-only origin/release && git merge --ff-only origin/hotfix/<英文短名> && git push origin release   # 任何一步失敗 → 停下來回報
 git fetch origin && git switch -c merge/release-<YYYYMMDD> origin/release && git push -u origin merge/release-<YYYYMMDD>   # 立刻經 PR 合回 dev（Eddie 2026-12-24：「改用 PR 合回」）；同一天已有就加 -2，不拿 release 本身當 PR 的 head
-gh pr create --repo elf-express/elf-team-rules --base dev --head merge/release-<YYYYMMDD> --title "chore: merge release back into dev (E-<編號>)" --body "E-<編號>"   # 必要檢查全過後由統籌用「Create a merge commit」合併；有衝突 → 停下來回報
+gh pr create --repo elf-express/elf-team-rules --base dev --head merge/release-<YYYYMMDD> --title "chore: merge release back into dev" --body "hotfix <英文短名> 發版後合回 dev"   # 必要檢查全過後由統籌用「Create a merge commit」合併；有衝突 → 停下來回報
 git switch main && git merge --ff-only origin/main && git merge --ff-only origin/release && git push origin main
 git tag -a vX.Y.Z -m "vX.Y.Z" origin/release && git push origin vX.Y.Z   # 規則 40：tag 推上去才算發版完成
 ```
