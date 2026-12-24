@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.35.0
+  version: 3.36.0
   owner: Elf Express
 ---
 
@@ -186,7 +186,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 - 在開草稿 PR 之前完成；Plan 維持進行中，不手動改狀態。
 - 沒有證據（指令、exit code、通過／失敗數）不說完成；測試全綠不等於做完，還要對照 Spec 查完整性、正確性、一致性。
-- 有前端畫面變更時實作者只交自動測試的結果，不錄影、不留「畫面實測」留言；在 Orca 內建瀏覽器實際操作、錄影與截圖由試車員試車時做，用 linear-upload（`node ~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs`；這台電腦沒有 elf-team-tools 的 clone 時，暫用本 skill 的 `scripts/linear-upload.cjs`）上傳成單上的附件、寫在「試車報告」裡（Eddie 2026-12-24：「好，實作者只交自動測試結果」；見 `references/step-6-verification.md`）。
+- 有前端畫面變更時實作者只交自動測試的結果，不錄影、不留「畫面實測」留言；實際操作、錄影與截圖由試車員試車時做，預設在 Vercel Sandbox 裡做，Sandbox 做不到的照計畫指定的主機做（Eddie 2026-12-24），用 linear-upload（`node ~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs`；這台電腦沒有 elf-team-tools 的 clone 時，暫用本 skill 的 `scripts/linear-upload.cjs`）上傳成單上的附件、寫在「試車報告」裡（Eddie 2026-12-24：「好，實作者只交自動測試結果」；見 `references/step-6-verification.md`，在哪裡試車見其中「試車在哪裡做」）。
 - AI 不在正式環境執行變更。
 
 ### 7. finishing-a-development-branch
