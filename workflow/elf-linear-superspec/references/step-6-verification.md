@@ -4,15 +4,15 @@
 
 所有 Task 完成後 Plan **維持進行中**（不手動改成驗證中；步驟 5-1 由試車員開草稿 PR 時自動化才會改，沒改時由試車員依規則 10 手動補正。Plan 群組每一張都一樣，各自試車、各自開 PR，不再有「不是最後一張的不開 PR、手動改驗證中、留言『等 E-<最後一張> 開 PR』」的例外；規則 17「疊加分支」(3)，Eddie 2026-12-23），由實作者自己做下列驗證並貼證據，**在步驟 5-1 交試車員試車之前完成**；合併前不經過規格審計，不等其他機器人，也不可跳過。有前端畫面變更時，實作者只交自動測試的結果，MUST NOT 錄影、不留「畫面實測」留言：實際操作、錄影與截圖都由試車員試車時做（在哪裡做見下面「試車在哪裡做」），上傳成單上的附件，寫在「試車報告」裡（Eddie 2026-12-24：「好，實作者只交自動測試結果」；Linear《流程步驟 6》；原本實作者先留「畫面實測」、試車員再另外試車，同一個畫面錄兩次）。測試證據、截圖這類留言都不提及（@）Eddie，做完不用通知 Eddie、不用等他回覆。
 
-**試車在哪裡做**（Eddie 2026-12-24：「可以，照這段文字寫進規範，E-729 也改用」；Linear《流程步驟 6》「誰做」）：
+**試車在哪裡做**（Eddie 2026-12-24：「可以，照這段文字寫進規範，E-729 也改用」，後兩句同日「兩句都加」；Linear《流程步驟 6》「誰做」）：
 
-> 試車預設在 Vercel Sandbox 做：服務與瀏覽器在同一台，不公開任何埠，由 Test driver 用裡面的 Chromium 操作、錄影並逐步截圖，算正式試車；跑完不論成敗立即刪除並查清單。Sandbox 做不到的項目，照計畫指定的主機做。
+> 試車預設在 Vercel Sandbox 做：服務與瀏覽器在同一台，不公開任何埠，由 Test driver 用裡面的 Chromium 操作、錄影並逐步截圖，算正式試車；跑完不論成敗立即刪除並查清單。Sandbox 做不到的項目，照計畫指定的主機做。試車結束前，Test driver 先把錄影與截圖存到本機並確認打得開，再刪除 Sandbox、查清單，然後從本機上傳；存不出來也照樣刪除，試車報告寫明缺什麼和原因。Sandbox 做不到的項目，由 Spec drafting 先寫進計畫；試車時才發現的，記「未測」和原因，不自行換主機。
 
-Orca 內建瀏覽器連不到沒有公開埠的 Sandbox，所以在 Sandbox 試車不用它；錄影與截圖照樣上傳。Eddie 要在自己的螢幕上即時看到畫面，做法還在試（`references/open-items.md` 第 17 項）。下面「瀏覽器」與「錄影與截圖」兩項的 Orca 指令，只用在照計畫指定的主機做的項目。自動測試（含 E2E、Playwright）仍不能取代試車（Linear《開發流程規範》）。在 Sandbox 裡怎麼操作 Chromium、錄影與截圖怎麼拿出來上傳，還沒定（`references/open-items.md` 第 17 項）。上傳、試車報告與「未測」的寫法兩種都一樣。
+Orca 內建瀏覽器連不到沒有公開埠的 Sandbox，所以在 Sandbox 試車不用它；錄影與截圖照樣上傳。下面「瀏覽器」與「錄影與截圖」兩項的 Orca 指令，只用在照計畫指定的主機做的項目；「上傳」以下各項兩種都適用。單元測試、E2E、Playwright 或 agent-browser 腳本可以另外當證據，不能取代試車（Linear《開發流程規範》：Playwright 不能取代試車）；App 在試車的地方（Sandbox 或計畫指定的主機）跑不起來的畫面，試車報告寫「未測」與原因，不寫通過。還沒定、還在試的（`references/open-items.md` 第 17 項）：在 Sandbox 裡怎麼操作 Chromium、錄影與截圖用什麼指令從 Sandbox 存到本機、用哪個 Vercel 專案，以及 Eddie 怎麼在自己的螢幕上即時看到畫面。
 
 **試車的錄影與上傳**（試車員做；Eddie 2026-12-20 定的做法，2026-12-24 起只由試車員做；PR 審查的合併卡只附「試車報告」留言的連結，Eddie 在合併前點開看）：
 
-- 瀏覽器（照計畫指定的主機做的項目）：照 Orca 官方說明（`orca skills get orca-cli --reference browser`，第一步前讀）用 Orca 內建瀏覽器，它蓋過 skill 指定的其他瀏覽器工具（含 `agent-browser`）。開可見分頁 `orca tab create --url <本機網址> --worktree path:<工作樹> --focus --json`，不用 `--headless`；之後每個指令都帶輸出裡的 `--page <browserPageId>`，沒帶會打到當下的分頁，使用者點別的分頁後就變成他選的那個。用 `orca snapshot` 取 ref，`orca click`、`orca type`（真按鍵；按鍵不重要的欄位才用 `fill`）、`orca select`、`orca keypress` 操作，密碼只用 `--value-stdin`。單元測試、E2E、Playwright 或 agent-browser 腳本可以另外當證據，不能取代試車（Linear《開發流程規範》：Playwright 不能取代試車）；App 在那裡跑不起來的畫面，試車報告寫「未測」與原因，不寫通過。
+- 瀏覽器（照計畫指定的主機做的項目）：照 Orca 官方說明（`orca skills get orca-cli --reference browser`，第一步前讀）用 Orca 內建瀏覽器，它蓋過 skill 指定的其他瀏覽器工具（含 `agent-browser`）。開可見分頁 `orca tab create --url <本機網址> --worktree path:<工作樹> --focus --json`，不用 `--headless`；之後每個指令都帶輸出裡的 `--page <browserPageId>`，沒帶會打到當下的分頁，使用者點別的分頁後就變成他選的那個。用 `orca snapshot` 取 ref，`orca click`、`orca type`（真按鍵；按鍵不重要的欄位才用 `fill`）、`orca select`、`orca keypress` 操作，密碼只用 `--value-stdin`。
 - 錄影與截圖（照計畫指定的主機做的項目）：第一步前 `orca exec --page <id> --command "record start <repo 外的資料夾>/e-<n>.webm"`，最後一步後 `orca exec --page <id> --command "record stop"`（Orca 說明經 `exec` 轉給 agent-browser 的 `record`；2026-12-20 實測可錄）。每一步之後 `orca screenshot --page <id>`，頁面比視窗長用 `orca full-screenshot`。錄影沒開成就在試車報告寫明，截圖照傳。
 - 上傳：`node ~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs E-<n> <影片> <截圖>... --comment 試車報告 --body-file <留言內文.md>`。這支工具的正本在 elf-team-tools，`~/.local/share/elf-team-tools` 是每台電腦的安裝 clone（elf-team-tools README「安裝、更新與退回」）；這台電腦沒有那份 clone 時，暫用本 skill 的 `node <本 skill 資料夾>/scripts/linear-upload.cjs`（同步後的資料夾，例如 `~/.claude/skills/elf-linear-superspec/`），參數相同，它是凍結的退回用副本，下一版拿掉（Eddie 2026-12-24）。腳本把每個檔案掛成本單附件，再留一則留言：第一行「試車報告」，接著內文，最後內嵌截圖、附上影片連結；結束時印一行 JSON，其中 `comment.url` 就是這則留言的連結。它只要 node 與一個 Linear API key，任何模型的機器人都能跑：`orca linear attach` 只能貼網址，機器人也沒有 Linear MCP 的上傳工具（Eddie 2026-12-20）。key 取自環境變數 `LINEAR_API_KEY`，或 `--set-key` 存的 `~/.config/elf-linear/api-key`（權限 600）；由該機器的使用者自己執行 `--set-key` 輸入，AI 不經手 key，不放在指令列或對話裡。`--check` 確認 key 可用。
 - 留言內文：試車報告的內容（跑的提交、操作步驟、看到什麼）。附件的檔案網址帶簽章、約 5 分鐘失效，別人要看時給這則留言的連結，不給檔案網址。

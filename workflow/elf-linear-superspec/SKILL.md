@@ -186,7 +186,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 - 在開草稿 PR 之前完成；Plan 維持進行中，不手動改狀態。
 - 沒有證據（指令、exit code、通過／失敗數）不說完成；測試全綠不等於做完，還要對照 Spec 查完整性、正確性、一致性。
-- 有前端畫面變更時實作者只交自動測試的結果，不錄影、不留「畫面實測」留言；實際操作、錄影與截圖由試車員試車時做，預設在 Vercel Sandbox 裡做，Sandbox 做不到的照計畫指定的主機做（Eddie 2026-12-24，完整規則見 `references/step-6-verification.md`「試車在哪裡做」），用 linear-upload（`node ~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs`；這台電腦沒有 elf-team-tools 的 clone 時，暫用本 skill 的 `scripts/linear-upload.cjs`）上傳成單上的附件、寫在「試車報告」裡（Eddie 2026-12-24：「好，實作者只交自動測試結果」；見 `references/step-6-verification.md`）。
+- 有前端畫面變更時實作者只交自動測試的結果，不錄影、不留「畫面實測」留言；實際操作、錄影與截圖由試車員試車時做，預設在 Vercel Sandbox 裡做，Sandbox 做不到的照計畫指定的主機做（Eddie 2026-12-24），用 linear-upload（`node ~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs`；這台電腦沒有 elf-team-tools 的 clone 時，暫用本 skill 的 `scripts/linear-upload.cjs`）上傳成單上的附件、寫在「試車報告」裡（Eddie 2026-12-24：「好，實作者只交自動測試結果」；見 `references/step-6-verification.md`，在哪裡試車見其中「試車在哪裡做」）。
 - AI 不在正式環境執行變更。
 
 ### 7. finishing-a-development-branch
