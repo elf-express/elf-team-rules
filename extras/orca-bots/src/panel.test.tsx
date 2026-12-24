@@ -1,14 +1,14 @@
 // `orca plugin test extras/orca-bots`: the real worker on a temporary bots folder, never ~/.orca.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, assert, beforeEach, mockHost, mount, mountWorker, test } from 'orca/testing'
 import * as worker from '../worker/main.mjs'
 import { unlinkCommand } from '../worker/settings.mjs'
-import { templateProblems } from '../worker/templates.mjs'
+import { fileIo, templateProblems } from '../worker/templates.mjs'
 import * as panel from './panel'
 
 let root: string
@@ -499,6 +499,54 @@ test('when the record cannot be saved the files still count as written, and each
   assert.match(cli.stdout, /done: 1 file\(s\) written/)
   assert.match(cli.stderr, /could not be saved/)
   assert.equal(read(SKILL), template(SKILL))
+})
+
+test('a file whose write fails partway is left as it was, and the files finished before it are reported', async () => {
+  // SOUL.md is written first and finishes; the skill file then fails after half of its content is on disk.
+  mkdirSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  writeFileSync(join(home, SKILL), 'the original skill file')
+  chmodSync(join(home, SKILL), 0o640)
+  const write = fileIo.writeSync
+  const skill = Buffer.from(template(SKILL), 'utf8')
+  fileIo.writeSync = ((fd: number, data: Buffer, offset: number, length: number) => {
+    if (Buffer.isBuffer(data) && data.equals(skill)) {
+      write(fd, data, offset, Math.floor(length / 2))
+      throw Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' })
+    }
+    return write(fd, data, offset, length)
+  }) as typeof fileIo.writeSync
+  try {
+    const done = await apply(CHOICE)
+    assert.deepEqual(done.changed, ['SOUL.md'])
+    assert.match(done.error, /workspace-hygiene.*ENOSPC/)
+    assert.equal(read('SOUL.md'), template('SOUL.md'))
+    assert.equal(readFileSync(join(done.backup, 'SOUL.md'), 'utf8'), 'old soul')
+    assert.equal(readFileSync(join(done.backup, SKILL), 'utf8'), 'the original skill file')
+    assert.deepEqual(readFileSync(join(home, SKILL)), Buffer.from('the original skill file'))
+    assert.deepEqual(readdirSync(join(home, 'skills', 'workspace-hygiene')), ['SKILL.md'])
+    assert.deepEqual(readdirSync(home).filter((name) => name.includes('elf-tmp')), [])
+    if (process.platform !== 'win32') assert.equal(statSync(join(home, SKILL)).mode & 0o777, 0o640)
+    // Nothing left over counts as a skill file: the next plan and the record name only the template's paths.
+    const { files } = await run.request('templates.plan', CHOICE)
+    assert.deepEqual(files.map((file: { path: string }) => file.path), ['SOUL.md', SKILL])
+    assert.deepEqual(Object.keys(JSON.parse(readFileSync(record('ops'), 'utf8'))), ['SOUL.md'])
+
+    // A new file that fails leaves nothing behind, not even its folder.
+    rmSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+    writeFileSync(join(home, 'SOUL.md'), 'old soul')
+    const added = await apply(CHOICE)
+    assert.deepEqual(added.changed, ['SOUL.md'])
+    assert.equal(existsSync(join(home, 'skills', 'workspace-hygiene')), false)
+  } finally {
+    fileIo.writeSync = write
+  }
+  // With the write working again, a replaced file keeps its mode.
+  mkdirSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  writeFileSync(join(home, SKILL), 'the original skill file')
+  chmodSync(join(home, SKILL), 0o640)
+  await apply(CHOICE)
+  assert.equal(read(SKILL), template(SKILL))
+  if (process.platform !== 'win32') assert.equal(statSync(join(home, SKILL)).mode & 0o777, 0o640)
 })
 
 test('a write that fails halfway reports what was already written', async () => {

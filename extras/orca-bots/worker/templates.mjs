@@ -2,8 +2,8 @@
 // and the command line (../cli.mjs), so both write the same files in the same way.
 //
 // Why files are copied, not linked: Orca ignores a SKILL.md that is itself a symlink.
-import { createHash } from 'node:crypto'
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { createHash, randomBytes } from 'node:crypto'
+import { chmodSync, closeSync, cpSync, existsSync, fsyncSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -82,6 +82,39 @@ function writeRecord(folder, files) {
   const temporary = `${recordPath(folder)}.${process.pid}.tmp`
   writeFileSync(temporary, `${JSON.stringify(record, null, 2)}\n`)
   renameSync(temporary, recordPath(folder))
+}
+
+/** The file calls install writes with; a test replaces one to make a write fail partway. */
+export const fileIo = { openSync, writeSync, fsyncSync, closeSync, chmodSync, renameSync, rmSync }
+
+/**
+ * Writes `content` to a temporary file in the target's folder and puts it in place by rename only once all of
+ * it is written, so a write that fails partway leaves the target as it was (or absent, for a new file); the
+ * temporary file is removed. A replaced file keeps its mode. The temporary name starts with a dot and ends in
+ * `.elf-tmp-…`, so it is never `SKILL.md` or `SOUL.md`: the plan and the record only ever read those paths.
+ * A target that is a link never gets here: planInstall refuses it before anything is written.
+ */
+function replaceFile(target, content) {
+  const temporary = join(dirname(target), `.${basename(target)}.elf-tmp-${process.pid}-${randomBytes(4).toString('hex')}`)
+  const before = present(target)
+  const data = Buffer.from(content, 'utf8')
+  let fd = null
+  try {
+    fd = fileIo.openSync(temporary, 'wx', 0o666)
+    let offset = 0
+    while (offset < data.length) offset += fileIo.writeSync(fd, data, offset, data.length - offset)
+    fileIo.fsyncSync(fd)
+    fileIo.closeSync(fd)
+    fd = null
+    if (before) fileIo.chmodSync(temporary, before.mode & 0o7777)
+    fileIo.renameSync(temporary, target)
+  } catch (failure) {
+    if (fd !== null) {
+      try { fileIo.closeSync(fd) } catch {}
+    }
+    try { fileIo.rmSync(temporary, { force: true }) } catch {}
+    throw failure
+  }
 }
 
 export const CATEGORIES = ['coding', 'releases', 'support', 'planning', 'ops', 'personal']
@@ -305,12 +338,17 @@ export function install(templateId, folder, { soul = true, ownEdits = true, prev
   const changed = []
   let error = null
   for (const file of planned) {
+    let made
     try {
-      mkdirSync(dirname(join(home, file.path)), { recursive: true })
+      // The first folder this made, if any: removed again when the write fails, so a new file leaves nothing.
+      made = mkdirSync(dirname(join(home, file.path)), { recursive: true })
       // The content the plan read, so what is written is what was compared (and previewed).
-      writeFileSync(join(home, file.path), file.next)
+      replaceFile(join(home, file.path), file.next)
       changed.push(file)
     } catch (failure) {
+      if (made) {
+        try { rmSync(made, { recursive: true, force: true }) } catch {}
+      }
       error = `${file.path}: ${failure instanceof Error ? failure.message : String(failure)}`
       break
     }
