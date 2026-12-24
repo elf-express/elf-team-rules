@@ -6,7 +6,10 @@ on:
 
 # One review per PR at a time. A new push cancels the review still running on
 # the previous commit, which would otherwise spend quota commenting on text
-# that is already outdated.
+# that is already outdated. The comment check (elf-cicd-review rule 25)
+# relies on it too: two reviews of the same PR running side by side could see
+# each other's comment and report it as their own. Do not remove it, use a
+# fixed group or set cancel-in-progress to false.
 concurrency:
   group: claude-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -309,8 +312,6 @@ jobs:
             echo '::error title=review gate-source::.review-gate/ is not the base commit; the gate did not run.'
             exit 1
           fi
-          LIVE_HEAD_SHA=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .head.sha) || LIVE_HEAD_SHA=
-          export LIVE_HEAD_SHA
           # Did this review add or update a top-level comment? Only the word
           # present / absent / unknown reaches the gate (rule 25).
           REVIEW_COMMENT=unknown
@@ -325,6 +326,10 @@ jobs:
             fi
           fi
           export REVIEW_COMMENT
+          # Read the PR's head last, right before the gate, so a push during the
+          # comment lookup is still seen.
+          LIVE_HEAD_SHA=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .head.sha) || LIVE_HEAD_SHA=
+          export LIVE_HEAD_SHA
           node .review-gate/cicd/elf-cicd-review/templates/review-gate.cjs
 
       # Belt and braces: the gate step above is skipped when the base checkout

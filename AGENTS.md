@@ -350,7 +350,9 @@ organization secret `CLAUDE_CODE_OAUTH_TOKEN`. Keep the workflow filename and jo
 file when changing what the reviewer should check. What this repo adds to the template:
 
 - Drafts wait until ready; bot PRs and PRs from forks are skipped and need manual review. One review
-  runs per PR at a time (`cancel-in-progress`), and a re-review edits the earlier summary comment.
+  per PR at a time (`concurrency` by PR number, `cancel-in-progress`) and a re-review that edits the
+  earlier summary comment are in the template too since elf-cicd-review 1.4.0: the comment check of
+  rule 25 relies on the first.
 - The job checks out the PR's base commit, not the PR, so the AGENTS.md the reviewer follows comes from
   merged history; the action restores `.claude/`, `CLAUDE.md` and `.mcp.json` from the base by itself,
   but not `AGENTS.md`, which `CLAUDE.md` imports. The PR's changes reach the reviewer only through

@@ -427,6 +427,67 @@ for (const w of WORKFLOWS) {
   })
 }
 
+// ---- one review per PR at a time: the comment check relies on it (rule 25)
+function concurrency(text) {
+  const m = text.match(/^concurrency:\n {2}group: (.+)\n {2}cancel-in-progress: (\S+)\n/m)
+  assert.ok(m, 'top-level concurrency with group and cancel-in-progress')
+  const group = (ctx) =>
+    m[1].replace(/\$\{\{\s*([\w.]+)\s*\}\}/g, (_, expr) => {
+      const v = expr.split('.').reduce((o, k) => (o == null ? undefined : o[k]), ctx)
+      assert.notEqual(v, undefined, expr)
+      return String(v)
+    })
+  return { group, cancel: m[2] === 'true' }
+}
+function prEvent(number, sha) {
+  return { github: { event: { pull_request: { number, head: { sha } } }, sha, run_id: Math.random(), ref: `refs/pull/${number}/merge` } }
+}
+function checkConcurrency(text) {
+  const c = concurrency(text)
+  const ev = (n, sha) => prEvent(n, sha)
+  // Two pushes to the same PR share a group, and the newer run cancels the older one.
+  assert.equal(c.group(ev(7, 'a'.repeat(40))), c.group(ev(7, 'b'.repeat(40))), 'same PR, same group')
+  assert.equal(c.cancel, true, 'cancel-in-progress: true')
+  // Different PRs never share a group.
+  assert.notEqual(c.group(ev(7, 'a'.repeat(40))), c.group(ev(8, 'a'.repeat(40))), 'different PRs, different groups')
+}
+
+for (const w of WORKFLOWS) {
+  const text = fs.readFileSync(path.join(ROOT, w.file), 'utf8')
+  test(`${w.file}: one review per PR at a time (concurrency)`, () => {
+    checkConcurrency(text)
+    // The checks fail on each way of breaking it.
+    const broken = [
+      ['removed', text.replace(/^concurrency:\n.*\n.*\n/m, '')],
+      ['fixed group', text.replace(/^( {2}group: ).+$/m, '$1claude-review')],
+      ['no cancel', text.replace(/^( {2}cancel-in-progress: )true$/m, '$1false')],
+      ['per commit', text.replace(/^( {2}group: ).+$/m, '$1claude-review-${{ github.sha }}')],
+    ]
+    for (const [name, t] of broken) {
+      assert.notEqual(t, text, name)
+      assert.throws(() => checkConcurrency(t), assert.AssertionError, name)
+    }
+  })
+
+  test(`${w.file}: the gate step reads the PR head after the comment check, right before Node`, () => {
+    const gate = text.slice(text.indexOf('- name: Fail unless the review passed'))
+    const at = (s) => {
+      const i = gate.indexOf(s)
+      assert.ok(i >= 0, s)
+      return i
+    }
+    const order = [
+      at('git -C .review-gate rev-parse HEAD'),
+      at('REVIEW_COMMENT=unknown'),
+      at('export REVIEW_COMMENT'),
+      at('LIVE_HEAD_SHA=$(gh api'),
+      at('export LIVE_HEAD_SHA'),
+      at('node .review-gate/'),
+    ]
+    assert.deepEqual([...order].sort((a, b) => a - b), order)
+  })
+}
+
 // ---- step conditions after the review: which steps run, and can the job end green?
 function steps(text) {
   const body = text.slice(text.indexOf('    steps:\n'))
