@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+3.35.0（Eddie 2026-12-24：「同意，照你建議的補上去」；Linear《流程步驟 3》「完成」第 2 點已先改）：3.34.0 的「送審前連一次」補上誰通知與空服務的定義：由 `Spec drafting` 通知 `Test driver`，結果附在送審留言；「空服務」是只回一個固定頁面的臨時服務，不含專案程式，連完就關掉。完整寫在 `references/step-3-writing-plans.md` 第 5 項；`references/pre-submit-check.md`、`references/orca-roles.md` 規格草擬列與試車員列 ③ 指過去。
+
 3.34.0（Eddie 2026-12-24：「那三句規範先補上去，不用等試跑」；Linear《流程步驟 3》「完成」第 2 點與《流程步驟 5》「5-1 兩段審查」第 7、9 點已先改；配合 elf-team-rule 1.30.0）：計畫指定試車環境或網路限制時，送審前由 `Test driver` 在指定主機用空服務實際連一次，連不通先改計畫、不送審，寫在 `references/step-3-writing-plans.md` 第 5 項，`references/pre-submit-check.md` 與 `references/orca-roles.md` 試車員列 ③ 指過去。必要 CI 失敗由原實作者在原 PR 查，這個 PR 造成的就修，不是或查不出原因的附失敗紀錄交 Eddie 決定，沒全綠不合併，寫在 `references/step-5-code-review.md`「必要 CI 失敗」，並寫明「本來就有的 bug 不分級、不退回」只管審查發現；`references/orca-handoff-pr.md` 與 elf-team-rule 規則 17「疊加分支」(6) 指過去。第 7 點「退回後有新提交，先由 `Test driver` 用新 SHA 重新試車，通過後沿用原 PR 複審」原本就是規則 17「疊加分支」(6) 與 `references/orca-handoff-pr.md`「退回後改好」，這一版沒改。
 
 3.33.0（Eddie 2026-12-24：「docs 請放在運帷中他也不參與開發，技術文件應該由前端實作者寫跟後端實作者自己寫在合理」）：`orca-roles.md` 前端、後端實作者列加上技術文件由他們各自寫自己做的部分（API 的由後端實作者寫）；文件維護列加上不參與開發、不代寫技術文件，維持比對合併的程式與文件、列出不符的地方。機器人範本面板的分類，規範裡沒有描述，這一版不寫；文件維護在面板的分類在 elf-team-tools 改。
