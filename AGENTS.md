@@ -433,9 +433,13 @@ never the colour (elf-cicd-review rule 25). The prompt has the reviewer post tha
 returns the verdict, with no line starting with `#`: Claude Code 2.1.302 refuses such a multi-line
 `--body` even though `gh pr comment` is allowed. That is the likely reason PR #242's red run ended
 without a comment, inferred from the denial count and a local rerun: the CI log shows how many
-commands were refused, not which (rule 15). `review` is
-not a required check on `dev` yet: until a ruleset makes it one, `validate` remains the release gate and a
-red `review` does not block a merge by itself.
+commands were refused, not which (rule 15). `dev` requires `review` to pass before a merge: the repo
+ruleset `dev-require-review` (ID 30397160, enabled 2026-12-24) applies to `dev` only, makes `review` a
+required check, accepts it only from GitHub Actions and has no bypass list, so a red `review` blocks the
+merge. A PR that edits `claude-review.yml` goes through elf-cicd-review rule 23 as described above, and
+this ruleset is the only one that may be disabled for it. PR #242 showed the block on 2026-12-24:
+`mergeStateStatus` was `BLOCKED` while the review ran and after it turned red (run 51515823842), and
+`CLEAN` once it was green again (run 51516066866).
 
 Failure diagnosis is the template's own (elf-cicd-review rule 10), not a difference: the gate step also
 runs after a failed action step and prints one line of fixed fields from

@@ -6,7 +6,7 @@ description: |
   ANTHROPIC_API_KEY、調整審查 prompt、Dependabot 或 bot PR 審查失敗、AI 審查 job 報
   is_error 卻看不到原因、AI 列出必須處理的問題 `review` 卻是綠燈、`review` 紅燈但 PR 上沒有 AI 留言，或設定 branch protection 要求 AI 審查通過時觸發。
 metadata:
-  version: 1.4.0
+  version: 1.4.1
   owner: Elf Express
 ---
 
@@ -204,10 +204,10 @@ Known pitfalls in this repo — check every PR against them:
 - 組織層級的 Claude GitHub App 已安裝且涵蓋所有 repo（2026-12-24 以 `gh api orgs/elf-express/installations` 查得 `claude`、`repository_selection: all`）；`CLAUDE_CODE_OAUTH_TOKEN` 已是 organization secret、所有 repo 可用（Eddie，2026-12-24）。3.1 第 2、3 步因此是否改寫成「確認」而非「建立／安裝」，待確認。
 - 「逐條回應 AI 留言」是否要用 branch protection 的 "Require conversation resolution before merging" 強制，待確認。
 - 規則 20–21 的 `--allowedTools` 與 `--json-schema` 並用、結果檔的 result 訊息帶出 `structured_output` 與 `session_id`：已在 elf-team-rules PR #242 跑過一次紅燈（run 51508487447，必須處理 1 條）與一次綠燈（run 51509118854），兩次都由關卡讀出結論（2026-12-24）。其他 repo 尚未跑過。
-- 規則 25 用 `github.token`（`pull-requests: write`）列 PR 的總評留言，尚未在 CI 上跑過：加這個查核的 PR 改到 `claude-review.yml`，自己的那次審查會被跳過（規則 23）。查詢失敗時結果行寫「無法確認」，不會改變紅綠燈。
+- 規則 25 用 `github.token`（`pull-requests: write`）列 PR 的總評留言：已在 CI 上跑過，elf-team-rules 的五次 run 診斷行都是 `comment=present`（PR #242 run 51514235570、51514710062、51515823842、51516066866，PR #245 run 51514247772，2026-12-24）。`absent` 與 `unknown` 只有單元測試，尚未在 CI 上出現。查詢失敗時結果行寫「無法確認」，不會改變紅綠燈。
 - 規則 25 的 `concurrency`：被取消的那一輪在完全停止前會不會和新的一輪重疊、期間發出的留言會不會被新的一輪算成自己的，GitHub 文件沒有寫，尚未在 CI 上查證。
 - 規則 25 以留言者 `claude[bot]` 判斷：elf-team-rules 的 Claude GitHub App 留言者是 `claude[bot]`（PR #242 的 `issues/242/comments` 查得，2026-12-24）。改用其他 GitHub App 或 token 的 repo 留言者不同，會一律算 `absent`，待確認是否要可設定。
-- 規則 15 的「Posting the review」：本機以 Claude Code 2.1.302 重跑過，第一次審查 3 次都第一次就發出總評；重審（PR 上已有一則舊總評）2 次都用 `--edit-last` 更新、沒有另發新的，並寫明舊的必須處理已解決（2026-12-24，紀錄在加入這段的 PR 說明）。CI 上第一次審查與重審都還沒跑過；本機沒有 action 的 inline comment MCP server，換成一個同名、同 schema、只記錄呼叫的假 server。
+- 規則 15 的「Posting the review」：本機以 Claude Code 2.1.302 重跑過，第一次審查 3 次都第一次就發出總評；重審（PR 上已有一則舊總評）2 次都用 `--edit-last` 更新、沒有另發新的，並寫明舊的必須處理已解決（2026-12-24，紀錄在加入這段的 PR 說明）；本機沒有 action 的 inline comment MCP server，換成一個同名、同 schema、只記錄呼叫的假 server。CI 上也跑過（elf-team-rules，2026-12-24）：第一次審查 1 次，新發一則總評（PR #245 run 51514247772）；重審 4 次（PR #242），其中 3 次更新同一則留言（run 51514235570、51514710062、51515823842），1 次另發一則新的（run 51516066866，留言 8021660290）。另發新留言的原因沒有查；紅綠燈與規則 25 的留言查核不受影響（那次是 `comment=present`、綠燈）。
 - 規則 10 的 `category` 比對用的是一般的 auth / 額度錯誤字樣，實際錯誤訊息的寫法尚未在失敗的 run 上確認；比對不到時印 `other`。
 - 規則 5：人開、bot 推送更新的 PR 由 action 的 `checkHumanActor` 拒絕而紅燈，依 v1.0.252 原始碼判斷，尚未實測。
 - 規則 23 的放行方式是 elf-team-rules 的決定（Eddie，2026-12-24）；其他 repo 是否照用，待確認。
