@@ -75,6 +75,7 @@ Spec drafting 彙整版本與位置，Frontend implementer 同版核對，Spec a
 | hotfix 單、版號單核准（`references/orca-hotfix-version-tickets.md`「派工與開工」） | 規格審計 → 統籌 | `計畫已核准（…）`，單改「待辦」；沒有核准憑證 | `E-<n> 小修正已核准，請派工`（hotfix：`E-<n> hotfix 已核准，請派工`），照一般交接四步 |
 | hotfix 單、版號單派工 | 統籌 → 單上 `實作角色：` 指定的主線實作者 | `已派工`，含「實作模型：」「審查模型：」兩行；派工前 Eddie 先在派工模型卡上選（`references/orca-dispatch-model.md`） | `E-<n> 可以開工` |
 | 統籌排順序 | 統籌 → 還沒輪到的那張單的實作者 | 兩張單各留 `順序：E-<先> → E-<後>（都會改 <檔案>）` | `E-<後> 順序：等 E-<先>` |
+| E-<先> 合進 `dev`、統籌放行 | 統籌 → 在等順序的那張單的實作者 | — | `E-<後> 已處理：可以繼續`；統籌收到 PR 審查的「E-<先> 已合併，E-<後> 在等」、自己核對 `origin/dev` 已含那個合併提交後才送（`references/orca-handoff-pr.md`「別張單在等這次合併」） |
 | 交接卡住或說法不一致，與統籌的回覆 | 交出的一方 → 統籌 → 交出的一方 | 見 `references/orca-handoff.md`「交接卡住先找統籌」 | `E-<n> 交接無回應：<對方>`、`交接失敗`、`交接逾時`、`說法不一致`；回覆 `E-<n> 已處理：<結果>` |
 | 版號還沒改 | 發版審查 → 規格草擬（Eddie 在版號卡選「開版號單」後） | 不留言（還沒有單） | `<repo> 需要版號 vX.Y.Z`，規格草擬依 elf-cicd-versioning 規則 7 開版號單（`references/orca-hotfix-version-tickets.md`）；收到「收到」就結束 |
 | hotfix 單、版號單退回 | 規格審計 → 開單者 | `計畫退回（must-fix：…）` | `E-<n> 計畫退回（第 N 次）` |
