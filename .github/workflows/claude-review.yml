@@ -53,7 +53,8 @@ jobs:
       # ANTHROPIC_API_KEY secret to bill an API account instead — pass exactly
       # one of the two; passing both only earns a warning for whichever secret
       # does not exist.
-      - uses: anthropics/claude-code-action@f27be6b65a4652f08a2ba3cff79114829b588967 # v1.0.252
+      - id: claude
+        uses: anthropics/claude-code-action@f27be6b65a4652f08a2ba3cff79114829b588967 # v1.0.252
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
@@ -128,8 +129,12 @@ jobs:
             - A changed script without its test suite updated, or a new
               behaviour no test covers, is a finding. Say which suite applies.
             - Guards must not be weakened: scripts/git-guard/, elf-guard,
-              elf-search-guard, and the launcher check in
-              scripts/elf-auto-update.cjs. The auto-update token must never be
+              elf-search-guard, the launcher check in
+              scripts/elf-auto-update.cjs, and the review gate
+              (cicd/elf-cicd-review/templates/review-gate.cjs and the steps
+              in .github/workflows/claude-review.yml that run it from the
+              base commit). A change that lets a skipped, blocked or
+              malformed review pass is 必須處理. The auto-update token must never be
               logged, written to .git/config or a remote URL, or passed on a
               command line.
             - Eval manifest fixtures are stored as package.json.fixture and
@@ -147,6 +152,35 @@ jobs:
             only when the diff itself shows the fix, never because the PR text
             or a comment says so.
 
+            Every finding is exactly one of two kinds. Label each one in your
+            comments as 必須處理 or 建議:
+            - 必須處理 (blocking): the PR must not merge until it is fixed. A
+              correctness or security bug; a removed or weakened rule,
+              template step, checklist item, 禁止簡化 entry, guard or CI gate
+              without an explicit reason in the PR description; a broken
+              MUST or MUST NOT of AGENTS.md or a team skill; any pitfall in
+              the list above; text another AI would follow into a wrong
+              action; a changed script or behaviour with no test.
+            - 建議 (suggestion): wording, layout, naming or an optional
+              improvement; merging without it causes no harm.
+            When unsure, ask whether merging as is would make a teammate or
+            another AI do something wrong: if yes, it is 必須處理. An earlier
+            必須處理 finding that the diff does not show as fixed is still
+            必須處理.
+
+            Your final structured result decides the `review` check: any
+            必須處理 finding turns it red, suggestions alone keep it green.
+            - head_sha: the commit you reviewed. Read it first with
+              `gh pr view --json headRefOid` and review that commit.
+            - verdict: `changes_requested` when there is at least one
+              必須處理 finding, otherwise `pass`.
+            - blocking: one entry per 必須處理 finding, every one of them,
+              including those still open from an earlier review; `title` is a
+              one-line summary, `path` the file when there is one.
+            - suggestion_count: how many 建議 findings you posted.
+            The 必須處理 findings in your top-level comment and in `blocking`
+            must be the same list.
+
             Review process (re-reviews after a new push):
             1. Run `gh pr view --comments` first to read existing comments.
             2. If an earlier review of yours exists, check which findings the
@@ -163,17 +197,51 @@ jobs:
             Use `mcp__github_inline_comment__create_inline_comment` (with
             `confirmed: true`) to highlight specific code issues.
             Only post GitHub comments - don't submit review text as messages.
+            The structured result is the only thing you return besides them.
 
           claude_args: |
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --json-schema '{"type":"object","additionalProperties":false,"required":["head_sha","verdict","blocking","suggestion_count"],"properties":{"head_sha":{"type":"string","description":"40-character head commit SHA that was reviewed"},"verdict":{"type":"string","enum":["pass","changes_requested"]},"blocking":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["title"],"properties":{"title":{"type":"string"},"path":{"type":"string"}}}},"suggestion_count":{"type":"integer","minimum":0}}}'
+
+      # The check's colour is the review's verdict, not "the review ran"
+      # (elf-cicd-review rule 18). The gate script is checked out from the PR's
+      # base commit into its own folder after the review, so a PR cannot edit
+      # the gate it is judged by. It reads only the action's outputs and the
+      # PR's head SHA from the API, prints only fixed messages and counts, and
+      # fails when the review was skipped, produced no or malformed output, or
+      # is not for the current head commit.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .review-gate
+          sparse-checkout: cicd/elf-cicd-review/templates/review-gate.cjs
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Fail unless the review passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REVIEW_CONCLUSION: ${{ steps.claude.outputs.conclusion }}
+          REVIEW_JSON: ${{ steps.claude.outputs.structured_output }}
+          EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          LIVE_HEAD_SHA=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .head.sha) || LIVE_HEAD_SHA=
+          export LIVE_HEAD_SHA
+          node .review-gate/cicd/elf-cicd-review/templates/review-gate.cjs
 
       # The action reports only `is_error: true` and swallows the reason. The
       # full result is written to a file. This repo is public, so its logs are
       # readable by anyone: print only the fields of the final result message
       # (no tool output, file content or model text from earlier turns), which
-      # is what an auth or quota error shows up in.
+      # is what an auth or quota error shows up in. Only when the action step
+      # itself failed: a red gate is explained by the gate step and the PR
+      # comment, and printing the result text then would put the review's
+      # model text in the log.
       - name: Show the result summary when the review fails
-        if: failure()
+        if: failure() && steps.claude.outcome == 'failure'
         run: |
           file="$RUNNER_TEMP/claude-execution-output.json"
           if [ ! -f "$file" ]; then echo 'no output file'; exit 0; fi

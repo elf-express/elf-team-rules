@@ -28,7 +28,8 @@ jobs:
       # ANTHROPIC_API_KEY secret to bill an API account instead — pass exactly
       # one of the two; passing both only earns a warning for whichever secret
       # does not exist.
-      - uses: anthropics/claude-code-action@f27be6b65a4652f08a2ba3cff79114829b588967 # v1.0.252
+      - id: claude
+        uses: anthropics/claude-code-action@f27be6b65a4652f08a2ba3cff79114829b588967 # v1.0.252
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
@@ -66,6 +67,32 @@ jobs:
             Flag any change that alters the API contract without updating
             docs/ alongside it.
 
+            Every finding is exactly one of two kinds. Label each one in your
+            comments as 必須處理 or 建議:
+            - 必須處理 (blocking): the PR must not merge until it is fixed. A
+              correctness or security bug; a runtime breakage; a weakened CI
+              gate; a broken team rule; any pitfall in the list above; a
+              changed behaviour with no test.
+            - 建議 (suggestion): wording, style, naming or an optional
+              improvement; merging without it causes no harm.
+            When unsure, ask whether merging as is would break something or
+            mislead the next person: if yes, it is 必須處理. An earlier
+            必須處理 finding that the diff does not show as fixed is still
+            必須處理.
+
+            Your final structured result decides the `review` check: any
+            必須處理 finding turns it red, suggestions alone keep it green.
+            - head_sha: the commit you reviewed. Read it first with
+              `gh pr view --json headRefOid` and review that commit.
+            - verdict: `changes_requested` when there is at least one
+              必須處理 finding, otherwise `pass`.
+            - blocking: one entry per 必須處理 finding, every one of them,
+              including those still open from an earlier review; `title` is a
+              one-line summary, `path` the file when there is one.
+            - suggestion_count: how many 建議 findings you posted.
+            The 必須處理 findings in your top-level comment and in `blocking`
+            must be the same list.
+
             Note: The PR branch is already checked out in the current working
             directory.
 
@@ -73,18 +100,51 @@ jobs:
             Use `mcp__github_inline_comment__create_inline_comment` (with
             `confirmed: true`) to highlight specific code issues.
             Only post GitHub comments - don't submit review text as messages.
+            The structured result is the only thing you return besides them.
 
           claude_args: |
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --json-schema '{"type":"object","additionalProperties":false,"required":["head_sha","verdict","blocking","suggestion_count"],"properties":{"head_sha":{"type":"string","description":"40-character head commit SHA that was reviewed"},"verdict":{"type":"string","enum":["pass","changes_requested"]},"blocking":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["title"],"properties":{"title":{"type":"string"},"path":{"type":"string"}}}},"suggestion_count":{"type":"integer","minimum":0}}}'
+
+      # The check's colour is the review's verdict, not "the review ran"
+      # (rule 18). The workspace holds the PR, so the gate script is checked
+      # out again from the PR's base commit into its own folder: a PR must not
+      # be able to edit the gate it is judged by. It reads only the action's
+      # outputs and the PR's head SHA from the API, prints only fixed messages
+      # and counts, and fails when the review was skipped, produced no or
+      # malformed output, or is not for the current head commit.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .review-gate
+          sparse-checkout: scripts/review-gate.cjs
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Fail unless the review passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REVIEW_CONCLUSION: ${{ steps.claude.outputs.conclusion }}
+          REVIEW_JSON: ${{ steps.claude.outputs.structured_output }}
+          EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          LIVE_HEAD_SHA=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .head.sha) || LIVE_HEAD_SHA=
+          export LIVE_HEAD_SHA
+          node .review-gate/scripts/review-gate.cjs
 
       # The action reports only `is_error: true` and swallows the reason. The
       # full result is written to a file, but that file holds every tool result
       # and every file the reviewer read, and in a public repo anyone can read
       # the Actions log. Print only the fields of the final result message,
       # which is where an auth or quota error shows up. Never cat the whole
-      # file or upload it as an artifact.
+      # file or upload it as an artifact. Only when the action step itself
+      # failed: a red gate is explained by the gate step and the PR comment,
+      # and printing the result text then would put model text in the log.
       - name: Show the result summary when the review fails
-        if: failure()
+        if: failure() && steps.claude.outcome == 'failure'
         run: |
           file="$RUNNER_TEMP/claude-execution-output.json"
           if [ ! -f "$file" ]; then echo 'no output file'; exit 0; fi

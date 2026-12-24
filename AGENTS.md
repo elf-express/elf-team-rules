@@ -359,11 +359,22 @@ file when changing what the reviewer should check. What this repo adds to the te
 - The prompt lists this repo's directories and pitfalls, taken from this file. Keep it in step when a
   rule here changes.
 - The action skips itself when the workflow file differs from the one on the default branch
-  (`dev`), so a PR that edits this workflow is not reviewed by it; check it by hand.
-- `validate` remains the release gate unless `review` is explicitly made required.
+  (`dev`), so a PR that edits this workflow is not reviewed by it; check it by hand. Its `review`
+  check is red (elf-cicd-review rule 23); how such a PR is let through is still Eddie's decision.
+
+The check's colour is the review's verdict, as in the template (elf-cicd-review rules 18 and 20–22),
+not a difference: `review` is red when the reviewer lists a 必須處理 finding, and also when the review
+was skipped, returned no or a malformed structured result, or is not for the PR's current head commit;
+suggestions alone keep it green (Eddie, 2026-12-24: 「沒有審查通過就不能合併，這是最後一關」). The
+gate script is `cicd/elf-cicd-review/templates/review-gate.cjs`, which the job checks out again from the
+PR's base commit into `.review-gate/`, so a PR cannot change its own gate; test it with
+`node scripts/review-gate.test.cjs` after touching it or the workflow (CI does not run it). `review` is
+not a required check on `dev` yet: until a ruleset makes it one, `validate` remains the release gate and a
+red `review` does not block a merge by itself.
 
 The failure step is the template's own (elf-cicd-review rule 10), not a difference: it prints only the
-fields of the final result message from `$RUNNER_TEMP/claude-execution-output.json`, never the whole file.
+fields of the final result message from `$RUNNER_TEMP/claude-execution-output.json`, never the whole file,
+and only when the action step itself failed, not when the gate turned the check red.
 This repo is public, so anyone can read its Actions logs, and the action's `docs/security.md` warns that the
 full output holds every tool result and file read.
 
