@@ -80,7 +80,7 @@ Spec drafting 彙整版本與位置，Frontend implementer 同版核對，Spec a
 | 版號還沒改 | 發版審查 → 規格草擬（Eddie 在版號卡選「開版號單」後） | 不留言（還沒有單） | `<repo> 需要版號 vX.Y.Z`，規格草擬依 elf-cicd-versioning 規則 7 開版號單（`references/orca-hotfix-version-tickets.md`）；收到「收到」就結束 |
 | hotfix 單、版號單退回 | 規格審計 → 開單者 | `計畫退回（must-fix：…）` | `E-<n> 計畫退回（第 N 次）` |
 | hotfix 單、版號單退回後改好 | 開單者 → 規格審計 | `重送：小修正`，寫改了什麼；先 `git fetch` 重做送審前自查，附 `送審前自查：` 一行 | `E-<n> 重送：小修正（第 N 次）` |
-| hotfix 單、版號單大到要選方案 | 規格審計 → 規格草擬（並告訴 Eddie） | `改走主線：<原因>`（轉成的 Plan 照主線寫 `實作角色：`） | `E-<n> 改走主線` |
+| hotfix 單、版號單要選方案、牽連兩類以上或超過 8 個 Task（開單時或做到一半） | 發現的一方（規格草擬、規格審計或實作者）停下 → 統籌；統籌告訴 Eddie（hotfix 寫明 `dev` 上哪些沒測完的內容會一起發版），再交規格草擬改開 Spec＋Plan（`references/orca-hotfix-version-tickets.md`「先審再開工」） | `改走主線：<原因>`（轉成的 Plan 照主線寫 `實作角色：`） | 發現者送統籌、統籌送規格草擬都用 `E-<n> 改走主線` |
 | 看到範圍外的 bug | 發現的機器人 → 試車員 | 本單「後續清單」的那幾行 | `E-<n> 請確認 bug`，在結束自己這張單的工作前合成一次送（時機見 `references/orca-no-new-tickets.md` 第 4 點）；收到「收到」就結束，不等結果 |
 
 **一個 Spec 要做到 Plan 寫完並核准**：規格草擬收到「規格已定案，請繼續寫實作計畫」後 MUST 接著寫 Plan、自審、送審，不停下等 Eddie，也不只回報定案；Spec 定案不是終點。
