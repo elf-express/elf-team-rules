@@ -34,15 +34,38 @@ export type RoleBot = Bot & { upToDate: boolean }
 export type PlannedFile = {
   path: string
   status: 'add' | 'same' | 'replace'
+  /** A file to replace that the bot changed after this plugin last wrote it, or that has no record of being written. */
+  edited: boolean
   current: string | null
   next: string
 }
 
 export type UpdateResult = {
-  updated: { folder: string; name: string; backup: string | null }[]
-  /** Left as they were, or only partly written; `reason` says why. */
-  failed: { folder: string; name: string; reason: string }[]
+  /** Bots with at least one skill file written; `files` are the paths written. */
+  updated: { folder: string; name: string; backup: string | null; files: string[] }[]
+  /** Left as they were, or only partly written; `reason` says why and `written` what was written before it stopped. */
+  failed: { folder: string; name: string; reason: string; written: string[]; backup: string | null }[]
+  /** Bots whose SOUL.md differs from the template: update-all never writes it, the panel applies it one bot at a time. */
+  soulDiffers: { folder: string; name: string }[]
+  /** Skill files the bot changed itself, or with no record of being written: left as they are. */
+  skipped: { folder: string; name: string; files: string[] }[]
+  /** Files written, but the record of them could not be saved: next time they count as the bot's own and are skipped. */
+  unrecorded: { folder: string; name: string; reason: string; files: string[] }[]
 }
+
+/** What one install really did. `error` is set when a write failed halfway; `changed` is what was written before. */
+export type InstallResult = {
+  changed: string[]
+  backup: string | null
+  soulDiffers: boolean
+  skipped: string[]
+  error: string | null
+  /** The files are written, but the record of them could not be saved. */
+  recordError: string | null
+}
+
+/** A preview, bound to the bot and template it was made for; `token` covers every file's path and both contents. */
+export type Plan = { template: string; bot: string; files: PlannedFile[]; token: string }
 
 /** A setting on this computer that differs from the team rules. `project` is null for a setting of the whole computer. */
 export type SettingProblem = {
@@ -73,13 +96,21 @@ declare module 'orca' {
       input: Record<string, never>
       output: { version: string; templates: Template[]; bots: Bot[]; roles: Record<string, RoleBot[]> }
     }
-    'templates.plan': { input: Choice; output: { files: PlannedFile[] } }
+    'templates.plan': { input: Choice; output: { files: PlannedFile[]; token: string } }
     /** Asks the bot `asker` to show Orca's card for a new bot of this role. */
     'templates.create': { input: { template: string; asker: string }; output: { asked: string } }
     'templates.picture': { input: { template: string }; output: { path: string } }
-    /** Updates every bot whose role files differ from the template; creates none. */
+    /** Updates the skill files of every bot of a role, never SOUL.md or a file the bot changed; creates none. */
     'templates.updateAll': { input: Record<string, never>; output: UpdateResult }
-    'templates.install': { input: Choice; output: { changed: string[]; backup: string | null } }
+    /**
+     * The single apply after a preview: writes every file that preview showed, SOUL.md and changed skill files
+     * included. `token` is the preview's; when the bot, the template or a file no longer matches it, nothing is
+     * written and `stale` is true.
+     */
+    'templates.install': {
+      input: Choice & { token: string }
+      output: InstallResult & { stale: boolean }
+    }
     /** Compares Orca's and skillshare's settings on this computer with the team rules; changes nothing. */
     'settings.check': { input: Record<string, never>; output: SettingsReport }
   }

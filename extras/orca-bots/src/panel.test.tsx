@@ -1,13 +1,14 @@
 // `orca plugin test extras/orca-bots`: the real worker on a temporary bots folder, never ~/.orca.
 import { spawnSync } from 'node:child_process'
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, assert, beforeEach, mockHost, mount, mountWorker, test } from 'orca/testing'
 import * as worker from '../worker/main.mjs'
 import { unlinkCommand } from '../worker/settings.mjs'
-import { templateProblems } from '../worker/templates.mjs'
+import { fileIo, templateProblems } from '../worker/templates.mjs'
 import * as panel from './panel'
 
 let root: string
@@ -47,6 +48,11 @@ const run = {
   request: (name: string, input: unknown) =>
     (worker.handlers(orca, undefined, () => skillshare(), (path: string) => ignores(path), () => skillshareTargets()) as never)[name](input) as Promise<any>
 }
+/** The panel's single apply: a preview, then install with that preview's token. */
+const apply = async (choice: { template: string; bot: string }) => {
+  const { token } = await run.request('templates.plan', choice)
+  return run.request('templates.install', { ...choice, token })
+}
 const addBot = (folder: string, name: string) => {
   mkdirSync(join(root, 'bots', folder), { recursive: true })
   writeFileSync(join(root, 'bots', folder, 'bot.json'), JSON.stringify({ id: folder, name }))
@@ -58,6 +64,7 @@ beforeEach(() => {
   process.env.ORCA_BOTS_DIR = join(root, 'bots')
   process.env.ORCA_BOT_BACKUP_DIR = join(root, 'backups')
   process.env.ORCA_BOT_PICTURE_DIR = join(root, 'pictures')
+  process.env.ORCA_BOT_RECORD_DIR = join(root, 'installed')
   home = join(root, 'bots', 'ops')
   mkdirSync(join(home, 'memory'), { recursive: true })
   mkdirSync(join(home, 'skills', 'own'), { recursive: true })
@@ -81,9 +88,8 @@ test('every template is valid and has the team roles', async () => {
   assert.deepEqual(
     templates.map((template) => template.id),
     [
-      'auditor', 'db-gatekeeper', 'dispatcher', 'fix-auditor', 'fix-implementer', 'fix-pr-review',
-      'implementer', 'ops', 'pr-review', 'release-review', 'security-check', 'spec-drafting', 'test-auditor',
-      'test-driver', 'test-implementer', 'test-pr-review', 'uiux-designer'
+      'auditor', 'db-gatekeeper', 'dispatcher', 'ops', 'pr-review', 'release-review', 'security-check',
+      'spec-drafting', 'test-driver', 'uiux-designer'
     ]
   )
 })
@@ -153,12 +159,15 @@ test('every bot a SOUL names in Who is who is a template, by its English name', 
   // The two main-line implementers (Eddie, 2026-12-24: API work merged into Backend implementer) get their templates
   // in the template batch.
   const MAIN = ['Frontend implementer', 'Backend implementer']
+  // Deactivated 2026-12-23, templates removed 2026-12-24 (「另外不需要的角色請一並移除掉」): a SOUL still names them,
+  // to say they are no longer roles to hand work to.
+  const STOPPED = ['Implementer', 'Test auditor', 'Test implementer', 'Test PR review', 'Fix auditor', 'Fix implementer', 'Fix PR review']
   for (const template of templates) {
     const soul = readFileSync(join(dir, template.id, 'SOUL.md'), 'utf8')
     const line = soul.split('\n').find((entry) => entry.startsWith('- Who is who in Orca'))
     if (!line) continue
     const named = [...line.split('. A handover')[0].matchAll(/`([^`]+)`/g)].map((match) => match[1]).slice(1)
-    assert.deepEqual(new Set(named), new Set([...known, ...MAIN]), template.id)
+    assert.deepEqual(new Set(named), new Set([...known, ...MAIN, ...STOPPED]), template.id)
   }
 })
 
@@ -168,7 +177,7 @@ test('a plan writes nothing; an install writes only its own files and backs up',
   assert.equal(read('SOUL.md'), 'old soul')
   assert.equal(existsSync(join(root, 'backups')), false)
 
-  const { changed, backup } = await run.request('templates.install', CHOICE)
+  const { changed, backup } = await apply(CHOICE)
   assert.deepEqual(changed, ['SOUL.md', SKILL])
   assert.equal(read('SOUL.md'), files[0].next)
   assert.equal(read(SKILL), files[1].next)
@@ -176,7 +185,7 @@ test('a plan writes nothing; an install writes only its own files and backs up',
   for (const path of KEPT) assert.equal(read(path), 'keep')
   assert.equal(read('bot.json'), BOT)
 
-  assert.deepEqual(await run.request('templates.install', CHOICE), { changed: [], backup: null })
+  assert.deepEqual(await apply(CHOICE), { stale: false, changed: [], backup: null, soulDiffers: false, skipped: [], error: null, recordError: null })
   assert.equal(readdirSync(join(root, 'backups', 'ops')).length, 1)
 })
 
@@ -212,10 +221,20 @@ test('the command line lists, previews without writing, installs, and fails on b
   assert.ok(list.stdout.includes('ops  Ops'))
 
   const choice = ['install', CHOICE.template, CHOICE.bot]
-  assert.equal(cli(...choice, '--dry-run').status, 0)
+  const dry = cli(...choice, '--dry-run')
+  assert.equal(dry.status, 0)
+  assert.match(dry.stdout, /^kept +SOUL\.md/m)
+  assert.match(dry.stdout, new RegExp(`^add +${SKILL}`, 'm'))
   assert.equal(read('SOUL.md'), 'old soul')
-  assert.equal(cli(...choice).status, 0)
-  assert.notEqual(read('SOUL.md'), 'old soul')
+  assert.equal(existsSync(join(home, SKILL)), false)
+  const done = cli(...choice)
+  assert.equal(done.status, 0)
+  assert.match(done.stdout, /not written: SOUL\.md/)
+  assert.equal(read('SOUL.md'), 'old soul')
+  assert.ok(existsSync(join(home, SKILL)))
+  const help = cli('--help')
+  assert.equal(help.status, 0)
+  assert.match(help.stdout, /never replaces SOUL\.md/)
 
   for (const bad of [['install', CHOICE.template, 'missing'], ['install', CHOICE.template], ['--dry-run']]) {
     assert.equal(cli(...bad).status, 1, bad.join(' '))
@@ -264,23 +283,310 @@ test('one press updates only created bots that differ, and says when there is no
   addBot('removed', '審計員')
   writeFileSync(join(root, 'bots', 'other', 'SOUL.md'), 'mine')
   shown = ['ops', 'dispatcher', 'other']
-  await run.request('templates.install', { template: 'dispatcher', bot: 'dispatcher' })
+  await apply({ template: 'dispatcher', bot: 'dispatcher' })
 
   const view = await mountPanel('zh-Hant')
   await view.press({ type: 'Button', text: '一鍵更新' })
-  assert.ok(view.find({ type: 'Callout', title: '已更新 (1)' }))
-  assert.equal(view.find({ type: 'Badge', text: '可更新' }), null)
-  assert.notEqual(read('SOUL.md'), 'old soul')
-  const [backup] = readdirSync(join(root, 'backups', 'ops'))
-  assert.equal(readFileSync(join(root, 'backups', 'ops', backup, 'SOUL.md'), 'utf8'), 'old soul')
+  assert.ok(view.find({ type: 'Callout', label: '1 個機器人的技能檔已更新' }))
+  assert.ok(view.find({ type: 'Text', text: `Ops: ${SKILL}` }))
+  // Its SOUL.md still differs: update-all never writes it, so the bot is listed and still shows as updatable.
+  assert.equal(read('SOUL.md'), 'old soul')
+  assert.ok(view.find({ type: 'Callout', label: '1 個機器人的 SOUL.md 和範本不同' }))
+  assert.ok(view.find({ type: 'Badge', text: '可更新' }))
+  assert.equal(existsSync(join(root, 'backups', 'ops')), false)
   for (const path of KEPT) assert.equal(read(path), 'keep')
   assert.equal(readFileSync(join(root, 'bots', 'other', 'SOUL.md'), 'utf8'), 'mine')
   assert.equal(existsSync(join(root, 'bots', 'removed', 'SOUL.md')), false)
 
   await view.press({ type: 'Button', text: '一鍵更新' })
+  assert.equal(view.find({ type: 'Callout', label: '1 個機器人的技能檔已更新' }), null)
+  assert.ok(view.find({ type: 'Callout', label: '1 個機器人的 SOUL.md 和範本不同' }))
+  assert.equal(view.find({ type: 'Text', text: '已建立的機器人都和範本一致，不用更新。' }), null)
+
+  await apply(CHOICE)
+  await view.press({ type: 'Button', text: '一鍵更新' })
   assert.ok(view.find({ type: 'Text', text: '已建立的機器人都和範本一致，不用更新。' }))
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.warnings, [])
+})
+
+const sha = (text: string) => createHash('sha256').update(text).digest('hex')
+const record = (folder: string) => join(root, 'installed', `${folder}.json`)
+const template = (path: string) => readFileSync(fileURLToPath(new URL(`../templates/ops/${path}`, import.meta.url)), 'utf8')
+
+test('update-all never writes SOUL.md: a bot that differs only there is listed, not updated', async () => {
+  await apply(CHOICE)
+  writeFileSync(join(home, 'SOUL.md'), 'decisions only this bot has')
+  const before = readdirSync(join(root, 'backups', 'ops')).length
+  const { updated, soulDiffers, skipped, failed } = await run.request('templates.updateAll', {})
+  assert.deepEqual(updated, [])
+  assert.deepEqual(soulDiffers, [{ folder: 'ops', name: 'Ops' }])
+  assert.deepEqual(skipped, [])
+  assert.deepEqual(failed, [])
+  assert.equal(read('SOUL.md'), 'decisions only this bot has')
+  assert.equal(readdirSync(join(root, 'backups', 'ops')).length, before)
+})
+
+test('update-all updates a skill file the bot left alone and skips one it changed, or one with no record', async () => {
+  // ops: installed by this plugin from an older template, never touched since.
+  writeFileSync(join(home, 'SOUL.md'), template('SOUL.md'))
+  mkdirSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  writeFileSync(join(home, SKILL), 'older template text')
+  mkdirSync(join(root, 'installed'), { recursive: true })
+  writeFileSync(record('ops'), JSON.stringify({ [SKILL]: sha('older template text') }))
+  // pr: installed, then the bot changed its skill file and its SOUL.md.
+  addBot('pr', 'PR review')
+  shown = ['ops', 'pr', 'auditor']
+  await apply({ template: 'pr-review', bot: 'pr' })
+  const prSkill = join(root, 'bots', 'pr', 'skills', 'pr-review-checklist', 'SKILL.md')
+  writeFileSync(prSkill, 'the bot wrote this')
+  writeFileSync(join(root, 'bots', 'pr', 'SOUL.md'), 'pr soul')
+  // auditor: files from before there was a record, so whether the bot changed them cannot be known.
+  addBot('auditor', 'Spec auditor')
+  const [auditorFolder] = readdirSync(fileURLToPath(new URL('../templates/auditor/skills', import.meta.url)))
+  const unknownSkill = join(root, 'bots', 'auditor', 'skills', auditorFolder, 'SKILL.md')
+  mkdirSync(dirname(unknownSkill), { recursive: true })
+  writeFileSync(unknownSkill, 'no record of this one')
+
+  const { updated, soulDiffers, skipped, failed } = await run.request('templates.updateAll', {})
+  assert.deepEqual(failed, [])
+  assert.deepEqual(updated.map((bot: { folder: string; files: string[] }) => [bot.folder, bot.files]), [['ops', [SKILL]]])
+  assert.equal(read(SKILL), template(SKILL))
+  assert.equal(readFileSync(join(updated[0].backup, SKILL), 'utf8'), 'older template text')
+  assert.deepEqual(
+    skipped.map((bot: { folder: string; files: string[] }) => [bot.folder, bot.files]).sort(),
+    [['auditor', [`skills/${auditorFolder}/SKILL.md`]], ['pr', ['skills/pr-review-checklist/SKILL.md']]]
+  )
+  assert.equal(readFileSync(prSkill, 'utf8'), 'the bot wrote this')
+  assert.equal(readFileSync(unknownSkill, 'utf8'), 'no record of this one')
+  assert.deepEqual(soulDiffers.map((bot: { folder: string }) => bot.folder).sort(), ['auditor', 'pr'])
+  assert.equal(existsSync(join(root, 'backups', 'pr')), false)
+
+  // The command line skips the same file, and offers no way to force it.
+  const cli = spawnSync(process.execPath, [CLI, 'install', 'pr-review', 'pr'], { encoding: 'utf8', env: process.env })
+  assert.equal(cli.status, 0, cli.stderr)
+  assert.match(cli.stdout, /^skipped +skills\/pr-review-checklist\/SKILL\.md/m)
+  assert.equal(readFileSync(prSkill, 'utf8'), 'the bot wrote this')
+  assert.equal(readFileSync(join(root, 'bots', 'pr', 'SOUL.md'), 'utf8'), 'pr soul')
+})
+
+test('the single apply shows each changed skill file in the preview and replaces it with a backup', async () => {
+  await apply(CHOICE)
+  writeFileSync(join(home, SKILL), 'the bot wrote this')
+  writeFileSync(join(home, 'SOUL.md'), 'the bot changed its soul')
+  const earlier = readdirSync(join(root, 'backups', 'ops'))
+  const { files } = await run.request('templates.plan', CHOICE)
+  assert.deepEqual(files.map((file: { path: string; edited: boolean }) => [file.path, file.edited]), [['SOUL.md', true], [SKILL, true]])
+
+  const view = await mountPanel('zh-Hant')
+  await view.press({ type: 'ListItem', testId: 'ops' })
+  await view.press({ type: 'Button', text: '套用範本…' })
+  assert.ok(view.find({ type: 'Collapsible', label: `目前的 ${SKILL}` }))
+  assert.ok(view.find({ type: 'Collapsible', label: `安裝後的 ${SKILL}` }))
+  assert.ok(view.find({ type: 'Collapsible', label: '目前的 SOUL.md' }))
+  await view.press({ type: 'Button', text: '安裝' })
+  assert.equal(read(SKILL), template(SKILL))
+  assert.equal(read('SOUL.md'), template('SOUL.md'))
+  const [made] = readdirSync(join(root, 'backups', 'ops')).filter((name) => !earlier.includes(name))
+  const last = join(root, 'backups', 'ops', made)
+  assert.equal(readFileSync(join(last, SKILL), 'utf8'), 'the bot wrote this')
+  assert.equal(readFileSync(join(last, 'SOUL.md'), 'utf8'), 'the bot changed its soul')
+  // Recorded now: the next update-all knows the file as the plugin's own.
+  assert.equal(JSON.parse(readFileSync(record('ops'), 'utf8'))[SKILL], sha(template(SKILL)))
+  assert.deepEqual(view.errors, [])
+})
+
+test('the panel lists the skipped files and the bots whose SOUL.md differs, in English too', async () => {
+  mkdirSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  writeFileSync(join(home, SKILL), 'no record of this one')
+  const view = await mountPanel('en')
+  await view.press({ type: 'Button', text: 'Update all' })
+  assert.ok(view.find({ type: 'Callout', label: 'Skipped 1 skill file(s) the bot changed itself' }))
+  assert.ok(view.find({ type: 'Text', text: `Ops: ${SKILL}` }))
+  assert.ok(view.find({ type: 'Callout', label: 'SOUL.md differs from the template in 1 bot(s)' }))
+  assert.equal(view.find({ type: 'Callout', label: 'Skill files updated in 1 bot(s)' }), null)
+  assert.equal(read(SKILL), 'no record of this one')
+  assert.equal(read('SOUL.md'), 'old soul')
+  assert.deepEqual(view.errors, [])
+})
+
+test('the single apply writes nothing without the preview it showed, or when a file changed after it', async () => {
+  const { token } = await run.request('templates.plan', CHOICE)
+  for (const input of [CHOICE, { ...CHOICE, token: 'not this preview' }]) {
+    const done = await run.request('templates.install', input)
+    assert.equal(done.stale, true)
+    assert.deepEqual(done.changed, [])
+  }
+  // A preview of another bot of the same role does not open this one.
+  addBot('ops-2', 'Ops')
+  shown = ['ops', 'ops-2']
+  assert.equal((await run.request('templates.install', { template: 'ops', bot: 'ops-2', token })).stale, true)
+  mkdirSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  writeFileSync(join(home, SKILL), 'written by the bot after the preview')
+  assert.equal((await run.request('templates.install', { ...CHOICE, token })).stale, true)
+  assert.equal(read('SOUL.md'), 'old soul')
+  assert.equal(read(SKILL), 'written by the bot after the preview')
+  assert.equal(existsSync(join(root, 'backups')), false)
+})
+
+test('in the panel, a file the bot changes after the preview is not written, and a new preview is asked for', async () => {
+  const view = await mountPanel('zh-Hant')
+  await view.press({ type: 'ListItem', testId: 'ops' })
+  await view.press({ type: 'Button', text: '套用範本…' })
+  assert.ok(view.find({ type: 'Collapsible', label: `安裝後的 ${SKILL}` }))
+  mkdirSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  writeFileSync(join(home, SKILL), 'written by the bot after the preview')
+  await view.press({ type: 'Button', text: '安裝' })
+  assert.equal(read('SOUL.md'), 'old soul')
+  assert.equal(read(SKILL), 'written by the bot after the preview')
+  assert.ok(view.find({ type: 'Text', text: '什麼都沒寫：預覽之後機器人、範本或檔案變了，或這份預覽是別的機器人的。請再按一次「套用範本…」，看過新的預覽再安裝。' }))
+  assert.equal(view.find({ type: 'Badge', text: '已安裝' }), null)
+  assert.ok(view.find({ type: 'Button', text: '套用範本…' }))
+})
+
+test('a preview that arrives after another bot was chosen is not shown for it', async () => {
+  addBot('ops-2', 'Ops')
+  shown = ['ops', 'ops-2']
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  const ask = (name: string) => (input: unknown) => run.request(name, input)
+  const host = mockHost({
+    requests: {
+      'templates.list': ask('templates.list'),
+      'templates.plan': async (input: unknown) => { await held; return run.request('templates.plan', input) },
+      'templates.install': ask('templates.install')
+    } as never
+  })
+  const view = await mount(panel, { host, locale: 'en' })
+  await view.press({ type: 'ListItem', testId: 'ops' })
+  const several = { type: 'Select', label: 'Several bots have this role. Pick one:' } as const
+  await view.select(several, 'ops')
+  // The preview of ops is held until ops-2 has been chosen; it then arrives for a bot no longer chosen.
+  const pressing = view.press({ type: 'Button', text: 'Update from template…' })
+  const selecting = view.select(several, 'ops-2')
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  release()
+  await Promise.all([pressing, selecting])
+  assert.equal(view.find({ type: 'Button', text: 'Install' }), null)
+  assert.equal(read('SOUL.md'), 'old soul')
+  assert.deepEqual(view.errors, [])
+})
+
+test('when the record cannot be saved the files still count as written, and each caller says so', async () => {
+  writeFileSync(join(root, 'installed'), 'a file where the record folder should be')
+  const done = await apply(CHOICE)
+  assert.deepEqual(done.changed, ['SOUL.md', SKILL])
+  assert.equal(done.error, null)
+  assert.ok(done.recordError)
+  assert.equal(read(SKILL), template(SKILL))
+  assert.equal(readFileSync(join(done.backup, 'SOUL.md'), 'utf8'), 'old soul')
+
+  rmSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  const all = await run.request('templates.updateAll', {})
+  assert.deepEqual(all.updated.map((bot: { files: string[] }) => bot.files), [[SKILL]])
+  assert.deepEqual(all.failed, [])
+  assert.deepEqual(all.unrecorded.map((bot: { folder: string; files: string[] }) => [bot.folder, bot.files]), [['ops', [SKILL]]])
+
+  rmSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  const view = await mountPanel('en')
+  await view.press({ type: 'Button', text: 'Update all' })
+  assert.ok(view.find({ type: 'Callout', label: 'Skill files updated in 1 bot(s)' }))
+  assert.ok(view.find({ type: 'Callout', label: 'Record not saved for 1 bot(s)' }))
+
+  rmSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  const cli = spawnSync(process.execPath, [CLI, 'install', 'ops', 'ops'], { encoding: 'utf8', env: process.env })
+  assert.equal(cli.status, 1)
+  assert.match(cli.stdout, /done: 1 file\(s\) written/)
+  assert.match(cli.stderr, /could not be saved/)
+  assert.equal(read(SKILL), template(SKILL))
+})
+
+test('a file whose write fails partway is left as it was, and the files finished before it are reported', async () => {
+  // SOUL.md is written first and finishes; the skill file then fails after half of its content is on disk.
+  mkdirSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  writeFileSync(join(home, SKILL), 'the original skill file')
+  chmodSync(join(home, SKILL), 0o640)
+  const write = fileIo.writeSync
+  const skill = Buffer.from(template(SKILL), 'utf8')
+  fileIo.writeSync = ((fd: number, data: Buffer, offset: number, length: number) => {
+    if (Buffer.isBuffer(data) && data.equals(skill)) {
+      write(fd, data, offset, Math.floor(length / 2))
+      throw Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' })
+    }
+    return write(fd, data, offset, length)
+  }) as typeof fileIo.writeSync
+  try {
+    const done = await apply(CHOICE)
+    assert.deepEqual(done.changed, ['SOUL.md'])
+    assert.match(done.error, /workspace-hygiene.*ENOSPC/)
+    assert.equal(read('SOUL.md'), template('SOUL.md'))
+    assert.equal(readFileSync(join(done.backup, 'SOUL.md'), 'utf8'), 'old soul')
+    assert.equal(readFileSync(join(done.backup, SKILL), 'utf8'), 'the original skill file')
+    assert.deepEqual(readFileSync(join(home, SKILL)), Buffer.from('the original skill file'))
+    assert.deepEqual(readdirSync(join(home, 'skills', 'workspace-hygiene')), ['SKILL.md'])
+    assert.deepEqual(readdirSync(home).filter((name) => name.includes('elf-tmp')), [])
+    if (process.platform !== 'win32') assert.equal(statSync(join(home, SKILL)).mode & 0o777, 0o640)
+    // Nothing left over counts as a skill file: the next plan and the record name only the template's paths.
+    const { files } = await run.request('templates.plan', CHOICE)
+    assert.deepEqual(files.map((file: { path: string }) => file.path), ['SOUL.md', SKILL])
+    assert.deepEqual(Object.keys(JSON.parse(readFileSync(record('ops'), 'utf8'))), ['SOUL.md'])
+
+    // A new file that fails leaves nothing behind, not even its folder.
+    rmSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+    writeFileSync(join(home, 'SOUL.md'), 'old soul')
+    const added = await apply(CHOICE)
+    assert.deepEqual(added.changed, ['SOUL.md'])
+    assert.equal(existsSync(join(home, 'skills', 'workspace-hygiene')), false)
+  } finally {
+    fileIo.writeSync = write
+  }
+  // With the write working again, a replaced file keeps its mode.
+  mkdirSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  writeFileSync(join(home, SKILL), 'the original skill file')
+  chmodSync(join(home, SKILL), 0o640)
+  await apply(CHOICE)
+  assert.equal(read(SKILL), template(SKILL))
+  if (process.platform !== 'win32') assert.equal(statSync(join(home, SKILL)).mode & 0o777, 0o640)
+})
+
+test('a write that fails halfway reports what was already written', async () => {
+  const folder = join(home, 'skills', 'workspace-hygiene')
+  mkdirSync(folder, { recursive: true })
+  chmodSync(folder, 0o555)
+  try {
+    writeFileSync(join(folder, 'probe'), '')
+    chmodSync(folder, 0o755)
+    return // Windows or root: a read-only folder can still be written.
+  } catch {}
+  try {
+    const done = await apply(CHOICE)
+    assert.deepEqual(done.changed, ['SOUL.md'])
+    assert.match(done.error, /workspace-hygiene/)
+    assert.equal(read('SOUL.md'), template('SOUL.md'))
+    assert.equal(readFileSync(join(done.backup, 'SOUL.md'), 'utf8'), 'old soul')
+    assert.equal(existsSync(join(home, SKILL)), false)
+
+    writeFileSync(join(home, 'SOUL.md'), 'old soul')
+    const all = await run.request('templates.updateAll', {})
+    assert.deepEqual(all.updated, [])
+    assert.deepEqual(all.failed.map((bot: { folder: string; written: string[] }) => [bot.folder, bot.written]), [['ops', []]])
+    assert.match(all.failed[0].reason, /workspace-hygiene/)
+    assert.equal(read('SOUL.md'), 'old soul')
+
+    const cli = spawnSync(process.execPath, [CLI, 'install', 'ops', 'ops'], { encoding: 'utf8', env: process.env })
+    assert.equal(cli.status, 1)
+    assert.match(cli.stdout, /stopped: 0 file\(s\) written/)
+
+    const view = await mountPanel('zh-Hant')
+    await view.press({ type: 'ListItem', testId: 'ops' })
+    await view.press({ type: 'Button', text: '套用範本…' })
+    await view.press({ type: 'Button', text: '安裝' })
+    assert.ok(view.find({ type: 'Callout', label: '只寫了一部分' }))
+    assert.ok(view.find({ type: 'Text', text: '已寫入：SOUL.md。其他檔案沒有動。' }))
+    assert.equal(view.find({ type: 'Badge', text: '已安裝' }), null)
+  } finally {
+    chmodSync(folder, 0o755)
+  }
 })
 
 test('a bot that cannot be updated is named and the others are still updated', async () => {
@@ -345,7 +651,44 @@ test('only bots Orca shows count, matched by name with or without a suffix or an
   assert.deepEqual(folders('auditor'), ['bot-3'])
   assert.deepEqual(folders('pr-review'), ['pull-request-review'])
   assert.deepEqual(folders('release-review'), ['release-notes'])
-  assert.deepEqual(folders('fix-pr-review'), [])
+  assert.equal(roles['fix-pr-review'], undefined)
+})
+
+test('a bot of a removed role is left alone by the list, the panel, update-all and the command line', async () => {
+  // The seven deactivated roles' templates were removed (Eddie, 2026-12-24: 「另外不需要的角色請一並移除掉」).
+  const old = [['implementer', 'Implementer'], ['test-pr-review', 'Test PR review'], ['fix-auditor', 'Fix auditor']]
+  for (const [folder, name] of old) {
+    addBot(folder, name)
+    mkdirSync(join(root, 'bots', folder, 'skills', 'kept'), { recursive: true })
+    writeFileSync(join(root, 'bots', folder, 'SOUL.md'), `${name} soul`)
+    writeFileSync(join(root, 'bots', folder, 'skills', 'kept', 'SKILL.md'), `${name} skill`)
+  }
+  shown = ['ops', ...old.map(([folder]) => folder)]
+  const { templates, roles } = await run.request('templates.list', {})
+  assert.equal(templates.length, 10)
+  const held = Object.values(roles).flat().map((bot) => (bot as { folder: string }).folder)
+  for (const [folder] of old) assert.equal(held.includes(folder), false, folder)
+  const { updated, failed, soulDiffers, skipped } = await run.request('templates.updateAll', {})
+  assert.deepEqual(failed, [])
+  for (const list of [updated, soulDiffers, skipped]) {
+    assert.deepEqual(list.map((bot: { folder: string }) => bot.folder), list.length ? ['ops'] : [])
+  }
+  const view = await mountPanel('en')
+  await view.press({ type: 'Button', text: 'Update all' })
+  assert.deepEqual(view.errors, [])
+  const cli = (...args: string[]) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env: process.env })
+  assert.equal(cli().status, 0)
+  for (const [folder] of old) {
+    const refused = cli('install', folder, folder)
+    assert.equal(refused.status, 1)
+    assert.match(refused.stderr, /no such template/)
+  }
+  for (const [folder, name] of old) {
+    assert.equal(readFileSync(join(root, 'bots', folder, 'SOUL.md'), 'utf8'), `${name} soul`)
+    assert.equal(readFileSync(join(root, 'bots', folder, 'skills', 'kept', 'SKILL.md'), 'utf8'), `${name} skill`)
+    assert.equal(existsSync(join(root, 'backups', folder)), false)
+    assert.equal(existsSync(record(folder)), false)
+  }
 })
 
 test("one role's template never goes into another role's bot", async () => {
@@ -383,7 +726,7 @@ test('one bot that cannot be checked does not hide the others', async () => {
     return // Windows without the right to make links.
   }
   const { templates, roles } = await run.request('templates.list', {})
-  assert.equal(templates.length, 17)
+  assert.equal(templates.length, 10)
   assert.equal(roles['ops'][0].upToDate, false)
 })
 
@@ -620,7 +963,7 @@ test('the panel checks the settings on request and shows what to fix', async () 
   ignores = async () => false
   const view = await mountPanel('zh-Hant')
   await view.press({ type: 'Button', text: '檢查設定' })
-  assert.ok(view.find({ type: 'Callout', title: '設定與團隊規範不同 (2)' }))
+  assert.ok(view.find({ type: 'Callout', label: '設定與團隊規範不同 (2)' }))
   assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：這個 repo 的主工作樹沒有忽略 .orca/。在它的 .gitignore 加一行 .orca/ 並合併，發版後把主工作樹更新到那一版（只合進 dev 還不算），再改工作樹位置' }))
   // Without .orca/ ignored there is no command to copy, and the text says to fix the item above first.
   assert.ok(view.find({ type: 'Text', text: 'nginxWebUI：工作樹位置沒有設成 .orca/worktrees（目前：沒設，沿用全域）。先處理上一項（.gitignore 加 .orca/），才會給出修正指令' }))
@@ -661,7 +1004,7 @@ test('the panel shows each shared node_modules on its own line', async () => {
   }
   const view = await mountPanel('zh-Hant')
   await view.press({ type: 'Button', text: '檢查設定' })
-  assert.ok(view.find({ type: 'Callout', title: '設定與團隊規範不同 (2)' }))
+  assert.ok(view.find({ type: 'Callout', label: '設定與團隊規範不同 (2)' }))
   for (const folder of ['wt-a', 'wt-b']) {
     const path = join(root, folder, 'node_modules')
     assert.ok(view.find({

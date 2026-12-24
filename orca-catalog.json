@@ -18,6 +18,29 @@
       ],
       "releases": [
         {
+          "version": "1.0.40",
+          "commit": "5f50981305dc4fefa4e490120e92676be0a23725",
+          "contentHash": "6003433f8c55191228cfb8cbc56a2df76bfcad7dd7415ab160c3e8391cee773c",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "ELF Bot Templates",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "ELF Bot Templates"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "extras/orca-bots/assets/icon.png",
+              "alt": "ELF Bot Templates",
+              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
+              "width": 256,
+              "height": 256
+            }
+          }
+        },
+        {
           "version": "1.0.39",
           "commit": "f2b541d62a46ca073e858f164c36a137e4f1f385",
           "contentHash": "9695f683ab323c00eb7924f0a2ae0adcfd5dcf65ffc95f8c451a2e5ae55b7100",
@@ -711,29 +734,6 @@
           "version": "1.0.9",
           "commit": "4a82da4702463d9ac504dd6441ce403720b17d37",
           "contentHash": "b648a47225d4d061d4788f71e796236eb69901e92f0a87c9224c44fb0486b712",
-          "execution": "trusted-worker",
-          "minimumOrca": "1.4.248",
-          "name": "ELF Bot Templates",
-          "contributes": [
-            {
-              "kind": "panels",
-              "name": "ELF Bot Templates"
-            }
-          ],
-          "images": {
-            "icon": {
-              "path": "extras/orca-bots/assets/icon.png",
-              "alt": "ELF Bot Templates",
-              "sha256": "bc79d191993186690b5e382080209f5b0a2a52eb7f0276ad769bebda7bf96109",
-              "width": 256,
-              "height": 256
-            }
-          }
-        },
-        {
-          "version": "1.0.8",
-          "commit": "97850b462c91ff7c46acd2f657a01d30be3bcf90",
-          "contentHash": "4cfd495c68ab6235dfbea3ac33aaf22c29055879700636feef35b98fe1653349",
           "execution": "trusted-worker",
           "minimumOrca": "1.4.248",
           "name": "ELF Bot Templates",

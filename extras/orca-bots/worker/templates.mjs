@@ -2,7 +2,8 @@
 // and the command line (../cli.mjs), so both write the same files in the same way.
 //
 // Why files are copied, not linked: Orca ignores a SKILL.md that is itself a symlink.
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { createHash, randomBytes } from 'node:crypto'
+import { chmodSync, closeSync, cpSync, existsSync, fsyncSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -56,6 +57,65 @@ export const pluginVersion = () => JSON.parse(readFileSync(join(ROOT, 'orca-plug
 export const botsDir = () => process.env.ORCA_BOTS_DIR || join(homedir(), '.orca', 'bots')
 // Outside the bots folder, so Orca never takes a backup for a bot.
 const backupDir = () => process.env.ORCA_BOT_BACKUP_DIR || join(homedir(), '.orca', 'elf-bot-backups')
+/**
+ * What this plugin last wrote into each bot, one JSON file per bot folder: `{ "<path>": "<sha256>" }`.
+ * Outside the bots folder too, for the same reason. A file whose hash differs from it, or that it has no
+ * hash for, was changed by the bot or cannot be told apart from one that was.
+ */
+const recordDir = () => process.env.ORCA_BOT_RECORD_DIR || join(homedir(), '.orca', 'elf-bot-installed')
+const SOUL = 'SOUL.md'
+const hash = (text) => createHash('sha256').update(text).digest('hex')
+const recordPath = (folder) => join(recordDir(), `${folder}.json`)
+function readRecord(folder) {
+  try {
+    const record = JSON.parse(readFileSync(recordPath(folder), 'utf8'))
+    return record && typeof record === 'object' ? record : {}
+  } catch {
+    return {}
+  }
+}
+/** Adds the hashes of what is now in the bot and equal to the template; written whole, then renamed into place. */
+function writeRecord(folder, files) {
+  const record = { ...readRecord(folder) }
+  for (const { path, next } of files) record[path] = hash(next)
+  mkdirSync(recordDir(), { recursive: true })
+  const temporary = `${recordPath(folder)}.${process.pid}.tmp`
+  writeFileSync(temporary, `${JSON.stringify(record, null, 2)}\n`)
+  renameSync(temporary, recordPath(folder))
+}
+
+/** The file calls install writes with; a test replaces one to make a write fail partway. */
+export const fileIo = { openSync, writeSync, fsyncSync, closeSync, chmodSync, renameSync, rmSync }
+
+/**
+ * Writes `content` to a temporary file in the target's folder and puts it in place by rename only once all of
+ * it is written, so a write that fails partway leaves the target as it was (or absent, for a new file); the
+ * temporary file is removed. A replaced file keeps its mode. The temporary name starts with a dot and ends in
+ * `.elf-tmp-…`, so it is never `SKILL.md` or `SOUL.md`: the plan and the record only ever read those paths.
+ * A target that is a link never gets here: planInstall refuses it before anything is written.
+ */
+function replaceFile(target, content) {
+  const temporary = join(dirname(target), `.${basename(target)}.elf-tmp-${process.pid}-${randomBytes(4).toString('hex')}`)
+  const before = present(target)
+  const data = Buffer.from(content, 'utf8')
+  let fd = null
+  try {
+    fd = fileIo.openSync(temporary, 'wx', 0o666)
+    let offset = 0
+    while (offset < data.length) offset += fileIo.writeSync(fd, data, offset, data.length - offset)
+    fileIo.fsyncSync(fd)
+    fileIo.closeSync(fd)
+    fd = null
+    if (before) fileIo.chmodSync(temporary, before.mode & 0o7777)
+    fileIo.renameSync(temporary, target)
+  } catch (failure) {
+    if (fd !== null) {
+      try { fileIo.closeSync(fd) } catch {}
+    }
+    try { fileIo.rmSync(temporary, { force: true }) } catch {}
+    throw failure
+  }
+}
 
 export const CATEGORIES = ['coding', 'releases', 'support', 'planning', 'ops', 'personal']
 const CONNECTORS = ['github', 'slack', 'linear', 'google', 'composio']
@@ -193,6 +253,7 @@ export function planInstall(templateId, folder) {
   const source = join(TEMPLATES_DIR, templateId)
   const home = join(botsDir(), folder)
   const paths = [['SOUL.md'], ...folders(join(source, 'skills')).map((skill) => ['skills', skill, 'SKILL.md'])]
+  const record = readRecord(folder)
   const files = paths.map((parts) => {
     // A link anywhere on the way would send the write somewhere else.
     parts.forEach((part, index) => {
@@ -205,22 +266,65 @@ export function planInstall(templateId, folder) {
     const target = join(home, ...parts)
     const next = readFileSync(join(source, ...parts), 'utf8')
     const current = existsSync(target) ? readFileSync(target, 'utf8') : null
+    const path = parts.join('/')
+    const status = current === null ? 'add' : current === next ? 'same' : 'replace'
     return {
-      path: parts.join('/'),
-      status: current === null ? 'add' : current === next ? 'same' : 'replace',
+      path,
+      status,
+      // Changed by the bot since this plugin last wrote it, or written before there was a record.
+      edited: status === 'replace' && record[path] !== hash(current),
       current,
       next
     }
   })
-  return { files }
+  return { files, token: previewToken(templateId, folder, files) }
 }
 
-/** Installs a template. Never touches bot.json, AGENTS.md, CLAUDE.md, MEMORY.md or memory/. */
-export function install(templateId, folder) {
-  const { files } = planInstall(templateId, folder)
+/**
+ * Binds a preview to what it showed: the template, the bot, and every file's path and content on both sides.
+ * The panel's single apply sends it back, and install writes nothing unless it still matches.
+ */
+const previewToken = (templateId, folder, files) =>
+  hash(JSON.stringify([templateId, folder, files.map(({ path, current, next }) => [path, current, next])]))
+
+/** The panel's preview no longer matches the bot, the template or the files: nothing was written. */
+export class StalePreview extends Error {
+  constructor() {
+    super('the preview is out of date: nothing was written; preview again')
+    this.name = 'StalePreview'
+  }
+}
+
+/**
+ * What a run writes, given every file that differs. `soul: false` is update-all and the command line: they
+ * write the skill files only (Eddie: only the panel, one bot at a time after its preview, replaces SOUL.md).
+ * `ownEdits: false` is update-all: a skill file the bot changed itself, or one with no record, is skipped and
+ * listed (Eddie, 2026-12-24: 「跳過並列出來，我逐個看」). This is the one place that decides it.
+ */
+function written(differs, { soul, ownEdits }) {
+  return differs.filter((file) => (file.path === SOUL ? soul : ownEdits || !file.edited))
+}
+
+/**
+ * Installs a template. Never touches bot.json, AGENTS.md, CLAUDE.md, MEMORY.md or memory/.
+ * The panel's single apply passes `previewed`, the token of the preview Eddie saw, and writes everything that
+ * preview showed; with another token it throws StalePreview before the first write. Update-all and the
+ * command line pass `soul: false, ownEdits: false` and no token.
+ *
+ * The result always tells what really happened: `changed` is what was written, even when a write failed
+ * halfway (`error` then says why, and the rest was left as it was). `recordError` says the record of what was
+ * written could not be saved: the files are written, but next time update-all counts them as the bot's own,
+ * skips them and lists them. `soulDiffers` and `skipped` are what still differs and was left alone on purpose.
+ */
+export function install(templateId, folder, { soul = true, ownEdits = true, previewed } = {}) {
+  const { files, token } = planInstall(templateId, folder)
+  if (previewed !== undefined && previewed !== token) {
+    throw new StalePreview()
+  }
   const home = join(botsDir(), folder)
-  const changed = files.filter((file) => file.status !== 'same')
-  const replaced = changed.filter((file) => file.status === 'replace')
+  const differs = files.filter((file) => file.status !== 'same')
+  const planned = written(differs, { soul, ownEdits })
+  const replaced = planned.filter((file) => file.status === 'replace')
   let backup = null
   if (replaced.length > 0) {
     mkdirSync(join(backupDir(), folder), { recursive: true })
@@ -231,9 +335,38 @@ export function install(templateId, folder) {
       cpSync(join(home, path), join(backup, path))
     }
   }
-  for (const { path } of changed) {
-    mkdirSync(dirname(join(home, path)), { recursive: true })
-    cpSync(join(TEMPLATES_DIR, templateId, path), join(home, path))
+  const changed = []
+  let error = null
+  for (const file of planned) {
+    let made
+    try {
+      // The first folder this made, if any: removed again when the write fails, so a new file leaves nothing.
+      made = mkdirSync(dirname(join(home, file.path)), { recursive: true })
+      // The content the plan read, so what is written is what was compared (and previewed).
+      replaceFile(join(home, file.path), file.next)
+      changed.push(file)
+    } catch (failure) {
+      if (made) {
+        try { rmSync(made, { recursive: true, force: true }) } catch {}
+      }
+      error = `${file.path}: ${failure instanceof Error ? failure.message : String(failure)}`
+      break
+    }
   }
-  return { changed: changed.map((file) => file.path), backup }
+  let recordError = null
+  try {
+    // A file equal to the template is known not to be the bot's own, whoever wrote it.
+    writeRecord(folder, [...changed, ...files.filter((file) => file.status === 'same')])
+  } catch (failure) {
+    recordError = failure instanceof Error ? failure.message : String(failure)
+  }
+  const left = differs.filter((file) => !planned.includes(file))
+  return {
+    changed: changed.map((file) => file.path),
+    backup,
+    soulDiffers: left.some((file) => file.path === SOUL),
+    skipped: left.filter((file) => file.path !== SOUL).map((file) => file.path),
+    error,
+    recordError
+  }
 }

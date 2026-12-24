@@ -76,7 +76,7 @@ scripts/validate-pins.*            workflow reference validator and tests
 scripts/validate-docs-publish.*    docs publishing isolation validator and tests
 scripts/validate.sh                run before every commit
 scripts/elf-auto-update.cjs        per-machine auto-update: a scheduled job fast-forwards the source clone to the highest v* tag on origin/release (see README 自動更新)
-scripts/elf-ops.cjs                checks the machines and removes test containers, volumes and sandboxes of finished tickets, run by the 維運 bot (see extras/orca-bots/README.md)
+scripts/elf-ops.cjs                checks the machines and removes test containers, volumes and sandboxes of finished tickets, run by the 維運 bot (see extras/orca-bots/README.md); frozen copy, the original is in elf-team-tools (see Tools moved to elf-team-tools)
 scripts/release-ff.{sh,ps1}        release: fast-forward dev → release → main (release auditor)
 scripts/release-cleanup.{sh,ps1}   post-release cleanup by issue number, run by the cleanup implementer
 scripts/elf-guard.*, elf-approval.cjs, make-hooks-yaml.cjs   superpowers phase Guard hooks and approval-credential builder (see docs/superpowers/guard.md)
@@ -204,6 +204,32 @@ before assuming a folder updates itself.
 (e.g. its 29-line `backend/dotnet` became the 361-line `backend/elf-dotnet`). Re-add it only if you need
 the history: `skillshare install https://github.com/elf-express/org-skills.git`.
 
+### Tools moved to elf-team-tools
+
+Two tools are now maintained in the private repo `elf-express/elf-team-tools` (Eddie, 2026-12-24, 「依照你建議執行」: move the
+application layer there step by step, switch once the new copy is proven the same, keep the old copy one more version as
+the way back). In elf-team-tools v0.2.0 both scripts are byte-identical to the copies here, a real upload worked from it, and the
+4-hourly Ops run uses it.
+
+| Tool | Use | Frozen copy here (the way back) |
+|---|---|---|
+| elf-ops | `node ~/.local/share/elf-team-tools/scripts/elf-ops.cjs` | `scripts/elf-ops.cjs` |
+| linear-upload | `node ~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs` | `workflow/elf-linear-superspec/scripts/linear-upload.cjs` |
+
+- `~/.local/share/elf-team-tools` is each computer's install clone (elf-team-tools README 「安裝、更新與退回」). If that clone is
+  not on this computer, use the copy here for now.
+- Change these two tools only in elf-team-tools. The copies here and their tests (`scripts/elf-ops.test.cjs`,
+  `scripts/linear-upload.test.cjs`) are frozen: do not edit them, not even a comment. Both scripts and
+  `linear-upload.test.cjs` are byte-identical to the elf-team-tools copies; `elf-ops.test.cjs` differs on purpose, in the
+  test setup only: the elf-team-tools copy adds mock `docker`, `sbx`, `ssh`, `gh` and `orca` commands and
+  `GIT_CEILING_DIRECTORIES`, so its tests stay off real hosts. They are removed in the next version.
+- No script, test or CI here may depend on elf-team-tools: it is private and this repo is public.
+- Not tested: the `~/` in these commands needs a shell that expands it; on Windows and in PowerShell the path is untested.
+- To check the scripts are still the same on a computer with the clone:
+  `cmp scripts/elf-ops.cjs ~/.local/share/elf-team-tools/scripts/elf-ops.cjs` and
+  `cmp workflow/elf-linear-superspec/scripts/linear-upload.cjs ~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs`
+  (both print nothing and exit 0 when identical; elf-team-tools is private, so this cannot be checked from here).
+
 ### No application code lives here
 
 `elf-express/mcp-library` used to sit here as a git submodule. It was removed: this repo holds the
@@ -313,8 +339,8 @@ CI (`.github/workflows/validate.yml`) runs the same script on every push to `dev
 `hotfix/**` and on every PR, so the commit a release fast-forwards to has a check run (elf-team-rule
 rule 28). It installs skillshare at `SKILLSHARE_VERSION` (keep it at the team's version; the checksum is
 read from that release's `checksums.txt`) and points it at the checkout, so the sync/audit checks really
-run there. CI has none of the three gitignored `_` checkouts and checks 63 folders (tracked `SKILL.md` count verified locally on 2026-12-20).
-That 63 includes the nine bot skills in `extras/orca-bots/`, which are checked but never synced, and is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
+run there. CI has none of the three gitignored `_` checkouts and checks 60 folders (validate's count, run locally without the checkouts on 2026-12-24, after the seven stopped-role templates were removed).
+That 60 includes the five bot skills in `extras/orca-bots/`, which are checked but never synced, and is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
 caveats below never apply there.
 
 `.github/workflows/claude-review.yml` (job `review`) is the team's Claude review from
@@ -355,8 +381,8 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs` |
 | `orca-cleanup-check.cjs` | `node scripts/orca-cleanup-check.test.cjs` (covers the decision only; reading the live preview needs Orca running) |
 | `elf-auto-update.cjs` | `node scripts/elf-auto-update.test.cjs` (covers the update run only; the scheduler registration in `--install` and fetching a private repo with the token are not tested) |
-| `elf-ops.cjs` | `node scripts/elf-ops.test.cjs` (fake machines; Docker, sbx and ssh are not touched) |
-| `workflow/elf-linear-superspec/scripts/linear-upload.cjs` | `node scripts/linear-upload.test.cjs` (a fake Linear server; nothing reaches Linear, so a real upload is tested only by hand with a key stored by `--set-key`) |
+| `elf-ops.cjs` | `node scripts/elf-ops.test.cjs` (fake machines; Docker, sbx and ssh are not touched). Frozen copy, and this test differs from the elf-team-tools one in its setup only: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
+| `workflow/elf-linear-superspec/scripts/linear-upload.cjs` | `node scripts/linear-upload.test.cjs` (a fake Linear server; nothing reaches Linear, so a real upload is tested only by hand with a key stored by `--set-key`). Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 | `release-cleanup.{sh,ps1}` | `bash scripts/release-cleanup.test.sh` (`IMPL=sh` / `IMPL=ps1`, or case IDs such as `C01`, to narrow) |
 | `extras/orca-bots/` | In `extras/orca-bots`, the order of Orca's own plugin guide: `orca plugin types .`, the `tsc` line in the README there (it pins the TypeScript of `stack/elf-stack`, because another `tsc` on the machine may be a different version; the version is written only there; loading never type-checks), `orca plugin test .`, `orca plugin check .`, `orca plugin validate .`, and `orca plugin inspect .` to read the access it asks for. All six pass on Orca 1.4.315 (tested 2026-12-20); other versions were not run, except that `test` and `check` fail on 1.4.311 (see the README there for the command to use instead). The plugin itself declares Orca 1.4.248 or newer (`minimumOrca` in its catalog entry) |
 | `scripts/git-guard/` | `sh scripts/git-guard/tests/run.sh` |

@@ -10,21 +10,14 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 | `auditor` | 規格審計：審 Spec 與 Plan，核准開工。 | 規劃與文件 | 無 |
 | `uiux-designer` | UIUX 設計師：需要時畫流程圖或操作畫面。 | 規劃與文件 | 無 |
 | `dispatcher` | 統籌：機器人的總負責，也是開發主線的組主管，掌握所有進行中的單、決定先後、派工、處理卡住的交接。 | 程式設計 | 無 |
-| `implementer` | 實作者：照核准的計畫寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
 | `pr-review` | PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | `pr-review` |
 | `release-review` | 發版審查：查出還沒發版的合併，Eddie 選了才發版。 | 發布與 CI | `release-notes` |
 | `ops` | 維運：Eddie 叫它時清掉已發版的工作樹與分支（原「工作區清理」的工作，Eddie 2026-12-24 併入），檢查這台電腦與遠端主機、清掉沒人用的測試容器、資料卷與沙箱，並部署 Eddie 指定的環境。 | 維運 | 無 |
 | `test-driver` | 試車員：實際操作畫面錄影給 Eddie 看，試車通過才開草稿 PR；也確認範圍外的 bug、合併後的 Minor 與 Eddie 發現的問題（原「錯誤調查」的工作，Eddie 2026-12-24 併入），寫進後續清單，自己不開單。 | 程式設計 | 無 |
-| `test-auditor` | 試車審計員：審試車組的小修正單，通過才開工。 | 規劃與文件 | 無 |
-| `test-implementer` | 試車實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
-| `test-pr-review` | 試車 PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | 無 |
 | `security-check` | 安全性檢查：查已上線的程式，只回報 Eddie。 | 程式設計 | `security-check` |
-| `fix-auditor` | 修復審計員：審修復組的小修正單，通過才開工。 | 規劃與文件 | 無 |
-| `fix-implementer` | 修復實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
-| `fix-pr-review` | 修復 PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | 無 |
 | `db-gatekeeper` | 資料庫守門員：資料庫腳本先在測試資料庫檢查過，絕不在正式環境執行（非必經，Eddie 叫才出場）。 | 程式設計 | 無 |
 
-試車組與修復組 2026-12-23 停用，不再有組主管，交接卡住一律找統籌（Eddie 2026-12-23；原本 2026-12-21 起試車組由文件維護（`Docs upkeep`，來自 Orca 內建範本，插件還沒有它的範本）、修復組由錯誤調查帶），見 `elf-linear-superspec` 的 `references/orca-roles.md`「機器人分工」。上表依主線、試車組（`test-*`）、暗線修復組（安全性檢查、`fix-*`）、其他（資料庫守門員）排列。內建範本寫「無」的，
+試車組與修復組 2026-12-23 停用，不再有組主管，交接卡住一律找統籌（Eddie 2026-12-23；原本 2026-12-21 起試車組由文件維護（`Docs upkeep`，來自 Orca 內建範本，插件還沒有它的範本）、修復組由錯誤調查帶），見 `elf-linear-superspec` 的 `references/orca-roles.md`「機器人分工」。停用的七個角色（`implementer`、`test-auditor`、`test-implementer`、`test-pr-review`、`fix-auditor`、`fix-implementer`、`fix-pr-review`）的範本與頭像 2026-12-24 拿掉了（Eddie 2026-12-24：「另外不需要的角色請一並移除掉」）；已建立的那些機器人和下面「範本拿掉之後的機器人」一樣，面板、一鍵更新與命令列都不會動它們。上表依主線、暗線（安全性檢查）、其他（資料庫守門員）排列。內建範本寫「無」的，
 建立時不帶內建範本。機器人名稱不能重複，交棒是照名稱找人，面板也是照名稱對應角色。**機器人在 Orca 上一律用範本的英文名稱**（`template.json` 的 `name`，例如 `Spec auditor`、`PR review`；Eddie 2026-12-20），中文只在面板依語言顯示（`translations.zh-Hant`），
 對照表在 `elf-linear-superspec` 的 `references/orca-roles.md`「Orca 上的名稱」。面板出的卡就用英文名稱，Orca 照它取資料夾名（中文名稱會變成 `bot-N`）；名稱不是英文名稱的機器人，面板標「名稱不對」並寫出要改成什麼。改名不會動到資料夾（Eddie 2026-12-20 測過）。範本的 `formerNames` 放改名前的名稱，面板靠它與中文名稱認出還沒改名的機器人。已經建好的資料夾不要手動改名：Orca 的資料庫與對話紀錄記著完整路徑。寫程式的和審 PR 的要用不同模型。
 
@@ -70,14 +63,18 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 
 1. **尚未建立**：選一個機器人出卡 → **建立機器人** → 到它最新的對話，在 Orca 的卡片上按建立 → 回面板按 **重新整理**。
    Orca 只讓主人從自己的視窗或這張卡建立機器人，插件不能代勞。
-2. **可更新**：**套用範本…** → 看會變更的檔案 → **安裝**。面板只會裝進同角色的機器人，不會裝到別的角色上。
-   要一次更新全部，按搜尋框右邊的 **一鍵更新**：它當場重新檢查，只更新已建立、角色相符而且和範本不同的機器人，不會建立新的；
-   一個失敗不影響其他的，做完列出更新了誰、舊檔備份在哪、誰沒有更新與原因。它不先顯示預覽，更新的是機器人，不是插件本身。
+2. **可更新**：**套用範本…** → 看會變更的檔案（`SOUL.md` 與每個要取代的技能檔都能展開看目前與安裝後的內容）→ **安裝**。面板只會裝進同角色的機器人，不會裝到別的角色上。
+   **安裝** 只寫這份預覽顯示的內容：預覽綁定機器人、範本與每個檔案前後兩邊的內容（一個雜湊），安裝在寫第一個檔之前再核對一次。沒有預覽、預覽是別的機器人或範本的，或預覽之後有檔案變了（例如機器人自己又改了技能檔），就什麼都不寫，請你再按一次 **套用範本…** 看新的預覽；預覽還在路上時換了機器人，那份預覽不會顯示。
+   只有這樣逐個套用、看過預覽，才會換掉 `SOUL.md` 與機器人自己改過的技能檔（Eddie：「只有面板逐個套用並看過預覽才換 SOUL，一鍵更新、命令列與遷移只更新技能檔」；2026-12-24 補：機器人改過的技能檔「跳過並列出來，我逐個看」）。
+   要一次更新全部，按搜尋框右邊的 **一鍵更新**：它當場重新檢查已建立、角色相符的機器人，只寫範本的技能檔，不會建立新的機器人。
+   它**從不換 `SOUL.md`**，也**跳過機器人自己改過的技能檔**；機器人沒改過的技能檔照常更新、舊檔備份，範本新加的技能檔照常加上。
+   一個失敗不影響其他的，做完分開列出：幾個機器人的技能檔已更新（含檔名與備份位置）、跳過了哪個機器人的哪個檔、哪些機器人的 `SOUL.md` 和範本不同、誰沒有更新與原因（寫到一半失敗時，也列出已經寫入的檔案與備份位置）、哪些機器人的寫入紀錄沒存下來。
+   列出來的機器人仍顯示「可更新」，要逐個打開、看過預覽再決定要不要套用。它不先顯示預覽，更新的是機器人，不是插件本身。
 3. 頭像：插件不能設定機器人的頭像。按 **顯示頭像檔案**，圖會複製到 `~/.orca/elf-bot-pictures/`，把它拖到機器人設定的頭像上（macOS 會在 Finder 顯示；其他系統只顯示路徑）。
 
 只認 Orca 側欄看得到的機器人；移除機器人後留在 `~/.orca/bots/` 的資料夾不算。
 
-**範本拿掉之後的機器人**：`workspace-cleanup` 範本 2026-12-24 拿掉了，它的工作（含 `workspace-hygiene` skill 與每週清單）併入 `ops`（Eddie 2026-12-24：「另外請將工作區清理跟OPS，合並，兩個人腳色有重復，所以OPS負責工作區清理跟本機還有遠端主機的運維，還有我指定的環境部署」）。面板與命令列只照範本的名稱認機器人，所以已建立的 `Workspace cleanup` 機器人不再對到任何範本：面板不列它，**一鍵更新** 不會改它，命令列 `install workspace-cleanup …` 回 `no such template`，`install ops <它的資料夾>` 也因名稱不符而拒絕（除非加 `--force`，不要加）。插件沒有刪除機器人的功能，它的檔案與 `MEMORY.md` 都原樣留著。`ops` 範本故意不把 `Workspace cleanup` 列進 `formerNames`：列了，一鍵更新就會把 Ops 的 `SOUL.md` 蓋到那個機器人上。那個機器人要不要刪、它記憶裡的保留通知（統籌或 Eddie 要求暫不清理的分支與工作樹）怎麼交給 Ops，由 Eddie 決定；在那之前清理一律由 Ops 做。
+**範本拿掉之後的機器人**：`workspace-cleanup` 範本 2026-12-24 拿掉了，它的工作（含 `workspace-hygiene` skill 與每週清單）併入 `ops`（Eddie 2026-12-24：「另外請將工作區清理跟OPS，合並，兩個人腳色有重復，所以OPS負責工作區清理跟本機還有遠端主機的運維，還有我指定的環境部署」）。面板與命令列只照範本的名稱認機器人，所以已建立的 `Workspace cleanup` 機器人不再對到任何範本：面板不列它，**一鍵更新** 不會改它，命令列 `install workspace-cleanup …` 回 `no such template`，`install ops <它的資料夾>` 也因名稱不符而拒絕（除非加 `--force`，不要加）。插件沒有刪除機器人的功能，它的檔案與 `MEMORY.md` 都原樣留著。`ops` 範本故意不把 `Workspace cleanup` 列進 `formerNames`：列了，一鍵更新就會把 Ops 的技能檔寫進那個機器人，面板的套用也會把 Ops 的 `SOUL.md` 蓋上去。那個機器人要不要刪、它記憶裡的保留通知（統籌或 Eddie 要求暫不清理的分支與工作樹）怎麼交給 Ops，由 Eddie 決定；在那之前清理一律由 Ops 做。
 
 `bug-investigation` 範本也在 2026-12-24 拿掉了，它的工作併入 `test-driver`（Eddie 2026-12-24：「併入，緊急修正單改由 Spec drafting 開」），它的 `bug-reproduction` skill 搬到 `test-driver`，只改了開單的人：確認是真的寫進後續清單、要緊急修正就把重現步驟與根因交規格草擬開 hotfix 單，試車員自己不開單。已建立的 `Bug investigation` 機器人和上面一樣不再對到任何範本，`test-driver` 範本也故意不把它列進 `formerNames`。它要不要刪由 Eddie 決定；在那之前，問題的確認一律交試車員。
 
@@ -88,10 +85,16 @@ node extras/orca-bots/cli.mjs
 node extras/orca-bots/cli.mjs install ops ops --dry-run
 ```
 
-第一行列出範本與這台的 bot 資料夾（含已移除的機器人留下的）；第二行最後一個名稱是 bot 資料夾，拿掉 `--dry-run` 才會寫入。角色與機器人名稱不符時會拒絕，確定要裝才加 `--force`。
+第一行列出範本與這台的 bot 資料夾（含已移除的機器人留下的）；第二行最後一個名稱是 bot 資料夾，拿掉 `--dry-run` 才會寫入。角色與機器人名稱不符時會拒絕，確定要裝才加 `--force`。`--help` 印出用法。
+命令列和 **一鍵更新** 一樣只寫技能檔：`SOUL.md` 和範本不同時列為 `kept`、機器人改過的技能檔列為 `skipped`，都不寫，最後一行列出沒寫的檔案。沒有強制寫入的選項：那些只在面板逐個看過預覽後套用。
 
-只寫 `SOUL.md` 與範本的 `skills/<名稱>/SKILL.md`；`bot.json`、`AGENTS.md`、`CLAUDE.md`（Orca 管理）、`MEMORY.md`、`memory/` 與 bot 的其他能力不動。
-被取代的檔案先備份到 `~/.orca/elf-bot-backups/<bot>/`。bot 自己改過的 `SOUL.md` 會被蓋掉，安裝前先看預覽；**一鍵更新** 沒有預覽，要找回就從備份拿。
+面板的套用只寫 `SOUL.md` 與範本的 `skills/<名稱>/SKILL.md`，一鍵更新與命令列只寫後者；`bot.json`、`AGENTS.md`、`CLAUDE.md`（Orca 管理）、`MEMORY.md`、`memory/` 與 bot 的其他能力都不動。
+被取代的檔案先備份到 `~/.orca/elf-bot-backups/<bot>/`。每個檔先寫進同一資料夾的暫存檔（`.<檔名>.elf-tmp-…`），整份寫完才換上去，原檔權限保留；中途失敗就刪掉暫存檔，原檔一個位元組都不變，新檔連它新建的資料夾都不留，先前已寫完的檔案和備份照樣列在結果裡。目標若是連結，安裝在寫任何檔之前就拒絕，和以前一樣。
+
+**怎麼知道技能檔是機器人自己改的**：插件每次寫入（或確認某個檔和範本相同）後，把該檔內容的 SHA-256 記在 `~/.orca/elf-bot-installed/<bot 資料夾>.json`，放在 bot 資料夾外面，Orca 管理的內容不動。
+一鍵更新時，要取代的技能檔內容和紀錄不同，就算機器人改過；沒有紀錄（這版以前裝的、或紀錄被刪）也一樣當作改過，跳過並列出，不憑猜測覆蓋。
+所以裝上這版後的第一次一鍵更新，凡是和範本不同的技能檔都會被列為跳過；和範本相同的會記下，逐個在面板套用過的也會記下，之後就能分辨。
+紀錄存不下來時（例如 `~/.orca/elf-bot-installed/` 不能寫），檔案照樣算已寫入；面板、一鍵更新與命令列另外說紀錄沒存下來，意思是下次一鍵更新會把這些檔案當成機器人改過的，跳過並列出。命令列這時與寫到一半失敗時一樣結束碼為 1，並印出已寫入的檔案。
 排程與連接器（GitHub、Linear）帶不過去，要在 Orca 設定。Orca 在下一輪對話帶入新的 `SOUL.md`（依原始碼，未實測）；Windows 未實測。
 
 ## 文件維護（Docs upkeep）
@@ -103,7 +106,7 @@ node extras/orca-bots/cli.mjs install ops ops --dry-run
 
 ```markdown
 - Role cards are mine (Eddie, 2026-12-20): every card that asks Eddie to create a missing bot comes from me. Another bot hands me `缺角色 <role> E-<n>` when the role it must hand to is not in `orca bot list`. I answer 「收到」, check `orca bot list` myself, and if the role is there I answer `<role> 已建立` at once. Otherwise:
-  - A role the ELF Bot Templates plugin has (by the English name every bot has in Orca since Eddie, 2026-12-20: `Spec drafting`, `Spec auditor`, `UIUX designer`, `Dispatcher`, `Implementer`, `PR review`, `Release review`, `Test driver`, `Test auditor`, `Test implementer`, `Test PR review`, `Security check`, `Fix auditor`, `Fix implementer`, `Fix PR review`, `Ops`, `Database gatekeeper`; a request naming the role in Chinese means the same bot, see `elf-linear-superspec` `references/orca-roles.md` 「Orca 上的名稱」): one card, `orca bot item set <n> --status needs-you --comment '<which bot asked, for which ticket, why it is waiting>' --ask '<role> 還沒建立，請在 ELF Bot Templates 面板建立，建好了嗎？' --option '已經建好了' --option '這張單先不用這個角色' --option '其他（直接打字）' --recommended 1`. I never make it with `orca bot create`, which would skip the team template.
+  - A role the ELF Bot Templates plugin has (by the English name every bot has in Orca since Eddie, 2026-12-20: `Spec drafting`, `Spec auditor`, `UIUX designer`, `Dispatcher`, `PR review`, `Release review`, `Test driver`, `Security check`, `Ops`, `Database gatekeeper`; a request naming the role in Chinese means the same bot, see `elf-linear-superspec` `references/orca-roles.md` 「Orca 上的名稱」): one card, `orca bot item set <n> --status needs-you --comment '<which bot asked, for which ticket, why it is waiting>' --ask '<role> 還沒建立，請在 ELF Bot Templates 面板建立，建好了嗎？' --option '已經建好了' --option '這張單先不用這個角色' --option '其他（直接打字）' --recommended 1`. I never make it with `orca bot create`, which would skip the team template.
   - Any other role: `orca bot create --offer --name <its English name> --purpose '<one sentence>' --watches … --does … --reports …`, which puts the create card in my chat; nothing exists until Eddie presses Create bot.
   - When Eddie answers the card (or presses Create bot), I check `orca bot list` again: if the role is there I answer the bot that asked `<role> 已建立`; if he chose 「這張單先不用這個角色」 I tell that bot so, with his words, and it does what he said (if he said nothing more, it tells Eddie what it will do instead); if he typed something else (「其他（直接打字）」), I do what he wrote and tell the bot that asked, with his words, and while the role is still not in `orca bot list` the card stays open. The same goes for every bot that asked for that role: several requests for one role share one card.
 ```
@@ -112,7 +115,7 @@ node extras/orca-bots/cli.mjs install ops ops --dry-run
 
 Ops 有三件事（Eddie 2026-12-24）：Eddie 叫它時依 elf-team-rule 規則 19 用 `release-cleanup` 清理已發版的工作樹與分支、照顧這台電腦與遠端主機、部署 Eddie 指定的環境（沒指定就問；測試環境用 Eddie 點名的分支或提交，沒點名用 `release`；正式環境只用 `release`，照 Linear《流程：維運單》「正式環境的安全規則」：先寫回復方式、Eddie 明確同意才做；不從 `main` 部署；它不發版、不快轉 `release`、不打 tag）。下面講的是主機這一件。Eddie 對自動清理（`elf-ops.cjs --apply`）的同意只涵蓋測試容器、資料卷與沙箱，從來不涵蓋工作樹與分支：那些每次都要 Eddie 叫它清，並先過規則 19 的核對。
 
-主機的規則寫死在 `scripts/elf-ops.cjs`，機器人只負責跑它和回報。PR 用 `gh`、Linear 用 `orca linear issue` 由腳本自己查，不接受機器人說「已完成」，所以用小模型也不會因為講錯而誤刪；Orca 沒開或沒連 Linear 時，沒有 PR 的單就都不刪。刪除條件要全部符合：名稱裡剛好一個單號、那張單的 PR 已合併而且沒有開著的
+主機的規則寫死在 elf-ops 裡，機器人只負責跑它和回報。用 elf-team-tools 的那份：`node ~/.local/share/elf-team-tools/scripts/elf-ops.cjs`（每台電腦的安裝 clone，見 elf-team-tools README「安裝、更新與退回」）；這台電腦沒有那份 clone 時，暫用本 repo 的 `scripts/elf-ops.cjs`。本 repo 這份是凍結的退回用副本，只在 elf-team-tools 修改，下一版拿掉（Eddie 2026-12-24）。PR 用 `gh`、Linear 用 `orca linear issue` 由腳本自己查，不接受機器人說「已完成」，所以用小模型也不會因為講錯而誤刪；Orca 沒開或沒連 Linear 時，沒有 PR 的單就都不刪。刪除條件要全部符合：名稱裡剛好一個單號、那張單的 PR 已合併而且沒有開著的
 （PR 看分支名稱，分支沒有單號才看標題；找不到 PR 時，Linear 要是「已完成」）、所有機器都沒有它的工作樹、沒有在用、閒置滿 24 小時。任何一項查不到就不刪。
 找不到 PR 包含「只有分支名稱寫單號、而且關掉沒合併的 PR」：GitHub 搜尋不比對分支名稱，這時以 Linear 的「已完成」為準。
 一、兩位數的單號要寫成 `e-94` 才算，`pg-e16` 這類名稱不算。
@@ -145,11 +148,13 @@ Eddie 看過清單、同意自動刪之後，才建立自動清理的排程：�
 
 ```bash
 orca automations create --bot Ops --name "每4小時清理" --trigger "0 */4 * * *" \
-  --precheck "node <elf-team-rules>/scripts/elf-ops.cjs --apply --notify" --precheck-timeout 600 \
+  --precheck "node ~/.local/share/elf-team-tools/scripts/elf-ops.cjs --apply --notify" --precheck-timeout 600 \
   --prompt "維運檢查剛跑完。讀 elf-ops.cjs --last，照你的規則回報。"
 ```
 
-刪過什麼記在 `~/.local/state/elf-ops/removed.jsonl`。排程與 precheck 的搭配還沒有在 Orca 實際跑過；Windows 未測（腳本用 `sh`）。
+這台電腦沒有 elf-team-tools 的 clone 時，precheck 暫用 `node <elf-team-rules>/scripts/elf-ops.cjs --apply --notify`（`skillshare status` 看得到那份 checkout 在哪）。排程不會自己退回：用新路徑建的排程，在沒有那份 clone 的電腦上每次都會失敗，所以建排程前先確認 `~/.local/share/elf-team-tools/scripts/elf-ops.cjs` 存在，不在就用退回的指令建。
+
+刪過什麼記在 `~/.local/state/elf-ops/removed.jsonl`。排程與 precheck 的搭配還沒有在 Orca 實際跑過；Windows 未測（腳本用 `sh`）；`~/.local/share/elf-team-tools/...` 的 `~` 要靠 shell 展開，Windows 與 PowerShell 下這條路徑也未測。
 
 ## 修改或新增範本
 
