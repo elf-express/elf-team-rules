@@ -73,7 +73,7 @@ git merge --ff-only origin/dev
 git push origin release
 ```
 
-緊急修正（hotfix，`dev` 有未測完的內容時；完整步驟見 elf-team-rule `references/02-private-fork.md`）：
+緊急修正（hotfix，什麼時候走照 Linear《流程總覽》「先判斷走哪條路」第 4 列；完整步驟見 elf-team-rule `references/02-private-fork.md`）：
 
 ```
 git fetch origin

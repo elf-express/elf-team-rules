@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.40.1
+  version: 1.41.0
   owner: Elf Express
 ---
 
@@ -92,17 +92,16 @@ metadata:
 
 **Plan 容量（Plan & Task Capacity）**
 
-16. 單一 Plan 的 Task 數分三級：
-    - **3–5 個**：建議範圍。
-    - **6–10 個**：允許不拆。
-    - **超過 10 個**：MUST 拆：停止新增 Task，在同一個 Spec 底下增加 Plan（規則 17）。
+16. 單一 Plan 的 Task 數分兩級（Eddie 2026-12-25：「Task 10基本上都失敗，模型撐不住」，之後再改：「1萬個字，那task任務數改成task5 以上就拆plan 所以一個plan分給前端 可能因為task數量超過五個 變成2個plan，linear上面應該可以見子任務」）：
+    - **3–5 個**：建議範圍，最多 5 個。
+    - **超過 5 個**（第 6 個起）：MUST 拆：停止新增 Task，在同一個 Spec 底下增加 Plan 子 issue（規則 17）；拆出來的 Plan 實作角色可以相同，例：前端有 7 個 Task 就開兩張 Plan，都寫 `實作角色：Frontend implementer`，有先後用 blocked by 標明。實作途中要加到超過 5 個也一樣，照計畫要改的流程交回統籌。已核准或已開工的 Plan 不回頭拆。hotfix 單與版號單用同一個數字：超過 5 個 Task 就不開 hotfix 單或版號單，改走 Spec＋Plan（Eddie 2026-12-25：「hotfix 也一起改成 5 個 Task」；版號單跟著用 5 是我們為了只留一個數字而定的；Linear《流程總覽》「先判斷走哪條路」第 4 列）。
 
-    不到 10 個時，仍可能因估點或獨立交付的邊界而拆；不是「超過 10 個才准拆」。預估總工時是否超過團隊標準容量，依 Plan 的估點分三級：
+    不到 5 個時，仍可能因估點、類別（前端、後端、DB，`elf-linear-superspec` 的 `references/orca-roles.md`「主線」）或獨立交付的邊界而拆；不是「超過 5 個才准拆」。預估總工時是否超過團隊標準容量，依 Plan 的估點分三級：
     - 估點 **13 以上**：MUST 拆單。
     - 估點 **8**：可以不拆，但 MUST 在 Plan 留言說明不拆的理由。
     - 估點 **5 以下**：照常進行。
 
-    Spec 與 Plan 的描述最多 15,000 字，超過就精簡或拆單，細節見 `elf-linear-superspec` 的 `references/step-1-brainstorming.md` 第 6 項「字數上限」。
+    Spec 描述最多 15,000 字、Plan 最多 10,000 字，超過就精簡或拆單，細節見 `elf-linear-superspec` 的 `references/step-1-brainstorming.md` 第 6 項「字數上限」。
 
     本規則約束的是**單一 Plan**，不是 Spec 的總估點：Spec 可以是 13 點，底下由 5 點與 8 點兩張 Plan 組成（規則 17）。
 
@@ -145,7 +144,7 @@ metadata:
 
 **hotfix 與發佈前 CI**
 
-25. 正式版要緊急修正、而 `dev` 上有未測完的內容時，MUST 走 hotfix（第 1、2、3 種皆同），**MUST 先完整讀 `references/08-hotfix.md`**（規則 25、26）。不讀也不能違反的：
+25. 符合 Linear《流程總覽》「先判斷走哪條路」第 4 列時 MUST 走 hotfix（第 1、2、3 種皆同），**MUST 先完整讀 `references/08-hotfix.md`**（規則 25、26）。不讀也不能違反的：
     - 從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；先開單、由規格審計審過才修，由主線角色處理（`references/08-hotfix.md`）。
     - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；先交試車員（`Test driver`）試車，通過後才送 PR 審查（elf-team-rules 與 elf-team-tools 例外：由統籌在 draft PR 上審核，不送試車員與 PR 審查，見 `references/08-hotfix.md`；自動審查不審草稿，統籌審過後先轉正式、等 `review` 通過才快轉）；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
     - 該提交 MUST 有 CI 結果；發佈照規則 28、39。
@@ -352,7 +351,8 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 每張正式 Plan 已先自測及試車，Test driver 核對遠端 head 後開 Draft PR 並附報告，沒有疊加的對 `dev`，實際疊加的暫對直接上游分支（規則 17）
 - [ ] 每棒試車、獨立異模型審查、必要 CI 全過，遠端 head 等於受審 SHA；實作者已直接交付完整 SHA 與證據並回報統籌，統籌已正式派工（「已派工」），接手者已驗憑證、遠端與新樹 HEAD（續用既有樹查祖先與差異）。上游有變動已停下游並逐張重驗（規則 17、31）
 - [ ] 各張依序確認上游已合入、base 為 `dev`，重核差異與試車、重審並重跑 CI，提交變更已重測；由 PR review 轉正式並通過最終複審後由 Eddie 逐張合併，遠端與 Linear 證據已核實，發版前維持「驗證中」（規則 17）
-- [ ] 全部必要 PR 已合入，Test driver 在候選 SHA 驗收整個 Spec 通過，Release review 已核對整批範圍與檢查才出卡。候選變動已重核，發版另獲 Eddie 授權（規則 17、39）
+- [ ] 最後一張試車的 Plan 等其他各張合入（或疊在同一條線上）並吸收最新 `origin/dev` 後，連整份 Spec 的驗收條件一起試車，報告逐條列出（規則 17）
+- [ ] 全部必要 PR 已合入，最後一張有整份 Spec 的試車報告與 PR review 結論，Release review 已核對整批範圍與檢查才出卡。候選變動已重核變更與檢查（不重做試車），發版另獲 Eddie 授權（規則 17、39）
 - [ ] 上線後已通知 Security check，必要驗收證據已補齊，Release review 依規則 10 逐張結單、留言並確認 Spec 已關閉（規則 17）
 - [ ] 同一專案有兩組以上未完成的單時，Spec 定案前已寫好「## 並行」，`理由：` 不列檔案（規則 32）
 - [ ] 發佈後依 `references/05` 確認 `release`、`main` 與來源對齊
@@ -360,7 +360,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 這台電腦的 Orca 對本 repo 關閉了工作區清理：`orca workspace cleanup preview --json` 裡本 repo 每一列都是 `keep`，而且 `cause` 是 `project-off`、`rules-off` 或 `not-removable`（規則 19）
 - [ ] session 收尾時自己的暫存檔已清理，本單的 worktree 與分支（含沒用到的 `.ocrca/…`）已列在收尾留言（規則 36）
 - [ ] 刪除 superpowers 工作區或移除 worktree 之前，已在 Plan 留言「Rulings I made」總表（規則 36）
-- [ ] 單一 Plan 的 Task 數不超過 10；6–10 個時已考慮依估點或交付邊界拆（規則 16）
+- [ ] 單一 Plan 的 Task 數不超過 5，超過就在同一個 Spec 底下拆成多張 Plan，同一個實作角色可以有兩張以上（規則 16）
 
 ## 6. 常見錯誤
 

@@ -128,7 +128,7 @@ git push origin release
 
 ### 緊急修正（hotfix）
 
-正式版（`release`）出問題、而 `dev` 上有未測完的內容時（規則 25–27）：
+正式版（`release`）出問題、符合 Linear《流程總覽》「先判斷走哪條路」第 4 列時（規則 25–27）：
 
 ```
 git fetch origin
@@ -224,7 +224,7 @@ gh pr create --repo <作者>/<repo> --base main --head elf-express:pr/xxx
 
 **上游有 bug，作者還沒修，我們急著要？**
 照一般流程在 `fix/e-<編號>-<短名>` 修好、合進 `dev`、測過後發佈到 `release`。之後依 B5 把修正送給作者。
-`dev` 上有未測完的內容、不能整包發佈時，改走上面的「緊急修正（hotfix）」。
+要不要改走上面的「緊急修正（hotfix）」，照 Linear《流程總覽》「先判斷走哪條路」第 4 列。
 
 ## D. 禁止事項
 

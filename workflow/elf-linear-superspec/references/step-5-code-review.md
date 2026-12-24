@@ -12,7 +12,7 @@
 
 試車通過後由試車員核實遠端 head 等於試車 SHA，開**草稿 PR**（PR 描述只寫本張 Plan 編號；沒有疊加的 base 為 `dev`，實際疊加的暫以直接上游分支為 base，上游合入後改為 `dev`；草稿通過前不轉正式，轉正式由 PR 審查做，任何 AI 都不合併），把試車報告留在 PR、在 Plan 留言 PR 連結，再用 `orca orchestration send --type handoff --chat new` 叫醒 PR 審查機器人審這個 PR（群組對話裡不加 `--chat`，見 `references/orca-handoff.md`「群組對話只能交給同群組的成員」），照抄實作者交來的「審查模型：」與寫過程式的全部模型。Plan 群組每張各開一份 PR、各自審查（規則 17）。hotfix 由實作者對 `release` 開草稿 PR（elf-team-rule 規則 25），一樣先交試車員試車，通過後由試車員叫醒 PR 審查（先試車再審）。
 
-PR 審查照「審查模型：」審（不是它自己時開只審不改的 worker），開始前核對和寫的不同，相同就不審、告訴 Eddie（`references/orca-dispatch-model.md`；做法、等待與補發同規格草擬與規格審計，見 `references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）：審查留在 PR 上，依嚴重度（Critical／Important／Minor）、寫明模型，並有一段「驗收條件逐條對照」（Spec 的每條驗收條件標示有做到或沒做到）。PR 審查用與實作者不同的模型（Plan 模板引言：「審查者用與實作者不同的模型」）；審查留言寫的模型與實作者相同時，實作者在 Plan 留言指出，請 Eddie 換模型再審。為什麼：合併前的審查只剩這一道，同一個模型審不出自己共有的盲點。
+PR 審查照「審查模型：」審（不是它自己時開只審不改的 worker），開始前核對和寫的不同，相同就不審、告訴 Eddie（`references/orca-dispatch-model.md`；做法、等待與補發同規格草擬與規格審計，見 `references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）：審查留在 PR 上，依嚴重度（Critical／Important／Minor）、寫明模型，並有一段「驗收條件逐條對照」（Spec 的每條驗收條件標示有做到或沒做到）；核准留言有 `帶進實作：` 時，另逐項核對 `帶進實作結果：`，沒改的退回原實作者（`references/orca-handoff-spec.md`「審 Plan 分兩級」）。PR 審查用與實作者不同的模型（Plan 模板引言：「審查者用與實作者不同的模型」）；審查留言寫的模型與實作者相同時，實作者在 Plan 留言指出，請 Eddie 換模型再審。為什麼：合併前的審查只剩這一道，同一個模型審不出自己共有的盲點。
 
 合併前必經試車員試車與 PR 審查；安全性檢查等其他機器人不是合併前的必經步驟，實作者不把它們當成必經步驟，不等規格審計，也不自行派最終審查（見 `references/orca-roles.md`）。
 
@@ -29,7 +29,7 @@ PR 審查每一輪都在 PR 上回覆有沒有通過。有問題時（PR 審查�
 
 草稿通過、必要 CI 全過（實際疊加的並已依規則 17 改 base、重核；沒有相依或只等工作完成的只核本張 diff、head 與 CI，不等上游合入，可先轉正式、先收尾（Linear《流程步驟 2》「先後順序」與《流程步驟 5》第 8 點合讀））、遠端 head 等於已審與試車的 SHA 後，由 PR 審查 `gh pr ready` 轉正式，依「審查模型：」安排獨立的最終複審（不拿草稿審查結果當複審，審查模型與所有實作模型不同；轉正式後才觸發的 CI 也要通過才出合併卡），審查結果回覆送件的試車員；沒有下一張 Plan 時不通知實作者，還有下一張時只通知上手實作者交下一棒（規則 17「疊加分支」(4)），成功不叫回實作者，要修正才退回，修正換了 SHA 要重新試車並沿用原 PR（hotfix 依 Linear《流程步驟 5》第 8 點也由 PR 審查轉，順序與不能審草稿的例外見 elf-team-rule `references/08-hotfix.md`「發佈順序」）。
 
-主線複審通過後，PR 審查一定出合併卡請 Eddie 合併（「1 已經完成合併／2 GitHub 上看到錯誤，退回再查／3 其他」），Eddie 選 1 後 PR 審查確認真的合併了，通知試車員「E-xxx 已合併」並附合併 SHA；有別張單在等這次合併時才多通知統籌一次（`references/orca-handoff-pr.md`「別張單在等這次合併」）（全組必要 PR 都合入後由試車員驗收整個 Spec，通過才交發版審查出發版卡；Linear《流程步驟 5》「Eddie 選 1 之後」第 2 點、《流程步驟 7》「發版選項卡」第 1 點）。hotfix 沒有合併卡，複審通過直接通知發版審查：
+主線複審通過後，PR 審查一定出合併卡請 Eddie 合併（「1 已經完成合併／2 GitHub 上看到錯誤，退回再查／3 其他」），Eddie 選 1 後 PR 審查確認真的合併了，全組必要 PR 都已合入才直接通知發版審查出發版卡，還有別張沒合入就不通知，不送試車員「已合併」；有別張單在等這次合併時才多通知統籌一次（`references/orca-handoff-pr.md`「別張單在等這次合併」；Linear《流程步驟 5》「Eddie 選 1 之後」第 2 點、《流程步驟 7》「發版選項卡」第 1 點）。同一個 Spec 最後一張試車的 Plan，審查時逐條對照整份 Spec。hotfix 沒有合併卡，複審通過直接通知發版審查：
 
 - **4-2 Subagent-driven**：派一位修正隊友（`E-xx-實作-<流水號>`）一次處理全部 Critical／Important，再派一次範圍重審。
 - **4-1 Native**：本 session 自己修。先依「真的用這個軟體的人會遇到什麼」重新分級；每個 Critical／Important 先寫重現測試看它失敗、修到通過、再跑全套測試，ledger 記 `Final: fixed <問題> — <測試> RED→GREEN, suite N/N`；不派重審。
