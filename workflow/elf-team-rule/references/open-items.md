@@ -3,7 +3,7 @@
 （第 1–10 項原文自 `SKILL.md` 搬出，編號不變；第 11、12 項是搬出後新增的。文中提到的規則對照 `SKILL.md` 同編號。）
 
 1. （已決議 2026-10-11，E-235）既有 CI skill 改以本規範為準：`elf-cicd-versioning` 改為版號 PR 進 `dev`、在 `release` 上打 tag 發版；`elf-cicd-frontend` CI 觸發改 `dev`、`release`；`elf-cicd-review` 的 required check 改設在 `dev`。mcp-library 已有 `dev`、`main`、`release` 三條分支，`BRANCHING.md` 為第 3 種（2026-10-17 `gh api` 查詢）；原先記載的「mcp-library 仍只有 `main`，導入 `dev` / `release` 前維持現況，見 `elf-mcp-knowledge` 待確認 8」已過時。
-2. （已決議 2026-10-13，E-244 沙盒實測）**status checks 對直接 push 的效果**：「Require status checks to pass」對直接 push 也生效：沒有 check 的新提交推不上去；已通過 CI 的提交快轉放行；合併提交依被併進來那個提交的 check 判斷，所以擋不住「用合併代替快轉」，這部分由 git-guard 擋（規則 30）。`dev` 的維護者 MUST 列入 bypass（規則 21）。
+2. （已決議 2026-10-13，E-244 沙盒實測）**status checks 對直接 push 的效果**：「Require status checks to pass」對直接 push 也生效：沒有 check 的新提交推不上去；已通過 CI 的提交快轉放行；合併提交依被併進來那個提交的 check 判斷，所以擋不住「用合併代替快轉」，這部分由 git-guard 擋（規則 30）。`dev` 的維護者 MUST 列入 bypass（規則 21）。2026-12-24 起 hotfix 合回改經 PR（規則 26），只剩規則 18 的上游同步要直接推 `dev`；目前的 ruleset 都沒有 bypass 名單，這種推送會被擋，怎麼處理待 Eddie 決定。
 3. （已決議 2026-10-11）skillshare-source 的 `master` 已改名為 `main`，改由 `release` 快轉，並補上 `BRANCHING.md`。其他主線叫 `master` 的 repo，一律比照改名，不記為例外。
 4. **團隊標準容量**：已決議（2026-10-17）。規則 16 的「預估總工時超過團隊標準容量」原本沒有具體數字，改以估點分三級：13 以上 MUST 拆單；8 可以不拆，但 MUST 在 Plan 留言說明不拆的理由；5 以下照常進行。實際資料見規則 16。
 5. **XiHan.Framework fork 的例外**：已決議（2026-10-14，改為符合規範）。原記載「它是第 1 種，但只有 `main`、`dev`、`gh-pages`，沒有 `release`；工作分支用 `bug/` 而不是 `fix/`。要在它的 `BRANCHING.md` 記錄為例外，還是改成符合本規範，待決定。」證據：XiHan.Framework `BRANCHING.md` 第一行「# 分支規範：本 repo 為【第 1 種：貢獻型 fork】」，由 `1a32fcd7`（2026-10-14）新增；`git ls-remote --heads origin release` 回 `83047aa…`；同一提交 `1a32fcd7` 把 AGENTS.md 的分支前綴 `bug/` 改為 `fix/`。

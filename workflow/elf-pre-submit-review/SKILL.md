@@ -4,9 +4,9 @@ description: |
   Elf Express 提交前逐專案自查規範：在開 PR 前（沒有 PR 流程時在 commit／push 前）按七個角度逐專案看 diff，
   以 blocker（阻斷）／major（建議）／minor（可選）三級給出可以提交／建議先修／待決定。當使用者要求提交前
   審一輪、一次改動跨 2 個以上專案／repo、專案沒有 CI 也沒有 PR 上的 AI 審查，或改動沒走 Linear Plan
-  生命週期（小修、腳本、文件）時觸發。團隊 repo 走 Plan 流程時不需要本 skill。
+  生命週期（hotfix 單、版號單、兩個規範庫的修改）時觸發。團隊 repo 走 Plan 流程時不需要本 skill。
 metadata:
-  version: 1.0.2
+  version: 1.0.3
   owner: Elf Express
 ---
 
@@ -24,7 +24,7 @@ metadata:
 1. 使用者明確要求「提交前審一輪」。
 2. 一次改動跨 2 個以上專案／repo。
 3. 專案沒有 CI，也沒有 PR 上的 AI 審查（腳本、文件、第三方 repo）。
-4. 改動沒走 Linear Plan 生命週期（小修、腳本、文件）。
+4. 改動沒走 Linear Plan 生命週期：hotfix 單、版號單，或 elf-team-rules、elf-team-tools 的修改（其他要 commit 的改動都走 Spec／Plan）。
 
 時機預設「開 PR 前」；只有沒有 PR 流程的專案才退到 commit 前或 push 前。走 Linear Plan 的團隊 repo 不跑（見 §2.4）。
 
@@ -127,13 +127,13 @@ metadata:
 
 | 既有機制 | 它負責什麼 | 本 skill 怎麼配合 |
 |---|---|---|
-| `elf-linear-superspec` 5-1 requesting-code-review | Plan 整支分支由最強模型審、結果留言 | 走 Plan 的團隊 repo 不跑本 skill |
+| `elf-linear-superspec` 5-1 requesting-code-review | Plan 整支分支由單上 `審查模型：` 寫的模型審、結果留言 | 走 Plan 的團隊 repo 不跑本 skill |
 | `elf-cicd-review` | 每個 PR 由 Claude 自動審查、作者逐條回覆 | 只在開 PR 前跑；PR 上不重跑、結論不貼 PR |
 | `agents/elf-reviewer` | 逐條對規範深度審查（唯讀） | 需要深度規範審查時派它；本 skill 沿用它的 blocker／major／minor 與一行式格式 |
 | CI（coverage 55%、lint、typecheck）與 `testing/elf-unit` | 機械門檻與測試判斷 | 以它們為準；只在沒有 CI 的專案自行判斷 |
 | `scripts/validate.sh`（elf-team-rules） | 該 repo 的提交前檢查 | 照原規定跑，不重列成問題 |
 
-12. **MUST NOT** 在走 Linear Plan 生命週期的團隊 repo 跑本 skill：`elf-linear-superspec` 步驟 5-1 的 requesting-code-review 已由最強模型審過整支 Plan 分支，再跑一次只是重複。
+12. **MUST NOT** 在走 Linear Plan 生命週期的團隊 repo 跑本 skill：`elf-linear-superspec` 步驟 5-1 的 requesting-code-review 已由單上 `審查模型：` 寫的模型審過整支 Plan 分支，再跑一次只是重複。
     為什麼：重複審查浪費時間，也讓「已審過」的結論互相打架。
 13. **MUST** 把本 skill 定位在**開 PR 前**：`cicd/elf-cicd-review` 會在 PR 上自動審查、作者要逐條回覆；本 skill 在 PR 上不重跑，結論也不貼進 PR。
     為什麼：兩者是不同層；把自查結論貼上 PR 會和 AI review 的討論混在一起。
@@ -230,7 +230,7 @@ metadata:
 
 | 現象 | 為什麼錯 | 正確做法 |
 |---|---|---|
-| 走 Plan 的團隊 repo 還跑本 skill | 與 5-1 重複；5-1 已由最強模型審過整支分支 | 先確認是否真的需要；走 Plan 的團隊 repo 不跑，改用 `elf-linear-superspec` 的流程 |
+| 走 Plan 的團隊 repo 還跑本 skill | 與 5-1 重複；5-1 已由單上 `審查模型：` 寫的模型審過整支分支 | 先確認是否真的需要；走 Plan 的團隊 repo 不跑，改用 `elf-linear-superspec` 的流程 |
 | 把本 skill 結論貼到 PR | 與 `elf-cicd-review` 的討論混在一起 | 只在開 PR 前回報，PR 上不重跑、不貼 |
 | 用 `HEAD` 當「開 PR 前」的基準 | 漏掉已 commit 但不在目標分支的改動 | 開 PR 前用目標分支的 `merge-base`，並把基準寫進結論 |
 | 只列 `git diff`，沒列未追蹤檔 | 新檔是這次的主要產出，卻整批漏審 | 一律補 `git ls-files --others --exclude-standard` |

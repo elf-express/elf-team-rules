@@ -26,7 +26,7 @@ Eddie, Docs upkeep and the Dispatcher, and both repos take the exception below (
 
 - Any session may help Eddie discuss or draft a change, but the formal change is agreed between Eddie and
   Docs upkeep, which makes it (a worker it starts may do the editing) and hands it to the Dispatcher (see
-  the next bullet). No Linear `[Spec]` / `[Plan]` or 小修正單, no auditor approval, no approval credential,
+  the next bullet). No Linear `[Spec]` / `[Plan]`, no auditor approval, no approval credential,
   and no required RED / GREEN run or acceptance-criteria comment. Do them only when Eddie asks.
 - Who does what (Eddie, 2026-12-24; Linear 《開發流程規範》「修改本規範」, 《隊友規範》 Dispatcher row,
   《分支規範》「發版由誰執行」): Docs upkeep talks the change through with Eddie, hands it to the Dispatcher
@@ -149,8 +149,9 @@ the version number and answers "already up to date" when upstream changed the sk
 `_superpowers` tracks `main` and upgrades with upstream on purpose: superpowers is tuned to current
 models, and skills and models move together, so we do not pin a tag (E-369, decided 2026-10-21;
 `skillshare install --branch <tag>` exists but is not used). Whenever `_superpowers` is updated,
-read upstream `RELEASE-NOTES.md`; if a behavior changed, open a Linear ticket to bring
-`workflow/elf-linear-superspec` and the Linear templates in line.
+read upstream `RELEASE-NOTES.md`; if a behavior changed, bring
+`workflow/elf-linear-superspec` and the Linear templates in line through [How changes are made here](#how-changes-are-made-here)
+(no Linear ticket).
 
 `_openspec` follows the same rule and also tracks `main` (E-94, decided 2026-11-06). Read upstream
 `CHANGELOG.md` before updating it. In the same PR, check the OpenSpec CLI pin in
@@ -628,9 +629,9 @@ The release steps (run by the release auditor, see below):
 ```bash
 git fetch origin
 git log --oneline origin/release..origin/dev     # show what is about to ship
-git switch release && git merge --ff-only origin/dev     && git push origin release
+git switch release && git merge --ff-only origin/release && git merge --ff-only origin/dev     && git push origin release
 git log --oneline origin/main..origin/release
-git switch main    && git merge --ff-only origin/release && git push origin main
+git switch main    && git merge --ff-only origin/main    && git merge --ff-only origin/release && git push origin main
 git tag -a vX.Y.Z -m "vX.Y.Z" origin/release && git push origin vX.Y.Z     # the Dispatcher picks the version from the previous one and tells Eddie
 ```
 
@@ -639,7 +640,7 @@ elf-team-tools install clone `~/.local/share/elf-team-tools` (the copies here ar
 [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools)), run the
 fast-forward steps (not the tag, which is still made by hand after them) with the rule 24 and 28 checks (commit list, check runs on `origin/dev`) and ask for the first 8 characters
 of the SHA before each push; `--dry-run` / `-DryRun` only checks. The release auditor runs them, and only after
-Eddie picks 「發版」 on the release review bot's release card, or says 「允許發版」 in that bot's own chat, and that bot records it as the 「允許發版」 comment on the ticket
+Eddie picks 「發版」 on the release review bot's release card (typing 「允許發版」 in its chat does not count, Eddie 2026-12-24), and that bot records it as the 「允許發版」 comment on the ticket
 (rule 39 since 2026-12-17; before that only Eddie's own Linear comment counted; no other AI may record or relay it). Transition, for the E-392/E-425 group only:
 in the release that ships these rules, Eddie runs the fast-forward and `skillshare sync`, and the auditor only checks and
 records evidence (elf-team-rule rule 39 transition clause). From the next release the release auditor runs the fast-forward
@@ -648,12 +649,12 @@ steps once its review passes, with no release card and no 「允許發版」, an
 
 The three roles below are the team rule as it applies to other repos and as it was applied here until
 2026-12-16. While [How changes are made here](#how-changes-are-made-here) is in effect, a release of this repo is
-reviewed, merged and run by the Dispatcher with no release card (Eddie, 2026-12-24), and a cleanup is run by whoever Eddie asks in that session.
+reviewed, merged and run by the Dispatcher with no release card (Eddie, 2026-12-24), and a cleanup is run by the Ops bot, when Eddie asks it to clean.
 
 Do **not** commit on `main` or `release` — it breaks the FF chain. Three roles touch branches (elf-team-rule rules 19 and 39):
 
-- No AI role pushes `dev`, with the exception below (rule 18's upstream sync pushes `dev` too, but it applies only to type 1/2 forks, not to this type 3 repo). Implementers open a feature branch and a PR. They MUST NOT push to `dev`, `release` or `main`, and MUST NOT delete the ticket's development branch or its worktree at any point: cleanup belongs to the cleanup implementer below, after rule 19's conditions are met (release complete, every Plan in the group and the Spec 已完成, release evidence posted on the Plan) (rule 19's `pr/` and `merge/conflict-*` cleanup by the owning session is separate).
-- The release auditor (Orca's 發版審查 (release review) bot since 2026-12-17; a new chat per release, a different model from every implementer) fast-forwards `release` and `main` and runs `skillshare sync` after Eddie's 「允許發版」. Its only `dev` push is rule 26's hotfix merge-back, after that same 「允許發版」. "Every implementer" means each session or subagent that wrote code, committed, or controlled or dispatched work for the Plan group, including a subagent-driven controller.
+- No AI role pushes `dev` (rule 18's upstream sync does, but it applies only to type 1/2 forks, not to this type 3 repo). Implementers open a feature branch and a PR. They MUST NOT push to `dev`, `release` or `main`, and MUST NOT delete the ticket's development branch or its worktree at any point: cleanup belongs to the cleanup implementer below, after rule 19's conditions are met (release complete, every Plan in the group and the Spec 已完成, release evidence posted on the Plan) (rule 19's `pr/`, `merge/conflict-*` and `merge/release-*` cleanup by the owning session is separate).
+- The release auditor (Orca's 發版審查 (release review) bot since 2026-12-17; a new chat per release, a different model from every implementer) fast-forwards `release` and `main` and runs `skillshare sync` after Eddie's 「允許發版」. It never pushes `dev`: rule 26's hotfix merge-back goes through a PR from a `merge/release-<YYYYMMDD>` branch cut from `origin/release` (Eddie, 2026-12-24: 「改用 PR 合回」), which the Dispatcher merges in this repo. "Every implementer" means each session or subagent that wrote code, committed, or controlled or dispatched work for the Plan group, including a subagent-driven controller.
 - The cleanup implementer is Orca's 維運 (`Ops`) bot, for every ticket, when Eddie asks it to clean (Eddie, 2026-12-24, merging the 工作區清理 (`Workspace cleanup`) bot into Ops: 「另外請將工作區清理跟OPS，合並，兩個人腳色有重復，所以OPS負責工作區清理跟本機還有遠端主機的運維，還有我指定的環境部署」; from 2026-12-16 it was the 工作區清理 bot, before that a fresh session on a different model from the release auditor, then for part of that day the ticket's own implementer). Only who does it changed. Eddie's yes to the automatic `elf-ops.cjs` cleanup covers test containers, volumes and sandboxes only, never branches or worktrees. Run from the main worktree, it deletes released branches and worktrees with `release-cleanup`, only after every Plan in the group is 已完成. The release auditor does not clean up.
 
 When `--ff-only` refuses, the target carries commits the source never saw — report that instead of forcing anything.

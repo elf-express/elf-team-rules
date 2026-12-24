@@ -54,8 +54,16 @@ git push origin release
 git fetch origin
 git log --oneline origin/main..origin/release   # 先列出會帶進去的提交
 git switch main
+git merge --ff-only origin/main   # 先把本機 main 更新到最新
 git merge --ff-only origin/release
 git push origin main
+```
+
+打 tag（每次發版都打，版號由統籌依上一個版號定；tag 推上去才算發版完成，elf-team-rule 規則 40）：
+
+```
+git tag -a vX.Y.Z -m "vX.Y.Z" origin/release
+git push origin vX.Y.Z
 ```
 
 發佈後提醒同事執行 `skillshare pull`（停在 `release` 的 source 會拿到這次發佈的內容）。
@@ -71,11 +79,10 @@ gh pr create --repo elf-express/elf-team-rules --draft --base release --head hot
 git log --oneline origin/release..origin/hotfix/e-<編號>-<短名>   # 先列出會帶進去的提交，由統籌核對；做完把版號、提交與結果告訴 Eddie
 gh api "repos/elf-express/elf-team-rules/commits/$(git rev-parse origin/hotfix/e-<編號>-<短名>)/check-runs?filter=latest&per_page=100" --jq '.check_runs[]|"\(.status) \(.conclusion) \(.name)"'   # 全部通過才發佈（判斷方式見 elf-team-rule references/04 第 0 節）
 git fetch origin && git switch release && git merge --ff-only origin/release && git merge --ff-only origin/hotfix/e-<編號>-<短名> && git push origin release   # 任何一步失敗 → 停下來回報
-git fetch origin && git switch dev && git merge --ff-only origin/dev   # 立刻合回 dev；失敗 → 停下來回報
-git log --oneline origin/dev..dev   # 必須是空的；有輸出 → 本機 dev 有沒推的提交，停下來回報
-git merge --no-edit origin/release   # 有衝突 → git merge --abort，停下來回報
-git push origin dev
+git fetch origin && git switch -c merge/release-<YYYYMMDD> origin/release && git push -u origin merge/release-<YYYYMMDD>   # 立刻經 PR 合回 dev（Eddie 2026-12-24：「改用 PR 合回」）；同一天已有就加 -2，不拿 release 本身當 PR 的 head
+gh pr create --repo elf-express/elf-team-rules --base dev --head merge/release-<YYYYMMDD> --title "chore: merge release back into dev (E-<編號>)" --body "E-<編號>"   # 必要檢查全過後由統籌用「Create a merge commit」合併；有衝突 → 停下來回報
 git switch main && git merge --ff-only origin/main && git merge --ff-only origin/release && git push origin main
+git tag -a vX.Y.Z -m "vX.Y.Z" origin/release && git push origin vX.Y.Z   # 規則 40：tag 推上去才算發版完成
 ```
 
 **不要在 skillshare source 目錄（停在 `release` 的那份）裡修改或執行 `skillshare push`**；緊急修正一樣在開發用的 clone 走上面的 hotfix。
@@ -85,7 +92,7 @@ git switch main && git merge --ff-only origin/main && git merge --ff-only origin
 建議在 GitHub 設定分支保護規則（Branch Protection Rules 或 Ruleset）：
 
 * **`main` 與 `release`**：禁止 force push、禁止刪除、只允許維護者 push。**不要**設「必須經過 Pull Request」：這兩條分支是在本機 `merge --ff-only` 後直接 push 的，GitHub 的 PR 合併會產生新提交或新 SHA，無法快轉。
-* **`dev`**：禁止 force push、禁止刪除；開發分支一律經 PR 合併，維護者保留直接 push 權限，給 hotfix 發佈後的 `release` → `dev` 合回使用。
+* **`dev`**：禁止 force push、禁止刪除；一律經 PR 合併，hotfix 發佈後的 `release` → `dev` 合回也開 PR（`merge/release-<YYYYMMDD>`）。目前 `dev-require-review` 沒有 bypass 名單，直接 push 會被擋。
 
 ## 禁止事項
 

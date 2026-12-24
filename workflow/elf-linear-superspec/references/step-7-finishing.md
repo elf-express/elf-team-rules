@@ -14,10 +14,10 @@
 |---|---|---|
 | 開 PR 合進 `dev`（base 為 `dev`） | PR 自動連到 Plan；開草稿 PR、轉正式、合進 `dev` 都是 驗證中（自動）。PR 描述**只寫 Plan 編號**，不寫 Spec 編號，避免 PR 自動化連帶改動 Spec 狀態 | 維持進行中（多張 Plan 時，全部 Plan 都完成才自動關閉） |
 | 發版完成 | 發版審計員（規則 39）在 elf-team-rule 規則 10 的三個條件都滿足後，把群組內每一張 Plan 改為 已完成並在 Plan 留證據（首次導入的這一次照規則 39「過渡：」）：① `release` 已快轉到含這些提交的 `origin/dev`；② 該提交的 check runs 全部通過（規則 28）；③ 有部署或派發步驟的 repo 已確認新版生效（例：elf-team-rules 已 `skillshare sync`，且規則 40 的 `vX.Y.Z` tag 已推送）。實作者與清理實作者不改已完成 | 自動關閉（多張 Plan 時，全部 Plan 都完成才關閉）；沒關由發版審計員手動設定並留言 |
-| hotfix | 不經 PR 合回 `dev`（elf-team-rule 規則 11）：依規則 25 對 `release` 開 draft PR（每個 hotfix 都開，給 PR 審查與 CI 用；任何人不用 GitHub 合併它），PR 審查複審通過後直接通知發版審查出發版卡（沒有合併卡），Eddie 選「發版」後快轉 `release`；依規則 26 由發版審計員在「允許發版」後把 `release` 合回 `dev` 並直接推送（規則 9 的例外；AI 角色推 `dev` 只有這一種與規則 18 的上游同步），有衝突時經 `merge/conflict-*` 的 PR 合回、用 merge commit（規則 18、37）。規則 10 的三個條件都滿足後，由發版審計員（規則 39）手動改為 已完成（條件 ① 改為 `release` 已快轉到該 `origin/hotfix/*`） | —（hotfix 是單一工作單，沒有 Spec） |
+| hotfix | hotfix 分支不對 `dev` 開 PR（elf-team-rule 規則 11）：依規則 25 對 `release` 開 draft PR（每個 hotfix 都開，給 PR 審查與 CI 用；任何人不用 GitHub 合併它），PR 審查複審通過後直接通知發版審查出發版卡（沒有合併卡），Eddie 選「發版」後快轉 `release`；依規則 26 由發版審計員在「允許發版」後從 `origin/release` 開 `merge/release-<YYYYMMDD>`、對 `dev` 開 PR，不再經 PR 審查，必要檢查全過後由 Eddie 用 merge commit 合併（Eddie 2026-12-24；AI 角色推 `dev` 只有規則 18 的上游同步），PR 有衝突時停下回報，使用者同意後經 `merge/conflict-*` 的 PR 合回（規則 18、37）。規則 10 的三個條件都滿足後，由發版審計員（規則 39）手動改為 已完成（條件 ① 改為 `release` 已快轉到該 `origin/hotfix/*`） | —（hotfix 是單一工作單，沒有 Spec） |
 | Plan 群組（規則 17） | 每張 Plan 各開一份 PR（Eddie 2026-12-23，取代只有最後一張開整合 PR 的舊做法）：試車員試車通過後開本張的草稿 PR，描述只寫本張 Plan 編號；沒有疊加的 base 為 `dev`，實際疊加的暫以直接上游分支為 base，上游合入後改為 `dev` 並重核（規則 17「依序合併與整組發版」(1)）。各張的 PR 自動化照上一列改驗證中，沒改由試車員依規則 10 手動補正。實際疊加的由 Eddie 依疊加順序逐張合併，合併後 Plan 維持驗證中、Spec 維持進行中；全組必要 PR 都合入後，試車員對候選 `dev` SHA 驗收整個 Spec，通過才交發版審查。發版後由發版審計員（規則 39）依規則 10 的三個條件逐張核對各張的合併提交，手動改為已完成並留言證據（含各張 PR 連結）；群組內每一張都改完，清理實作者才可開始（規則 19）。「保留分支」與「捨棄」用在群組時先問 Eddie | 全部 Plan 完成時應自動關閉；沒關就由發版審計員手動設為已完成並留言 |
 | 未導入 dev／release 的 repo | PR 合併 → 已完成（預設自動化） | 自動關閉 |
-| 本地 merge | 只用於第 1、2 種 `main` → `dev` 同步合併（elf-team-rule 規則 18）與 hotfix 的 `release` → `dev` 合回（規則 26），開發分支不適用 | — |
+| 本地 merge | 只用於第 1、2 種 `main` → `dev` 同步合併（elf-team-rule 規則 18），開發分支與 hotfix 的合回（規則 26）都不適用 | — |
 | 保留分支 | 維持 驗證中，留言原因；保留工作區，不走清理 | 維持進行中 |
 | 捨棄（使用者打字 `discard` 確認；只改 Linear 狀態，不刪分支與 worktree） | 先問使用者 Spec 要一併取消還是保留重新規劃。一併取消：等 Spec 改為已取消後，再改為 已取消，各留言原因。保留：改回 待規劃，留言作廢的內容與原因，之後照新規格重寫同一張 Plan（不另開 Plan） | 一併取消：先於 Plan 改為已取消；保留：維持進行中，回步驟 1 |
 

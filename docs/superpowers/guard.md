@@ -102,7 +102,7 @@ id 比對只能排除其他帳號與其他 agent。Linear MCP 以 Eddie 的帳�
 
 AI 取 Plan 描述與全部留言，寫成 repo 外的暫存 JSON（例 `%TEMP%/E-<N>-approval.json`）。兩種來源擇一，留言陣列也可混用兩種形狀，建立器會先把每則留言統一成 Linear 形狀再判斷。描述不能混用：同一張 Plan 的 `create` 與之後每一次 `verify`，`description` MUST 取自同一個來源，否則雜湊可能不同（E-622，2026-12-18）。`workflow/elf-linear-superspec` 步驟 3 第 9 項規定用 Linear MCP；Multica 那一種只在整張 Plan 的建立與驗證都在 Multica 上做時使用，Multica 與 Linear MCP 的描述原文是否相同沒有比對過：
 
-Linear：用 Linear MCP 的 `get_issue`／`list_comments`。不要用 `orca linear issue` 的描述：兩個來源對 issue 提及的寫法不同，雜湊也不同（E-622，2026-12-18：同一份描述兩個來源算出 `1737391f…` 與 `7d7efba5…`）。建立器只把 Markdown 的 Linear issue 連結正規化成純文字 `E-<n>`，`<issue>` 標籤則只留 `id` 屬性、標籤保留；E-622 的留言記載 Linear MCP 回的是 `<issue id="…" label="…" href="…" />`、`orca linear issue --json` 回的是 Markdown 連結（該單的 `orca` 描述實測有 0 個 `<issue` 標籤），Linear MCP 那一邊的原文尚未逐字比對：
+Linear：用 Linear MCP 讀 issue 描述與留言。不要用 `orca linear issue` 的描述：兩個來源對 issue 提及的寫法不同，雜湊也不同（E-622，2026-12-18：同一份描述兩個來源算出 `1737391f…` 與 `7d7efba5…`）。建立器只把 Markdown 的 Linear issue 連結正規化成純文字 `E-<n>`，`<issue>` 標籤則只留 `id` 屬性、標籤保留；E-622 的留言記載 Linear MCP 回的是 `<issue id="…" label="…" href="…" />`、`orca linear issue --json` 回的是 Markdown 連結（該單的 `orca` 描述實測有 0 個 `<issue` 標籤），Linear MCP 那一邊的原文尚未逐字比對：
 
 ```json
 { "plan": "E-<N>", "spec": "E-<Spec>", "description": "<Linear 上的 Plan 描述原文>", "comments": [ { "id": "…", "body": "…", "createdAt": "…", "author": { "id": "…" } } ] }

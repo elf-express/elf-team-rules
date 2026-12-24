@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.43.0
+  version: 3.44.0
   owner: Elf Express
 ---
 
@@ -118,7 +118,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
   Plan 從開草稿 PR 到發版完成，狀態一直是「驗證中」：開草稿 PR、轉正式、PR 審查、合進 `dev` 都不會改變它，仍照留言紀錄判斷在步驟 5 或 7，不要回步驟 4；狀態與這裡寫的不符時，改回「驗證中」並留言觀察到的變化。
 
-- **新需求**：還沒載入 `elf-superspec` 就先載入，依它分流（新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`）。分流後要開單時，`save_issue` 在團隊 `ELF EXPRESS` 套用模板 `Spec 設計規格` 建立 `[Spec] 主題`。確認底下有 `[Plan]` 子 issue（沒有就手動建：套用模板 `Plan 實作計畫`、parent 為此 Spec、label `Plan`、狀態 待規劃），並把子 issue 標題改成 `[Plan] 主題`。
+- **新需求**：還沒載入 `elf-superspec` 就先載入，依它分流（新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`）。分流後要開單時，用 Linear 工具在團隊 `ELF EXPRESS` 套用模板 `Spec 設計規格` 建立 `[Spec] 主題`。確認底下有 `[Plan]` 子 issue（沒有就手動建：套用模板 `Plan 實作計畫`、parent 為此 Spec、label `Plan`、狀態 待規劃），並把子 issue 標題改成 `[Plan] 主題`。
 - 建立後立即設定 Spec 的 **estimate**，依目前對需求規模的初估。
 - **兩張單都要設負責人（Eddie）與專案**；找不到適合的專案就問使用者，不自行開專案、不留空。
 - Spec 加一個**工作類型** label；Plan 只加 `Plan`。
@@ -207,7 +207,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 完整規則見《分支規範》。
 
 - 不在 `main`、`release` 上提交，不 force push；正式環境一律部署 `release`；測試環境可以部署 Eddie 指定的分支或提交，沒指定就用 `release`（Eddie 2026-12-24：「測試環境可以，正式環境只用 release」），`main` 不當部署來源。
-- 所有改動經開發分支進 `dev`，不直接在 `dev` 上開發；任何 AI 角色都不推 `dev`，只有兩個例外：發版審計員在「允許發版」後做規則 26 的 hotfix 合回，以及第 1、2 種只含上游提交、沒有衝突的規則 18 上游同步。發版授權只認 Eddie 在發版審查自己的對話裡選「發版」或直接說「允許發版」，由發版審查記成「允許發版」留言；其他 AI 不代記、不轉述（規則 39）。
+- 所有改動經開發分支進 `dev`，不直接在 `dev` 上開發；任何 AI 角色都不推 `dev`，只有一個例外：第 1、2 種只含上游提交、沒有衝突的規則 18 上游同步；規則 26 的 hotfix 合回經 PR。發版授權只認 Eddie 在發版審查自己的對話裡按選項卡的「發版」（直接打「允許發版」不算，Eddie 2026-12-24），由發版審查記成「允許發版」留言；其他 AI 不代記、不轉述（規則 39）。
 - 快轉 `release` 前，要發佈的提交上每個 check run 都必須通過；沒有 CI 時需 Eddie 明確同意例外。
 - 不繞過 git-guard（`--no-verify`、改 `core.hooksPath`、改 hook）；未經 Eddie 同意不使用 `ELF_ALLOW`。
 - 遇到衝突一律先回報使用者，不自行解決。
@@ -251,7 +251,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - 不手動把 Spec 改為已完成，交給自動化關閉；自動化沒關時，依步驟 7 由發版審計員手動設定並留言。Spec 已完成就代表整件事做完。
 - 預設一個 Spec 對應一個 Plan；Spec 定案後因工作量大要拆，在同一個 Spec 底下增加 Plan（elf-team-rule 規則 16、17）；要做 Spec「不做的事」或拆出來的是獨立需求，才另開 Spec＋Plan。同一個 Spec 的多張 Plan 是一個群組：全組核准後才實作、疊加分支、主線每張依規則 17 個別試車與開 PR。
 - 工作單**最多兩層**（Spec → Plan），Plan 底下不開子工作單，Task 一律是 Plan 描述裡的打勾清單。
-- 多個 AI 同時開發（Orca）：照 elf-team-rule 規則 31–36。一個 AI 只負責一個 worktree、一條分支、一張 Plan，兩個 session 不用同一條分支；先在 Plan 留言認領；不切分支、不碰主目錄、不改別人的 Plan；會改到同一個檔案就先問使用者。另外：
+- 多個 AI 同時開發（Orca）：照 elf-team-rule 規則 31–36。一個 AI 只負責一個 worktree、一條分支、一張 Plan，兩個 session 不用同一條分支；先在 Plan 留言認領；不切分支、不碰主目錄、不改別人的 Plan；兩張 Plan 會改到同一個檔案時由統籌排先後、在兩張單留言，hotfix 優先，排不出來才問 Eddie（Eddie 2026-12-24：「統籌自己排，排不出來才問你」），實作者發現會撞時交統籌，不自己排；規則 32 的 blocked by 不變。另外：
   - 開始前確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹，分支名稱符合規則 10），不在 Orca 自動建立的 `.ocrca/…` 目錄裡做事（規則 31）。
   - 同批檔案的單用 blocked by 排序；同專案有兩組以上未完成的單時，Spec 定案前照規則 32 寫「## 並行」（`並行：`＋一句 `理由：`），共改檔案列在 Plan「檔案結構」。
   - 別張單只留言，不改它的描述，由負責那張單的 session 更新（規則 33）。
