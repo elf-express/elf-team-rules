@@ -4,9 +4,9 @@ description: |
   Elf Express PR 自動 AI Code Review 規範（anthropics/claude-code-action v1，SHA 見 elf-stack 3.5）。
   當任務涉及新增或修改 .github/workflows/claude-review.yml、設定 CLAUDE_CODE_OAUTH_TOKEN /
   ANTHROPIC_API_KEY、調整審查 prompt、Dependabot 或 bot PR 審查失敗、AI 審查 job 報
-  is_error 卻看不到原因、AI 列出必須處理的問題 `review` 卻是綠燈，或設定 branch protection 要求 AI 審查通過時觸發。
+  is_error 卻看不到原因、AI 列出必須處理的問題 `review` 卻是綠燈、`review` 紅燈但 PR 上沒有 AI 留言，或設定 branch protection 要求 AI 審查通過時觸發。
 metadata:
-  version: 1.3.0
+  version: 1.4.0
   owner: Elf Express
 ---
 
@@ -24,6 +24,7 @@ metadata:
 - Dependabot / bot PR 的審查一直失敗
 - 切換計費方式（訂閱 OAuth token ↔ API key）
 - AI 列出必須處理的問題，`review` 卻是綠燈；或 `review` 紅燈寫著審查被跳過、沒有結論、SHA 不符
+- `review` 有結論，PR 上卻沒有 AI 的總評留言
 
 ## 2. 固定規則
 
@@ -57,7 +58,7 @@ metadata:
 
 **失敗診斷**
 
-10. MUST 由關卡 step `Fail unless the review passed`（規則 21）兼做失敗診斷：它以 `if: ${{ !cancelled() && steps.gate-src.outcome == 'success' }}` 在 action step 失敗後也執行（但只在規則 21 的 base checkout 成功之後），讀 `$RUNNER_TEMP/claude-execution-output.json`，每次只印一行固定欄位：`file`（`missing` / `present` / `unreadable`）、訊息數、`subtype`（只認 SDK 已知的值，其他印 `unknown`）、`is_error`、`num_turns`、`errors` 的**數量**、`permission_denials` 的**數量**，與 `category`（`auth` / `quota` / `max-turns` / `other` / `none`：程式比對 `result` 與 `errors` 的文字後只印類別）。照範本逐字抄。
+10. MUST 由關卡 step `Fail unless the review passed`（規則 21）兼做失敗診斷：它以 `if: ${{ !cancelled() && steps.gate-src.outcome == 'success' }}` 在 action step 失敗後也執行（但只在規則 21 的 base checkout 成功之後），讀 `$RUNNER_TEMP/claude-execution-output.json`，每次只印一行固定欄位：`file`（`missing` / `present` / `unreadable`）、訊息數、`subtype`（只認 SDK 已知的值，其他印 `unknown`）、`is_error`、`num_turns`、`errors` 的**數量**、`permission_denials` 的**數量**、`category`（`auth` / `quota` / `max-turns` / `other` / `none`：程式比對 `result` 與 `errors` 的文字後只印類別），與規則 25 的 `comment`（`present` / `absent` / `unknown`）。照範本逐字抄。
     為什麼：action 失敗時只回報 `is_error: true` 並吞掉原因；原因只寫在這個檔案。auth / 額度錯誤出現在最後一則 result 訊息，以固定類別印出就看得出是 token 還是額度問題，不必印文字。
     MUST NOT 印 `result`、`errors`、`permission_denials` 的內容或任何一則訊息的文字；MUST NOT 另寫 step 用 `jq`、`cat` 印這個檔案，MUST NOT 把它上傳成 artifact。為什麼：`result` 是審查者最後的整段回覆，`errors` 可能夾帶訊息內容，整個檔案含審查者每一次工具呼叫的結果與讀過的每個檔案內容；公開 repo 的 Actions log 與 artifact 任何人都讀得到（action 的 `docs/security.md` 也這樣警告），私有 repo 也不該讓檔案內容離開 PR。1.3.0 之前的 `Show the result summary when the review fails` step 會印 `result` 與 `errors`，因此已移除，MUST NOT 加回。
     MUST 讓 action 的 `show_full_output` 與 `display_report` 保持 `"false"`（範本寫明）。為什麼：v1.0.252 `action.yml` 說明這兩項設為 true 時分別把所有 Claude 訊息印進 log、把 Claude 寫的內容放進 Step Summary。
@@ -70,6 +71,8 @@ metadata:
 14. MUST 要求審查者標出削弱 CI 門檻的變更（調低覆蓋率、`continue-on-error`、`paths:` 過濾、改 required job 名稱、拿掉 `--frozen-lockfile`）。
 15. MUST 要求以 `gh pr comment <PR 編號> --repo <owner/repo>` 留總評、`mcp__github_inline_comment__create_inline_comment`（`confirmed: true`）留逐行意見，且「只留 GitHub 留言，不要把審查內容當訊息回傳」；除了留言，審查者只回傳規則 20 的結構化結論。
     prompt 裡每一個 `gh pr view` / `gh pr diff` / `gh pr comment`（查 head SHA、讀留言、看 diff、留言、`--edit-last`）MUST 寫明 `${{ github.event.pull_request.number }}` 與 `--repo ${{ github.repository }}`。為什麼：工作目錄是 base 提交或 detached HEAD 時，不帶編號的 `gh pr` 依目前分支找 PR，可能找不到或找錯 PR，`head_sha` 就會對不上或對到別的 PR。這些指令都還在規則 9 的 `--allowedTools` 前綴內，MUST NOT 為此放寬白名單。
+    MUST 保留範本 prompt 的「Posting the review」那一段（逐字照抄），它要求：先讀既有留言；**先**發出總評、看到指令印出留言網址才交結構化結論；第一次審查（這個 PR 還沒有自己的總評）用 `gh pr comment <編號> --repo <repo> --body "…"`，MUST NOT 加 `--edit-last`；重審才用 `--edit-last`，它回「no comments found for current user」時改成不加 `--edit-last` 發新的；總評本文 MUST NOT 有以 `#` 開頭的行（標題改用粗體），本文直接放在 `--body "…"`，不包 `$( )`、管線、heredoc 或暫存檔，反引號寫成 `` \` ``；指令被拒或失敗時依訊息改寫再試，試三次仍失敗才照樣交結論，由規則 25 在 log 寫明沒有留言。
+    為什麼：elf-team-rules PR #242 的紅燈 run 51508487447（2026-12-24）有結論（必須處理 1 條）、`permission_denials=1`，PR 上卻沒有任何 Claude 留言。以同一版 Claude Code（2.1.302）、同一份 prompt、`--allowedTools` 與 `--json-schema` 在本機重跑 3 次（假的 `gh` 只記錄、不送出），3 次中 2 次的第一次留言被拒，原文是 `Newline followed by # inside a quoted argument can hide arguments from path validation`：`--body` 的多行本文裡換行後接 `## 標題` 就會被 Claude Code 擋下，即使 `Bash(gh pr comment:*)` 在白名單內。那 2 次審查者自己改成沒有 `#` 行的本文再試而成功；第 3 次本文沒有 `#` 行，沒有被拒，但先用了 `--edit-last`，因沒有舊留言而失敗，改用不加 `--edit-last` 才發出。被拒的指令在 CI 上看不到（規則 10 只印數量），所以「CI 被拒的就是這一種，而且被拒後沒有再試就交了結論」是依次數、回合數與本機重現推斷的。
 16. MUST 在 prompt 要求以繁體中文（台灣）回覆（範本已寫死 `Reply in Traditional Chinese (Taiwan).`），MUST NOT 刪除或改成其他語言。為什麼：與團隊文件一致，PR 留言語言不一致會讓回應與追蹤變困難。
 
 **與 branch protection 的關係**
@@ -86,11 +89,11 @@ metadata:
     為什麼：claude-code-action v1.0.252 的 `action.yml` 與 `docs/usage.md`「Structured Outputs」：`claude_args` 帶 `--json-schema` 時，結論經 schema 驗證後放進最後一則 result 訊息的 `structured_output`，也設成 output `structured_output`；沒有回傳時 action 自己失敗（`base-action/src/run-claude-sdk.ts`）。但 Actions runner 執行 step 前會在 log 列出這個 step 的 env 值，output 一放進 env，`blocking` 的 `title`、`path` 就進了公開 log；結果檔只在 runner 上，不會被印出。留言是 PR 作者與任何人都能改、能偽造的文字。
 21. MUST 在 action step 之後保留三個 step，照範本逐字抄：先用 `actions/checkout`（`id: gate-src`，`if: ${{ !cancelled() }}`）從 `github.event.pull_request.base.sha` 把 `review-gate.cjs` 單獨 checkout 到 `.review-gate/`（`sparse-checkout`、`persist-credentials: false`），再執行 `Fail unless the review passed`，條件是 `if: ${{ !cancelled() && steps.gate-src.outcome == 'success' }}`：action 失敗後也跑，但 base 沒有成功取回時 MUST NOT 啟動 Node。它啟動 Node 之前先確認 `git -C .review-gate rev-parse HEAD` 等於 base SHA，不符就失敗。最後一個 step `Fail when the gate could not be fetched from the base commit`（`if: ${{ !cancelled() && steps.gate-src.outcome != 'success' }}`）在 checkout 失敗或被略過時直接失敗，job 不會是綠燈。
     為什麼要等 checkout 成功：checkout 失敗或被略過時，`.review-gate/` 留著的是原本就在工作目錄裡的東西；範本的工作目錄是 PR，PR 可以事先放一個 `.review-gate/` 路徑，帶著 `GH_TOKEN` 跑到的就是 PR 的程式。checkout 成功時不會混到 PR 的檔案：actions/checkout v5.1.0 `src/git-directory-helper.ts` 對沒有自己 `.git` 的既有資料夾會先刪光內容，而 git 不允許提交名為 `.git` 的路徑；HEAD 比對再多擋一層。
-    它的環境變數只有不是模型文字的值：`steps.claude.outcome`、`steps.claude.outputs.conclusion`、`steps.claude.outputs.session_id`、事件的 head SHA、base SHA，與用 `gh api` 讀到的 PR 目前 head SHA；結論則由程式直接讀 `$RUNNER_TEMP/claude-execution-output.json`（v1.0.252 `base-action/src/execution-file.ts`：這次執行所有 SDK 訊息的 JSON 陣列），並以 `system`/`init` 與 `result` 訊息的 `session_id` 等於 action 回報的 `session_id` 確認是這次執行的結果。下列情況一律失敗並在 log 寫明原因：action step 不是成功；有必須處理的問題；審查被跳過（`conclusion` 是空的、也沒有結果檔）；`conclusion` 不是 `success`；缺結果檔；結果檔不是這次執行的（`session_id` 不符、缺 init 或 result）；result 不是成功；沒有結論；結論格式不對（缺欄位、多欄位、`verdict` 與 `blocking` 不一致等）；結論的 `head_sha` 不是這次事件的 head；PR 的 head 已經換了。
+    它的環境變數只有不是模型文字的值：`steps.claude.outcome`、`steps.claude.outputs.conclusion`、`steps.claude.outputs.session_id`、事件的 head SHA、base SHA，用 `gh api` 讀到的 PR 目前 head SHA，與規則 25 的 `REVIEW_COMMENT`（只有 `present` / `absent` / `unknown`）；結論則由程式直接讀 `$RUNNER_TEMP/claude-execution-output.json`（v1.0.252 `base-action/src/execution-file.ts`：這次執行所有 SDK 訊息的 JSON 陣列），並以 `system`/`init` 與 `result` 訊息的 `session_id` 等於 action 回報的 `session_id` 確認是這次執行的結果。下列情況一律失敗並在 log 寫明原因：action step 不是成功；有必須處理的問題；審查被跳過（`conclusion` 是空的、也沒有結果檔）；`conclusion` 不是 `success`；缺結果檔；結果檔不是這次執行的（`session_id` 不符、缺 init 或 result）；result 不是成功；沒有結論；結論格式不對（缺欄位、多欄位、`verdict` 與 `blocking` 不一致等）；結論的 `head_sha` 不是這次事件的 head；PR 的 head 已經換了。
     MUST NOT 從 PR 的工作目錄執行關卡程式，MUST NOT 把判定寫成 workflow 裡只有 PR 改得到的 inline 腳本。為什麼：PR 能改到的關卡，PR 就能讓自己通過；`.review-gate/` 的內容只來自 base（已合併的歷史）。
     MUST NOT 讓關卡程式印出任何一條問題的文字或結果檔裡的任何文字，只印固定訊息、規則 10 的固定欄位與數量。為什麼：問題文字是模型輸出、可能被 PR 內容左右；公開 repo 的 log 任何人都讀得到，以 `::` 開頭的一行還會被 Actions 當成指令。內容在 PR 留言裡。
     要知道 log 仍會有的模型文字：以 debug logging 重跑（re-run with debug logging，或設 `ACTIONS_STEP_DEBUG`）時，action 的 `parse-sdk-options.ts` 在環境變數 `ACTIONS_STEP_DEBUG` 為 `true` 時改成印出所有訊息，runner 的 debug 訊息也可能列出運算式與 output 的值；debug 模式實際會印出多少尚未查證。有 write 權限的人就能這樣重跑，這個 repo 關不掉。action 失敗時它自己以 `core.error` 印出 result 的 `errors`（`Execution failed: …`）。這兩條不屬於關卡程式，但公開 repo MUST NOT 以 debug logging 重跑審查 job。
-    MUST NOT 為了這三個 step 放寬 `permissions`（規則 6）：讀 PR 的 head 只需要既有的 `pull-requests` 權限與 `github.token`。
+    MUST NOT 為了這三個 step 與規則 25 的留言查核放寬 `permissions`（規則 6）：讀 PR 的 head 與留言只需要既有的 `pull-requests` 權限與 `github.token`。
 22. MUST 在 prompt 寫明「必須處理」與「建議」怎麼分，並要求每一條留言標出是哪一種（範本那一段照抄，可依本 repo 補充必須處理的例子）：必須處理是「照現在合併會壞、會讓人或 AI 做錯」的問題（正確性、安全、執行期會壞、削弱 CI 門檻或團隊規則、3.2 地雷、改了行為沒有測試）；建議是文字、命名、可選的改善。拿不準時問「照現在合併會不會讓人或另一個 AI 做錯」，會就是必須處理；先前的必須處理在 diff 裡看不到修正就仍是必須處理。MUST 要求總評裡的必須處理清單與 `blocking` 完全一致。
     為什麼：紅綠燈只看 `blocking`；兩種沒有分清楚，紅燈會擋下只是措辭的建議，或把該擋的問題放行。
 23. MUST 理解：PR 改到 `.github/workflows/claude-review.yml` 本身時，action 會因 workflow validation 跳過自己（log：`Skipping action due to workflow validation`；`conclusion`、`session_id`、`structured_output` 都不設，也沒有結果檔），關卡因此紅燈。`pull_request` 事件執行的是 PR 裡的 workflow 檔，所以這種 PR 也可能把關卡 step 拿掉而變綠；不論紅綠都不能當成審查通過。這種 PR MUST 由人審查；MUST NOT 為了讓它變綠而改關卡、把跳過當通過。
@@ -106,6 +109,14 @@ metadata:
 
 24. job `if` 跳過草稿的 repo（例如 elf-team-rules）MUST 維持草稿時略過（草稿檢查要全綠才轉正式，其他流程依賴這一點）。所有 PR 轉為 ready 之後，MUST 先等 `ready_for_review` 觸發的那次 `review` 跑完：普通 PR 必須是綠燈才合併；改到 `.github/workflows/claude-review.yml` 的 PR 一定是紅燈，照規則 23 處理。MUST NOT 把草稿時留在同一個提交上的 skipped `review` 當成通過。為什麼：轉 ready 不會換提交，新的 check run 要等 job 排進佇列才建立；在那之前，同一個提交上唯一的 `review` 是草稿時的 skipped，對 required check 視同通過。
     job `if` 跳過 fork PR 的 repo，fork PR 同樣是被 skip 而算通過，MUST 照規則 5 由人看過 diff 再合併。`head.repo` 是空的（fork 已刪）時條件為 false，也是跳過。
+
+**留言查核**
+
+25. MUST 保留範本的留言查核，照範本逐字抄：action step 之前的 `Record the review comments before the review` 用 `gh api` 列出 `claude[bot]` 在這個 PR 的總評留言，只取 `id` 與 `updated_at` 寫進 `$RUNNER_TEMP/review-comments-before.txt`；判定 step 在啟動 Node 之前再列一次，有新的 `id` 或 `updated_at` 變了（`--edit-last` 更新）就是 `present`，沒有就是 `absent`，任何一次查詢失敗就是 `unknown`，只把這個字以 `REVIEW_COMMENT` 交給關卡程式。關卡程式依它寫結果行：紅燈且 `present` 寫「內容見 PR 留言」；紅燈且 `absent` 寫「審查沒有留下留言，請重跑審查」；`unknown` 寫「無法確認審查有沒有留下留言（查詢失敗）」。綠燈而 `absent` 或 `unknown` 時維持綠燈，另印一行 `::warning`。
+    MUST NOT 讓留言有無改變紅綠燈：紅綠燈只看規則 20 的結論，查詢失敗 MUST NOT 讓它變綠或變紅。MUST NOT 印出或交給關卡程式任何留言內容，查詢結果只寫進 `$RUNNER_TEMP` 的檔案。MUST NOT 改用 run 的開始時間比對：job 的 `permissions` 沒有 `actions: read`，查不到 run 的開始時間，也不該為此放寬（規則 6）；比對前後兩份清單不依賴任何時鐘。
+    MUST 保留 workflow 最上層的 `concurrency`（照範本）：`group: claude-review-${{ github.event.pull_request.number }}`、`cancel-in-progress: true`。MUST NOT 拿掉、改成固定組名（所有 PR 會互相取消）、改成依提交分組，或把 `cancel-in-progress` 改成 `false`。判定 step 的 PR head 查詢（`LIVE_HEAD_SHA`）MUST 放在留言比對之後、啟動 Node 之前。
+    為什麼要一次只跑一輪：留言查核比對的是「這一輪開始前」與「判定前」的留言清單，同一個 PR 的兩輪同時跑時，新的一輪列完清單後，舊的一輪才發出或更新總評；新的一輪自己沒留言成功又有必須處理時，前後清單仍然不同，會判成 `present`，紅燈就指向舊一輪的留言。這是統籌的靜態時序分析（2026-12-24），沒有在 CI 上重現。GitHub 官方文件（「Control the concurrency of workflows and jobs」，`docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency`）寫明同一組「at most one running job or workflow … at any time」，`cancel-in-progress: true` 會在新的一輪開始時取消正在跑的那一輪；文件沒有寫新的一輪是否等被取消的那一輪完全停止才開始，所以被取消的那一輪在停止前仍可能發出留言，這個時間窗尚未查證。PR head 最後才查，是為了縮短讀到舊值的時間。
+    為什麼：PR #242 那次紅燈寫著「內容見 PR 留言」，PR 上卻什麼都沒有（規則 15）。作者看到紅燈卻找不到必須處理的是哪一條；結果行要說實話，作者才知道該重跑審查。留言是 PR 上任何人都能寫的文字，只拿來判斷有沒有，不拿來判斷結論。
 
 ## 3. 標準範本
 
@@ -151,6 +162,9 @@ Known pitfalls in this repo — check every PR against them:
 - [ ] prompt 有「必須處理」與「建議」的分法（規則 22）
 - [ ] 沒有任何 step 的 `env`、`run`、`with` 帶 `steps.claude.outputs.structured_output`；沒有 step 用 `jq` / `cat` 印結果檔、沒有上傳成 artifact；`show_full_output`、`display_report` 是 `"false"`（規則 10、20）
 - [ ] prompt 的每個 `gh pr` 指令都帶 PR 編號與 `--repo`（規則 15）
+- [ ] prompt 有「Posting the review」那一段：先留言再交結論、第一次不用 `--edit-last`、本文沒有以 `#` 開頭的行（規則 15）
+- [ ] 有 `Record the review comments before the review` step，判定 step 在 Node 之前算出 `REVIEW_COMMENT`，再查 `LIVE_HEAD_SHA`（規則 25）
+- [ ] workflow 最上層有 `concurrency`：以 PR 編號分組、`cancel-in-progress: true`（規則 25）
 - [ ] prompt 已列出 repo 目錄與本專案地雷（或已刪除佔位段落）
 - [ ] `dev` branch protection 已把 `review` 設為 required，來源只認 GitHub Actions
 - [ ] 開一個測試 PR，確認 PR 上出現 AI 總評留言與至少能留逐行留言
@@ -170,6 +184,7 @@ Known pitfalls in this repo — check every PR against them:
 | draft PR 轉 ready、或重新開啟的 PR 沒有被審查 | `types` 只有 `opened, synchronize` | 補上 `reopened`、`ready_for_review`（規則 2） |
 | log 出現某個 secret 不存在的 warning | 同時傳了 `claude_code_oauth_token` 與 `anthropic_api_key` | 只留一個 |
 | 審查跑完但 PR 上沒有任何留言 | 缺 `pull-requests: write`，或 `--allowedTools` 少了 `gh pr comment` / inline comment 工具 | 補權限與白名單 |
+| 審查跑完、`診斷：` 那一行 `permission_denials` 大於 0，PR 上沒有總評；結果行寫「審查沒有留下留言」 | 總評本文有以 `#` 開頭的行，被 Claude Code 以「Newline followed by # inside a quoted argument」拒絕，審查者沒有再試；或第一次審查就用 `--edit-last` 而失敗 | 確認 prompt 有規則 15 的「Posting the review」那一段，重跑審查；MUST NOT 為此放寬 `--allowedTools` |
 | 審查內容出現在 job log，PR 上看不到 | prompt 沒寫「Only post GitHub comments」 | 保留規則 15 那兩句 |
 | 從 fork 開的 PR 審查失敗 | fork PR 的 `pull_request` 事件讀不到 secrets | 團隊一律在本 repo 開分支發 PR，不從 fork |
 | 審查意見空泛（「建議加強錯誤處理」） | prompt 沒有本專案的具體地雷 | 依 3.2 補上真實踩過的坑 |
@@ -188,7 +203,11 @@ Known pitfalls in this repo — check every PR against them:
 - 是否要指定審查使用的模型（`claude_args` 加 `--model`），待確認；目前使用 action 預設。
 - 組織層級的 Claude GitHub App 已安裝且涵蓋所有 repo（2026-12-24 以 `gh api orgs/elf-express/installations` 查得 `claude`、`repository_selection: all`）；`CLAUDE_CODE_OAUTH_TOKEN` 已是 organization secret、所有 repo 可用（Eddie，2026-12-24）。3.1 第 2、3 步因此是否改寫成「確認」而非「建立／安裝」，待確認。
 - 「逐條回應 AI 留言」是否要用 branch protection 的 "Require conversation resolution before merging" 強制，待確認。
-- 規則 20–21 的 `--allowedTools` 與 `--json-schema` 並用、結果檔的 result 訊息真的帶出 `structured_output` 與 `session_id`，只依 v1.0.252 的原始碼與文件判斷，尚未在真實 PR 跑過（2026-12-24）。沒有帶出時關卡會以「沒有結論」或「不是這次執行的」紅燈，不會誤放行。
+- 規則 20–21 的 `--allowedTools` 與 `--json-schema` 並用、結果檔的 result 訊息帶出 `structured_output` 與 `session_id`：已在 elf-team-rules PR #242 跑過一次紅燈（run 51508487447，必須處理 1 條）與一次綠燈（run 51509118854），兩次都由關卡讀出結論（2026-12-24）。其他 repo 尚未跑過。
+- 規則 25 用 `github.token`（`pull-requests: write`）列 PR 的總評留言，尚未在 CI 上跑過：加這個查核的 PR 改到 `claude-review.yml`，自己的那次審查會被跳過（規則 23）。查詢失敗時結果行寫「無法確認」，不會改變紅綠燈。
+- 規則 25 的 `concurrency`：被取消的那一輪在完全停止前會不會和新的一輪重疊、期間發出的留言會不會被新的一輪算成自己的，GitHub 文件沒有寫，尚未在 CI 上查證。
+- 規則 25 以留言者 `claude[bot]` 判斷：elf-team-rules 的 Claude GitHub App 留言者是 `claude[bot]`（PR #242 的 `issues/242/comments` 查得，2026-12-24）。改用其他 GitHub App 或 token 的 repo 留言者不同，會一律算 `absent`，待確認是否要可設定。
+- 規則 15 的「Posting the review」：本機以 Claude Code 2.1.302 重跑過，第一次審查 3 次都第一次就發出總評；重審（PR 上已有一則舊總評）2 次都用 `--edit-last` 更新、沒有另發新的，並寫明舊的必須處理已解決（2026-12-24，紀錄在加入這段的 PR 說明）。CI 上第一次審查與重審都還沒跑過；本機沒有 action 的 inline comment MCP server，換成一個同名、同 schema、只記錄呼叫的假 server。
 - 規則 10 的 `category` 比對用的是一般的 auth / 額度錯誤字樣，實際錯誤訊息的寫法尚未在失敗的 run 上確認；比對不到時印 `other`。
 - 規則 5：人開、bot 推送更新的 PR 由 action 的 `checkHumanActor` 拒絕而紅燈，依 v1.0.252 原始碼判斷，尚未實測。
 - 規則 23 的放行方式是 elf-team-rules 的決定（Eddie，2026-12-24）；其他 repo 是否照用，待確認。
