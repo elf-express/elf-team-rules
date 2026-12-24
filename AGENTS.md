@@ -363,7 +363,9 @@ file when changing what the reviewer should check. What this repo adds to the te
   check is red (elf-cicd-review rule 23). Such a PR is let through as Eddie decided on 2026-12-24
   (「每次先問我，我同意後由統籌暫時關掉這一關、合併，再立刻打開」): the Dispatcher reviews it by hand, asks
   Eddie for that PR at its current head commit (a new commit needs a new yes), then disables the `dev`
-  required check, merges that one PR, re-enables the check at once, reads the setting back to confirm,
+  required check (only the repo ruleset `dev-require-review` that carries `review`, never another
+  ruleset such as the organization's `elf-protect-branches`), merges that one PR, re-enables the check at
+  once, reads the setting back to confirm,
   and records Eddie's yes and both times in a PR comment; if the merge fails it re-enables first. No
   bypass list, no disabling without Eddie's yes, and no other red PR goes through this way.
 
@@ -372,7 +374,8 @@ not a difference: `review` is red when the reviewer lists a 必須處理 finding
 was skipped, returned no or a malformed structured result, or is not for the PR's current head commit;
 suggestions alone keep it green (Eddie, 2026-12-24: 「沒有審查通過就不能合併，這是最後一關」). The
 gate script is `cicd/elf-cicd-review/templates/review-gate.cjs`, which the job checks out again from the
-PR's base commit into `.review-gate/`, so a PR cannot change its own gate. It reads the verdict from
+PR's base commit into `.review-gate/`, so a PR cannot change its own gate; it runs only when that
+checkout succeeded and its HEAD is the base commit, and the job fails when it did not. It reads the verdict from
 the action's execution file for this run (matched by `session_id`), never from a step's env, because
 the runner prints a step's env in the log; test it with
 `node scripts/review-gate.test.cjs` after touching it or the workflow (CI does not run it). `review` is

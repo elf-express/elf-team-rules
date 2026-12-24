@@ -279,10 +279,16 @@ for (const w of WORKFLOWS) {
       ['REVIEW_CONCLUSION', '${{ steps.claude.outputs.conclusion }}'],
       ['REVIEW_SESSION_ID', '${{ steps.claude.outputs.session_id }}'],
       ['EVENT_HEAD_SHA', '${{ github.event.pull_request.head.sha }}'],
+      ['BASE_SHA', '${{ github.event.pull_request.base.sha }}'],
     ])
-    const runBlock = gateStep.slice(gateStep.indexOf('run: |'))
+    const runAll = gateStep.slice(gateStep.indexOf('run: |'))
+    const runBlock = runAll.slice(0, runAll.indexOf('\n\n') === -1 ? undefined : runAll.indexOf('\n\n'))
     assert.doesNotMatch(runBlock, /\$\{\{/, 'no expression is expanded into the run script')
-    assert.match(gateStep, /^\s+if: \$\{\{ !cancelled\(\) \}\}/m)
+    assert.match(gateStep, /^\s+if: \$\{\{ !cancelled\(\) && steps\.gate-src\.outcome == 'success' \}\}$/m)
+    // The gate checks that .review-gate/ is the base commit before it starts Node.
+    const gateRun = runBlock
+    assert.ok(gateRun.indexOf('git -C .review-gate rev-parse HEAD') < gateRun.indexOf('node .review-gate/'))
+    assert.match(gateRun, /"\$BASE_SHA" \]; then\n\s+echo '::error[^']*'\n\s+exit 1/)
 
     // The action's own switches that would print Claude-authored text stay off.
     assert.match(text, /show_full_output: "false"/)
@@ -298,6 +304,80 @@ for (const w of WORKFLOWS) {
     assert.ok(text.includes('--allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"'))
 
     assert.match(text, /^\s+name: review$/m)
+    assert.match(text, /- id: gate-src\n\s+uses: actions\/checkout@[0-9a-f]{40} # v5\.1\.0\n\s+if: \$\{\{ !cancelled\(\) \}\}\n/)
     assert.match(text, /permissions:\n\s+contents: read\n\s+pull-requests: write\n\s+id-token: write\n\s+steps:/)
+  })
+}
+
+// ---- step conditions after the review: which steps run, and can the job end green?
+function steps(text) {
+  const body = text.slice(text.indexOf('    steps:\n'))
+  return body
+    .split(/\n {6}- /)
+    .slice(1)
+    .map((chunk) => {
+      const id = (chunk.match(/^(?:\s*)id: (\S+)/m) || [])[1]
+      const cond = (chunk.match(/^\s*if: \$\{\{ (.+) \}\}$/m) || [])[1]
+      return { id, cond, node: chunk.includes('node .review-gate/'), fails: /\n\s+exit 1\n?$/.test(chunk.trimEnd() + '\n') && !chunk.includes('node ') }
+    })
+}
+function evalCond(cond, outcomes) {
+  if (!cond) return Object.values(outcomes).every((o) => o === 'success') // default success()
+  assert.match(cond, /^[\s\w.!&|=()'-]+$/)
+  const js = cond
+    .replace(/!cancelled\(\)/g, 'true')
+    .replace(/steps\.([\w-]+)\.outcome/g, (_, id) => JSON.stringify(outcomes[id] ?? 'skipped'))
+    .replace(/'/g, '"')
+  // eslint-disable-next-line no-new-func
+  return new Function(`return (${js});`)()
+}
+// Simulates the job from the review step on: given how the review and the base checkout ended and
+// what the gate would return, it reports whether Node started and the job's colour.
+function simulate(text, { claude, checkout, gate }) {
+  const all = steps(text)
+  const start = all.findIndex((st) => st.id === 'claude')
+  assert.ok(start >= 0)
+  const outcomes = {}
+  let failed = claude === 'failure'
+  outcomes.claude = claude
+  let nodeRan = false
+  for (const st of all.slice(start + 1)) {
+    const prior = { ...outcomes }
+    const runs = st.cond ? evalCond(st.cond, prior) : !failed
+    if (!runs) {
+      if (st.id) outcomes[st.id] = 'skipped'
+      continue
+    }
+    let result = 'success'
+    if (st.id === 'gate-src') result = checkout
+    else if (st.node) {
+      nodeRan = true
+      result = gate
+    } else if (st.fails) result = 'failure'
+    if (st.id) outcomes[st.id] = result
+    if (result === 'failure') failed = true
+  }
+  return { nodeRan, green: !failed }
+}
+
+for (const w of WORKFLOWS) {
+  const text = fs.readFileSync(path.join(ROOT, w.file), 'utf8')
+  test(`${w.file}: the gate runs only from a fetched base and the job is never green without it`, () => {
+    // Claude failed, checkout succeeded: the gate still diagnoses, and the job is red.
+    let r = simulate(text, { claude: 'failure', checkout: 'success', gate: 'failure' })
+    assert.deepEqual(r, { nodeRan: true, green: false })
+    // Review fine, gate says pass: green.
+    r = simulate(text, { claude: 'success', checkout: 'success', gate: 'success' })
+    assert.deepEqual(r, { nodeRan: true, green: true })
+    // Review fine, gate says blocking: red.
+    r = simulate(text, { claude: 'success', checkout: 'success', gate: 'failure' })
+    assert.deepEqual(r, { nodeRan: true, green: false })
+    // Checkout failed or skipped: Node never starts, and the job is not green.
+    for (const checkout of ['failure', 'skipped']) {
+      for (const claude of ['success', 'failure']) {
+        r = simulate(text, { claude, checkout, gate: 'success' })
+        assert.deepEqual(r, { nodeRan: false, green: false }, `${claude}/${checkout}`)
+      }
+    }
   })
 }

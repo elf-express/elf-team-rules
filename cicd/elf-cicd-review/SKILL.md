@@ -57,7 +57,7 @@ metadata:
 
 **失敗診斷**
 
-10. MUST 由關卡 step `Fail unless the review passed`（規則 21）兼做失敗診斷：它以 `if: ${{ !cancelled() }}` 在 action step 失敗後也執行，讀 `$RUNNER_TEMP/claude-execution-output.json`，每次只印一行固定欄位：`file`（`missing` / `present` / `unreadable`）、訊息數、`subtype`（只認 SDK 已知的值，其他印 `unknown`）、`is_error`、`num_turns`、`errors` 的**數量**、`permission_denials` 的**數量**，與 `category`（`auth` / `quota` / `max-turns` / `other` / `none`：程式比對 `result` 與 `errors` 的文字後只印類別）。照範本逐字抄。
+10. MUST 由關卡 step `Fail unless the review passed`（規則 21）兼做失敗診斷：它以 `if: ${{ !cancelled() && steps.gate-src.outcome == 'success' }}` 在 action step 失敗後也執行（但只在規則 21 的 base checkout 成功之後），讀 `$RUNNER_TEMP/claude-execution-output.json`，每次只印一行固定欄位：`file`（`missing` / `present` / `unreadable`）、訊息數、`subtype`（只認 SDK 已知的值，其他印 `unknown`）、`is_error`、`num_turns`、`errors` 的**數量**、`permission_denials` 的**數量**，與 `category`（`auth` / `quota` / `max-turns` / `other` / `none`：程式比對 `result` 與 `errors` 的文字後只印類別）。照範本逐字抄。
     為什麼：action 失敗時只回報 `is_error: true` 並吞掉原因；原因只寫在這個檔案。auth / 額度錯誤出現在最後一則 result 訊息，以固定類別印出就看得出是 token 還是額度問題，不必印文字。
     MUST NOT 印 `result`、`errors`、`permission_denials` 的內容或任何一則訊息的文字；MUST NOT 另寫 step 用 `jq`、`cat` 印這個檔案，MUST NOT 把它上傳成 artifact。為什麼：`result` 是審查者最後的整段回覆，`errors` 可能夾帶訊息內容，整個檔案含審查者每一次工具呼叫的結果與讀過的每個檔案內容；公開 repo 的 Actions log 與 artifact 任何人都讀得到（action 的 `docs/security.md` 也這樣警告），私有 repo 也不該讓檔案內容離開 PR。1.3.0 之前的 `Show the result summary when the review fails` step 會印 `result` 與 `errors`，因此已移除，MUST NOT 加回。
     MUST 讓 action 的 `show_full_output` 與 `display_report` 保持 `"false"`（範本寫明）。為什麼：v1.0.252 `action.yml` 說明這兩項設為 true 時分別把所有 Claude 訊息印進 log、把 Claude 寫的內容放進 Step Summary。
@@ -84,7 +84,9 @@ metadata:
 
 20. MUST 給 action step `id: claude`，並在 `claude_args` 帶範本那一行 `--json-schema`（逐字照抄），要審查者回傳 `head_sha`、`verdict`（`pass` / `changes_requested`）、`blocking`（每一條必須處理的問題一項，`title`、可選 `path`）、`suggestion_count`。結論 MUST 由關卡程式從這次執行的結果檔讀出（規則 21）；MUST NOT 從 PR 留言文字或 job log 猜結論，MUST NOT 把 output `structured_output` 放進任何 step 的 `env`、`run` 或 `with`。
     為什麼：claude-code-action v1.0.252 的 `action.yml` 與 `docs/usage.md`「Structured Outputs」：`claude_args` 帶 `--json-schema` 時，結論經 schema 驗證後放進最後一則 result 訊息的 `structured_output`，也設成 output `structured_output`；沒有回傳時 action 自己失敗（`base-action/src/run-claude-sdk.ts`）。但 Actions runner 執行 step 前會在 log 列出這個 step 的 env 值，output 一放進 env，`blocking` 的 `title`、`path` 就進了公開 log；結果檔只在 runner 上，不會被印出。留言是 PR 作者與任何人都能改、能偽造的文字。
-21. MUST 在 action step 之後保留兩個 step，照範本逐字抄：先用 `actions/checkout` 從 `github.event.pull_request.base.sha` 把 `review-gate.cjs` 單獨 checkout 到 `.review-gate/`（`sparse-checkout`、`persist-credentials: false`），再執行 `Fail unless the review passed`。兩個 step 都是 `if: ${{ !cancelled() }}`，action 失敗後也跑。它的環境變數只有不是模型文字的值：`steps.claude.outcome`、`steps.claude.outputs.conclusion`、`steps.claude.outputs.session_id`、事件的 head SHA，與用 `gh api` 讀到的 PR 目前 head SHA；結論則由程式直接讀 `$RUNNER_TEMP/claude-execution-output.json`（v1.0.252 `base-action/src/execution-file.ts`：這次執行所有 SDK 訊息的 JSON 陣列），並以 `system`/`init` 與 `result` 訊息的 `session_id` 等於 action 回報的 `session_id` 確認是這次執行的結果。下列情況一律失敗並在 log 寫明原因：action step 不是成功；有必須處理的問題；審查被跳過（`conclusion` 是空的、也沒有結果檔）；`conclusion` 不是 `success`；缺結果檔；結果檔不是這次執行的（`session_id` 不符、缺 init 或 result）；result 不是成功；沒有結論；結論格式不對（缺欄位、多欄位、`verdict` 與 `blocking` 不一致等）；結論的 `head_sha` 不是這次事件的 head；PR 的 head 已經換了。
+21. MUST 在 action step 之後保留兩個 step，照範本逐字抄：先用 `actions/checkout`（`id: gate-src`，`if: ${{ !cancelled() }}`）從 `github.event.pull_request.base.sha` 把 `review-gate.cjs` 單獨 checkout 到 `.review-gate/`（`sparse-checkout`、`persist-credentials: false`），再執行 `Fail unless the review passed`，條件是 `if: ${{ !cancelled() && steps.gate-src.outcome == 'success' }}`：action 失敗後也跑，但 base 沒有成功取回時 MUST NOT 啟動 Node。它啟動 Node 之前先確認 `git -C .review-gate rev-parse HEAD` 等於 base SHA，不符就失敗。最後一個 step `Fail when the gate could not be fetched from the base commit`（`if: ${{ !cancelled() && steps.gate-src.outcome != 'success' }}`）在 checkout 失敗或被略過時直接失敗，job 不會是綠燈。
+    為什麼要等 checkout 成功：checkout 失敗或被略過時，`.review-gate/` 留著的是原本就在工作目錄裡的東西；範本的工作目錄是 PR，PR 可以事先放一個 `.review-gate/` 路徑，帶著 `GH_TOKEN` 跑到的就是 PR 的程式。checkout 成功時不會混到 PR 的檔案：actions/checkout v5.1.0 `src/git-directory-helper.ts` 對沒有自己 `.git` 的既有資料夾會先刪光內容，而 git 不允許提交名為 `.git` 的路徑；HEAD 比對再多擋一層。
+    它的環境變數只有不是模型文字的值：`steps.claude.outcome`、`steps.claude.outputs.conclusion`、`steps.claude.outputs.session_id`、事件的 head SHA、base SHA，與用 `gh api` 讀到的 PR 目前 head SHA；結論則由程式直接讀 `$RUNNER_TEMP/claude-execution-output.json`（v1.0.252 `base-action/src/execution-file.ts`：這次執行所有 SDK 訊息的 JSON 陣列），並以 `system`/`init` 與 `result` 訊息的 `session_id` 等於 action 回報的 `session_id` 確認是這次執行的結果。下列情況一律失敗並在 log 寫明原因：action step 不是成功；有必須處理的問題；審查被跳過（`conclusion` 是空的、也沒有結果檔）；`conclusion` 不是 `success`；缺結果檔；結果檔不是這次執行的（`session_id` 不符、缺 init 或 result）；result 不是成功；沒有結論；結論格式不對（缺欄位、多欄位、`verdict` 與 `blocking` 不一致等）；結論的 `head_sha` 不是這次事件的 head；PR 的 head 已經換了。
     MUST NOT 從 PR 的工作目錄執行關卡程式，MUST NOT 把判定寫成 workflow 裡只有 PR 改得到的 inline 腳本。為什麼：PR 能改到的關卡，PR 就能讓自己通過；`.review-gate/` 的內容只來自 base（已合併的歷史）。
     MUST NOT 讓關卡程式印出任何一條問題的文字或結果檔裡的任何文字，只印固定訊息、規則 10 的固定欄位與數量。為什麼：問題文字是模型輸出、可能被 PR 內容左右；公開 repo 的 log 任何人都讀得到，以 `::` 開頭的一行還會被 Actions 當成指令。內容在 PR 留言裡。
     要知道 log 仍會有的模型文字：以 debug logging 重跑（re-run with debug logging，或設 `ACTIONS_STEP_DEBUG`）時，action 的 `parse-sdk-options.ts` 在環境變數 `ACTIONS_STEP_DEBUG` 為 `true` 時改成印出所有訊息，runner 的 debug 訊息也可能列出運算式與 output 的值；debug 模式實際會印出多少尚未查證。有 write 權限的人就能這樣重跑，這個 repo 關不掉。action 失敗時它自己以 `core.error` 印出 result 的 `errors`（`Execution failed: …`）。這兩條不屬於關卡程式，但公開 repo MUST NOT 以 debug logging 重跑審查 job。
@@ -95,14 +97,14 @@ metadata:
     elf-team-rules 的放行方式（Eddie，2026-12-24：「每次先問我，我同意後由統籌暫時關掉這一關、合併，再立刻打開」），只適用改到 `.github/workflows/claude-review.yml`、Claude 因此審不了的 PR：
     1. 統籌先人工審過這個 PR。
     2. 每一個 PR 都各自問 Eddie；一次同意只適用那一個 PR 當時的 head 提交，提交變了 MUST 重新問。
-    3. Eddie 同意後，統籌暫時停用 `dev` 的必要檢查（ruleset `enforcement` 改成 `disabled`），合併那一個 PR，再立刻恢復成 `active`，並讀回設定確認已經恢復；合併失敗時也 MUST 先恢復再處理。
+    3. Eddie 同意後，統籌暫時停用 `dev` 的必要檢查，合併那一個 PR，再立刻恢復，並讀回設定確認已經恢復；合併失敗時也 MUST 先恢復再處理。只能停用單獨承載 `review` 的那個 repo ruleset `dev-require-review`（`enforcement` 改成 `disabled`，恢復成 `active`）；MUST NOT 動其他 ruleset，例如組織的 `elf-protect-branches`（擋刪除與 force push）。
     4. 在 PR 留言記下 Eddie 的同意、停用與恢復的時間。
     MUST NOT 設 bypass 名單；沒有 Eddie 的同意 MUST NOT 停用；其他紅燈的 PR 不適用這個做法，MUST 修到變綠。其他 repo 採用前由各自的負責人決定放行方式。
     為什麼：v1.0.252 `src/github/token.ts` 在 workflow 檔與預設分支不同時丟出 `WorkflowValidationSkipError`，`src/entrypoints/run.ts` 收到後只設內部的 `skipped_due_to_workflow_validation_mismatch` 就結束；實例是 elf-team-rules PR #228（run 51467569155）。跳過算通過的話，改審查設定的 PR 正好是唯一不受審查的 PR。
 
 **草稿與 fork**
 
-24. job `if` 跳過草稿的 repo（例如 elf-team-rules）MUST 維持草稿時略過（草稿檢查要全綠才轉正式，其他流程依賴這一點）。轉為 ready 之後 MUST 等 `ready_for_review` 觸發的那次 `review` 跑完並且綠燈才合併；MUST NOT 把草稿時留在同一個提交上的 skipped `review` 當成通過。為什麼：轉 ready 不會換提交，新的 check run 要等 job 排進佇列才建立；在那之前，同一個提交上唯一的 `review` 是草稿時的 skipped，對 required check 視同通過。
+24. job `if` 跳過草稿的 repo（例如 elf-team-rules）MUST 維持草稿時略過（草稿檢查要全綠才轉正式，其他流程依賴這一點）。所有 PR 轉為 ready 之後，MUST 先等 `ready_for_review` 觸發的那次 `review` 跑完：普通 PR 必須是綠燈才合併；改到 `.github/workflows/claude-review.yml` 的 PR 一定是紅燈，照規則 23 處理。MUST NOT 把草稿時留在同一個提交上的 skipped `review` 當成通過。為什麼：轉 ready 不會換提交，新的 check run 要等 job 排進佇列才建立；在那之前，同一個提交上唯一的 `review` 是草稿時的 skipped，對 required check 視同通過。
     job `if` 跳過 fork PR 的 repo，fork PR 同樣是被 skip 而算通過，MUST 照規則 5 由人看過 diff 再合併。`head.repo` 是空的（fork 已刪）時條件為 false，也是跳過。
 
 ## 3. 標準範本
@@ -172,16 +174,17 @@ Known pitfalls in this repo — check every PR against them:
 | 從 fork 開的 PR 審查失敗 | fork PR 的 `pull_request` 事件讀不到 secrets | 團隊一律在本 repo 開分支發 PR，不從 fork |
 | 審查意見空泛（「建議加強錯誤處理」） | prompt 沒有本專案的具體地雷 | 依 3.2 補上真實踩過的坑 |
 | AI 列出必須修的 bug，`review` 卻是綠燈，合併後上線 | 沒有關卡 step，「job 成功」只代表審查跑完，被誤當「審查通過」 | 加規則 20、21 的 `--json-schema` 與關卡 step；規則 18：綠燈也要逐條回應建議後才合併 |
-| `review` 紅燈：審查沒有執行、`conclusion` 與結論都是空的 | PR 改到 `claude-review.yml`，action 因 workflow validation 跳過自己 | 規則 23：由人審查，依 6. 待確認的放行方式處理；不要改關卡讓它變綠 |
+| `review` 紅燈：審查沒有執行、`conclusion` 與結論都是空的 | PR 改到 `claude-review.yml`，action 因 workflow validation 跳過自己 | 規則 23：由人審查，照規則 23 的放行步驟處理；不要改關卡讓它變綠 |
 | `review` 紅燈：沒有產出結構化結論 | `claude_args` 少了 `--json-schema`，或 action step 沒有 `id: claude` | 照範本補上（規則 20） |
 | `review` 紅燈：結論不是針對目前的 head 提交 | 審查途中又推了新提交，或審查者沒有先讀 `headRefOid`，或 `gh pr view` 沒帶 PR 編號而讀到別的 PR | 等新提交的那次審查；prompt 保留帶 PR 編號與 `--repo` 讀 `headRefOid` 那一句（規則 15、22） |
 | `review` 紅燈：結果檔不是這次執行的 | 結果檔的 `session_id` 與 action 回報的不同 | 重跑那次審查；不要改關卡跳過這項比對（規則 21） |
-| 草稿轉正式後馬上合併，審查還沒跑 | 把草稿時同一個提交上 skipped 的 `review` 當成通過 | 等 `ready_for_review` 那次 `review` 跑完並綠燈（規則 24） |
+| 草稿轉正式後馬上合併，審查還沒跑 | 把草稿時同一個提交上 skipped 的 `review` 當成通過 | 等 `ready_for_review` 那次 `review` 跑完：普通 PR 要綠燈，改到 `claude-review.yml` 的 PR 照規則 23（規則 24） |
+| 判定 step 在 base 沒取回時照樣跑，或 job 在那時變綠 | 判定 step 只寫 `!cancelled()`，沒有看 `steps.gate-src.outcome`，或少了最後那個失敗 step | 照範本補 `id: gate-src`、判定 step 的條件與最後的失敗 step（規則 21） |
 
 ## 6. 待確認
 
 - 團隊統一用訂閱 `CLAUDE_CODE_OAUTH_TOKEN` 還是 API `ANTHROPIC_API_KEY` 計費，待確認（範本預設 OAuth token，與參考專案相同）。
-- draft PR 在轉為 ready 之前是否跳過審查（例如 `if` 加 `!github.event.pull_request.draft`），待確認；目前 draft 也會審。
+- 範本（`templates/claude-review.yml`）是否也要跳過草稿（`if` 加 `!github.event.pull_request.draft`），待確認：範本目前草稿也會審。elf-team-rules 自己的 workflow 已經跳過草稿，轉正式後照規則 24 處理。
 - 是否要指定審查使用的模型（`claude_args` 加 `--model`），待確認；目前使用 action 預設。
 - 組織層級的 Claude GitHub App 已安裝且涵蓋所有 repo（2026-12-24 以 `gh api orgs/elf-express/installations` 查得 `claude`、`repository_selection: all`）；`CLAUDE_CODE_OAUTH_TOKEN` 已是 organization secret、所有 repo 可用（Eddie，2026-12-24）。3.1 第 2、3 步因此是否改寫成「確認」而非「建立／安裝」，待確認。
 - 「逐條回應 AI 留言」是否要用 branch protection 的 "Require conversation resolution before merging" 強制，待確認。
