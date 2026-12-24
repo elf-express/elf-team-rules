@@ -6,7 +6,7 @@ description: |
   nginx.conf、docker-compose.yml、.dockerignore、release.yml 的 docker job、GHCR 映像名稱與 tag、
   GHA build cache，或排查容器建置 / 啟動 / 推送失敗時觸發。
 metadata:
-  version: 1.1.1
+  version: 1.2.0
   owner: Elf Express
 ---
 
@@ -106,7 +106,8 @@ metadata:
     （`cache-from: type=gha,scope=api` / `cache-to: type=gha,mode=max,scope=api`，web 同理）。
     WHY：未指定 scope 時兩個映像共用預設 scope，互相覆蓋快取。
 26. **MUST** 有桌面版的專案把 docker job 放進 `elf-cicd-desktop` 的同一個 `release.yml`；純網頁專案才用獨立的 [`templates/release-docker.yml`](templates/release-docker.yml)。
-    WHY：一個 tag 只跑一個 workflow，共用同一個 `verify` job。
+    **MUST NOT** 把 docker job 放進 `ci.yml`（就算用 `if:` 只在 tag 上跑），也 **MUST NOT** 在 `release.yml` 裡跑測試套件；`verify` 會查 tag 提交 SHA 上已有成功的 `ci`（elf-cicd-versioning 規則 15、16，elf-cicd-frontend 規則 23）。
+    WHY：一個 tag 只跑一個 workflow，共用同一個 `verify` job。測試已在 `dev`／`hotfix/**` 與 PR 上跑過，發版不重跑；放在 `ci.yml` 的發版 job 會在每個 PR 掛成 skipped 的檢查。
 27. **MUST** 有桌面版又有 docker job 時，保留 `.github/release-body.md`（`elf-cicd-desktop`）最後一行 GHCR 連結 `ghcr.io/<owner>/<repo>`（小寫）；沒有 docker job 就刪除該行。
 28. **MUST** `uses:` 一律釘 40 碼 commit SHA 並在行尾註解版本，SHA 與版本逐字取自 `stack/elf-stack` 3.5 節對照表；**MUST NOT** 改回 `@vN`、`@stable` 或分支名。WHY：見 elf-stack 規則 9 與 `stack/elf-stack/references/simplification-evidence.md`。
 
@@ -180,7 +181,7 @@ docker pull ghcr.io/<owner>/<repo>/web:latest
 - [ ] compose：只有 web 有 `ports`；api 有 `TZ: UTC`，連線字串含 `Timezone=UTC`
 - [ ] 本機 `pnpm docker:up` 後 `docker compose … ps` 三個服務皆 running / healthy，`http://localhost:8080/api/health` 回 200
 - [ ] release docker job：小寫前綴、兩個 tag、`packages: write`、每個映像各自的 gha `scope`
-- [ ] docker job `needs: verify`；獨立的 release-docker.yml 也有 `verify` job
+- [ ] docker job `needs: verify`；獨立的 release-docker.yml 也有 `verify` job（含 `ci` 檢查、`checks: read`）；docker job 不在 `ci.yml`
 - [ ] 所有 `uses:` 為 40 碼 SHA＋`# 版本` 註解，且與 elf-stack 3.5 對照表逐字一致
 
 ---

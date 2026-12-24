@@ -21,7 +21,7 @@ ls .github/workflows 2>/dev/null || echo "沒有任何 workflow"   # 沒有 chec
 | 一個 check run 都沒有，但 repo 有 `.github/workflows/` | **這個提交沒有觸發 CI** | 不是「沒有 CI」。hotfix 時確認 CI 有 `hotfix/**` 推送觸發，或已依規則 25 開 draft PR，等 CI 跑完再判斷。開了 draft PR 仍沒有 check run（例如 `pull_request` 只篩 `main`、`dev`）→ CI 不合規：回報、建議 `chore/` 修正，這次發佈比照下一列需要使用者明確同意例外 |
 | 一個 check run 都沒有，repo 也沒有任何 workflow | **專案沒有 CI** | 停下，回報「發佈內容未經自動測試」；使用者**明確同意這次例外**才快轉，並建議開 Linear 工作單依 `elf-cicd-*` 補上 CI |
 
-發現 CI 不合規（以 `elf-cicd-*` 目前的規定為準，例如 push 觸發缺 `dev`、`release`）時，回報並建議用 `chore/` 分支修正；不自行修改 CI 設定，也不因此跳過上面的判斷（規則 29）。
+發現 CI 不合規（以 `elf-cicd-*` 目前的規定為準，例如 push 觸發缺 `dev`、`hotfix/**`，或發版 job 放在 `ci.yml`）時，回報並建議用 `chore/` 分支修正；不自行修改 CI 設定，也不因此跳過上面的判斷（規則 29）。
 
 以下第 1–7 節用在發佈之後的核對與排查。
 
@@ -44,7 +44,7 @@ gh api "repos/$R/commits/release/check-runs?filter=all&per_page=100" --paginate 
 
 - MUST 帶 `filter=all`。預設 `filter=latest` 只回每個檢查最新的一筆，重跑前失敗的那筆會被藏起來（ELF.Modules v0.8.0 的提交：預設 7 筆、`filter=all` 9 筆，多出來的兩筆正是失敗的 `build`，2026-10-11 實測）。
 - 同一個檢查名稱有好幾筆時（重跑過），看 `completed_at` 最新的一筆判斷「現在」的狀態，較早的失敗照樣列入回報。
-- **不要只用 `gh run list -b release`**。workflow run 記在觸發它的分支名下（通常是 `dev`），CI 沒有設 push `release` 觸發的 repo，快轉後的 `release` 查不到任何 run，會誤判成「沒有失敗」。
+- **不要只用 `gh run list -b release`**。workflow run 記在觸發它的分支名下（通常是 `dev`）。CI 不在 push `release` 時跑（elf-cicd-frontend 規則 23；舊專案可能還有），快轉後的 `release` 查不到任何 CI run，會誤判成「沒有失敗」。
 
 要看 run 層級的資訊，用提交 SHA 查：
 
@@ -97,7 +97,7 @@ gh run list --repo $R -w <workflow 檔名> -L 10 \
   --json createdAt,headBranch,event,conclusion --jq '.[] | "\(.createdAt) \(.headBranch) \(.event) \(.conclusion)"'
 ```
 
-- 部署 MUST 由打在 `release` 上的 `v*` tag 觸發（elf-cicd-versioning）：tag 觸發的 run，`event` 是 `push`、`headBranch` 是 tag 名（例如 `v0.8.0`），而且 `verify` job 成功。用 `git merge-base --is-ancestor <tag> origin/release` 確認 tag 在 `release` 上。
+- 部署 MUST 由打在 `release` 上的 `v*` tag 觸發的獨立 `release.yml`（elf-cicd-versioning 規則 15、16）：tag 觸發的 run，`event` 是 `push`、`headBranch` 是 tag 名（例如 `v0.8.0`），而且 `verify` job 成功（含「這個提交 SHA 已有成功的 `ci`」）。`release.yml` 不跑測試，tag run 沒有測試 job 是正常的。用 `git merge-base --is-ancestor <tag> origin/release` 確認 tag 在 `release` 上。
 - 由 push `main`、push 開發分支觸發部署，才是違反規範（規則 7、8），就算 CI 全綠也要一併回報。
 - 同一個 workflow 從建立以來全部失敗，代表從沒成功過，問題在 workflow 本身或 repo 設定，不在這次發版。
 

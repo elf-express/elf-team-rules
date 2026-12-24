@@ -22,13 +22,17 @@ on:
         type: string
 
 jobs:
-  # The tag must equal package.json's version and point at a commit on the
-  # release branch (elf-cicd-versioning). Nothing is built when it does not.
+  # The tag must equal package.json's version, point at a commit on the
+  # release branch, and that commit must already have a successful `ci` check
+  # (elf-cicd-versioning). Nothing is built when it does not. This workflow
+  # runs no tests; they belong in ci.yml only.
   verify:
     name: verify tag
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # Read the `ci` check run of the tagged commit; nothing else.
+      checks: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -47,6 +51,30 @@ jobs:
           fi
           if ! git merge-base --is-ancestor "$(git rev-parse "$TAG^{commit}")" origin/release; then
             echo "::error::$TAG is not on release. Fast-forward release first, then tag the commit it points to."
+            exit 1
+          fi
+
+      # No tests run here: CI already ran on this exact commit (dev, hotfix/**
+      # or the PR), and check runs belong to the commit SHA.
+      - name: Commit must already have a successful ci check
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse "$TAG^{commit}")
+          # Latest `ci` check run made by GitHub Actions on this commit.
+          latest=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?check_name=ci&filter=latest&per_page=100" \
+            --jq '.check_runs[] | select(.app.slug == "github-actions") | [.id, .status, (.conclusion // "none"), .html_url] | @tsv' \
+            | sort -n | tail -n 1)
+          if [ -z "$latest" ]; then
+            echo "::error::commit $sha has no ci check from GitHub Actions. Release only a commit CI passed on dev or hotfix/**."
+            exit 1
+          fi
+          IFS=$'\t' read -r _ status conclusion url <<< "$latest"
+          echo "ci on $sha: status=$status conclusion=$conclusion $url"
+          if [ "$status" != "completed" ] || [ "$conclusion" != "success" ]; then
+            echo "::error::ci on $sha is $status/$conclusion, not completed/success. Nothing is published."
             exit 1
           fi
 
