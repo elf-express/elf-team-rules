@@ -323,7 +323,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - MUST NOT 繞過 git-guard（`--no-verify`、改 `core.hooksPath`、改 hook），或未經使用者同意使用 `ELF_ALLOW`（規則 30）。
 - MUST NOT 在 check runs 未全部通過、或沒有 CI 且使用者未明確同意例外時快轉 `release`（規則 28）。
 - MUST NOT 由發版審計員以外的 session，或在沒有「允許發版」之前（elf-team-rules 與 elf-team-tools 例外：統籌審核通過後，規則 39），為發版快轉 `release`（第 3 種含接著快轉 `main`）或跑派發；repo 的 `AGENTS.md` 或 `BRANCHING.md` 規定 AI 不推時，發版審計員也不推（規則 39）。
-- MUST NOT 拿掉或放寬規則 19 的清理關卡（先 `--dry-run`、群組全部已完成、清理實作者自己輸入 `yes`、發版完成前不刪、發版審計員不刪），也 MUST NOT 拿掉或放寬規則 39 的發版角色分離與「允許發版」（含只有發版審查能依 Eddie 在它自己對話裡的選擇或原話記下該留言、其他 AI 不得代記或轉述、AI 推 `dev` 只有規則 18 上游同步一種、hotfix 合回經 PR 的限制）。
+- MUST NOT 拿掉或放寬規則 19 的清理關卡（先 `--dry-run`、群組全部已完成、清理實作者自己輸入 `yes`、發版完成前不刪、發版審計員不刪），也 MUST NOT 拿掉或放寬規則 39 的發版角色分離與「允許發版」（含只有發版審查能依 Eddie 在它自己對話裡按選項卡的選擇（或文字備援的「發版」）記下該留言、其他 AI 不得代記或轉述、AI 推 `dev` 只有規則 18 上游同步一種、hotfix 合回經 PR 的限制）。
 - MUST NOT 把團隊 repo 的 Orca 工作區清理改回「使用全域」或打開任何刪除規則，也 MUST NOT 拿掉 `orca-setup.sh` 與統籌派工前的清理預覽檢查（規則 19）。
 - MUST NOT 以 squash 或 rebase 合併開發分支 PR，一律用「Create a merge commit」（規則 37）。
 - 已開 PR 後 MUST NOT 改寫歷史，一律新增 commit 修正（規則 38）。
@@ -342,7 +342,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] hotfix 發佈後已經 `merge/release-*` 的 PR 把 `release` 合回 `dev`（規則 26）
 - [ ] 發版前 Eddie 已在發版審查自己的對話裡按選項卡的「發版」（或文字備援的「發版」），發版審查已在單上記下「允許發版」（選擇、時間、提交、包含的單）；發版審計員是全新 session（不是實作者的 session）、與實作者不同模型；發版審計員以外的 session 沒有為發版快轉 `release`（第 3 種含接著快轉 `main`）、沒有跑派發（規則 39 的測試例外不算派發）；快轉、tag 與派發由發版審計員執行，repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推時才由 Eddie 執行（規則 39）
 - [ ] 有產品版號檔的 repo：出發版卡前，候選提交裡的版號已等於卡上的版號（規則 39）
-- [ ] 沒有任何 AI 角色推 `dev`（規則 18 的上游同步除外；規則 26 的 hotfix 合回經 PR）；除了發版審查記錄 Eddie 在它自己對話裡的選擇或原話，沒有 AI 代記或轉述「允許發版」（規則 39）
+- [ ] 沒有任何 AI 角色推 `dev`（規則 18 的上游同步除外；規則 26 的 hotfix 合回經 PR）；除了發版審查記錄 Eddie 在它自己對話裡按選項卡的選擇（或文字備援的「發版」），沒有 AI 代記或轉述「允許發版」（規則 39）
 - [ ] 發版後，發版審計員已把 Plan 群組內每一張都依規則 10 改為已完成並留證據，清理實作者才開始清理（規則 39、19）
 - [ ] 範圍寫「不發版」的單，已寫明由哪張單或誰負責發版（規則 39）
 - [ ] 另開兩組以上 Spec＋Plan 時，放在同一個專案，有先後的已設 blocked by（規則 17）
