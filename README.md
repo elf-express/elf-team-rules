@@ -76,7 +76,7 @@ skillshare sync agents
 
 # 6. 安裝 git-guard（推錯 release／main／dev 時當場擋下；Windows 在 Git Bash 執行）
 #    git-guard 由 elf-team-tools 維護，從它的安裝用 clone ~/.local/share/elf-team-tools 執行
-#    （安裝與更新見 elf-team-tools README「安裝、更新與退回」）；這台電腦還沒有那份 clone，或它的版本低於 v0.4.0（git -C ~/.local/share/elf-team-tools describe --tags）時，暫用本 repo 的 scripts/git-guard/install.sh
+#    （安裝與更新見 elf-team-tools README「安裝、更新與退回」）；這台電腦還沒有那份 clone，或它的版本低於 v0.4.0（git -C ~/.local/share/elf-team-tools tag --points-at HEAD 要剛好印出一行只有數字的 vX.Y.Z，其他都算低於）時，暫用本 repo 的 scripts/git-guard/install.sh
 sh ~/.local/share/elf-team-tools/scripts/git-guard/install.sh
 #    用 husky 的 repo（例如 Orca）另外執行：sh ~/.local/share/elf-team-tools/scripts/git-guard/install.sh --repo <repo 路徑>
 #    之後 elf-team-tools 的安裝用 clone 更新了 git-guard，重新執行一次 install.sh

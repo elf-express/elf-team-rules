@@ -71,14 +71,15 @@ fi
 # check could not run (no orca CLI, e.g. a per-workspace VM), which is only a warning.
 # The check lives in elf-team-tools (AGENTS.md "Tools moved to elf-team-tools"); this
 # public repo must not depend on it. The install clone's copy is used only when the clone
-# is elf-team-tools v0.4.0 or newer (its tag, compared as numbers: v0.10.0 > v0.4.0) and
-# has the file; otherwise (no clone, older, file missing, version unreadable) the frozen
+# stands exactly on one tag, a complete vX.Y.Z of v0.4.0 or newer (compared as numbers:
+# v0.10.0 > v0.4.0), and has the file. Anything else (no clone, older, a commit after a
+# tag, a suffix such as -rc.1, more than one tag on HEAD, file missing) uses the frozen
 # copy here. The same choice as the git-guard check in elf-team-rule section 3.
 tools_clone="$HOME/.local/share/elf-team-tools"
 tools_clone_ok() { # $1 = file inside the clone
   [ -e "$tools_clone/.git" ] && [ -f "$tools_clone/$1" ] &&
-    (unset GIT_DIR GIT_WORK_TREE; git -C "$tools_clone" describe --tags 2>/dev/null) |
-    awk -F'[v.]' '/^v[0-9]+\.[0-9]+\.[0-9]+/{ok=$2+0>0||$3+0>=4}END{exit !ok}'
+    (unset GIT_DIR GIT_WORK_TREE; git -C "$tools_clone" tag --points-at HEAD 2>/dev/null) |
+    awk -F'[v.]' 'NR==1&&/^v[0-9]+\.[0-9]+\.[0-9]+$/{ok=$2+0>0||$3+0>=4}END{exit !(NR==1&&ok)}'
 }
 cleanup_check=""
 if tools_clone_ok scripts/orca-cleanup-check.cjs; then

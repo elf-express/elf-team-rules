@@ -160,7 +160,7 @@ metadata:
 
 **本機防護（git-guard）**
 
-30. 每台電腦 MUST 安裝 git-guard（`~/.local/share/elf-team-tools/scripts/git-guard/install.sh`，elf-team-tools v0.4.0 以上；這台電腦沒有 elf-team-tools 的安裝用 clone，或它的版本低於 v0.4.0（看版本：`git -C ~/.local/share/elf-team-tools describe --tags`）時，暫用 elf-team-rules 的 `scripts/git-guard/install.sh`），每次操作前用 `install.sh --check .` 確認（§3）。git-guard 擋下推送時，MUST 照訊息改正做法；MUST NOT 用 `--no-verify`、改 `core.hooksPath`、刪除或修改 hook 等方式繞過。放行值 `ELF_ALLOW=<SHA 前 8 碼以上>` 只能在使用者對**那一個提交**明確同意例外後使用（例如專案沒有 CI，規則 28），回報時 MUST 寫明用了放行值與原因。
+30. 每台電腦 MUST 安裝 git-guard（`~/.local/share/elf-team-tools/scripts/git-guard/install.sh`，elf-team-tools v0.4.0 以上；這台電腦沒有 elf-team-tools 的安裝用 clone，或它的版本低於 v0.4.0（看版本：`git -C ~/.local/share/elf-team-tools tag --points-at HEAD`，要剛好印出一行只有數字的 vX.Y.Z，例如 v0.4.0；印出其他內容或什麼都沒印都算低於）時，暫用 elf-team-rules 的 `scripts/git-guard/install.sh`），每次操作前用 `install.sh --check .` 確認（§3）。git-guard 擋下推送時，MUST 照訊息改正做法；MUST NOT 用 `--no-verify`、改 `core.hooksPath`、刪除或修改 hook 等方式繞過。放行值 `ELF_ALLOW=<SHA 前 8 碼以上>` 只能在使用者對**那一個提交**明確同意例外後使用（例如專案沒有 CI，規則 28），回報時 MUST 寫明用了放行值與原因。
     為什麼：規則寫在文件裡擋不住 AI 判斷錯誤；git-guard 在推送當下檢查 `release`、`main`、`dev` 的來源與形狀，GitHub 組織 ruleset（`elf-protect-branches`、`elf-require-ci`）再擋沒測過的內容（E-244）。繞過它就等於回到沒有防護的狀態。
     - husky repo 執行 `pnpm install` 後，husky 會把 `core.hooksPath` 改回 `.husky/_`，git-guard 隨之失效；`--check .` 會報出來，經使用者同意後重跑 `install.sh --repo .`。
     - Git LFS 的 hook 由 git-guard 代為執行，不需要（也不要）`git lfs install --force`。Python 的 `pre-commit install` 遇到全機 `core.hooksPath` 會拒絕安裝，做法見 `~/.local/share/elf-team-tools/scripts/git-guard/README.md`（沒有那份 clone 或版本低於 v0.4.0 時看 elf-team-rules 的 `scripts/git-guard/README.md`）。
@@ -239,13 +239,13 @@ git status                  # 工作目錄乾淨嗎？
 git branch --show-current   # 現在在哪個分支？
 git fetch --all --prune     # 遠端狀態是最新的嗎？
 c=~/.local/share/elf-team-tools; g="$c/scripts/git-guard/install.sh"     # elf-team-tools 安裝用 clone 的 git-guard（規則 30）
-[ -e "$c/.git" ] && [ -f "$g" ] && git -C "$c" describe --tags 2>/dev/null |
-  awk -F'[v.]' '/^v[0-9]+\.[0-9]+\.[0-9]+/{ok=$2+0>0||$3+0>=4}END{exit !ok}' ||
-  g="<skillshare source>/scripts/git-guard/install.sh"                  # 沒有 clone、版本低於 v0.4.0 或讀不到、沒有這個檔案：改用凍結副本
+[ -e "$c/.git" ] && [ -f "$g" ] && git -C "$c" tag --points-at HEAD 2>/dev/null |
+  awk -F'[v.]' 'NR==1&&/^v[0-9]+\.[0-9]+\.[0-9]+$/{ok=$2+0>0||$3+0>=4}END{exit !(NR==1&&ok)}' ||
+  g="<skillshare source>/scripts/git-guard/install.sh"                  # HEAD 不是剛好一個 v0.4.0 以上的 tag，或沒有這個檔案：改用凍結副本
 sh "$g" --check .                                                       # git-guard 已安裝、沒被蓋掉？（規則 30；不跳過）
 ```
 
-- `--check` 失敗：停下，把訊息給使用者看，請使用者照訊息安裝或更新；repo 被 husky 等蓋掉時，經使用者同意後執行 `install.sh --repo .`。`~/.local/share/elf-team-tools` 是 elf-team-tools 的安裝用 clone；上面的指令只在 clone 是 v0.4.0 以上（看版本：`git -C ~/.local/share/elf-team-tools describe --tags`，逐段比數字，v0.10.0 比 v0.4.0 新）且有這個檔案時用 clone 的；這台電腦沒有那份 clone、版本低於 v0.4.0 或讀不到版本、或 clone 裡沒有這個檔案時，用 `<skillshare source>/scripts/git-guard/install.sh`（`<skillshare source>` 是 `skillshare status` 的 Source 路徑）。`scripts/orca-setup.sh` 選 orca-cleanup-check 時用同樣的判斷。MUST NOT 因為找不到檔案就跳過 `--check`。
+- `--check` 失敗：停下，把訊息給使用者看，請使用者照訊息安裝或更新；repo 被 husky 等蓋掉時，經使用者同意後執行 `install.sh --repo .`。`~/.local/share/elf-team-tools` 是 elf-team-tools 的安裝用 clone；上面的指令只在 clone 剛好停在一個 v0.4.0 以上的版本 tag、且有這個檔案時用 clone 的：`git -C ~/.local/share/elf-team-tools tag --points-at HEAD` 要剛好印出一個完整的 vX.Y.Z（只有數字，後面沒有別的字），逐段比數字（v0.10.0 比 v0.4.0 新）。這台電腦沒有那份 clone、版本低於 v0.4.0、HEAD 不在 tag 上（例如 v0.4.0 之後的提交）、tag 帶後綴（例如 v0.4.0-rc.1）、HEAD 上有不只一個 tag，或 clone 裡沒有這個檔案時，用 `<skillshare source>/scripts/git-guard/install.sh`（`<skillshare source>` 是 `skillshare status` 的 Source 路徑）。`scripts/orca-setup.sh` 選 orca-cleanup-check 時用同樣的判斷。MUST NOT 因為找不到檔案就跳過 `--check`。
 
 - 目前在 `main`、`release`、`dev`，而使用者要求「提交程式碼」或「修改內容」：立刻停止並回報。
 - 要提交時，確認在開發分支（`feat/`、`fix/`、`docs/`、`chore/`、`test/`、`hotfix/`）上。

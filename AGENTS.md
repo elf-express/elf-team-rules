@@ -257,12 +257,15 @@ trial is done.
   instead of elf-team-rules: one line each in `git-guard/chain`, `git-guard/install.sh`, `git-guard/README.md`,
   `release-ff.sh` and `release-ff.ps1` (its `rules-compat.test.sh` checks that). Every other file is byte-identical.
   git-guard stays at `VERSION` 4, so an installed copy from either repo passes the other's `--check`.
-- The install clone is used only when it is elf-team-tools v0.4.0 or newer and has the file. The version is the tag
-  `git -C ~/.local/share/elf-team-tools describe --tags` prints, compared part by part as numbers (v0.10.0 is newer than
-  v0.4.0). No clone, a version below v0.4.0 (v0.3.x has these files as review copies), a version that cannot be read, or
-  the file missing: use the frozen copy here, and update the clone as its README says. The git-guard `--check` command in
-  elf-team-rule section 3 and `scripts/orca-setup.sh` make this choice the same way (`git describe` piped into one `awk`
-  line, no `sort -V`), and neither skips the check.
+- The install clone is used only when it stands exactly on one release tag of v0.4.0 or newer and has the file:
+  `git -C ~/.local/share/elf-team-tools tag --points-at HEAD` must print exactly one line, a complete vX.Y.Z (digits
+  only, nothing after it), compared part by part as numbers (v0.10.0 is newer than v0.4.0). Use the frozen copy here,
+  and update the clone as its README says, for anything else: no clone, a version below v0.4.0 (v0.3.x has these files
+  as review copies), HEAD on a commit after a tag (`git describe --tags` would print v0.4.0-6-g…), a tag with a suffix
+  (v0.4.0-rc.1, v0.5.0-beta), more than one tag on HEAD (`git describe --tags --exact-match` then picks one by its own
+  order, so the answer would depend on the other tag's name), or the file missing. The git-guard `--check` command in
+  elf-team-rule section 3 and `scripts/orca-setup.sh` make this choice the same way (`git tag --points-at HEAD` piped
+  into one `awk` line, no `sort -V`), and neither skips the check.
 - To check a computer with the clone: `cmp scripts/orca-cleanup-check.cjs ~/.local/share/elf-team-tools/scripts/orca-cleanup-check.cjs`,
   the same for `release-cleanup.sh`, `release-cleanup.ps1`, `elf-search-guard.cjs` and `elf-search-guard.hooks.yaml`
   (each prints nothing and exits 0), and `diff -r scripts/git-guard ~/.local/share/elf-team-tools/scripts/git-guard`
@@ -448,7 +451,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `elf-guard.cjs`, `elf-sessionstart.cjs`, `elf-approval.cjs` | `node scripts/elf-guard.test.cjs` |
 | `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs`. Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 | `orca-cleanup-check.cjs` | `node scripts/orca-cleanup-check.test.cjs` (covers the decision only; reading the live preview needs Orca running). Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
-| `scripts/orca-setup.sh` | `bash scripts/orca-setup.test.sh` (which orca-cleanup-check copy setup runs: the install clone's only at v0.4.0 or newer with the file, else the frozen one, else none; clones on v0.3.4, v0.4.0, v0.10.0, v1.0.0, untagged, not a Git repo, without the file; fake checks, temporary HOME) |
+| `scripts/orca-setup.sh` | `bash scripts/orca-setup.test.sh` (which orca-cleanup-check copy setup runs: the install clone's only at v0.4.0 or newer with the file, else the frozen one, else none; clones on v0.3.4, v0.4.0, v0.10.0, v1.0.0, untagged, one commit after v0.4.0, v0.4.0-rc.1, v0.5.0-beta, two tags on HEAD, not a Git repo, without the file; fake checks, temporary HOME) |
 | `elf-auto-update.cjs` | `node scripts/elf-auto-update.test.cjs` (covers the update run only; the scheduler registration in `--install` and fetching a private repo with the token are not tested) |
 | `elf-ops.cjs` | `node scripts/elf-ops.test.cjs` (fake machines; Docker, sbx and ssh are not touched). Frozen copy, and this test differs from the elf-team-tools one in its setup only: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 | `workflow/elf-linear-superspec/scripts/linear-upload.cjs` | `node scripts/linear-upload.test.cjs` (a fake Linear server; nothing reaches Linear, so a real upload is tested only by hand with a key stored by `--set-key`). Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |

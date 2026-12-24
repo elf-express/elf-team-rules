@@ -25,8 +25,9 @@ fake_check() {
   printf 'console.log("checked by %s " + process.argv[2]); process.exit(%s);\n' "$2" "$3" >"$1"
 }
 
-# make_clone <dir> <kind> <check exit or ->: kind is a tag such as v0.4.0 (a clone on that tag),
-# untagged (a Git repo without tags), plain (a folder that is not a Git repo) or - (no clone).
+# make_clone <dir> <kind> <check exit or ->: kind is - (no clone), plain (a folder that is not a
+# Git repo), untagged (a Git repo without tags), after:<tag> (one commit after that tag) or
+# tags on HEAD joined by + (v0.4.0, or v0.4.0+aaa for two tags).
 make_clone() {
   [ "$2" = - ] && return 0
   mkdir -p "$1"
@@ -35,7 +36,18 @@ make_clone() {
   git init -q "$1"
   git -C "$1" add -A
   git -C "$1" -c user.name=t -c user.email=t@t commit -q --allow-empty -m clone
-  [ "$2" = untagged ] || git -C "$1" tag "$2"
+  case "$2" in
+    untagged) ;;
+    after:*)
+      git -C "$1" tag "${2#after:}"
+      git -C "$1" -c user.name=t -c user.email=t@t commit -q --allow-empty -m later ;;
+    *)
+      local t rest="$2"
+      while [ -n "$rest" ]; do
+        t=${rest%%+*}; git -C "$1" tag "$t"
+        case "$rest" in *+*) rest=${rest#*+} ;; *) rest= ;; esac
+      done ;;
+  esac
 }
 
 # run_case <name> <clone kind> <clone exit or -> <frozen exit or -> <want setup exit> <text in output>
@@ -80,9 +92,15 @@ run_case 'S05 clone without a tag (version unreadable): the frozen copy runs' un
 run_case 'S06 clone folder that is not a Git repo: the frozen copy runs' plain 0 0 0 'checked by frozen-copy'
 run_case 'S07 clone v0.4.0 without the file: the frozen copy runs' v0.4.0 - 0 0 'checked by frozen-copy'
 run_case 'S08 no clone: the frozen copy runs' - - 0 0 'checked by frozen-copy'
+run_case 'S08b clone one commit after v0.4.0 (not on a tag): the frozen copy runs' after:v0.4.0 0 0 0 'checked by frozen-copy'
+run_case 'S08c clone on v0.4.0-rc.1: the frozen copy runs' v0.4.0-rc.1 0 0 0 'checked by frozen-copy'
+run_case 'S08d clone on v0.5.0-beta: the frozen copy runs' v0.5.0-beta 0 0 0 'checked by frozen-copy'
+run_case 'S08e clone with v0.4.0 and aaa on HEAD: the frozen copy runs' v0.4.0+aaa 0 0 0 'checked by frozen-copy'
+run_case 'S08f clone with v0.4.0 and v0.5.0 on HEAD: the frozen copy runs' v0.4.0+v0.5.0 0 0 0 'checked by frozen-copy'
+run_case 'S08g clone with v0.4.0 and zzz on HEAD: the frozen copy runs' v0.4.0+zzz 0 0 0 'checked by frozen-copy'
 run_case 'S09 no clone, no frozen copy: setup warns and goes on' - - - 0 'Orca cleanup not checked'
 run_case 'S10 too old clone, no frozen copy: setup warns, the clone copy does not run' v0.3.4 0 - 0 'Orca cleanup not checked'
-not_run 10 tools-clone
+not_run 16 tools-clone
 run_case 'S11 the clone copy reports cleanup on: setup stops' v0.4.0 1 0 1 "turn Orca's workspace cleanup off"
 run_case 'S12 the frozen copy reports cleanup on: setup stops' - - 1 1 "turn Orca's workspace cleanup off"
 run_case 'S13 the check could not run (exit 3): only a warning' v0.4.0 3 - 0 'Orca cleanup not checked'
