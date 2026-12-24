@@ -231,7 +231,7 @@ the way back). In elf-team-tools v0.2.0 both scripts are byte-identical to the c
   (both print nothing and exit 0 when identical; elf-team-tools is private, so this cannot be checked from here).
 
 Batch 2 followed (Eddie, 2026-12-24, item 833: 「照建議切換」 for git-guard with release-ff, release-cleanup,
-orca-cleanup-check and elf-search-guard; 「一起搬」 for the search guard's YAML generator). They need elf-team-tools vX.Y.Z (TO FILL IN: the version that releases elf-team-tools PR #12) or newer
+orca-cleanup-check and elf-search-guard; 「一起搬」 for the search guard's YAML generator). They need elf-team-tools v0.4.0 or newer
 in the install clone. `scripts/orca-vm/` and `orca.yaml` are not part of it: they stay here, unchanged, until the Vercel
 trial is done.
 
@@ -257,13 +257,13 @@ trial is done.
   instead of elf-team-rules: one line each in `git-guard/chain`, `git-guard/install.sh`, `git-guard/README.md`,
   `release-ff.sh` and `release-ff.ps1` (its `rules-compat.test.sh` checks that). Every other file is byte-identical.
   git-guard stays at `VERSION` 4, so an installed copy from either repo passes the other's `--check`.
-- The install clone too old (no `scripts/git-guard/` or a version below elf-team-tools vX.Y.Z (TO FILL IN: the version that releases elf-team-tools PR #12)): update it as its README says, or use
+- The install clone too old (no `scripts/git-guard/` or a version below elf-team-tools v0.4.0): update it as its README says, or use
   the frozen copy until it is updated.
 - To check a computer with the clone: `cmp scripts/orca-cleanup-check.cjs ~/.local/share/elf-team-tools/scripts/orca-cleanup-check.cjs`,
   the same for `release-cleanup.sh`, `release-cleanup.ps1`, `elf-search-guard.cjs` and `elf-search-guard.hooks.yaml`
   (each prints nothing and exits 0), and `diff -r scripts/git-guard ~/.local/share/elf-team-tools/scripts/git-guard`
-  plus `diff scripts/release-ff.sh ~/.local/share/elf-team-tools/scripts/release-ff.sh`, which show only the message
-  lines above.
+  plus `diff scripts/release-ff.sh ~/.local/share/elf-team-tools/scripts/release-ff.sh` and the same for `release-ff.ps1`,
+  which show only the message lines above.
 - `scripts/elf-auto-update.cjs` still lists 「重跑 sh scripts/git-guard/install.sh」 when `scripts/git-guard/` changes on
   `release` here. The frozen copy does not change any more, so that reminder no longer fires; a git-guard update now
   comes with an update of the elf-team-tools install clone, and that clone's README says to rerun its `install.sh`.

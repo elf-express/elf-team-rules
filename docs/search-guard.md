@@ -6,7 +6,7 @@ elf-search-guard 是 Claude Code 的 PreToolUse hook：AI 用 Bash 或 PowerShel
 - `scripts/elf-search-guard.hooks.yaml`：skillshare hooks entry，名稱 `elf-search-guard`，由 `scripts/make-hooks-yaml.cjs` 產生（與 `elf-guard.hooks.yaml` 同一支產生器）。
 - `scripts/elf-search-guard.test.cjs`：測試。
 
-這三個檔案與產生器的 elf-search-guard 那一半，正本已搬到私有 repo elf-team-tools（elf-team-tools vX.Y.Z（待填：elf-team-tools PR #12 發版的版號） 以上），從它的安裝用 clone `~/.local/share/elf-team-tools` 使用；本 repo 的 `scripts/` 是凍結副本，只當退回用，下一版刪除（`AGENTS.md`「Tools moved to elf-team-tools」）。elf-team-tools 的產生器也叫 `scripts/make-hooks-yaml.cjs`，只寫出與檢查 `elf-search-guard.hooks.yaml`，輸出和本 repo 產生的逐位元組相同。這台電腦沒有那份 clone，或它的版本低於 vX.Y.Z（待填；看版本：`git -C ~/.local/share/elf-team-tools describe --tags`）時，下面的指令把 `~/.local/share/elf-team-tools/scripts/` 換成本 repo 的 `scripts/`。
+這三個檔案與產生器的 elf-search-guard 那一半，正本已搬到私有 repo elf-team-tools（elf-team-tools v0.4.0 以上），從它的安裝用 clone `~/.local/share/elf-team-tools` 使用；本 repo 的 `scripts/` 是凍結副本，只當退回用，下一版刪除（`AGENTS.md`「Tools moved to elf-team-tools」）。elf-team-tools 的產生器也叫 `scripts/make-hooks-yaml.cjs`，只寫出與檢查 `elf-search-guard.hooks.yaml`，輸出和本 repo 產生的逐位元組相同。這台電腦沒有那份 clone，或它的版本低於 v0.4.0（看版本：`git -C ~/.local/share/elf-team-tools describe --tags`）時，下面的指令把 `~/.local/share/elf-team-tools/scripts/` 換成本 repo 的 `scripts/`。
 
 ## 判斷規則
 
