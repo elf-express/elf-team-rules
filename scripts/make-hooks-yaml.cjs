@@ -1,7 +1,8 @@
 // 產生器：把 elf-guard.cjs、elf-sessionstart.cjs 與 elf-approval.cjs 原文內嵌成 skillshare hooks entry YAML。
 // 用法：node scripts/make-hooks-yaml.cjs          寫出 scripts/elf-guard.hooks.yaml
 //       node scripts/make-hooks-yaml.cjs --check  比對現有 YAML，不同步則 exit 1
-//       同一次執行也寫出／比對 scripts/elf-search-guard.hooks.yaml（內嵌 elf-search-guard.cjs，E-423）
+//       同一次執行也寫出／比對 scripts/elf-guard-muse.hooks.yaml（Muse Code 專用，只綁 muse）
+//       與 scripts/elf-search-guard.hooks.yaml（內嵌 elf-search-guard.cjs，E-423）
 'use strict';
 
 const fs = require('fs');
@@ -56,6 +57,36 @@ function generate(sources) {
     '        - hooks:\n' +
     '            - type: command\n' +
     `              command: 'node "${HOOK_DIR}/elf-sessionstart.cjs"'\n` +
+    '              timeout: 10\n'
+  );
+}
+
+// elf-guard-muse：Muse Code 用的 Guard。獨立一份 entry，沒有裝 Muse 的電腦不會從 elf-guard 多拿到任何東西
+const MUSE_OUT_FILE = path.join(SCRIPTS_DIR, 'elf-guard-muse.hooks.yaml');
+const MUSE_SOURCES = ['elf-guard.cjs', 'elf-sessionstart.cjs', 'elf-guard-muse.cjs'];
+const MUSE_COMMAND = 'node "$HOME/.config/muse/hooks/skillshare/elf-guard-muse/elf-guard-muse.cjs"';
+
+function generateMuse(sources) {
+  const fileBlocks = MUSE_SOURCES.map((name) => `${FILE_KEY_INDENT}${name}: |\n${indentBlock(sources[name])}\n`).join('');
+  return (
+    '# 由 scripts/make-hooks-yaml.cjs 產生，請勿手改\n' +
+    'description: Superpowers 階段 Guard 與狀態檔注入（Muse Code，只裝在有 Muse 的電腦）\n' +
+    'bindings:\n' +
+    '  muse:\n' +
+    '    files:\n' +
+    fileBlocks +
+    '    events:\n' +
+    '      PreToolUse:\n' +
+    // Write、Edit、Bash 是 Muse 對 write_file、edit_file、bash 的別名；其餘工具沒有別名，要寫原名
+    '        - matcher: "Write|Edit|Bash|shell|monitor|bash_input"\n' +
+    '          hooks:\n' +
+    '            - type: command\n' +
+    `              command: '${MUSE_COMMAND}'\n` +
+    '              timeout: 10\n' +
+    '      SessionStart:\n' +
+    '        - hooks:\n' +
+    '            - type: command\n' +
+    `              command: '${MUSE_COMMAND}'\n` +
     '              timeout: 10\n'
   );
 }
@@ -127,10 +158,11 @@ function generateSearchGuard(sources) {
 function main() {
   const check = process.argv.slice(2).includes('--check');
   const sources = {};
-  for (const name of [...SOURCES, ...SEARCH_SOURCES]) sources[name] = readSource(name);
+  for (const name of new Set([...SOURCES, ...MUSE_SOURCES, ...SEARCH_SOURCES])) sources[name] = readSource(name);
   // 每份輸出：檔案、產生的內容、內嵌的來源檔
   const outputs = [
     { file: OUT_FILE, yaml: generate(sources), names: SOURCES },
+    { file: MUSE_OUT_FILE, yaml: generateMuse(sources), names: MUSE_SOURCES },
     { file: SEARCH_OUT_FILE, yaml: generateSearchGuard(sources), names: SEARCH_SOURCES },
   ];
   for (const out of outputs) verifyRoundTrip(out.yaml, sources, out.names);
