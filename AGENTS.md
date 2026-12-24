@@ -331,8 +331,8 @@ CI (`.github/workflows/validate.yml`) runs the same script on every push to `dev
 `hotfix/**` and on every PR, so the commit a release fast-forwards to has a check run (elf-team-rule
 rule 28). It installs skillshare at `SKILLSHARE_VERSION` (keep it at the team's version; the checksum is
 read from that release's `checksums.txt`) and points it at the checkout, so the sync/audit checks really
-run there. CI has none of the three gitignored `_` checkouts and checks 63 folders (tracked `SKILL.md` count verified locally on 2026-12-20).
-That 63 includes the nine bot skills in `extras/orca-bots/`, which are checked but never synced, and is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
+run there. CI has none of the three gitignored `_` checkouts and checks 60 folders (validate's count, run locally without the checkouts on 2026-12-24, after the seven stopped-role templates were removed).
+That 60 includes the five bot skills in `extras/orca-bots/`, which are checked but never synced, and is validate's count as well. CI has no `.skillignore.local`, so the per-machine exclusions in the
 caveats below never apply there.
 
 `.github/workflows/claude-review.yml` (job `review`) is the team's Claude review from

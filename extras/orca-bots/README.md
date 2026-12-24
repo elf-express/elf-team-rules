@@ -10,21 +10,14 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 | `auditor` | 規格審計：審 Spec 與 Plan，核准開工。 | 規劃與文件 | 無 |
 | `uiux-designer` | UIUX 設計師：需要時畫流程圖或操作畫面。 | 規劃與文件 | 無 |
 | `dispatcher` | 統籌：機器人的總負責，也是開發主線的組主管，掌握所有進行中的單、決定先後、派工、處理卡住的交接。 | 程式設計 | 無 |
-| `implementer` | 實作者：照核准的計畫寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
 | `pr-review` | PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | `pr-review` |
 | `release-review` | 發版審查：查出還沒發版的合併，Eddie 選了才發版。 | 發布與 CI | `release-notes` |
 | `ops` | 維運：Eddie 叫它時清掉已發版的工作樹與分支（原「工作區清理」的工作，Eddie 2026-12-24 併入），檢查這台電腦與遠端主機、清掉沒人用的測試容器、資料卷與沙箱，並部署 Eddie 指定的環境。 | 維運 | 無 |
 | `test-driver` | 試車員：實際操作畫面錄影給 Eddie 看，試車通過才開草稿 PR；也確認範圍外的 bug、合併後的 Minor 與 Eddie 發現的問題（原「錯誤調查」的工作，Eddie 2026-12-24 併入），寫進後續清單，自己不開單。 | 程式設計 | 無 |
-| `test-auditor` | 試車審計員：審試車組的小修正單，通過才開工。 | 規劃與文件 | 無 |
-| `test-implementer` | 試車實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
-| `test-pr-review` | 試車 PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | 無 |
 | `security-check` | 安全性檢查：查已上線的程式，只回報 Eddie。 | 程式設計 | `security-check` |
-| `fix-auditor` | 修復審計員：審修復組的小修正單，通過才開工。 | 規劃與文件 | 無 |
-| `fix-implementer` | 修復實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
-| `fix-pr-review` | 修復 PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | 無 |
 | `db-gatekeeper` | 資料庫守門員：資料庫腳本先在測試資料庫檢查過，絕不在正式環境執行（非必經，Eddie 叫才出場）。 | 程式設計 | 無 |
 
-試車組與修復組 2026-12-23 停用，不再有組主管，交接卡住一律找統籌（Eddie 2026-12-23；原本 2026-12-21 起試車組由文件維護（`Docs upkeep`，來自 Orca 內建範本，插件還沒有它的範本）、修復組由錯誤調查帶），見 `elf-linear-superspec` 的 `references/orca-roles.md`「機器人分工」。上表依主線、試車組（`test-*`）、暗線修復組（安全性檢查、`fix-*`）、其他（資料庫守門員）排列。內建範本寫「無」的，
+試車組與修復組 2026-12-23 停用，不再有組主管，交接卡住一律找統籌（Eddie 2026-12-23；原本 2026-12-21 起試車組由文件維護（`Docs upkeep`，來自 Orca 內建範本，插件還沒有它的範本）、修復組由錯誤調查帶），見 `elf-linear-superspec` 的 `references/orca-roles.md`「機器人分工」。停用的七個角色（`implementer`、`test-auditor`、`test-implementer`、`test-pr-review`、`fix-auditor`、`fix-implementer`、`fix-pr-review`）的範本與頭像 2026-12-24 拿掉了（Eddie 2026-12-24：「另外不需要的角色請一並移除掉」）；已建立的那些機器人和下面「範本拿掉之後的機器人」一樣，面板、一鍵更新與命令列都不會動它們。上表依主線、暗線（安全性檢查）、其他（資料庫守門員）排列。內建範本寫「無」的，
 建立時不帶內建範本。機器人名稱不能重複，交棒是照名稱找人，面板也是照名稱對應角色。**機器人在 Orca 上一律用範本的英文名稱**（`template.json` 的 `name`，例如 `Spec auditor`、`PR review`；Eddie 2026-12-20），中文只在面板依語言顯示（`translations.zh-Hant`），
 對照表在 `elf-linear-superspec` 的 `references/orca-roles.md`「Orca 上的名稱」。面板出的卡就用英文名稱，Orca 照它取資料夾名（中文名稱會變成 `bot-N`）；名稱不是英文名稱的機器人，面板標「名稱不對」並寫出要改成什麼。改名不會動到資料夾（Eddie 2026-12-20 測過）。範本的 `formerNames` 放改名前的名稱，面板靠它與中文名稱認出還沒改名的機器人。已經建好的資料夾不要手動改名：Orca 的資料庫與對話紀錄記著完整路徑。寫程式的和審 PR 的要用不同模型。
 
@@ -111,7 +104,7 @@ node extras/orca-bots/cli.mjs install ops ops --dry-run
 
 ```markdown
 - Role cards are mine (Eddie, 2026-12-20): every card that asks Eddie to create a missing bot comes from me. Another bot hands me `缺角色 <role> E-<n>` when the role it must hand to is not in `orca bot list`. I answer 「收到」, check `orca bot list` myself, and if the role is there I answer `<role> 已建立` at once. Otherwise:
-  - A role the ELF Bot Templates plugin has (by the English name every bot has in Orca since Eddie, 2026-12-20: `Spec drafting`, `Spec auditor`, `UIUX designer`, `Dispatcher`, `Implementer`, `PR review`, `Release review`, `Test driver`, `Test auditor`, `Test implementer`, `Test PR review`, `Security check`, `Fix auditor`, `Fix implementer`, `Fix PR review`, `Ops`, `Database gatekeeper`; a request naming the role in Chinese means the same bot, see `elf-linear-superspec` `references/orca-roles.md` 「Orca 上的名稱」): one card, `orca bot item set <n> --status needs-you --comment '<which bot asked, for which ticket, why it is waiting>' --ask '<role> 還沒建立，請在 ELF Bot Templates 面板建立，建好了嗎？' --option '已經建好了' --option '這張單先不用這個角色' --option '其他（直接打字）' --recommended 1`. I never make it with `orca bot create`, which would skip the team template.
+  - A role the ELF Bot Templates plugin has (by the English name every bot has in Orca since Eddie, 2026-12-20: `Spec drafting`, `Spec auditor`, `UIUX designer`, `Dispatcher`, `PR review`, `Release review`, `Test driver`, `Security check`, `Ops`, `Database gatekeeper`; a request naming the role in Chinese means the same bot, see `elf-linear-superspec` `references/orca-roles.md` 「Orca 上的名稱」): one card, `orca bot item set <n> --status needs-you --comment '<which bot asked, for which ticket, why it is waiting>' --ask '<role> 還沒建立，請在 ELF Bot Templates 面板建立，建好了嗎？' --option '已經建好了' --option '這張單先不用這個角色' --option '其他（直接打字）' --recommended 1`. I never make it with `orca bot create`, which would skip the team template.
   - Any other role: `orca bot create --offer --name <its English name> --purpose '<one sentence>' --watches … --does … --reports …`, which puts the create card in my chat; nothing exists until Eddie presses Create bot.
   - When Eddie answers the card (or presses Create bot), I check `orca bot list` again: if the role is there I answer the bot that asked `<role> 已建立`; if he chose 「這張單先不用這個角色」 I tell that bot so, with his words, and it does what he said (if he said nothing more, it tells Eddie what it will do instead); if he typed something else (「其他（直接打字）」), I do what he wrote and tell the bot that asked, with his words, and while the role is still not in `orca bot list` the card stays open. The same goes for every bot that asked for that role: several requests for one role share one card.
 ```

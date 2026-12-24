@@ -56,7 +56,7 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
-3.32.0（Eddie 2026-12-24：「依照你建議執行」，應用層逐步搬到 elf-team-tools）：試車報告的上傳工具改用 elf-team-tools 的 `~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs`；這台電腦沒有那份 clone 時暫用本 skill 的 `scripts/linear-upload.cjs`。本 skill 的那份凍結為退回用副本、內容與 elf-team-tools v0.2.0 相同，只在 elf-team-tools 修改，下一版拿掉（`SKILL.md` 步驟 6、`references/step-6-verification.md`）。
+3.32.0（Eddie 2026-12-24：「依照你建議執行」，應用層逐步搬到 elf-team-tools）：試車報告的上傳工具改用 elf-team-tools 的 `~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs`；這台電腦沒有那份 clone 時暫用本 skill 的 `scripts/linear-upload.cjs`。本 skill 的那份凍結為退回用副本、內容與 elf-team-tools v0.2.0 相同，只在 elf-team-tools 修改，下一版拿掉（`SKILL.md` 步驟 6、`references/step-6-verification.md`）。同版（Eddie 2026-12-24：「另外不需要的角色請一並移除掉」）：停用的七個角色的範本從 `extras/orca-bots/templates/` 拿掉，`references/orca-roles.md` 的範本數改為 10 份、`references/open-items.md` 第 4 項註明已拿掉；停用角色的對照表不變。
 
 3.31.0（Eddie 2026-12-24，Orca「重複的機器人角色合併」三題：「Bug investigation 要併入 Test driver 嗎？」→「併入，緊急修正單改由 Spec drafting 開」；「API implementer 要併入 Backend implementer 嗎？」→「併入，API 的技能一起搬過去」；「畫面錄影只由 Test driver 做，好嗎？」→「好，實作者只交自動測試結果」；卡 771「以後沒有小修正單」照舊；配合 elf-team-rule 1.29.0，Linear《隊友規範》《流程總覽》《開發流程規範》、《流程步驟 0、2、3、5、6、7》與巡檢 R15 已先改）：錯誤調查（`Bug investigation`）併入試車員（`Test driver`），試車員多了「確認問題」：範圍外的 bug、合併後的 Minor（`E-<Plan> 請確認 Minor <PR 連結>` 改送試車員）與 Eddie 自己實測發現的問題，跑測試或實際重現、找根因，是真的寫進該單後續清單，Eddie 挑了才開單；試車員不開任何單。hotfix 單改由規格草擬開，重現步驟與根因由試車員交來，之後的審、派、做都不變。能開單的只剩規格草擬與維運巡檢員。API 實作者（`API implementer`）併入後端實作者（`Backend implementer`），`實作角色：` 只能填 `Frontend implementer` 或 `Backend implementer`。有畫面變更時實作者只交自動測試結果，不錄影、不留「畫面實測」留言；錄影與截圖由試車員試車時做、寫在試車報告，合併卡只附試車報告的連結。兩個角色移到 `orca-roles.md`「停用的角色」，寫明由誰接手。
 

@@ -83,9 +83,8 @@ test('every template is valid and has the team roles', async () => {
   assert.deepEqual(
     templates.map((template) => template.id),
     [
-      'auditor', 'db-gatekeeper', 'dispatcher', 'fix-auditor', 'fix-implementer', 'fix-pr-review',
-      'implementer', 'ops', 'pr-review', 'release-review', 'security-check', 'spec-drafting', 'test-auditor',
-      'test-driver', 'test-implementer', 'test-pr-review', 'uiux-designer'
+      'auditor', 'db-gatekeeper', 'dispatcher', 'ops', 'pr-review', 'release-review', 'security-check',
+      'spec-drafting', 'test-driver', 'uiux-designer'
     ]
   )
 })
@@ -155,12 +154,15 @@ test('every bot a SOUL names in Who is who is a template, by its English name', 
   // The two main-line implementers (Eddie, 2026-12-24: API work merged into Backend implementer) get their templates
   // in the template batch.
   const MAIN = ['Frontend implementer', 'Backend implementer']
+  // Deactivated 2026-12-23, templates removed 2026-12-24 (「另外不需要的角色請一並移除掉」): a SOUL still names them,
+  // to say they are no longer roles to hand work to.
+  const STOPPED = ['Implementer', 'Test auditor', 'Test implementer', 'Test PR review', 'Fix auditor', 'Fix implementer', 'Fix PR review']
   for (const template of templates) {
     const soul = readFileSync(join(dir, template.id, 'SOUL.md'), 'utf8')
     const line = soul.split('\n').find((entry) => entry.startsWith('- Who is who in Orca'))
     if (!line) continue
     const named = [...line.split('. A handover')[0].matchAll(/`([^`]+)`/g)].map((match) => match[1]).slice(1)
-    assert.deepEqual(new Set(named), new Set([...known, ...MAIN]), template.id)
+    assert.deepEqual(new Set(named), new Set([...known, ...MAIN, ...STOPPED]), template.id)
   }
 })
 
@@ -465,7 +467,44 @@ test('only bots Orca shows count, matched by name with or without a suffix or an
   assert.deepEqual(folders('auditor'), ['bot-3'])
   assert.deepEqual(folders('pr-review'), ['pull-request-review'])
   assert.deepEqual(folders('release-review'), ['release-notes'])
-  assert.deepEqual(folders('fix-pr-review'), [])
+  assert.equal(roles['fix-pr-review'], undefined)
+})
+
+test('a bot of a removed role is left alone by the list, the panel, update-all and the command line', async () => {
+  // The seven deactivated roles' templates were removed (Eddie, 2026-12-24: 「另外不需要的角色請一並移除掉」).
+  const old = [['implementer', 'Implementer'], ['test-pr-review', 'Test PR review'], ['fix-auditor', 'Fix auditor']]
+  for (const [folder, name] of old) {
+    addBot(folder, name)
+    mkdirSync(join(root, 'bots', folder, 'skills', 'kept'), { recursive: true })
+    writeFileSync(join(root, 'bots', folder, 'SOUL.md'), `${name} soul`)
+    writeFileSync(join(root, 'bots', folder, 'skills', 'kept', 'SKILL.md'), `${name} skill`)
+  }
+  shown = ['ops', ...old.map(([folder]) => folder)]
+  const { templates, roles } = await run.request('templates.list', {})
+  assert.equal(templates.length, 10)
+  const held = Object.values(roles).flat().map((bot) => (bot as { folder: string }).folder)
+  for (const [folder] of old) assert.equal(held.includes(folder), false, folder)
+  const { updated, failed, soulDiffers, skipped } = await run.request('templates.updateAll', {})
+  assert.deepEqual(failed, [])
+  for (const list of [updated, soulDiffers, skipped]) {
+    assert.deepEqual(list.map((bot: { folder: string }) => bot.folder), list.length ? ['ops'] : [])
+  }
+  const view = await mountPanel('en')
+  await view.press({ type: 'Button', text: 'Update all' })
+  assert.deepEqual(view.errors, [])
+  const cli = (...args: string[]) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env: process.env })
+  assert.equal(cli().status, 0)
+  for (const [folder] of old) {
+    const refused = cli('install', folder, folder)
+    assert.equal(refused.status, 1)
+    assert.match(refused.stderr, /no such template/)
+  }
+  for (const [folder, name] of old) {
+    assert.equal(readFileSync(join(root, 'bots', folder, 'SOUL.md'), 'utf8'), `${name} soul`)
+    assert.equal(readFileSync(join(root, 'bots', folder, 'skills', 'kept', 'SKILL.md'), 'utf8'), `${name} skill`)
+    assert.equal(existsSync(join(root, 'backups', folder)), false)
+    assert.equal(existsSync(record(folder)), false)
+  }
 })
 
 test("one role's template never goes into another role's bot", async () => {
@@ -503,7 +542,7 @@ test('one bot that cannot be checked does not hide the others', async () => {
     return // Windows without the right to make links.
   }
   const { templates, roles } = await run.request('templates.list', {})
-  assert.equal(templates.length, 17)
+  assert.equal(templates.length, 10)
   assert.equal(roles['ops'][0].upToDate, false)
 })
 
