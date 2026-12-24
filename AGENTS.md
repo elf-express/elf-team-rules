@@ -81,6 +81,7 @@ scripts/release-ff.{sh,ps1}        release: fast-forward dev → release → mai
 scripts/release-cleanup.{sh,ps1}   post-release cleanup by issue number, run by the cleanup implementer; frozen copy, the original is in elf-team-tools (see Tools moved to elf-team-tools)
 scripts/elf-guard.*, elf-approval.cjs, make-hooks-yaml.cjs   superpowers phase Guard hooks and approval-credential builder (see docs/superpowers/guard.md); the elf-search-guard half of make-hooks-yaml.cjs is frozen with that copy
 scripts/elf-sessionstart.cjs       Guard SessionStart hook (see docs/superpowers/guard.md)
+scripts/elf-guard-muse.*           adapter that runs the same Guard on Muse Code, with its own hooks YAML; installed only where Muse is (see docs/superpowers/guard.md)
 scripts/git-guard/                 git hook that blocks pushes to release / main / dev (see its README.md); frozen copy, the original is in elf-team-tools (see Tools moved to elf-team-tools)
 orca.yaml                          Orca project defaults: worktree setup script and the per-workspace environment recipes (Vercel Sandbox, SSH host)
 scripts/orca-setup.sh              Orca worktree setup: checks tools, writes a per-worktree skillshare config in the git dir, fails when Orca's workspace cleanup is on for the repo, and builds the worktree's CodeGraph index
@@ -496,7 +497,8 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `scripts/docs-publish/` | `node --test scripts/docs-publish/*.test.cjs` |
 | `scripts/validate-pins.py` | `bash scripts/validate-pins.test.sh` |
 | `scripts/validate-docs-publish.py` | `bash scripts/validate-docs-publish.test.sh` |
-| `elf-guard.cjs`, `elf-sessionstart.cjs`, `elf-approval.cjs` | `node scripts/elf-guard.test.cjs` |
+| `elf-guard.cjs`, `elf-sessionstart.cjs`, `elf-approval.cjs` | `node scripts/elf-guard.test.cjs`; for the first two also `node scripts/elf-guard-muse.test.cjs` |
+| `elf-guard-muse.cjs`, `make-hooks-yaml.cjs` | `node scripts/elf-guard-muse.test.cjs` (payloads in the shape Muse Code 1.5.5 sends; Muse itself is not run) |
 | `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs`. Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 | `orca-cleanup-check.cjs` | `node scripts/orca-cleanup-check.test.cjs` (covers the decision only; reading the live preview needs Orca running). Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 | `scripts/orca-setup.sh` | `bash scripts/orca-setup.test.sh` (which orca-cleanup-check copy setup runs: the install clone's only at v0.4.0 or newer with the file, else the frozen one, else none; clones on v0.3.4, v0.4.0, v0.10.0, v1.0.0, untagged, one commit after v0.4.0, v0.4.0-rc.1, v0.5.0-beta, two tags on HEAD, not a Git repo, without the file; fake checks, temporary HOME) |
@@ -508,12 +510,13 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `extras/orca-bots/` | In `extras/orca-bots`, the order of Orca's own plugin guide: `orca plugin types .`, the `tsc` line in the README there (it pins the TypeScript of `stack/elf-stack`, because another `tsc` on the machine may be a different version; the version is written only there; loading never type-checks), `orca plugin test .`, `orca plugin check .`, `orca plugin validate .`, and `orca plugin inspect .` to read the access it asks for. All six pass on Orca 1.4.315 (tested 2026-12-20); other versions were not run, except that `test` and `check` fail on 1.4.311 (see the README there for the command to use instead). The plugin itself declares Orca 1.4.248 or newer (`minimumOrca` in its catalog entry) |
 | `scripts/git-guard/` | `sh scripts/git-guard/tests/run.sh`. Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 
-`elf-guard.hooks.yaml` and `elf-search-guard.hooks.yaml` embed the `.cjs` sources verbatim and are
+`elf-guard.hooks.yaml`, `elf-guard-muse.hooks.yaml` and `elf-search-guard.hooks.yaml` embed the `.cjs` sources verbatim and are
 generated — never hand-edit them. After changing any embedded `.cjs`, run `node scripts/make-hooks-yaml.cjs`
-and commit whichever YAML it changed (`elf-search-guard.cjs` feeds only `elf-search-guard.hooks.yaml`; the
-other three feed `elf-guard.hooks.yaml`). `node scripts/make-hooks-yaml.cjs --check` exits 1 when they are out of sync.
+and commit whichever YAML it changed (`elf-search-guard.cjs` feeds only `elf-search-guard.hooks.yaml`;
+`elf-guard.cjs` and `elf-sessionstart.cjs` feed both `elf-guard.hooks.yaml` and `elf-guard-muse.hooks.yaml`, `elf-approval.cjs`
+only the first and `elf-guard-muse.cjs` only the second). `node scripts/make-hooks-yaml.cjs --check` exits 1 when they are out of sync.
 `elf-search-guard.cjs` and its YAML are frozen here (see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools)), so in
-practice only `elf-guard.hooks.yaml` is regenerated.
+practice only the two `elf-guard*.hooks.yaml` files are regenerated.
 
 ### Evals (run by hand, no runner)
 

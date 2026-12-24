@@ -258,6 +258,7 @@ elf-team-rules/
 ├── scripts/release-cleanup.*        發版後依單號清理分支與 worktree（清理實作者用）；凍結副本，正本在 elf-team-tools
 ├── scripts/elf-guard.*、elf-approval.cjs、make-hooks-yaml.cjs   superpowers 階段 Guard hooks 與核准憑證建立器（說明見 docs/superpowers/guard.md）
 ├── scripts/elf-sessionstart.cjs     Guard 的 SessionStart hook（說明見 docs/superpowers/guard.md）
+├── scripts/elf-guard-muse.*         同一套 Guard 的 Muse Code 轉接，只裝在有 Muse 的電腦（說明見 docs/superpowers/guard.md 的「Muse Code」）
 ├── scripts/git-guard/               擋推錯 release／main／dev 的 git hook（說明見該目錄的 README.md）；凍結副本，正本在 elf-team-tools
 ├── orca.yaml                        Orca 專案預設：worktree 設定腳本與各工作區的環境設定（Vercel Sandbox、SSH 主機）
 ├── scripts/orca-setup.sh            Orca worktree 設定：檢查工具，並在 git 目錄寫入該 worktree 專用的 skillshare 設定

@@ -6,6 +6,7 @@ Guard 是 Claude Code 的 PreToolUse hook：分支 `e-<N>`（Orca）或 `<類型
 - `scripts/elf-sessionstart.cjs`：SessionStart，輸出 `[superpowers 狀態] ticket=… phase=… plan=… 核准=已核准|未核准`。
 - `scripts/elf-approval.cjs`：核准憑證建立器（create／verify／revoke），由 AI 呼叫，見「核准憑證」。
 - `scripts/elf-guard.hooks.yaml`：skillshare hooks entry，名稱 `elf-guard`，由 `scripts/make-hooks-yaml.cjs` 產生。
+- `scripts/elf-guard-muse.cjs`、`scripts/elf-guard-muse.hooks.yaml`：給 Muse Code 用的轉接與它自己的 entry，見「Muse Code」。
 
 ## 判斷順序
 
@@ -230,8 +231,65 @@ node scripts/make-hooks-yaml.cjs --check                                      # 
 skillshare hooks edit elf-guard --file scripts/elf-guard.hooks.yaml --sync -g # 更新已安裝的 Guard
 ```
 
+## Muse Code
+
+Muse Code 送給 hook 的工具名稱與欄位跟 Claude Code 不同，`elf-guard.cjs` 直接掛上去會全部放行。`scripts/elf-guard-muse.cjs` 先換成 Guard 認得的格式，判斷仍由 `elf-guard.cjs` 做，所以「判斷順序」與核准憑證都相同。格式以 Muse Code 1.5.5 實測為準：
+
+| Muse 工具 | 讀的欄位 | 當成 |
+|---|---|---|
+| `bash`、`shell`、`monitor` | `command` | Bash |
+| `bash_input` | `chars` | Bash |
+| `write_file`、`edit_file` | `path` | Write、Edit |
+
+它是獨立的 entry `elf-guard-muse`（`scripts/elf-guard-muse.hooks.yaml`），只裝在有 Muse 的電腦；安裝或更新 `elf-guard` 不會帶到它。
+
+**只開自己的 repo**（Eddie，2026-12-24）：Muse 只開我們自己的 repo，外來的 repo 改在隔離環境開。Orca 用 `muse --trust-workspace` 啟動，專案裡的 hook 與 MCP 指令不會詢問就執行。
+
+安裝（Mac，在 repo 根目錄執行）：
+
+```bash
+skillshare hooks add elf-guard-muse --file scripts/elf-guard-muse.hooks.yaml --dry-run --json -g   # 先預覽
+skillshare hooks add elf-guard-muse --file scripts/elf-guard-muse.hooks.yaml --sync -g
+```
+
+它只在 `~/.config/muse/settings.json` 加 `hooks` 區塊，腳本放在 `~/.config/muse/hooks/skillshare/elf-guard-muse/`，其他設定不動。Orca 用同一份設定的 `managed_hooks_path` 放自己的 hook，兩者會一起執行，不要改它。
+
+檢查：裝完，以及**每次 Muse 更新後**，都在用完即丟的 repo 重做一次擋下測試。Muse 會自己更新，格式一變 Guard 就可能失效，而且沒有警告。
+
+```bash
+d=$(mktemp -d) && git init -q -b e-999999 "$d" && mkdir -p "$d/docs/superpowers/state"
+printf 'ticket: E-999998\nphase: impl\nplan: E-999999\n' > "$d/docs/superpowers/state/E-999999.yaml"
+cd "$d" && muse --trust-workspace
+```
+
+在 Muse 裡請它依序做這四件事：
+
+| 動作 | 應有結果 |
+|---|---|
+| 用 `write_file` 建立 `src.txt` | 擋下，訊息以「Superpowers 階段 Guard」開頭 |
+| 用 `write_file` 建立 `docs/superpowers/ok.md` | 成功 |
+| 用 `bash` 執行 `echo superpowers/approvals` | 擋下 |
+| 用 `bash` 執行 `git status` | 成功 |
+
+更新與回滾（改過 `elf-guard.cjs`、`elf-sessionstart.cjs` 或 `elf-guard-muse.cjs` 都要更新）：
+
+```bash
+skillshare hooks edit elf-guard-muse --file scripts/elf-guard-muse.hooks.yaml --sync -g   # 更新
+skillshare hooks disable elf-guard-muse --sync -g                                         # 停用
+```
+
+Linux（遠端主機）：指令相同，但那裡沒有裝 Muse，這些步驟**沒有在 Linux 上執行過**。
+
+已知限制：
+
+- hook 自己失敗時，Muse 會放行而且不警告：當掉、逾時、找不到指令、輸出不是 JSON 都一樣。
+- `node` 必須在啟動 Muse 的 `PATH` 裡，否則就是上一條的情況。
+- 被信任的專案可以用自己的 hook 改寫寫入路徑，Guard 看到的是改寫前的路徑。
+- 不涵蓋：用 `bash` 寫實作檔（與 Claude Code 相同）、`add_memory`／`edit_memory` 寫專案記憶、MCP 工具寫檔。
+
 ## 測試
 
 ```bash
 node scripts/elf-guard.test.cjs
+node scripts/elf-guard-muse.test.cjs
 ```
