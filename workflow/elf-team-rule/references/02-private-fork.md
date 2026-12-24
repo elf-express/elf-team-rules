@@ -136,7 +136,7 @@ git push origin release
 
 ### 緊急修正（hotfix）
 
-正式版（`release`）出問題、而 `dev` 上有未測完的內容時（規則 25–27）。hotfix 從**我們自己的** `origin/release` 開出，不是 `upstream/release`：
+正式版（`release`）出問題、符合 Linear《流程總覽》「先判斷走哪條路」第 4 列時（規則 25–27）。hotfix 從**我們自己的** `origin/release` 開出，不是 `upstream/release`：
 
 ```
 git fetch origin

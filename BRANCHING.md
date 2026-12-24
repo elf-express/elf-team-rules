@@ -68,7 +68,7 @@ git push origin vX.Y.Z
 
 發佈後提醒同事執行 `skillshare pull`（停在 `release` 的 source 會拿到這次發佈的內容）。
 
-緊急修正（hotfix，`dev` 有未測完的內容時；本 repo 不開 Linear 單，分支與 PR 不帶單號；完整步驟見 `workflow/elf-team-rule/references/03-own-project.md`）：
+緊急修正（hotfix，正式版出問題要緊急修正時；本 repo 不開 Linear 單，分支與 PR 不帶單號；完整步驟見 `workflow/elf-team-rule/references/03-own-project.md`）：
 
 ```
 git fetch origin
