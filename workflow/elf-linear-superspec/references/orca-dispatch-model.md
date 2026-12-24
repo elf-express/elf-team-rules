@@ -19,7 +19,7 @@
 2. **一份 PR 一題，一張卡選到底**：列出這個專案所有已核准、還沒派工的 Plan 與 hotfix 單、版號單，包含還在等前一張的，依相依順序排（先做的在前）。主線依規則 17 每張 Plan 各一份 PR、各一題，列明順序。全組交叉核對，每個審查模型都須避開全組所有實作模型。選完照順序一路派，輪到後面時不再問。已派工或已開工的不列；之後才核准的另出一張卡，只問新的，限還沒派工的群組或另一個 Spec。卡還開著時又有新核准的 Plan，換成一張包含全部未選題目的新卡。已派工的群組內拆補，先照規則 17「群組的受控拆分與退出」停組、整組重審、重核版本與憑證，再處理模型（待 Eddie 決定，`references/open-items.md` 第 13 項），不單張直接補派。
 3. **選項是配好的組合，兩邊都 MUST 寫廠家與模型**：「<廠家> <模型> 寫／<廠家> <模型> 審」，例如「Claude `claude-opus-5-6` 寫／DeepSeek `deepseek-flash` 審」。只寫廠家不行：同一家有好幾個模型，Eddie 看不出選的是哪一個。同一家的不同模型各自是一個選項。群組可以每張用不同的寫，逐題選完後的彙總例如「E-32 Claude `claude-opus-5-6`、E-33 Codex `gpt-6.3-astra` 寫／DeepSeek `deepseek-flash` 審」。建議的放第一個，附一句理由（依下面的難度）。每題最多列 4 個最合適的，其他組合 Eddie 可以直接打字。
 4. **會撞的組合 MUST NOT 列**：審的模型和全組任何一張寫的模型相同，就不列。比的是**模型**（出卡前查到的模型 id），不是工具名稱：不同工具可能跑同一個模型。Eddie 打字選了會撞的組合時，告訴他哪裡撞，只重問那一題。寫的模型和發版審查相同時可以列，但要註明「選這個，發版審查要換模型」（elf-team-rule 規則 39）。
-5. **可派工清單**：哪幾家可以寫、哪幾家可以審，由 Eddie 決定。每台電腦不同，所以記在統籌自己的記憶，不寫在本 skill，也不寫模型版本。每一項寫 `--agent` 的代號、可以寫還是可以審、用哪個模型；模型寫三種之一：「預設」（查詢結果裡 `isDefault` 為 true 的）、「系列」（例如 Sonnet：查詢結果裡同系列版本最新的）、固定 id（有列模型、沒標預設的工具，例如 codebuddy 的 `hy4std`）。**每次出卡前先查，不用記憶裡的舊名稱**（Eddie 2026-12-24：「你要想一個辦法，能讓統籌找我目前orca中配置的模型有哪些，不然永遠要一直改，他可以用orca cil去查詢」）：在 worker 實際會跑的那一台跑 `orca agent installed` 與 `orca agent models --agent <代號> --json`，看 `result.models[]` 的 `id`、`label`、`isDefault`；遠端主機加 `--environment <名稱或 id>`，各台的預設可能不同。選項寫查到的實際模型 id。回「does not support --model at launch」的工具 Orca 查不到：讀那一台上它的設定檔，只讀模型名稱那一欄、不輸出整個檔（裡面可能有金鑰）；qwen-code 是 `~/.qwen/settings.json` 的 `model.name`，opencode2 是 `~/.config/opencode/opencode.json` 的 `model`。只有這些情況先問 Eddie 再出卡：還沒有清單、固定 id 或系列已不在查詢結果裡、該查的查不到或讀不到、想用的工具不在清單裡；模型不明的不列進選項，並寫明原因。有安裝但不在清單的工具不列成選項，在卡片說明提一句。單純換版本不問，也不改規則或記憶。已選好或已派工的單維持原來的模型，不因查到新版而換。
+5. **可派工清單**：哪幾家可以寫、哪幾家可以審，由 Eddie 決定。每台電腦不同，所以記在統籌自己的記憶，不寫在本 skill，也不寫模型版本。每一項寫 `--agent` 的代號、可以寫還是可以審、用哪個模型；模型寫三種之一：「預設」（查詢結果裡 `isDefault` 為 true 的；同一個模型有好幾個來源時，以標 `isDefault` 的那個為準）、「系列」（例如 Sonnet：查詢結果裡同系列版本最新的）、「工具設定」（Orca 沒標預設或不支援 `--model` 的工具，讀工具自己的設定）；沒標預設、也讀不到工具設定時才寫固定 id。**每次出卡前先查，不用記憶裡的舊名稱**（Eddie 2026-12-24：「你要想一個辦法，能讓統籌找我目前orca中配置的模型有哪些，不然永遠要一直改，他可以用orca cil去查詢」）：在 worker 實際會跑的那一台跑 `orca agent installed` 與 `orca agent models --agent <代號> --json`，看 `result.models[]` 的 `id`、`label`、`isDefault`；遠端主機加 `--environment <名稱或 id>`，各台的預設可能不同。選項寫查到的實際模型 id。「工具設定」在那一台讀，只讀模型名稱那一欄、不輸出整個檔（裡面可能有金鑰）：codebuddy 是 `codebuddy config get model`，並確認這個 id 還在 Orca 列出的清單裡（`worker-start --help` 沒把 CodeBuddy 列為支援 `--model`，派工只給 `--agent`）；回「does not support --model at launch」的 qwen-code 是 `~/.qwen/settings.json` 的 `model.name`，opencode2 是 `~/.config/opencode/opencode.json` 的 `model`。只有這些情況先問 Eddie 再出卡：還沒有清單、固定 id 或系列已不在查詢結果裡、該查的查不到或讀不到、想用的工具不在清單裡；模型不明的不列進選項，並寫明原因。有安裝但不在清單的工具不列成選項，在卡片說明提一句。單純換版本不問，也不改規則或記憶。已選好或已派工的單維持原來的模型，不因查到新版而換。
 6. **事先講過的不再問**：Eddie 已經說過某張單的組合（例如「E-291 用 codex 寫、deepseek 審」），那題不出，照他說的記；只說了寫的，就只問審的。他回「都用建議的」就是每一題都選建議的。
 7. 指令（一個項目可以一次放多題，`--option` 的 `|` 後面是說明）：
    ```bash
@@ -73,7 +73,7 @@
 worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，看 `result.settings.runtime.model`：
 
 - **有值**：與選的相同才繼續；不同就停掉這個 worker，告訴統籌（單上的模型不是 Eddie 在派工模型卡上選的，告訴 Eddie）。
-- **沒有這個欄位**（實測 `dsh`、`qwen-code` 都沒有；不支援 `--model`、只給 `--agent` 的工具如 zcode，不論有沒有這個欄位都先看出卡時查到的）：以出卡時查到、寫在單上的模型 id 為準（不支援 `--model` 的工具是從它設定檔讀到的值），單上寫「模型依出卡時的查詢，Orca 未回報」（只給 `--agent` 的再寫明「用工具自己的設定」），繼續。出卡時沒查到它的模型，就先停掉 worker，在單上寫「實際模型未確認」，問 Eddie，記下後才重新開。
+- **沒有這個欄位**（實測 `dsh`、`qwen-code` 都沒有；不支援 `--model`、只給 `--agent` 的工具如 zcode，不論有沒有這個欄位都先看出卡時查到的）：以出卡時查到、寫在單上的模型 id 為準（「工具設定」的工具是從它自己的設定讀到的值），單上寫「模型依出卡時的查詢，Orca 未回報」（只給 `--agent` 的再寫明「用工具自己的設定」），繼續。出卡時沒查到它的模型，就先停掉 worker，在單上寫「實際模型未確認」，問 Eddie，記下後才重新開。
 
 ## 選的用不了
 
@@ -87,10 +87,11 @@ worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，�
 - 一張卡多題已實際使用：這台電腦的機器人項目紀錄裡有 69 次一張卡多題（例：UIUX 設計師在 E-555 一次問 4 題），最多一張 5 題、每題 4 個選項。新題目會取代沒答的舊題目：「A new set of questions replaces any earlier ones still unanswered」。題目一行、140 字元以內、以問號結尾（同一份 `--help`）。
 - `orca orchestration worker-start --help`：`--model` 支援 Claude、Codex、Copilot、Cursor、Antigravity、Grok、Muse、OMP、OpenCode（有條件）、Pi、dsh；「Other agents, including zcode, launch with the model from their own config」。
 - `orca orchestration worker-show --dispatch <id> --json` 實際輸出：claude 為 `result.settings.runtime` ＝ `{"source": "admitted", "model": "claude-opus-5-5", "effort": "medium"}`，codex 的 `model` 為 `gpt-6.3-astra`；dsh 與 qwen-code 的派工沒有這個欄位。
-- 2026-12-24 在這台 Mac 實測 `orca agent installed` 與 `orca agent models --agent <代號> --json`：claude 17 個、預設 `claude-opus-5-6`；codex 9 個、預設 `gpt-6.3-astra`；dsh 4 個、codebuddy 24 個，都沒標預設（dsh 的 id 是 `["deepseek-official","deepseek-flash"]` 這種兩段寫法）；qwen-code、opencode2、zcode 回「Agent … does not support --model at launch.」，讀設定檔的那一欄得到 `qwen3.8-max` 與 `zhipuai-coding-plan/glm-5.4`。文件維護同日查遠端：192.168.25.237 的 claude 預設是 `claude-opus-5-5`，和這台不同；192.168.25.236 的 claude 回「The provider did not return a model listing」（這兩台本 PR 沒有重跑）。
+- 2026-12-24 在這台 Mac 實測 `orca agent installed` 與 `orca agent models --agent <代號> --json`：claude 17 個、預設 `claude-opus-5-6`；codex 9 個、預設 `gpt-6.3-astra`；dsh 在 Eddie 同日設好預設後列 5 個、預設 `["deepseek-account","deepseek-flash"]`（id 是來源加模型的兩段寫法，同一個模型另有 `deepseek-official` 來源）；codebuddy 列 24 個、沒標預設，回傳的 `listingNamesConfiguredModel` 是 false，`codebuddy config get model` 得到 `hy4std`，在清單裡；qwen-code、opencode2、zcode 回「Agent … does not support --model at launch.」，讀設定檔的那一欄得到 `qwen3.8-max` 與 `zhipuai-coding-plan/glm-5.4`。文件維護同日查遠端：192.168.25.237 的 claude 預設是 `claude-opus-5-5`，和這台不同；192.168.25.236 的 claude 回「The provider did not return a model listing」（這兩台本 PR 沒有重跑，也還沒設 dsh、codebuddy 的預設）。
 
 ## 尚未實測
 
+- 在遠端主機用 `--environment` 查模型、讀工具設定，只由文件維護在 192.168.25.237、192.168.25.236 查過 claude，其他工具與統籌實際出卡還沒走過。
 - `settings.runtime.model` 是 Orca 啟動時採用的值；供應商端實際回應的模型是否相同，沒有獨立驗證過。
 
 - 派工模型卡本身還沒出過；只回答一部分時收到的內容也還沒看過。
