@@ -20,11 +20,11 @@
   - **仍未驗證**：有回覆的留言（含回覆的分頁）；上面這幾張 Plan 的描述與留言沒有出現的其他富文字型態；prose-v2 以前的舊版憑證。這些情況照步驟 3 第 9 項與步驟 4「開工」：沒有已驗證的來源就停下回報，不用新版回傳建立、撤回或重建憑證。
 - **Linear MCP 與 `orca linear issue` 的描述原文差在哪裡**：已知的只有結果：同一張 Plan（E-622），用 `orca linear issue --json` 的描述建立的憑證，和用 Linear MCP 的描述算出的雜湊不同；`orca linear issue E-622 --json` 的描述有 0 個 `<issue` 標籤、3 個 `linear.app` 連結。Linear MCP 回的原文是 `<issue id="…" label="…" href="…" />` 這個形狀，只引自留言，沒有逐字比對過，也不知道除了 issue 提及以外還有沒有其他差異。Multica（`multica issue get <單號> --output json` 的 `description`）與 Linear MCP 的描述原文是否相同同樣沒有比對過；所以 `docs/superpowers/guard.md`「建立器用法」寫明同一張 Plan 的 `create` 與 `verify` 不能混用來源。重現方法：對同一張單分別取新版 Linear MCP 與 `orca linear issue <單號> --json` 的 `description`，存成兩個檔再 `diff`。比對完才能決定要不要讓建立器把兩種寫法視為相同（會改雜湊，要新的 `plan_hash_version` 並相容舊憑證）；在那之前照步驟 3 第 9 項只用已驗證的同一 Linear MCP 來源。步驟 4「來源不同時的重建」也還沒有照寫定的三步走過。
 - **統籌當總負責**：還沒實際走過。要確認：統籌正在派工時收到「交接無回應」會不會來不及在 5 分鐘內回「收到」、hotfix 與版號單核准的通知量會不會太多、代為再通知時對方會不會當成重複而不做。實測後更新本項。
-- **17 個成員的共用群組對話**（三個分組群組之外的共用群組）：三個分組群組已建立，共用群組還沒建立、沒有實際交接過；Orca 官方文件沒有寫群組人數上限（2026-12-20 查 `orca.dev/docs/bots`）。建立時加不進去或交接失敗，停下告訴 Eddie，回頭改 `references/orca-handoff.md` 的成員名單。
+- **共用群組 `elf-team`**：Eddie 2026-12-25 決定只用這一個群組，成員是全部機器人，其他群組不再使用（`references/orca-handoff.md`「群組對話只能交給同群組的成員」）。在這個群組裡的交接還沒有實測紀錄；Orca 官方文件沒有寫群組人數上限（2026-12-20 查 `orca.dev/docs/bots`）。交接失敗時停下告訴 Eddie。
 - **決定 3（小修正單改走主線）與之後兩次決定留下的待確認**（這些地方兩種寫法都說得通、會改變流程，規則先照括號裡的寫法，等 Eddie 確認）：
   1. **已決議**：走哪條路照 Linear《流程總覽》「先判斷走哪條路」；不再新開小修正單；hotfix 單與版號單由統籌派工、派工前出派工模型卡（`references/orca-hotfix-version-tickets.md`「派工與開工」）。
   2. **已結案**：hotfix 由主線角色處理，先試車再審（elf-team-rule `references/08-hotfix.md`、`references/orca-handoff-pr.md`「hotfix」）。開草稿 PR 的時點見第 9 項。
-  3. Orca 上 `Test Team`、`Fix Term` 分組群組，與共用群組成員名單（`references/orca-handoff.md`）要怎麼改；已建立的停用角色要不要刪（先不增刪成員、不刪機器人）。
+  3. **群組已決議**：Orca 上只用 `elf-team`，其他群組由 Eddie 解散（Eddie 2026-12-25，`references/orca-handoff.md`）。仍待決：已建立的停用角色要不要刪（先不刪機器人）。
   4. `extras/orca-bots/templates/`（現在在 elf-team-tools）裡規格草擬、規格審計、統籌、PR 審查、發版審查等範本，還寫著試車組、修復組的送審對象與分工，要另外更新。elf-team-rules 與 elf-team-tools 的例外（elf-team-rule 規則 39）也還沒寫進範本：`dispatcher/SOUL.md` 第 41 行寫統籌不合併、不發版；`release-review/SOUL.md` 第 23–24、53 行與 `template.json` 沒寫這兩個 repo 不由它發版、elf-team-rules 的版號改由統籌定。
   5. **已結案**：全組合入後試車員對候選 `dev` SHA 的整體驗收拿掉，改由同一個 Spec 最後一張試車的 Plan 連整份 Spec 的驗收條件一起試車（elf-team-rule 規則 17「依序合併與整組發版」(3)）；疊加順序最後一張交試車前的整份 Spec 自驗保留（`references/spec-verification.md` 第三節）。
   6. **已結案**：Linear 團隊文件已改版，衝突時以 Linear 正本為準。
