@@ -50,14 +50,14 @@ Orca 工作區就緒只代表專案可用。即使遠端已裝 Docker Engine 或
 
 ## 2. 建立無掛載沙盒
 
-以下為 Bash 範例。從空白暫存目錄操作，僅在上述檢查通過後執行。建立時不傳主機路徑，避免雙向寫入。每次用新名稱，建立失敗或名稱已存在時不得接手或刪除同名沙盒。
+以下為 Bash 範例。從空白暫存目錄操作，僅在上述檢查通過後執行。建立時不傳主機路徑，避免雙向寫入。每次用新名稱，建立失敗或名稱已存在時不得接手或刪除同名沙盒。記憶體上限 `SBX_MEMORY` 一定要明寫，不靠預設值（不寫時最多用到主機記憶體的一半）；共用的遠端主機照統籌寫的值，沒寫時依 `elf-linear-superspec` 的 `references/step-4-execution.md`「不閒等」第 5 點。
 
 ```bash
 create_test_sandbox() {
   local id candidate
   id=$(uuidgen) || return $?
   candidate="elf-test-$id"
-  sbx --no-input create --name "$candidate" --skills off --static-mcp none shell || return $?
+  sbx --no-input create --name "$candidate" -m "${SBX_MEMORY:?set the sandbox memory limit, e.g. 4g}" --skills off --static-mcp none shell || return $?
   name=$candidate
   printf 'created=%s\n' "$name"
   sbx policy ls "$name" --wide
