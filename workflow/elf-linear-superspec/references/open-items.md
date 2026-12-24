@@ -38,4 +38,4 @@
   14. **已釐清**（Linear《流程步驟 2》「先後順序」，2026-12-23 更新）：沒有相依的 Plan 可以同時派、從 `origin/dev` 開；只有要用到上游程式的才疊加。群內只等工作完成、PR 不依賴上游變更的 blocked by：從 `origin/dev` 開、對 `dev`，轉正式不等上游合入；只有依賴上游變更的才等上游合進 `dev`、按需改 base 重核。這是《流程步驟 2》「先後順序」與《流程步驟 5》第 8 點的合讀，正本沒有逐字列這個特例（規格審計 2026-12-23 裁定，不是 Eddie 的決定）。
   15. **待 Eddie 決定**：`[修正]`／`Spec+Plan` 仍會被巡檢 R3 認成小修正，hotfix 的三條門檻與版號單的標籤、送審名稱怎麼處理？（`references/orca-hotfix-version-tickets.md`）
   16. **待 Eddie 決定**：版號單沒有父 Spec，如何適用整體驗收？
-  17. **待 Eddie 決定**（2026-12-24，`references/step-6-verification.md`「試車在哪裡做」）：試車預設在 Vercel Sandbox 做，但試車員在 Sandbox 裡怎麼操作 Chromium（試車時當場寫的腳本或其他方式）、錄影與截圖怎麼從 Sandbox 拿出來交給 linear-upload、用哪個 Vercel 專案，規範都還沒寫。2026-12-24 的一次可行性試跑是用 Sandbox 裡的腳本操作 Chromium，只是背景，不是規則。
+  17. **待 Eddie 決定**（2026-12-24，`references/step-6-verification.md`「試車在哪裡做」）：試車預設在 Vercel Sandbox 做，但試車員在 Sandbox 裡怎麼操作 Chromium（試車時當場寫的腳本或其他方式）、錄影與截圖怎麼從 Sandbox 拿出來交給 linear-upload、用哪個 Vercel 專案，規範都還沒寫。Eddie 要在自己的螢幕上即時看到畫面（Eddie 2026-12-24：「遠端主機已經補上Vercel-cil 可以測試，然後我這邊螢幕輸出」），在不公開任何埠的前提下怎麼做，還在試，沒有決定。2026-12-24 的一次可行性試跑是用 Sandbox 裡的腳本操作 Chromium，只是背景，不是規則。
