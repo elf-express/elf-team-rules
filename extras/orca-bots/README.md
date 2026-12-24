@@ -152,7 +152,7 @@ orca automations create --bot Ops --name "每4小時清理" --trigger "0 */4 * *
   --prompt "維運檢查剛跑完。讀 elf-ops.cjs --last，照你的規則回報。"
 ```
 
-這台電腦沒有 elf-team-tools 的 clone 時，precheck 暫用 `node <elf-team-rules>/scripts/elf-ops.cjs --apply --notify`（`skillshare status` 看得到那份 checkout 在哪）。
+這台電腦沒有 elf-team-tools 的 clone 時，precheck 暫用 `node <elf-team-rules>/scripts/elf-ops.cjs --apply --notify`（`skillshare status` 看得到那份 checkout 在哪）。排程不會自己退回：用新路徑建的排程，在沒有那份 clone 的電腦上每次都會失敗，所以建排程前先確認 `~/.local/share/elf-team-tools/scripts/elf-ops.cjs` 存在，不在就用退回的指令建。
 
 刪過什麼記在 `~/.local/state/elf-ops/removed.jsonl`。排程與 precheck 的搭配還沒有在 Orca 實際跑過；Windows 未測（腳本用 `sh`）；`~/.local/share/elf-team-tools/...` 的 `~` 要靠 shell 展開，Windows 與 PowerShell 下這條路徑也未測。
 

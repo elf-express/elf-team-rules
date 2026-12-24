@@ -225,6 +225,10 @@ the way back). In elf-team-tools v0.2.0 both scripts are byte-identical to the c
   `GIT_CEILING_DIRECTORIES`, so its tests stay off real hosts. They are removed in the next version.
 - No script, test or CI here may depend on elf-team-tools: it is private and this repo is public.
 - Not tested: the `~/` in these commands needs a shell that expands it; on Windows and in PowerShell the path is untested.
+- To check the scripts are still the same on a computer with the clone:
+  `cmp scripts/elf-ops.cjs ~/.local/share/elf-team-tools/scripts/elf-ops.cjs` and
+  `cmp workflow/elf-linear-superspec/scripts/linear-upload.cjs ~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs`
+  (both print nothing and exit 0 when identical; elf-team-tools is private, so this cannot be checked from here).
 
 ### No application code lives here
 
