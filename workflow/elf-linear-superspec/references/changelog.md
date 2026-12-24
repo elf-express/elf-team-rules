@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+3.56.1（2026-12-25；只改實測紀錄，不改規則）：有回覆的留言轉成憑證輸入已實測：E-725 v3、E-726 v3（父 Spec E-664，prose-v2）各用兩種分頁大小讀兩次，轉換結果相同，在暫存資料夾 `create`、`verify` 都 exit 0，回覆改成「計畫已修改 v4」、「核准撤回」或另一則核准時 `verify` exit 1。`open-items.md`「Linear MCP 憑證輸入」、步驟 3 第 9 項與步驟 4「開工」把「有回覆的留言」從未驗證拿掉；仍未驗證的其他富文字與舊版憑證照舊停下回報。同時「共用群組 `elf-team`」改寫：群組裡的交接 2026-12-25 已實際做過（例如 PR #270）。
+
 3.56.0（Eddie 2026-12-25，在 `elf-team` 群組：「修改每一個個人群組規則以後用新的群組elf-team這個群組，其他的我會解善」；先改 Linear《隊友規範》「Orca 群組與交接」與《Task Design Team v2》，本 skill 跟著改；只改地點，不改分工、subject、等待時間與審查規則）：Orca 上只用一個群組 `elf-team`，成員是全部機器人；設計階段在 `elf-team` 的一個原串進行；`Main imlemeter Track`、`Task Design Team`、`Main Development Track`、`Test Team`、`Fix Term` 不再使用，由 Eddie 解散。`orca-handoff.md`「群組對話只能交給同群組的成員」改寫群組那一段，拿掉分組群組只用來宣布、分組群組裡回「請到共用群組」、Ops 與 Database gatekeeper 不用加進群組、名單待 Eddie 決定這幾句；「Task Design Team 專用交接」寫明「原群」「群內」「本群」指 `elf-team` 的設計原串。交給試車員的兩種方式（共用群組 `elf-team` 不加 `--chat`，或自己的對話 `--chat new`，同一個 SHA 只用一種）不變。`open-items.md` 第 3 項的群組部分改為已決議，共用群組那一項改寫；`orca-roles.md`、`orca-handoff-spec.md`、步驟 1、步驟 3 的「設計群」「群外」改成設計階段與設計原串。
 
 3.55.1（2026-12-25，配合 elf-team-rule 1.41.1；不新增規則）：hotfix 草稿 PR 的開稿人與時點改為已決議，依據是 Eddie 2026-12-25 定案的流程圖第四段：單上那一位實作者在試車前開草稿 PR。`open-items.md` 第 9 項只剩「要不要另訂 hotfix 特例」待決；elf-team-rule `references/08-hotfix.md` 與本 skill `orca-handoff-pr.md`「hotfix」刪掉「待 Eddie 決定」那句。
