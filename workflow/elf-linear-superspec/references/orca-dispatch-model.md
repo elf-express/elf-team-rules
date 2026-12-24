@@ -4,7 +4,7 @@
 
 **寫程式的模型和審 PR 的模型在同一張卡上一起選，配成一組**，之後照選的做到 PR 審查結束，中間不再問。
 
-只管統籌派的主線 Plan（2026-12-23 起不再有寫了 `修的組：`、派給試車組或修復組實作者的 Plan）。2026-12-23 起不再開小修正單，要 commit 的走 Spec／Plan（Linear《流程總覽》），照這裡出卡（`references/open-items.md`「決定 3 留下的待確認」）。hotfix 單與版號單也由統籌派工（`references/orca-hotfix-version-tickets.md`）；要不要出這張卡，待 Eddie 決定（同節第 9 項）。
+管統籌派的主線 Plan，以及 hotfix 單與版號單（2026-12-23 起不再有寫了 `修的組：`、派給試車組或修復組實作者的 Plan）。2026-12-23 起不再開小修正單，要 commit 的走 Spec／Plan（Linear《流程總覽》），照這裡出卡（`references/open-items.md`「決定 3 留下的待確認」）。hotfix 單與版號單也由統籌派工，派工前一樣出這張卡（Eddie 2026-12-24，`references/orca-hotfix-version-tickets.md`「派工與開工」）；下面寫「Plan」的地方，除了只講憑證、Spec 群組或疊加的句子，都包含這兩種單。
 
 為什麼：
 
@@ -13,23 +13,23 @@
 
 ## 統籌：出卡
 
-主線每張 Plan 的核准版描述必須恰有一行 `實作角色：`，值只能是 `Frontend implementer` 或 `Backend implementer`（API 也填 `Backend implementer`，Eddie 2026-12-24）。先依 `orca-roles.md` 核對指定角色，再選模型。主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。
+主線每張 Plan 與每張 hotfix 單、版號單的核准版描述必須恰有一行 `實作角色：`，值只能是 `Frontend implementer` 或 `Backend implementer`（API 也填 `Backend implementer`，Eddie 2026-12-24）。先依 `orca-roles.md` 核對指定角色，再選模型。主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。
 
-1. **時機**：收到交接卡、憑證 `verify` 通過後（不同台時先請實作者在目標機只 `verify`，回報 Plan、版本與結果；驗過才出卡、失敗退回規格審計；請驗不算派工，不提前建樹。`references/step-2-worktree.md` 第 ② 項），建 worktree 與派工之前，MUST 先有 Eddie 的選擇。他還沒選就不派，MUST NOT 用預設值或建議值代替。
-2. **一份 PR 一題，一張卡選到底**：列出這個專案所有已核准、還沒派工的 Plan，包含還在等前一張的，依相依順序排（先做的在前）。主線依規則 17 每張 Plan 各一份 PR、各一題，列明順序。全組交叉核對，每個審查模型都須避開全組所有實作模型。選完照順序一路派，輪到後面時不再問。已派工或已開工的不列；之後才核准的另出一張卡，只問新的，限還沒派工的群組或另一個 Spec。卡還開著時又有新核准的 Plan，換成一張包含全部未選題目的新卡。已派工的群組內拆補，先照規則 17「群組的受控拆分與退出」停組、整組重審、重核版本與憑證，再處理模型（待 Eddie 決定，`references/open-items.md` 第 13 項），不單張直接補派。
-3. **選項是配好的組合，兩邊都 MUST 寫廠家與模型**：「<廠家> <模型> 寫／<廠家> <模型> 審」，例如「Claude `claude-opus-5-5` 寫／DeepSeek `deepseek-flash` 審」。只寫廠家不行：同一家有好幾個模型，Eddie 看不出選的是哪一個。同一家的不同模型各自是一個選項。群組可以每張用不同的寫，逐題選完後的彙總例如「E-32 Claude `claude-opus-5-5`、E-33 Codex `gpt-6.3-astra` 寫／DeepSeek `deepseek-flash` 審」。建議的放第一個，附一句理由（依下面的難度）。每題最多列 4 個最合適的，其他組合 Eddie 可以直接打字。
+1. **時機**：hotfix 單與版號單沒有核准憑證，收到規格審計的「已核准，請派工」後出卡；Plan 收到交接卡、憑證 `verify` 通過後（不同台時先請實作者在目標機只 `verify`，回報 Plan、版本與結果；驗過才出卡、失敗退回規格審計；請驗不算派工，不提前建樹。`references/step-2-worktree.md` 第 ② 項），建 worktree 與派工之前，MUST 先有 Eddie 的選擇。他還沒選就不派，MUST NOT 用預設值或建議值代替。
+2. **一份 PR 一題，一張卡選到底**：列出這個專案所有已核准、還沒派工的 Plan 與 hotfix 單、版號單，包含還在等前一張的，依相依順序排（先做的在前）。主線依規則 17 每張 Plan 各一份 PR、各一題，列明順序。全組交叉核對，每個審查模型都須避開全組所有實作模型。選完照順序一路派，輪到後面時不再問。已派工或已開工的不列；之後才核准的另出一張卡，只問新的，限還沒派工的群組或另一個 Spec。卡還開著時又有新核准的 Plan，換成一張包含全部未選題目的新卡。已派工的群組內拆補，先照規則 17「群組的受控拆分與退出」停組、整組重審、重核版本與憑證，再處理模型（待 Eddie 決定，`references/open-items.md` 第 13 項），不單張直接補派。
+3. **選項是配好的組合，兩邊都 MUST 寫廠家與模型**：「<廠家> <模型> 寫／<廠家> <模型> 審」，例如「Claude `claude-opus-5-6` 寫／DeepSeek `deepseek-flash` 審」。只寫廠家不行：同一家有好幾個模型，Eddie 看不出選的是哪一個。同一家的不同模型各自是一個選項。群組可以每張用不同的寫，逐題選完後的彙總例如「E-32 Claude `claude-opus-5-6`、E-33 Codex `gpt-6.3-astra` 寫／DeepSeek `deepseek-flash` 審」。建議的放第一個，附一句理由（依下面的難度）。每題最多列 4 個最合適的，其他組合 Eddie 可以直接打字。
 4. **會撞的組合 MUST NOT 列**：審的模型和全組任何一張寫的模型相同，就不列。比的是**模型**，不是工具名稱：不同工具可能跑同一個模型。Eddie 打字選了會撞的組合時，告訴他哪裡撞，只重問那一題。寫的模型和發版審查相同時可以列，但要註明「選這個，發版審查要換模型」（elf-team-rule 規則 39）。
 5. **可派工清單**：哪幾家可以寫、哪幾家可以審，由 Eddie 決定。每台電腦不同，所以記在統籌自己的記憶，不寫在本 skill。每一項寫 `--agent` 的代號、模型、可以寫還是可以審。還沒有清單，或某一項不知道實際跑什麼模型時，先問 Eddie 再出卡；模型不明的不列進選項，並寫明原因。
 6. **事先講過的不再問**：Eddie 已經說過某張單的組合（例如「E-291 用 codex 寫、deepseek 審」），那題不出，照他說的記；只說了寫的，就只問審的。他回「都用建議的」就是每一題都選建議的。
 7. 指令（一個項目可以一次放多題，`--option` 的 `|` 後面是說明）：
    ```bash
    orca bot item set <n> --status needs-you --comment '<順序、每張的難度與依據、沒列出的模型與原因>' \
-     --ask 'E-32（困難）匯率同步，疊加第 1 張，自己一份 PR。誰寫、誰審？' --option 'Claude claude-opus-5-5 寫／DeepSeek deepseek-flash 審 | <理由>' --option 'Codex gpt-6.3-astra 寫／DeepSeek deepseek-flash 審 | <說明>' --recommended 1 \
-     --ask 'E-33（簡單）匯率頁面，疊加第 2 張，等 E-32 交付，自己一份 PR。誰寫、誰審？' --option 'Codex gpt-6.3-astra 寫／DeepSeek deepseek-flash 審 | <理由>' --option 'Claude claude-opus-5-5 寫／DeepSeek deepseek-flash 審 | <說明>' --recommended 1 \
-     --ask 'E-40（中等）匯出報表，等 E-33 合併。誰寫、誰審？' --option 'Codex gpt-6.3-astra 寫／Qwen qwen3.8-max 審 | <理由>' --option 'Claude claude-opus-5-5 寫／Codex gpt-6.3-astra 審 | <說明>' --recommended 1
+     --ask 'E-32（困難）匯率同步，疊加第 1 張，自己一份 PR。誰寫、誰審？' --option 'Claude claude-opus-5-6 寫／DeepSeek deepseek-flash 審 | <理由>' --option 'Codex gpt-6.3-astra 寫／DeepSeek deepseek-flash 審 | <說明>' --recommended 1 \
+     --ask 'E-33（簡單）匯率頁面，疊加第 2 張，等 E-32 交付，自己一份 PR。誰寫、誰審？' --option 'Codex gpt-6.3-astra 寫／DeepSeek deepseek-flash 審 | <理由>' --option 'Claude claude-opus-5-6 寫／DeepSeek deepseek-flash 審 | <說明>' --recommended 1 \
+     --ask 'E-40（中等）匯出報表，等 E-33 合併。誰寫、誰審？' --option 'Codex gpt-6.3-astra 寫／Qwen qwen3.8-max 審 | <理由>' --option 'Claude claude-opus-5-6 寫／Codex gpt-6.3-astra 審 | <說明>' --recommended 1
    ```
    （廠家與模型只是示範，實際以「可派工清單」為準。E-32、E-33 同一個 Spec，依規則 17 各開一份 PR，所以各一題；2026-12-23 以前的範例把它們寫成同一份 PR，已改。）沒有選項卡可用時，用文字依同樣的順序列出，請他寫「單號＋組合」。Eddie 只打廠家、沒寫模型時，那一家在清單裡只有一個模型就用它；有好幾個就問他是哪一個。只回答一部分時，答過的照記，沒答的再問一次。一張卡最多 5 題（實際用過的上限），超過就照順序分批，前一張答完再出下一張；同時出兩張時，新的題目會取代還沒答的舊題目。
-8. **記錄**：每張 Plan 的「已派工」留言加兩行；Eddie 選了、還沒輪到派的，先記在統籌自己的項目裡。交給實作者的 handoff 也寫同樣兩行：
+8. **記錄**：每張 Plan、hotfix 單與版號單的「已派工」留言加兩行；Eddie 選了、還沒輪到派的，先記在統籌自己的項目裡。交給實作者的 handoff 也寫同樣兩行：
    ```
    實作模型：<代理程式>（<模型>），Eddie 選，YYYY-MM-DD HH:mm
    審查模型：<代理程式>（<模型>），Eddie 選，YYYY-MM-DD HH:mm
@@ -37,7 +37,7 @@
 
 ## 判斷每張 Plan 的難度
 
-統籌出卡前讀完每張 Plan 的描述，逐張標難度，寫在那一題的題目或選項說明裡，並用一句話寫出依據（例：「困難：有資料庫遷移，估點 8」）。**由上往下看，先符合哪一級就是哪一級**：
+統籌出卡前讀完每張 Plan（含 hotfix 單與版號單）的描述，逐張標難度，寫在那一題的題目或選項說明裡，並用一句話寫出依據（例：「困難：有資料庫遷移，估點 8」）。**由上往下看，先符合哪一級就是哪一級**：
 
 | 難度 | 符合任一項 | 建議組合 |
 |---|---|---|
@@ -56,13 +56,13 @@
 2. handoff 沒有這兩行時，不自己決定，退回統籌（統籌不在 `orca bot list` 時先請文件維護出卡建立）。規格審計一律交統籌，不再直接通知實作者開工，所以沒有「自己問 Eddie 誰寫、誰審」的路線（Eddie 2026-12-20）。
 3. 開好後照下面「核對實際模型」核對。
 4. 修正 PR 審查的意見、重開 worker，都用同一個選擇。worker 再派的隊友仍照隊友規則的「模型級別」，在同一家裡選；「換更強的模型」也限同一家。隊友用的模型 MUST NOT 和審查模型相同。
-5. 送 PR 審查的 handoff 寫明審查模型，並列出每張 Plan 實際寫過程式的全部模型，含隊友與修正時用的。
+5. 送 PR 審查的 handoff 寫明審查模型，並列出每張 Plan（含 hotfix 單與版號單）實際寫過程式的全部模型，含隊友與修正時用的。
 
 ## PR 審查：照選的審
 
 1. 讀單上的「審查模型：」，草稿審查每一輪與最終複審都用它：
    - **就是 PR 審查自己的代理程式與模型**：自己審，但每一輪開始前先確認自己現在跑的真的是它。查得到就比對；查不到就看「可派工清單」裡 Eddie 確認過的 PR 審查模型（交接沒附就問統籌），與「審查模型：」相同才審，並在審查留言寫「模型依清單，未能自行確認」。清單沒有、或不相同，視同確認不了：不審，先問 Eddie。為什麼：單上寫的是派工當時選的，PR 審查中途可能換過模型。Eddie 換 PR 審查的模型時，要一併告訴統籌改清單。
-   - **是別的**：用 `orca orchestration worker-start --worktree path:<唯讀 worktree> --agent <代理程式> [--model <模型>]` 開一個**只審不改**的 worker，交給它 PR 連結、head 的完整 SHA、Spec 與 Plan 單號，以及 `pr-review-checklist` 的內容。唯讀 worktree 照 `references/step-2-worktree.md` 第 4 項「試車員的唯讀 worktree」建，停在 PR 的 head，名稱改用 `e-<單號>-review-pr<PR>`、暫時分支 `test/e-<單號>-review-pr<PR>`、`--setup skip`；PR 有新提交就切到新的 SHA，不另開一個，發版後由 `release-cleanup` 清。為什麼要 worktree：審查要讀呼叫端與測試，只看 diff 不夠。MUST NOT 把它放進實作的 worktree（elf-team-rule 規則 31）。開好後 MUST 照下面「核對實際模型」核對，對不上就停掉、告訴統籌，不拿它的結果當審查。它把結果回報給 PR 審查，自己不留言、不推送、不合併。
+   - **是別的**：用 `orca orchestration worker-start --worktree path:<唯讀 worktree> --agent <代理程式> [--model <模型>]` 開一個**只審不改**的 worker，交給它 PR 連結、head 的完整 SHA、Spec 與 Plan 單號（hotfix 單與版號單給那張單的單號），以及 `pr-review-checklist` 的內容。唯讀 worktree 照 `references/step-2-worktree.md` 第 4 項「試車員的唯讀 worktree」建，停在 PR 的 head，名稱改用 `e-<單號>-review-pr<PR>`、暫時分支 `test/e-<單號>-review-pr<PR>`、`--setup skip`；PR 有新提交就切到新的 SHA，不另開一個，發版後由 `release-cleanup` 清。為什麼要 worktree：審查要讀呼叫端與測試，只看 diff 不夠。MUST NOT 把它放進實作的 worktree（elf-team-rule 規則 31）。開好後 MUST 照下面「核對實際模型」核對，對不上就停掉、告訴統籌，不拿它的結果當審查。它把結果回報給 PR 審查，自己不留言、不推送、不合併。
 2. PR 審查把結果**原樣**貼到 PR，寫明實際審查的模型，不刪減、不降級；自己另外看到的問題可以加，標明是誰看的。退回次數、交接、合併卡都仍由 PR 審查做。
 3. **開始審之前核對一次**：審查模型不等於 handoff 列出的任何一個寫過程式的模型。相同就不審，告訴 Eddie 是哪一張、哪個模型。照卡上選的做不會發生；這一步擋的是中途換過模型。寫過程式的模型有任何一張沒記錄，就先問實作者，不假設不同。
 4. 單上沒有「審查模型：」時不審，先請統籌補齊，補好後照第 3 項核對與所有實作模型不同（Linear《流程步驟 5》第一段第 2 點）；確認不了自己的模型時視同相同，先問 Eddie。為什麼：代理程式不一定答得出自己的模型（`references/open-items.md`「模型級別對應的模型名稱」：2026-10-22 三個 Codex 子代理都只回報「無法確認」）。
