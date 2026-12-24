@@ -2,7 +2,7 @@
 
 ## Task Design Team 專用交接
 
-本群先依 `references/orca-handoff.md` 同名專節，在原群可見回覆直接 @ 下一棒。以下一般送審表不授權演練寫入或另發通知。
+本群（`elf-team` 群組的設計原串）先依 `references/orca-handoff.md` 同名專節，在原群可見回覆直接 @ 下一棒。以下一般送審表不授權演練寫入或另發通知。
 
 ### 任務設計組的交棒順序
 
