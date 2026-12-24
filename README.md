@@ -82,7 +82,7 @@ sh ~/.local/share/elf-team-tools/scripts/git-guard/install.sh
 #    之後 elf-team-tools 的安裝用 clone 更新了 git-guard，重新執行一次 install.sh
 
 # 7. 安裝團隊 hook：擋掉 AI 從根目錄或整顆磁碟遞迴搜尋的命令（說明見 docs/search-guard.md）
-#    YAML 由 elf-team-tools 維護；沒有那份 clone 或版本低於 v0.4.0 時，暫用本 repo 的 scripts/elf-search-guard.hooks.yaml
+#    YAML 由 elf-team-tools 維護；沒有那份 clone 或版本低於 v0.4.0 時，先照 elf-team-tools 的 README 安裝或更新，做不到就停下來告訴 Eddie
 skillshare hooks add elf-search-guard --file ~/.local/share/elf-team-tools/scripts/elf-search-guard.hooks.yaml --sync -g
 
 # 7-1. 安裝團隊 hook：計畫未核准前擋住實作檔寫入（Guard；安裝與 permissions.deny 設定見 docs/superpowers/guard.md 的「permissions.deny 片段」與「安裝與回滾」兩節）
@@ -252,11 +252,9 @@ elf-team-rules/
 ├── _superpowers/                    追蹤 repo：obra/superpowers（開發流程 skill）
 ├── _openspec/                       追蹤 repo：Fission-AI/OpenSpec（規格 skill）
 ├── _vuejs-ai-skills/                追蹤 repo：vuejs-ai/skills（Vue 官方 skill；與 elf-vue 衝突時以 elf-vue 為準）
-├── scripts/elf-search-guard.*       擋從根目錄或整顆磁碟遞迴搜尋的 hook（說明見 docs/search-guard.md）；凍結副本，正本在 elf-team-tools
 ├── scripts/validate.sh              提交前檢查
-├── scripts/release-ff.*             發版快轉 dev → release → main（發版審計員用）；凍結副本，正本在 elf-team-tools
-├── scripts/release-cleanup.*        發版後依單號清理分支與 worktree（清理實作者用）；凍結副本，正本在 elf-team-tools
 ├── scripts/elf-guard.*、elf-approval.cjs、make-hooks-yaml.cjs   superpowers 階段 Guard hooks 與核准憑證建立器（說明見 docs/superpowers/guard.md）
+├── docs/search-guard.md             擋從根目錄或整顆磁碟遞迴搜尋的 hook 說明；hook 本身在 elf-team-tools
 ├── scripts/elf-sessionstart.cjs     Guard 的 SessionStart hook（說明見 docs/superpowers/guard.md）
 ├── scripts/elf-guard-muse.*         同一套 Guard 的 Muse Code 轉接，只裝在有 Muse 的電腦（說明見 docs/superpowers/guard.md 的「Muse Code」）
 ├── scripts/git-guard/               擋推錯 release／main／dev 的 git hook（說明見該目錄的 README.md）；凍結副本，正本在 elf-team-tools
@@ -266,8 +264,6 @@ elf-team-rules/
 ├── scripts/orca-vm/                 上述環境設定的生命週期腳本，由 Orca 在使用者電腦執行（說明見該目錄的 README.md）；凍結副本，正本在 elf-team-tools
 ├── evals/                           各 skill 的壓力情境與 RED／GREEN 紀錄，不是 skill
 ├── extras/agents-md/                全域規範摘要，由 skillshare extras 同步（安裝見第 7-2 步）
-├── extras/orca-bots/              舊副本，正本在 elf-team-tools，不要安裝（Orca 插件：團隊機器人範本）
-├── orca-catalog.json                Orca 插件目錄，指向上面的舊副本，不要用它安裝
 └── docs/                            截圖與 docs/superpowers/（Guard 說明、狀態檔）
 ```
 

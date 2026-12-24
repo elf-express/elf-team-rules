@@ -2,11 +2,13 @@
 
 elf-search-guard 是 Claude Code 的 PreToolUse hook：AI 用 Bash 或 PowerShell 工具下「從根目錄或整顆磁碟遞迴搜尋」的命令時當場擋下，並在理由裡給替代做法。其他 AI 工具沒有這個 hook，靠 `tools/elf-file-search` skill 規範（E-422／E-423）。
 
+hook 的程式與安裝檔在私有 repo elf-team-tools（elf-team-tools v0.4.0 以上），從它的安裝用 clone `~/.local/share/elf-team-tools` 使用（`AGENTS.md`「Tools moved to elf-team-tools」）：
+
 - `scripts/elf-search-guard.cjs`：PreToolUse，matcher 為 `Bash|PowerShell`。只用同步程式碼、不啟動子行程、永遠 exit 0；擋下時在 stdout 印 `permissionDecision: deny` 的 JSON，放行時不輸出；自身發生例外時放行。
-- `scripts/elf-search-guard.hooks.yaml`：skillshare hooks entry，名稱 `elf-search-guard`，由 `scripts/make-hooks-yaml.cjs` 產生（與 `elf-guard.hooks.yaml` 同一支產生器）。
+- `scripts/elf-search-guard.hooks.yaml`：skillshare hooks entry，名稱 `elf-search-guard`，由 elf-team-tools 的 `scripts/make-hooks-yaml.cjs` 產生（只寫出與檢查這一份 YAML）。
 - `scripts/elf-search-guard.test.cjs`：測試。
 
-這三個檔案與產生器的 elf-search-guard 那一半，正本已搬到私有 repo elf-team-tools（elf-team-tools v0.4.0 以上），從它的安裝用 clone `~/.local/share/elf-team-tools` 使用；本 repo 的 `scripts/` 是凍結副本，只當退回用，留到 Windows 電腦切換並檢查完才刪（Eddie 2026-12-24）（`AGENTS.md`「Tools moved to elf-team-tools」）。elf-team-tools 的產生器也叫 `scripts/make-hooks-yaml.cjs`，只寫出與檢查 `elf-search-guard.hooks.yaml`，輸出和本 repo 產生的逐位元組相同。這台電腦沒有那份 clone，或它的版本低於 v0.4.0（看版本：`git -C ~/.local/share/elf-team-tools tag --points-at HEAD`，要剛好印出一行只有數字的 vX.Y.Z，例如 v0.4.0；印出其他內容或什麼都沒印都算低於）時，下面的指令把 `~/.local/share/elf-team-tools/scripts/` 換成本 repo 的 `scripts/`。
+本 repo 只留這份說明（hook 的拒絕訊息指到這裡）。本 repo 原本的凍結副本與產生器的 elf-search-guard 那一半，在 v1.54.2 之後刪除（Eddie 2026-12-25）；要看舊檔用 `git show v1.54.2:scripts/elf-search-guard.cjs`。這台電腦沒有那份 clone，或它的版本低於 v0.4.0（看版本：`git -C ~/.local/share/elf-team-tools tag --points-at HEAD`，要剛好印出一行只有數字的 vX.Y.Z，例如 v0.4.0；印出其他內容或什麼都沒印都算低於）時，先照 elf-team-tools 的 README 安裝或更新那份 clone；做不到就停下來告訴 Eddie，不要改用本 repo 舊版本的檔案。
 
 ## 判斷規則
 
@@ -86,9 +88,11 @@ skillshare hooks restore <backup-id> -g               # 還原到指定備份
 skillshare hooks edit elf-search-guard --file ~/.local/share/elf-team-tools/scripts/elf-search-guard.hooks.yaml --sync -g # 更新已安裝的 hook
 ```
 
-本 repo 的 `scripts/make-hooks-yaml.cjs` 仍會寫出與檢查凍結的 `elf-search-guard.hooks.yaml`；它的 elf-search-guard 那一半在凍結副本刪除時一起拿掉，`elf-guard.hooks.yaml` 那一半留著。
+本 repo 的 `scripts/make-hooks-yaml.cjs` 只產生 `elf-guard.hooks.yaml` 與 `elf-guard-muse.hooks.yaml`。
 
 ## 測試
+
+在 elf-team-tools 的開發用 clone 執行：
 
 ```bash
 node scripts/elf-search-guard.test.cjs

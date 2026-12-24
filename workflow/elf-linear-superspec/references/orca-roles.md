@@ -39,7 +39,7 @@
 
 ## 機器人分工
 
-機器人的團隊範本在 elf-team-tools 的 `extras/orca-bots/templates/`（13 份，含前端、後端實作者與文件維護；elf-team-rules 的 `extras/orca-bots/` 是舊副本），用該 repo 的 `extras/orca-bots/` 插件套用；在 Orca 是否已建立以 `orca bot list` 為準。
+機器人的團隊範本在 elf-team-tools 的 `extras/orca-bots/templates/`（13 份，含前端、後端實作者與文件維護；elf-team-rules 原本的舊副本 `extras/orca-bots/` 在 v1.54.2 之後已刪除），用該 repo 的 `extras/orca-bots/` 插件套用；在 Orca 是否已建立以 `orca bot list` 為準。
 
 **角色一定要先補齊**（Linear《流程總覽》）：不走替代路線。要交接的角色不在 `orca bot list`，就通知文件維護（`Docs upkeep`）`缺角色 <角色的英文名稱> E-<單號>`、停在原地等。建角色的卡一律由文件維護出：插件有範本的，請 Eddie 在 ELF Bot Templates 面板建；沒有範本的，用 `orca bot create --offer` 出建立卡。建好後它回 `<角色的英文名稱> 已建立`，再照原路線交接。
 

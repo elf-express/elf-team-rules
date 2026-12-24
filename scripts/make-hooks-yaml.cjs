@@ -2,7 +2,7 @@
 // 用法：node scripts/make-hooks-yaml.cjs          寫出 scripts/elf-guard.hooks.yaml
 //       node scripts/make-hooks-yaml.cjs --check  比對現有 YAML，不同步則 exit 1
 //       同一次執行也寫出／比對 scripts/elf-guard-muse.hooks.yaml（Muse Code 專用，只綁 muse）
-//       與 scripts/elf-search-guard.hooks.yaml（內嵌 elf-search-guard.cjs，E-423）
+// elf-search-guard.hooks.yaml 的產生器已移到 elf-team-tools（本 repo 的凍結副本在 v1.54.2 之後刪除）。
 'use strict';
 
 const fs = require('fs');
@@ -131,39 +131,14 @@ function verifyRoundTrip(yaml, sources, names = SOURCES) {
   }
 }
 
-// elf-search-guard：擋從根目錄或整顆磁碟遞迴搜尋的 hook，獨立一份 entry
-const SEARCH_OUT_FILE = path.join(SCRIPTS_DIR, 'elf-search-guard.hooks.yaml');
-const SEARCH_SOURCES = ['elf-search-guard.cjs'];
-const SEARCH_HOOK_DIR = '$HOME/.claude/hooks/skillshare/elf-search-guard';
-
-function generateSearchGuard(sources) {
-  const fileBlocks = SEARCH_SOURCES.map((name) => `${FILE_KEY_INDENT}${name}: |\n${indentBlock(sources[name])}\n`).join('');
-  return (
-    '# 由 scripts/make-hooks-yaml.cjs 產生，請勿手改\n' +
-    'description: 擋下從根目錄或整顆磁碟遞迴搜尋的命令(E-423)\n' +
-    'bindings:\n' +
-    '  claude:\n' +
-    '    files:\n' +
-    fileBlocks +
-    '    events:\n' +
-    '      PreToolUse:\n' +
-    '        - matcher: "Bash|PowerShell"\n' +
-    '          hooks:\n' +
-    '            - type: command\n' +
-    `              command: 'node "${SEARCH_HOOK_DIR}/elf-search-guard.cjs"'\n` +
-    '              timeout: 10\n'
-  );
-}
-
 function main() {
   const check = process.argv.slice(2).includes('--check');
   const sources = {};
-  for (const name of new Set([...SOURCES, ...MUSE_SOURCES, ...SEARCH_SOURCES])) sources[name] = readSource(name);
+  for (const name of new Set([...SOURCES, ...MUSE_SOURCES])) sources[name] = readSource(name);
   // 每份輸出：檔案、產生的內容、內嵌的來源檔
   const outputs = [
     { file: OUT_FILE, yaml: generate(sources), names: SOURCES },
     { file: MUSE_OUT_FILE, yaml: generateMuse(sources), names: MUSE_SOURCES },
-    { file: SEARCH_OUT_FILE, yaml: generateSearchGuard(sources), names: SEARCH_SOURCES },
   ];
   for (const out of outputs) verifyRoundTrip(out.yaml, sources, out.names);
 

@@ -10,8 +10,8 @@
 #   3. fail when Orca's automatic workspace cleanup is on for this repo
 #      (orca-cleanup-check.cjs; elf-team-rule rule 19). The check is maintained in
 #      elf-team-tools: setup runs the copy in its install clone
-#      ~/.local/share/elf-team-tools when that is v0.4.0 or newer and has it, else the frozen copy in
-#      scripts/, else it only warns. Setup never needs elf-team-tools;
+#      ~/.local/share/elf-team-tools when that is v0.4.0 or newer and has it, else it
+#      warns that cleanup was not checked and how to fix that. Setup never needs elf-team-tools;
 #   4. install CodeGraph at the stack/elf-stack version when it is missing and npm
 #      is there, then build this worktree's index (tools/elf-codegraph rules 6, 8);
 #      a failure there is only a warning.
@@ -41,7 +41,7 @@ if ! command -v python3 >/dev/null 2>&1 && ! command -v python >/dev/null 2>&1; 
 fi
 [ "$missing" -eq 0 ] || exit 1
 
-# validate.sh and release-cleanup.sh need bash 4+. macOS ships 3.2 as /bin/bash.
+# validate.sh needs bash 4+. macOS ships 3.2 as /bin/bash.
 bash4=""
 for candidate in bash /opt/homebrew/bin/bash /usr/local/bin/bash; do
   if command -v "$candidate" >/dev/null 2>&1 &&
@@ -73,8 +73,9 @@ fi
 # public repo must not depend on it. The install clone's copy is used only when the clone
 # stands exactly on one tag, a complete vX.Y.Z of v0.4.0 or newer (compared as numbers:
 # v0.10.0 > v0.4.0), and has the file. Anything else (no clone, older, a commit after a
-# tag, a suffix such as -rc.1, more than one tag on HEAD, file missing) uses the frozen
-# copy here. The same choice as the git-guard check in elf-team-rule section 3.
+# tag, a suffix such as -rc.1, more than one tag on HEAD, file missing) runs no check and
+# warns: the frozen copy that used to be the fallback here was removed after v1.54.2.
+# The same choice as the git-guard check in elf-team-rule section 3.
 tools_clone="$HOME/.local/share/elf-team-tools"
 tools_clone_ok() { # $1 = file inside the clone
   [ -e "$tools_clone/.git" ] && [ -f "$tools_clone/$1" ] &&
@@ -84,8 +85,6 @@ tools_clone_ok() { # $1 = file inside the clone
 cleanup_check=""
 if tools_clone_ok scripts/orca-cleanup-check.cjs; then
   cleanup_check="$tools_clone/scripts/orca-cleanup-check.cjs"
-elif [ -f "$worktree/scripts/orca-cleanup-check.cjs" ]; then
-  cleanup_check="$worktree/scripts/orca-cleanup-check.cjs"
 fi
 cleanup_status=3
 if [ -n "$cleanup_check" ]; then
@@ -95,7 +94,8 @@ if [ -n "$cleanup_check" ]; then
   cleanup_status=$?
   set -e
 else
-  echo "orca-setup: no orca-cleanup-check.cjs (neither elf-team-tools v0.4.0+ in ~/.local/share/elf-team-tools nor scripts/)" >&2
+  echo "orca-setup: no orca-cleanup-check.cjs: ~/.local/share/elf-team-tools is not an elf-team-tools v0.4.0+ install clone with that file" >&2
+  echo "orca-setup: install or update elf-team-tools as its README says, then run setup again; if that is not possible, stop and tell Eddie" >&2
 fi
 if [ "$cleanup_status" -eq 1 ]; then
   echo "orca-setup: turn Orca's workspace cleanup off for this project, then run setup again" >&2

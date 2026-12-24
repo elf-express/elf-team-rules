@@ -1,6 +1,7 @@
 # openspec 上游 repo 自己的測試 fixture，不是真的 skill
 _openspec/test
-# Orca bot 範本裡的 SKILL.md 是 bot 的能力，不是團隊 skill（見 extras/orca-bots/README.md）
+# extras/ 只放 skillshare extras，不是 skill。原本的 Orca bot 範本（SKILL.md 是 bot 的能力）已移到 elf-team-tools；
+# 這行留著，電腦上殘留的舊資料夾（git 不刪的未追蹤檔）也不會同步
 /extras
 # 2026-12-18 移除（見 AGENTS.md）：先前裝過的電腦資料夾還在，這行讓它不再同步
 /_addyosmani-agent-skills
