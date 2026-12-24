@@ -109,7 +109,7 @@ node extras/orca-bots/cli.mjs install ops ops --dry-run
 
 ## 維運機器人
 
-Ops 有三件事（Eddie 2026-12-24）：Eddie 叫它時依 elf-team-rule 規則 19 用 `release-cleanup` 清理已發版的工作樹與分支、照顧這台電腦與遠端主機、部署 Eddie 指定的環境與版本（正式環境照 Linear《流程：維運單》「正式環境的安全規則」：先寫回復方式、Eddie 明確同意才做；它不發版、不快轉 `release`、不打 tag）。下面講的是主機這一件。Eddie 對自動清理（`elf-ops.cjs --apply`）的同意只涵蓋測試容器、資料卷與沙箱，從來不涵蓋工作樹與分支：那些每次都要 Eddie 叫它清，並先過規則 19 的核對。
+Ops 有三件事（Eddie 2026-12-24）：Eddie 叫它時依 elf-team-rule 規則 19 用 `release-cleanup` 清理已發版的工作樹與分支、照顧這台電腦與遠端主機、部署 Eddie 指定的環境（沒指定就問；測試環境用 Eddie 點名的分支或提交，沒點名用 `release`；正式環境只用 `release`，照 Linear《流程：維運單》「正式環境的安全規則」：先寫回復方式、Eddie 明確同意才做；不從 `main` 部署；它不發版、不快轉 `release`、不打 tag）。下面講的是主機這一件。Eddie 對自動清理（`elf-ops.cjs --apply`）的同意只涵蓋測試容器、資料卷與沙箱，從來不涵蓋工作樹與分支：那些每次都要 Eddie 叫它清，並先過規則 19 的核對。
 
 主機的規則寫死在 `scripts/elf-ops.cjs`，機器人只負責跑它和回報。PR 用 `gh`、Linear 用 `orca linear issue` 由腳本自己查，不接受機器人說「已完成」，所以用小模型也不會因為講錯而誤刪；Orca 沒開或沒連 Linear 時，沒有 PR 的單就都不刪。刪除條件要全部符合：名稱裡剛好一個單號、那張單的 PR 已合併而且沒有開著的
 （PR 看分支名稱，分支沒有單號才看標題；找不到 PR 時，Linear 要是「已完成」）、所有機器都沒有它的工作樹、沒有在用、閒置滿 24 小時。任何一項查不到就不刪。
