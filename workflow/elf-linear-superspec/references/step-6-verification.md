@@ -8,7 +8,7 @@
 
 > 試車預設在 Vercel Sandbox 做：服務與瀏覽器在同一台，不公開任何埠，由 Test driver 用裡面的 Chromium 操作、錄影並逐步截圖，算正式試車；跑完不論成敗立即刪除並查清單。Sandbox 做不到的項目，照計畫指定的主機做。試車結束前，Test driver 先把錄影與截圖存到本機並確認打得開，再刪除 Sandbox、查清單，然後從本機上傳；存不出來也照樣刪除，試車報告寫明缺什麼和原因。Sandbox 做不到的項目，由 Spec drafting 先寫進計畫；試車時才發現的，記「未測」和原因，不自行換主機。
 
-Orca 內建瀏覽器連不到沒有公開埠的 Sandbox，所以在 Sandbox 試車不用它；錄影與截圖照樣上傳。下面「瀏覽器」與「錄影與截圖」兩項的 Orca 指令，只用在照計畫指定的主機做的項目；「上傳」以下各項兩種都適用。單元測試、E2E、Playwright 或 agent-browser 腳本可以另外當證據，不能取代試車（Linear《開發流程規範》：Playwright 不能取代試車）；App 在試車的地方（Sandbox 或計畫指定的主機）跑不起來的畫面，試車報告寫「未測」與原因，不寫通過。還沒定、還在試的（`references/open-items.md` 第 17 項）：在 Sandbox 裡怎麼操作 Chromium、錄影與截圖用什麼指令從 Sandbox 存到本機、用哪個 Vercel 專案，以及 Eddie 怎麼在自己的螢幕上即時看到畫面。
+Sandbox 試車使用裡面的 Chromium，錄影與截圖照樣上傳。下面「瀏覽器」與「錄影與截圖」兩項的 Orca 指令，只用在照計畫指定的主機做的項目；「上傳」以下各項兩種都適用。單元測試、E2E、Playwright 或 agent-browser 腳本可以另外當證據，不能取代試車（Linear《開發流程規範》：Playwright 不能取代試車）；App 在試車的地方（Sandbox 或計畫指定的主機）跑不起來的畫面，試車報告寫「未測」與原因，不寫通過。還沒定、還在試的（`references/open-items.md` 第 17 項）：在 Sandbox 裡怎麼操作 Chromium、錄影與截圖用什麼指令從 Sandbox 存到本機、用哪個 Vercel 專案，以及 Eddie 怎麼在自己的螢幕上即時看到畫面。
 
 **試車的錄影與上傳**（試車員做；Eddie 2026-12-20 定的做法，2026-12-24 起只由試車員做；PR 審查的合併卡只附「試車報告」留言的連結，Eddie 在合併前點開看）：
 
