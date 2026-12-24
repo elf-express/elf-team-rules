@@ -43,7 +43,7 @@ C# 分層、DI、設定請看 **elf-dotnet**；查詢與分頁的 SqlSugar 寫�
    分層固定 **endpoint → service → db**：endpoint 只做綁定、格式驗證、呼叫 `I<Feature>Service`（`server/src/<App>.Api/Services/<Feature>Service.cs`，Scoped）、把結果對應成狀態碼；
    **MUST NOT** 在 endpoint 注入 `ISqlSugarClient`。每個 handler **MUST** 宣告 `CancellationToken ct` 並一路傳到 service 與 SqlSugar（`FirstAsync(ct)`、`ToPageListAsync(..., ct)`）。
 3. **MUST** 資源用**複數名詞、全小寫**：`/categories`、`/texts`、`/words`、`/sessions`。多字用 **kebab-case**：`/error-books`。**MUST NOT** 用 `camelCase`、`snake_case` 或動詞（`/getCategories`）。
-4. **MUST** 路由參數加型別約束：`/{id:int}`、`/{id:guid}`；以代碼識別的資源用 `/{code}`。
+<!-- ZZ-GATE-PROBE-0003 -->
 5. **MUST** 目前登入者自己的資料用 `/<resources>/me`（例：`GET /sessions/me`）。**MUST NOT** 讓前端在路由或 query 傳自己的 `userId`，一律從 JWT claims（`ElfClaimTypes.UserId`）取。
 6. **MUST** 子資源最多巢狀一層：`/models/{code}/install`。更深的關係改用 query：`/texts?category=basic`。
 7. **MUST** 非 CRUD 的動作依下列判斷選路由：
