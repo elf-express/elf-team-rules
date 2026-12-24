@@ -295,8 +295,8 @@ of the elf-team-tools orca-vm switch PR) or newer in the install clone.
   still exist: Orca would run the recorded path and fail. Check Orca's environment list on each computer first.
 - The elf-team-tools copy differs in `vercel-base-snapshot.sh` (the skillshare pin and the tag passed on) and
   `remote/base-install.sh`: the base image clones elf-team-tools at the clone's tag with the same Git token and
-  installs git-guard from there. `remote/ubuntu-test-host.sh` runs on the remote host from a checked elf-team-rules
-  checkout (`workflow/elf-orca-remote`), so it is used from here and is not switched.
+  installs git-guard from there. `remote/ubuntu-test-host.sh` is the same in both; `workflow/elf-orca-remote` runs the
+  remote host's clone copy when that clone passes the same test (v0.4.0 or newer), else the frozen copy here.
 
 ### No application code lives here
 
