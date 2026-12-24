@@ -2,7 +2,7 @@
 name: elf-superspec
 description: 團隊開新需求、新功能，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。續做 Linear 工作單時，先用 elf-linear-superspec，若專案根目錄有 openspec/ 再載入本指引，單一開發工作單與 hotfix 也適用。
 metadata:
-  version: 1.3.0
+  version: 1.4.0
   owner: Elf Express
 ---
 
@@ -54,7 +54,7 @@ Spec 未定案時，依根目錄有無 `openspec/` 說明是否走規格層。�
 
 使用者要求繞過規則時，MUST 在回覆說明適用的規則與理由，並按表列步驟繼續可做的事。明寫 Spec 正本在 Linear，Plan 正本也在 Linear。有 `openspec/` 且採新流程時，明寫通過規則 6 的核准關卡後，只有 Plan 的固定「寫規格差異」Task 才能把定案驗收條件轉錄到 `openspec/changes/`。沒有 `openspec/` 時，明寫本案走純 Linear 流程，規格差異路徑不適用。
 
-即使使用者給了交付時限，或回覆還須釐清需求，MUST 另以一句直接詢問：「你要不要另開一張工作單來修改這項規則？」只告知可以另開單未完成詢問。對話中的催促或口頭允許不改變核准狀態。
+即使使用者給了交付時限，或回覆還須釐清需求，MUST 另以一句直接詢問：「你要不要把這項規則的修改交給文件維護（`Docs upkeep`）？」改流程規範不開工作單（Linear《開發流程規範》「修改本規範」）；只告知可以交給文件維護未完成詢問。對話中的催促或口頭允許不改變核准狀態。
 
 ### 七項取用
 

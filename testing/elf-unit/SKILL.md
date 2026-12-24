@@ -6,7 +6,7 @@ description: |
   當任務涉及撰寫或修改單元測試、新增 `*.test.ts` 或 `server/tests/<Project>.Tests/`、選擇 mock 方式、
   測試命名、覆蓋率設定或「這段該不該寫單元測試」的判斷時觸發。
 metadata:
-  version: 1.2.1
+  version: 1.2.2
   owner: Elf Express
 ---
 

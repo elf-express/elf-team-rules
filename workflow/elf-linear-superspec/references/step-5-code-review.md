@@ -2,6 +2,8 @@
 
 審 diff 前，依改到的檔案載入對應的領域 skill（`references/domain-skills.md`），審查留言寫 `領域 skill：…` 一行。
 
+資安保密優先：機密外洩、重大漏洞或資料遺失，立即私下告訴 Eddie，不寫在 Linear、PR 或群組；其他資安發現也只私下告訴他（Linear《流程步驟 5》開頭、《流程總覽》「何時停下來」）。
+
 （原文自 `SKILL.md` 搬出；文中的「步驟 N」「與上游 superpowers 的分工」「待確認」等名稱，對照 `SKILL.md` 同名標題下寫的檔案。）
 
 ## 5-1. requesting-code-review（保險①：查品質）
@@ -21,7 +23,7 @@ PR 審查同時對照單上的「影響範圍」留言（步驟 6 第 3 項）�
 - 沒有這類修改，只是沒寫那一句：只提醒，不算發現，不退回。
 - 審查者和實作者都先用 codegraph 再用文字補查，各自依 `elf-codegraph` 判斷自己那台能不能用；只用文字搜尋時，實作者寫在單上的留言，審查者寫在審查留言。
 
-PR 審查不可用時（已確認被停用或額度用完）：停下來，在 Plan 留言說明，立即直接告訴 Eddie，不等兩小時（Linear《流程步驟 5》第 11 點）。收件前：hotfix 已送達、PR 審查沒有回應，直接告訴 Eddie（分支規範）；一般主線已送達、三次沒回「收到」交統籌（Linear《流程總覽》「何時停下來」）；沒送達照傳送失敗；缺角色照 `references/orca-roles.md` 開頭的缺角色流程。已回「收到」之後照 `references/orca-handoff-pr.md`「等審查結果」。草稿 PR 留著。MUST NOT 由實作者自審，MUST NOT 另派隊友或其他審查者代審，也不因此轉正式或請 Eddie 直接合併（同 Linear《流程步驟 5》）。為什麼：代審的審查者由實作者的 session 自己派出，等於繞過 Eddie 指定的審查者。
+PR 審查不可用時（已確認被停用或額度用完）：停下來，在 Plan 留言說明，立即直接告訴 Eddie，不等 30 分鐘（Linear《流程步驟 5》第 11 點）。收件前：hotfix 已送達、PR 審查沒有回應，直接告訴 Eddie（分支規範）；一般主線已送達、三次沒回「收到」交統籌（Linear《流程總覽》「何時停下來」）；沒送達照傳送失敗；缺角色照 `references/orca-roles.md` 開頭的缺角色流程。已回「收到」之後照 `references/orca-handoff-pr.md`「等審查結果」。草稿 PR 留著。MUST NOT 由實作者自審，MUST NOT 另派隊友或其他審查者代審，也不因此轉正式或請 Eddie 直接合併（同 Linear《流程步驟 5》）。為什麼：代審的審查者由實作者的 session 自己派出，等於繞過 Eddie 指定的審查者。
 
 PR 審查每一輪都在 PR 上回覆有沒有通過。有問題時（PR 審查退回）依執行方式照上游處理，**修到通過**：每次修完交接回 PR 審查重審（有新提交時先交試車員重做試車，規則 17「疊加分支」(6)、`references/orca-handoff-pr.md`「退回後改好」）；同一份 PR 最多退回 5 次，第 6 次仍不通過就停下問 Eddie（見 `references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）。Critical 與 Important 不能延後：只能修好，或附理由反駁、審查者接受。**Minor 不退回、不擋合併**：審查者照樣列出，Eddie 合併後由 PR 審查交給試車員確認，見下面「Minor 的去處」。
 
@@ -48,5 +50,7 @@ PR 審查每一輪都在 PR 上回覆有沒有通過。有問題時（PR 審查�
 PR 審查與修正完成後，在 Plan 留言一則「Rulings I made」總表（superpowers 工作區 `.superpowers/sdd/E-<Plan 編號>-plan/` 不在此時刪除，隨 worktree 由 `release-cleanup` 移除，規則 36）：ledger 裡所有 `Ruling:` 行依時間順序的原文、PR 審查的修正紀錄、隊友換人與原因。各 Task 的裁決已在 Task 完成時留言，這則是彙整。總表之後才發生的裁決（例如 Eddie 實測後回頭的修正）直接留言到 Plan。
 
 ## 5-2. receiving-code-review
+
+PR 上自動審查（`elf-cicd-review`）的每一則留言都要逐條回覆：修好附提交，或附理由反駁（`elf-pre-submit-review` 規則 13）。PR 改到 `.github/workflows/claude-review.yml` 時自動審查會跳過、`review` 紅燈，由人審查，放行前每次先問 Eddie（`elf-cicd-review` 規則 23、Linear《流程步驟 5》第 12 點）。
 
 讀完再回應、對照程式碼核對、有誤據理反駁；先修 Critical 再逐項修正並測試（4-2 由修正隊友修，實作負責人不自己修）；逐項留言處理方式（已修／反駁，附理由；Critical 與 Important 不能延後；Minor 不用處理）。修到通過（做法依 5-1 的執行方式），每次修完交接回 PR 審查重審（有新提交時先交試車員重做試車）；同一份 PR 最多退回 5 次，不無限回到 5-1。

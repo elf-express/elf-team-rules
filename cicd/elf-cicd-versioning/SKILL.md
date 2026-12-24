@@ -7,7 +7,7 @@ description: |
   「為什麼 tag 推了 release 沒跑」、「為什麼沒發版 / 多發了一版」、release.yml 的觸發條件，
   或舊專案還留著 version.yml 自動 bump 時觸發。
 metadata:
-  version: 2.2.1
+  version: 2.3.0
   owner: Elf Express
 ---
 
@@ -43,6 +43,7 @@ metadata:
 **改版號（PR 進 dev）**
 
 7. 要發版時，MUST 在開發分支上執行 `pnpm version:patch`（或 `version:minor` / `version:major`）並提交，提交訊息與 PR 標題用 `chore(release): vX.Y.Z`，經 PR 合進 `dev`。
+   hotfix 例外：在 hotfix 分支上和修正一起改版號、一起試車與審查，不另開版號 PR，也不受第 9 條限制（elf-team-rule 規則 25「版號」）。
    版號合進 `dev` 只是備好這一版；要不要發，由 Eddie 在發版卡上選「發版」決定（Linear《流程步驟 7》、`elf-team-rule` 規則 39）。elf-team-rules 與 elf-team-tools 照規則 39 的例外由統籌決定。
    為什麼：版號變更和其他改動一樣要經過 CI 與審查。
 8. MUST NOT 讓 bot 或 workflow 提交到 `dev`、`release`、`main`。
