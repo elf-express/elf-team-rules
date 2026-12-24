@@ -208,7 +208,8 @@ the history: `skillshare install https://github.com/elf-express/org-skills.git`.
 
 Two tools are now maintained in the private repo `elf-express/elf-team-tools` (Eddie, 2026-12-24, 「依照你建議執行」: move the
 application layer there step by step, switch once the new copy is proven the same, keep the old copy one more version as
-the way back). elf-team-tools v0.2.0 holds byte-identical copies, a real upload worked from it, and the 4-hourly Ops run uses it.
+the way back). In elf-team-tools v0.2.0 both scripts are byte-identical to the copies here, a real upload worked from it, and the
+4-hourly Ops run uses it.
 
 | Tool | Use | Frozen copy here (the way back) |
 |---|---|---|
@@ -218,8 +219,10 @@ the way back). elf-team-tools v0.2.0 holds byte-identical copies, a real upload 
 - `~/.local/share/elf-team-tools` is each computer's install clone (elf-team-tools README 「安裝、更新與退回」). If that clone is
   not on this computer, use the copy here for now.
 - Change these two tools only in elf-team-tools. The copies here and their tests (`scripts/elf-ops.test.cjs`,
-  `scripts/linear-upload.test.cjs`) are frozen: do not edit them, not even a comment, so they stay identical to the
-  elf-team-tools copies. They are removed in the next version.
+  `scripts/linear-upload.test.cjs`) are frozen: do not edit them, not even a comment. Both scripts and
+  `linear-upload.test.cjs` are byte-identical to the elf-team-tools copies; `elf-ops.test.cjs` differs on purpose, in the
+  test setup only: the elf-team-tools copy adds mock `docker`, `sbx`, `ssh`, `gh` and `orca` commands and
+  `GIT_CEILING_DIRECTORIES`, so its tests stay off real hosts. They are removed in the next version.
 - No script, test or CI here may depend on elf-team-tools: it is private and this repo is public.
 
 ### No application code lives here
@@ -373,7 +376,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs` |
 | `orca-cleanup-check.cjs` | `node scripts/orca-cleanup-check.test.cjs` (covers the decision only; reading the live preview needs Orca running) |
 | `elf-auto-update.cjs` | `node scripts/elf-auto-update.test.cjs` (covers the update run only; the scheduler registration in `--install` and fetching a private repo with the token are not tested) |
-| `elf-ops.cjs` | `node scripts/elf-ops.test.cjs` (fake machines; Docker, sbx and ssh are not touched). Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
+| `elf-ops.cjs` | `node scripts/elf-ops.test.cjs` (fake machines; Docker, sbx and ssh are not touched). Frozen copy, and this test differs from the elf-team-tools one in its setup only: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 | `workflow/elf-linear-superspec/scripts/linear-upload.cjs` | `node scripts/linear-upload.test.cjs` (a fake Linear server; nothing reaches Linear, so a real upload is tested only by hand with a key stored by `--set-key`). Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 | `release-cleanup.{sh,ps1}` | `bash scripts/release-cleanup.test.sh` (`IMPL=sh` / `IMPL=ps1`, or case IDs such as `C01`, to narrow) |
 | `extras/orca-bots/` | In `extras/orca-bots`, the order of Orca's own plugin guide: `orca plugin types .`, the `tsc` line in the README there (it pins the TypeScript of `stack/elf-stack`, because another `tsc` on the machine may be a different version; the version is written only there; loading never type-checks), `orca plugin test .`, `orca plugin check .`, `orca plugin validate .`, and `orca plugin inspect .` to read the access it asks for. All six pass on Orca 1.4.315 (tested 2026-12-20); other versions were not run, except that `test` and `check` fail on 1.4.311 (see the README there for the command to use instead). The plugin itself declares Orca 1.4.248 or newer (`minimumOrca` in its catalog entry) |
