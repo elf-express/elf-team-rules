@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.37.0
+  version: 1.38.0
   owner: Elf Express
 ---
 
@@ -42,7 +42,7 @@ metadata:
 
 1. 每一段開發或 git 任務開始時，MUST 先載入 superpowers 的 `using-superpowers`；接著依任務載入團隊流程入口：新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`。
    沒有安裝這些 skill 的 AI，照 Linear『開發流程規範』與『流程總覽（給所有 AI）』操作；『開發流程規範』是 Linear 團隊文件「開發流程規範：SuperSpec（superpowers＋OpenSpec）× Linear」。
-   為什麼：superpowers 決定「先設計、再計畫、再實作、再驗證」的順序，沒先載入就會直接動手寫，跳過設計與兩道驗證。
+   為什麼：沒先載入 superpowers，就會直接動手寫，跳過設計與兩道驗證。
 2. 之後 MUST 依任務再載入本 skill 與對應的領域 skill（例如 `elf-dotnet`、`elf-cicd-versioning`）。
 3. MUST 在動手前確認必要的 skill 都已載入；不確定需要哪些時，先列出來給使用者看。
 
@@ -58,18 +58,20 @@ metadata:
 7. `main` 只用來同步：只快轉（`--ff-only`），MUST NOT 在上面提交，MUST NOT 當穩定版或部署來源。
 8. `release` 是唯一的穩定版：給下游同步、給部署使用，MUST 只從測過的 `origin/dev` 快轉（緊急修正例外：從 `origin/hotfix/*` 快轉，見規則 25），MUST NOT 提交、MUST NOT force push。
    為什麼：第 2 種的 `main` 用 `--ff-only` 從第 1 種的 `release` 同步，`release` 一旦改寫歷史，所有下游同步都會失敗。
-9. `dev` 是整合測試：只能經由開發分支的 PR 合併進來，MUST NOT 直接在 `dev` 上開發。例外只有一種：第 1、2 種的「`main` → `dev` 同步合併」，只含上游提交、沒有衝突時，AI 或維護者都可以直接推送（見規則 18）。hotfix 發佈後的「`release` → `dev` 合回」也經 PR（規則 26，Eddie 2026-12-24：「改用 PR 合回」）。AI 角色推 `dev` 只有規則 18 這一種。
+9. `dev` 是整合測試：只能經由開發分支的 PR 合併進來，MUST NOT 直接在 `dev` 上開發。例外只有一種：第 1、2 種的「`main` → `dev` 同步合併」，只含上游提交、沒有衝突時，AI 或維護者都可以直接推送（見規則 18）。hotfix 發佈後的「`release` → `dev` 合回」也經 PR（規則 26）。AI 角色推 `dev` 只有規則 18 這一種。
 10. 開發分支命名 MUST 為 `<類型>/e-<編號>-<英文短名>`，例如 `feat/e-235-elf-team-rule`、`fix/e-88-upload-timeout`、`hotfix/e-250-login-crash`；沒有 Linear 單時才用 `<類型>/<英文短名>`。類型限 `feat`、`fix`、`docs`、`chore`、`test`、`hotfix`。短名用英文小寫加連字號。
     編號：有 `[Spec]`＋`[Plan]` 時用 **Plan 編號**；沒有 Spec／Plan 的單一工作單（例如緊急修正）用**該單編號**。本規則是團隊唯一的分支命名，Linear「開發流程規範」引用本規則，不另外定義。
     **工作單狀態**：
     - 有 `release` 分支（已導入 dev／release，第 1–3 種）的 repo：
-      - 開草稿 PR → Plan「驗證中」；開 PR（轉正式）→「驗證中」；PR 有審查活動 →「驗證中」；PR 合進 `dev` →「驗證中」（都是自動，Eddie 2026-12-16 確認已在 Linear 設定）；Spec 維持「進行中」。
+      - 開草稿 PR、開 PR（轉正式）、PR 有審查活動、PR 合進 `dev`，Plan 都自動變成「驗證中」；Spec 維持「進行中」。
       - 「已完成」由發版審計員（規則 39 的「發版審查」機器人）在步驟 7（`elf-linear-superspec`）**手動設定**，只結這一版包含的單與發版卡「已上線未結單」一區列出的單（規則 39），三個條件都要滿足：① `release` 已快轉到含這些提交的 `origin/dev`（補結的單：該單每一個 PR 的合併提交都已在 `origin/release` 上、沒有還開著的 PR，見規則 39）；② 該提交的 check runs 全部通過（規則 28）；③ 有部署或派發步驟的 repo 已確認新版生效（例：elf-team-rules 已 `skillshare sync`，且規則 40 的 `vX.Y.Z` tag 已推送）。Plan 完成後 Spec 由父子自動化關閉。
-    - hotfix：快轉到 `release`、不經 PR 合併，狀態手動設定（例外：規則 25 的 draft PR 一開就會自動變「驗證中」，見本項後段）：「進行中」由負責的 session 設定，只有「已完成」由發版審計員（規則 39）設定，用同樣三個條件（① 改為 `release` 已快轉到該 `origin/hotfix/*`）。規則 25 對 `release` 開的 draft PR 會讓單自動變成「驗證中」（草稿 PR 的預設自動化），這是正常的；`release` 快轉後 GitHub 會把它標成已合併，合進 `release` 的自動化設為不動，單維持「驗證中」；三個條件還沒全部滿足卻被改成「已完成」時，手動改回「驗證中」並留言原因。放棄發佈而關閉這個 draft PR 時，自動化不會改狀態（PR 未合併就關閉 → 不動），由負責的 session 手動把單改回「進行中」（繼續修）或依 Eddie 決定改「已取消」，並留言原因。
+    - hotfix：快轉到 `release`、不經 PR 合併，狀態手動設定：「進行中」由負責的 session 設定，只有「已完成」由發版審計員（規則 39）設定，用同樣三個條件（① 改為 `release` 已快轉到該 `origin/hotfix/*`）。
+      規則 25 對 `release` 開的 draft PR 會讓單自動變成「驗證中」，這是正常的；`release` 快轉後 GitHub 會把它標成已合併，合進 `release` 的自動化設為不動，單維持「驗證中」。三個條件還沒全部滿足卻被改成「已完成」時，手動改回「驗證中」並留言原因。
+      放棄發佈而關閉這個 draft PR 時，自動化不會改狀態，由負責的 session 手動把單改回「進行中」（繼續修）或依 Eddie 決定改「已取消」，並留言原因。
     - 沒有 `release` 分支（還沒導入 dev／release）的 repo：維持 Linear 預設規則「merge → 已完成」，合進主線即發版。
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
 
-    為什麼：Linear 的 PR 自動化（開草稿 PR、開 PR、合進 `dev` 都是 驗證中；PR 有審查活動也是驗證中；合進 `release` 不動；其他分支合併是已完成；2026-12-16 讀 Linear 團隊設定頁的實際值）靠分支名稱裡的 `e-<編號>` 對應工作單；`release` 是快轉推送、沒有 PR，Linear 的 PR 自動化不會觸發，所以「已完成」要手動設定。分支名稱 MUST NOT 含中文或全形符號，Linear 自動產生的 `gitBranchName` 常帶中文標題，不要直接用。
+    為什麼：Linear 的 PR 自動化靠分支名稱裡的 `e-<編號>` 對應工作單（合進 `release` 不動，其他分支合併是已完成）；`release` 是快轉推送、沒有 PR，自動化不會觸發，所以「已完成」要手動設定。分支名稱 MUST NOT 含中文或全形符號，Linear 自動產生的 `gitBranchName` 常帶中文標題，不要直接用。
 11. 開發分支 MUST 從 `origin/dev` 開出，合回 `dev` 前先在開發分支上 `git merge origin/dev` 並跑完測試。例外有兩種：`hotfix/` 從 `origin/release` 開出、hotfix 分支不對 `dev` 開 PR，發版後經 `merge/release-*` 的 PR 合回 `dev`（規則 25、26）；Plan 群組裡要用到上游程式的 Plan，從直接上游交付的完整已審 SHA 開出，Draft PR 暫以上游分支為 base，上游合進 `dev` 後改以 `dev` 為 base 並重審才合併；沒有相依的照常從 `origin/dev` 開、可同時派，只等工作完成的 blocked by 等上游完成後也從 `origin/dev` 開（規則 17）。
 12. 第 1 種送原作者的 PR MUST 用 `pr/<英文短名>`，從 `main` 開出，只放 cherry-pick 的提交，一個分支一個主題。
 
@@ -100,13 +102,11 @@ metadata:
     - 估點 **8**：可以不拆，但 MUST 在 Plan 留言說明不拆的理由。
     - 估點 **5 以下**：照常進行。
 
-    Spec 與 Plan 的描述最多 15,000 字，超過就精簡或拆單（Eddie 2026-12-24），細節見 `elf-linear-superspec` 的 `references/step-1-brainstorming.md` 第 6 項「字數上限」。
+    Spec 與 Plan 的描述最多 15,000 字，超過就精簡或拆單，細節見 `elf-linear-superspec` 的 `references/step-1-brainstorming.md` 第 6 項「字數上限」。
 
     本規則約束的是**單一 Plan**，不是 Spec 的總估點：Spec 可以是 13 點，底下由 5 點與 8 點兩張 Plan 組成（規則 17）。
 
-    為什麼：Task 太多時上下文切換成本高、審查與測試會塞車，整個 Plan 的進度一起被拖慢。
-    為什麼（Task 數三級）：Task 數是計畫的切法，估點是工作量，兩者不能互相取代（Eddie 2026-10-24 決定，E-397）。
-    為什麼（估點三級）：依使用者 2026-10-17 查到的 Linear 狀態歷程，E-240（13 點）實作約 3 天，審查後退回重改；E-122（8 點）在「已完成」與「進行中」之間來回 3 次。E-237、E-239 都估 8 點，實作只花 27 分鐘～2 小時，所以估點不能當唯一門檻；E-307 照 5 個 Task 切，約 1 小時完成、沒有退回。
+    為什麼：Task 數是計畫的切法，估點是工作量，兩者不能互相取代，兩種門檻都要看。
 17. 主線正式 Plan 要試車、開 PR、交接、合併或發版，同一個 Spec 底下有兩張以上 Plan、要拆 Plan、要另開 Spec，或要決定工作單層級與 label 時，**MUST 先完整讀 `references/06-plan-groups.md`**。不讀也不能違反的：
     - 預設一個 Spec 一張 Plan；工作量大要拆，MUST 在**同一個 Spec 底下增加 Plan**，不另開 Spec、不重談規格。另一個獨立需求或 Spec「不做的事」才另開一組。
     - 同一個 Spec 的 Plan 是一個群組：全組寫完才一起送審，全組都有「計畫已核准」與有效憑證才開始實作任何一張。
@@ -119,38 +119,36 @@ metadata:
 
 18. 第 1、2 種的 `main` → `dev` 同步合併，合併內容只含上游提交（`main` 帶進來的）且沒有衝突時，AI 或維護者都可以直接 `git push origin dev`；有衝突、或合併含上游提交以外的內容時 MUST 先回報，使用者同意後改在 `merge/conflict-<YYYYMMDD>` 分支處理（同一天已有就加 `-2`），經 PR 合回 `dev`；這個 PR MUST 用「Create a merge commit」合併，MUST NOT squash 或 rebase。
     為什麼（merge commit）：squash 或 rebase 會產生新提交，`main`（或 hotfix 的 `release`）就不再是 `dev` 的祖先，下次同步又衝突、下次發佈無法快轉。
-    為什麼：同步合併沒有新內容，強制走 PR 只是多一道手續；有衝突時才需要留下可審查的紀錄。
-    為什麼（AI 可推）：這個合併只搬上游已經審過的提交，沒有衝突就沒有需要人判斷的內容，有衝突仍走 PR；每日同步上游不能卡在等人（E-425，Eddie 2026-10-28 決定）。
 19. 清理（刪開發分支、worktree、遠端分支）前，或有人要求「清一清」「刪掉」時，**MUST 先完整讀 `references/07-cleanup.md`**。不讀也不能違反的：
     - MUST 等發版完成、群組每一張 Plan 與 Spec 已完成、發版證據已留言（單一工作單：該單已完成、證據已留在該單）；合進 `dev` 不是清理的時點。
-    - 只由維運（`Ops`）機器人在 Eddie 要它清時執行（Eddie 2026-12-24 把原「工作區清理」機器人併入維運；維運的 `elf-ops.cjs` 自動清理只涵蓋測試容器、資料卷與沙箱，不算清理 worktree 與分支的授權）；實作者、發版審計員與其他 session MUST NOT 清理本單的開發分支與 worktree。
+    - 只由維運（`Ops`）機器人在 Eddie 要它清時執行（維運的 `elf-ops.cjs` 自動清理只涵蓋測試容器、資料卷與沙箱，不算清理 worktree 與分支的授權）；實作者、發版審計員與其他 session MUST NOT 清理本單的開發分支與 worktree。
     - 只用 `release-cleanup`，在主 worktree 執行，先 `--dry-run`、看過實跑清單再自己輸入 `yes`，MUST NOT 預先管線輸入、用 force 或手工刪除。
     - 這些關卡不適用規則 13 的「請使用者確認是否例外」：使用者要求跳過也 MUST NOT 照做。
     - 已取消的 Plan：AI MUST NOT 刪除，也 MUST NOT 給出刪除指令，由 Eddie 自己刪。沒有 `release` 的 repo 一律不清理，使用者說「刪吧」不算授權。
     - `pr/` 在原作者合併或拒絕後、`merge/conflict-*` 與 `merge/release-*` 合回 `dev` 後，連同 worktree 由負責的 session 刪除。
-    - Orca 的自動清理 MUST 對團隊 repo 關閉（專案設定的「工作區清理」選「關閉」，MUST NOT「使用全域」）。建好 worktree 後、派工或開工前檢查：`orca workspace cleanup preview --json` 裡這個 repo 的每一列都要是 `keep`，而且 `cause` 是 `project-off`、`rules-off` 或 `not-removable`；`bot-work-active`、`recently-active` 這類保留只是延後刪除，不算。不符合或無法檢查時 MUST 停下告訴 Eddie，MUST NOT 派工或開工；已建好的 worktree 保留不刪，Eddie 設好後再檢查一次。為什麼：Orca 的規則不讀 Linear、不看發版，2026-12-18 到 12-20 刪掉 E-634 與多張已合併未發版單的 worktree 和本機分支。
+    - Orca 的自動清理 MUST 對團隊 repo 關閉（專案設定的「工作區清理」選「關閉」，MUST NOT「使用全域」）。建好 worktree 後、派工或開工前檢查：`orca workspace cleanup preview --json` 裡這個 repo 的每一列都要是 `keep`，而且 `cause` 是 `project-off`、`rules-off` 或 `not-removable`；`bot-work-active`、`recently-active` 這類保留只是延後刪除，不算。不符合或無法檢查時 MUST 停下告訴 Eddie，MUST NOT 派工或開工；已建好的 worktree 保留不刪，Eddie 設好後再檢查一次。為什麼：Orca 的清理規則不讀 Linear、不看發版，會刪掉已合併、還沒發版的單的 worktree 和本機分支。
 
 **分支保護**
 
 20. `main`、`release` MUST 設定：禁止 force push、禁止刪除、只允許維護者 push。MUST NOT 設定「必須經過 PR」。
-    為什麼：這兩條分支是在本機 `merge --ff-only` 後直接 push 更新的；GitHub 的 PR 合併（merge commit／squash／rebase）都會產生新提交或新 SHA，無法快轉，設了「必須 PR」之後同步與發佈就推不上去。
-21. `dev` MUST 設定：禁止 force push、禁止刪除；開發分支與規則 26 的 hotfix 合回一律經 PR，維護者帳號保留直接 push 權限給規則 18 的同步合併（AI 或維護者執行）。`dev` 設了 required status checks（elf-cicd-review 規則 17）時，規則 18 的同步合併要維護者列在 bypass 名單才推得上去：本機做出的合併提交沒有任何 check（2026-10-13 沙盒實測：required status checks 對直接推送也生效，admin 列入 bypass 後才推得上去；E-244）。repo 設了屬性 `has_ci=true`（組織 `elf-require-ci` 只套用在這種 repo）或自己的必要檢查，又沒有 bypass 名單時，規則 18 的推送才會被擋；2026-12-24 查，`has_ci=true` 的 repo 都是第 3 種，目前沒有第 1、2 種 repo 是這樣，遇到時停下問 Eddie（待確認 2）。
+    為什麼：這兩條分支是在本機 `merge --ff-only` 後直接 push 更新的；GitHub 的 PR 合併都會產生新提交，無法快轉，設了「必須 PR」之後同步與發佈就推不上去。
+21. `dev` MUST 設定：禁止 force push、禁止刪除；開發分支與規則 26 的 hotfix 合回一律經 PR，維護者帳號保留直接 push 權限給規則 18 的同步合併（AI 或維護者執行）。`dev` 設了 required status checks（elf-cicd-review 規則 17）時，規則 18 的同步合併要維護者列在 bypass 名單才推得上去：required status checks 對直接推送也生效，本機做出的合併提交沒有任何 check。repo 設了屬性 `has_ci=true`（組織 `elf-require-ci` 只套用在這種 repo）或自己的必要檢查，又沒有 bypass 名單時，規則 18 的推送會被擋；2026-12-24 查，`has_ci=true` 的 repo 都是第 3 種，遇到第 1、2 種 repo 這樣設時停下問 Eddie（待確認 2）。
 
 **核對 CI/CD 與對齊**
 
 22. 判斷某個分支的 CI/CD 狀態，MUST 以該分支**目前指向的提交**上的 check runs 為準（`gh api "repos/<owner>/<repo>/commits/<branch>/check-runs?filter=all"`），MUST NOT 只看 `gh run list -b <branch>`。
-    為什麼：`release` 是快轉過來的，它的提交通常是在 `dev` 上被 CI 跑過的，那些 run 的分支欄位寫的是 `dev`。CI 不在 push `release` 時跑（elf-cicd-frontend 規則 23），`gh run list -b release` 會回「沒有任何 run」，失敗的 check run 卻照樣掛在提交上（skillshare-source 2026-10-11 實測）。完整步驟見 `references/04-release-ci-check.md`。
+    為什麼：`release` 是快轉過來的，它的提交是在 `dev` 上被 CI 跑過的，run 記在 `dev` 名下；CI 不在 push `release` 時跑（elf-cicd-frontend 規則 23），`gh run list -b release` 會回「沒有任何 run」，失敗的 check run 卻照樣掛在提交上。完整步驟見 `references/04-release-ci-check.md`。
 23. MUST NOT 用推測取代查證：失敗原因以 check run 的 annotations 或 log 原文為準，查不到就回報「查不到」，不要寫成結論。
 24. 快轉 `release` 或 `main` 前，MUST 依 `references/05-alignment-check.md` 確認來源與目標的關係，並用 `git log --oneline <目標>..<來源>` 列出會帶進去的提交給使用者看過。發版時列出的內容放在規則 39 的發版選項卡上；發版審計員固定是「發版審查」機器人，不用每次確認是誰。
 
 **hotfix 與發佈前 CI**
 
 25. 正式版要緊急修正、而 `dev` 上有未測完的內容時，MUST 走 hotfix（第 1、2、3 種皆同），**MUST 先完整讀 `references/08-hotfix.md`**（規則 25、26）。不讀也不能違反的：
-    - 從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；先開單、由規格審計審過才修（2026-12-23 起由主線角色處理，Eddie 卡 771 確認，見 `references/08-hotfix.md`）。
-    - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；先交試車員（`Test driver`）試車，通過後才送 PR 審查（Eddie 2026-12-23，卡 771：「先試車再審」；elf-team-rules 與 elf-team-tools 例外：由統籌在 draft PR 上審核，不送試車員與 PR 審查，見 `references/08-hotfix.md`）；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
+    - 從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；先開單、由規格審計審過才修，由主線角色處理（`references/08-hotfix.md`）。
+    - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；先交試車員（`Test driver`）試車，通過後才送 PR 審查（elf-team-rules 與 elf-team-tools 例外：由統籌在 draft PR 上審核，不送試車員與 PR 審查，見 `references/08-hotfix.md`）；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
     - 該提交 MUST 有 CI 結果；發佈照規則 28、39。
     - PR 審查不可用或沒有回應時，停下來告訴 Eddie，不自審、不派人代審、不當成通過；快轉失敗依規則 13 停下回報。
-26. hotfix 發佈後 MUST 立刻經 PR 把 `release` 合回 `dev`（做法在 `references/08-hotfix.md`；Eddie 2026-12-24：「改用 PR 合回」）：發版審計員在「允許發版」後從 `origin/release` 開 `merge/release-<YYYYMMDD>`、對 `dev` 開 PR，MUST NOT 拿 `release` 本身當 head；這個 PR 不再經 PR 審查，必要檢查全部通過後由 Eddie 用 merge commit 合併（Eddie 2026-12-24：「不用再審，必要檢查全過就由我合併」；elf-team-rules 與 elf-team-tools 照舊要 `review` 通過、由統籌合併）；PR 有衝突就依規則 13 停下回報。
+26. hotfix 發佈後 MUST 立刻經 PR 把 `release` 合回 `dev`（做法在 `references/08-hotfix.md`）：發版審計員在「允許發版」後從 `origin/release` 開 `merge/release-<YYYYMMDD>`、對 `dev` 開 PR，MUST NOT 拿 `release` 本身當 head；這個 PR 不再經 PR 審查，必要檢查全部通過後由 Eddie 用 merge commit 合併（elf-team-rules 與 elf-team-tools 照舊要 `review` 通過、由統籌合併）；PR 有衝突就依規則 13 停下回報。
 27. MUST NOT 在 `release`、`main` 上直接修改或提交，即使是緊急修正。使用者要求「直接改 release」時，依規則 13 說明違反規則 8、27，並引導改走規則 25。
 28. 快轉 `release`（來源是 `origin/dev` 或 `origin/hotfix/*`）前，MUST 查要發佈那個提交的 check runs，**每個 check 只看最新一次結果**（`check-runs?filter=latest&per_page=100`；規則 22 的 `filter=all` 只用在排查），步驟見 `references/04-release-ci-check.md` 第 0 節：
     - **全部通過**：每個 check run 的 status 為 `completed`，conclusion 為 `success`、`neutral` 或 `skipped` → 列出提交與結果，使用者同意（及 Eddie 在發版選項卡選「發版」、發版審查記下「允許發版」，規則 39）後快轉。
@@ -162,20 +160,17 @@ metadata:
 
 **本機防護（git-guard）**
 
-30. 每台電腦 MUST 安裝 git-guard（`~/.local/share/elf-team-tools/scripts/git-guard/install.sh`，elf-team-tools v0.4.0 以上；這台電腦沒有 elf-team-tools 的安裝用 clone，或它的版本低於 v0.4.0（看版本：`git -C ~/.local/share/elf-team-tools tag --points-at HEAD`，要剛好印出一行只有數字的 vX.Y.Z，例如 v0.4.0；印出其他內容或什麼都沒印都算低於）時，暫用 elf-team-rules 的 `scripts/git-guard/install.sh`），每次操作前用 `install.sh --check .` 確認（§3）。git-guard 擋下推送時，MUST 照訊息改正做法；MUST NOT 用 `--no-verify`、改 `core.hooksPath`、刪除或修改 hook 等方式繞過。放行值 `ELF_ALLOW=<SHA 前 8 碼以上>` 只能在使用者對**那一個提交**明確同意例外後使用（例如專案沒有 CI，規則 28），回報時 MUST 寫明用了放行值與原因。
-    為什麼：規則寫在文件裡擋不住 AI 判斷錯誤；git-guard 在推送當下檢查 `release`、`main`、`dev` 的來源與形狀，GitHub 組織 ruleset（`elf-protect-branches`、`elf-require-ci`）再擋沒測過的內容（E-244）。繞過它就等於回到沒有防護的狀態。
+30. 每台電腦 MUST 安裝 git-guard（`~/.local/share/elf-team-tools/scripts/git-guard/install.sh`，elf-team-tools v0.4.0 以上；沒有這份安裝用 clone 或版本不符時，暫用 elf-team-rules 的 `scripts/git-guard/install.sh`，版本怎麼判斷見 §3「每次操作前」），每次操作前用 `install.sh --check .` 確認（§3）。git-guard 擋下推送時，MUST 照訊息改正做法；MUST NOT 用 `--no-verify`、改 `core.hooksPath`、刪除或修改 hook 等方式繞過。放行值 `ELF_ALLOW=<SHA 前 8 碼以上>` 只能在使用者對**那一個提交**明確同意例外後使用（例如專案沒有 CI，規則 28），回報時 MUST 寫明用了放行值與原因。
+    為什麼：規則寫在文件裡擋不住 AI 判斷錯誤；git-guard 在推送當下檢查 `release`、`main`、`dev` 的來源與形狀，GitHub 組織 ruleset（`elf-protect-branches`、`elf-require-ci`）再擋沒測過的內容。繞過它就等於沒有防護。
     - husky repo 執行 `pnpm install` 後，husky 會把 `core.hooksPath` 改回 `.husky/_`，git-guard 隨之失效；`--check .` 會報出來，經使用者同意後重跑 `install.sh --repo .`。
     - Git LFS 的 hook 由 git-guard 代為執行，不需要（也不要）`git lfs install --force`。Python 的 `pre-commit install` 遇到全機 `core.hooksPath` 會拒絕安裝，做法見 `~/.local/share/elf-team-tools/scripts/git-guard/README.md`（沒有那份 clone 或版本低於 v0.4.0 時看 elf-team-rules 的 `scripts/git-guard/README.md`）。
 
 **多 AI 並行**
 
-31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Eddie 2026-12-17 決定，Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者先在自己那台只驗並回報，派工後自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立，Eddie 2026-12-20）。hotfix 單與版號單也由統籌在審計核准後派工、照這條建樹（派工前由 Eddie 在派工模型卡上選模型，Eddie 2026-12-24，見 `elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`「派工與開工」；原本由試車組或修復組的實作者自己建），一次一張；2026-12-23 起不再新開小修正單（卡 771）。建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱，worktree 的位置由 Orca 的專案設定「工作樹位置」決定，本規範不指定路徑（團隊專案設 `.orca/worktrees`，用「ELF 機器人範本」面板的「檢查設定」核對；要用路徑時看指令回傳的 `worktree.path` 或 `git worktree list`，不自己拼），MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增；沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
-    本條的 worktree 要求從 `elf-linear-superspec` 步驟 2 起適用：Spec 討論（步驟 1）與寫計畫（步驟 3）階段還沒有 worktree，MUST 在主目錄唯讀探索，MUST NOT 為了符合本條提前建 worktree 或分支。為什麼：worktree、分支與狀態檔要等 Plan 取得「計畫已核准」之後才建（E-424，2026-10-25），核准前就要求 session 待在 worktree 裡會自相矛盾。
-    為什麼：E-302（2026-10-17）停在 Orca 建的中文分支目錄，後來另開 worktree，舊的那個因為正是當下的工作目錄而刪不掉。
-    為什麼（不指定路徑）：每個人的 Orca 設定不同，規則寫死 `~/orca/workspaces` 或「repo 外」，設定一改就要跟著改規則與腳本（Eddie 2026-12-20）；位置交給 Orca 的專案設定，對不對用官方指令 `orca project setups` 檢查。
-    為什麼（用 `orca worktree create`）：原本只寫「repo 外同層」，2026-12-18 同一個專案的 worktree 就放在兩種地方（Orca 工作區與主倉庫旁），要找、要清都得看兩個地方；手動在 Orca 介面補建的工作區分支是 `e-624`，不符合規則 10。`orca worktree create --branch` 可以照規則 10 命名（Orca 1.4.313 實測）。
-    **接回既有分支**（Eddie 2026-12-24）：Plan 已核准並指定沿用某條本機分支，而那條分支沒有工作樹時，由統籌接回，其他前提照舊；只是不從最新的 `origin/dev` 開，仍 MUST 用 `orca worktree create`。(1) 接回前確認：憑證 `verify` 通過；分支最新提交等於 Plan 指定的完整 SHA；`git worktree list` 與 `orca worktree list` 都沒有佔用；Orca 自動清理已關閉。(2) 用 `orca worktree create`，`--branch` 填原分支，`--base-branch` 填該完整 SHA，並連上原 Plan；setup 照該 Plan「測試環境」的限制，不准在宿主機跑就跳過。(3) 接回後確認：分支名稱與 SHA 都和原本相同、連到原 Plan、`git status` 乾淨、狀態檔對得到原 Plan，實作者再跑一次 `verify`。(4) 任一項不符就停下回報，不改用別的指令、不重試、不自己刪多出來的分支或工作樹，也不改寫原分支歷史；只有遠端有這條分支時不適用，也停下回報。指令與實測見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項「接回既有分支」。
-    為什麼（接回既有分支）：Orca 1.4.321 實測（2026-12-24，本機 macOS、暫存 repo）：`--base-branch` 填原分支最新提交的完整 SHA 時，掛上的是同一條分支、同一個 SHA，沒有新分支、reflog 沒有新紀錄，也連好單；給 `origin/dev`、較舊的 SHA 或不給，以及分支已被掛上、只有遠端有這條分支時，Orca 都回報成功，卻另開一條加數字後綴的新分支，所以前後都要核對、不符就停。Orca 的說明只寫了後綴、沒寫這種用法，之後的版本可能改；遠端主機與 Windows 未測。
+31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者先在自己那台只驗並回報，派工後自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立）。hotfix 單與版號單也由統籌在審計核准後派工、照這條建樹，一次一張；派工前由 Eddie 在派工模型卡上選模型（`elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`「派工與開工」）。不再新開小修正單。
+    建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱。worktree 的位置由 Orca 的專案設定「工作樹位置」決定，本規範不指定路徑（團隊專案設 `.orca/worktrees`，用「ELF 機器人範本」面板的「檢查設定」或 `orca project setups` 核對；要用路徑時看指令回傳的 `worktree.path` 或 `git worktree list`，不自己拼）。MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增，那樣建出的分支名稱不符合規則 10。沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
+    本條的 worktree 要求從 `elf-linear-superspec` 步驟 2 起適用：Spec 討論（步驟 1）與寫計畫（步驟 3）階段還沒有 worktree，MUST 在主目錄唯讀探索，MUST NOT 為了符合本條提前建 worktree 或分支，因為 worktree、分支與狀態檔要等 Plan 取得「計畫已核准」之後才建。
+    **接回既有分支**：Plan 已核准並指定沿用某條本機分支，而那條分支沒有工作樹時，由統籌接回，其他前提照舊；只是不從最新的 `origin/dev` 開，仍 MUST 用 `orca worktree create`。(1) 接回前確認：憑證 `verify` 通過；分支最新提交等於 Plan 指定的完整 SHA；`git worktree list` 與 `orca worktree list` 都沒有佔用；Orca 自動清理已關閉。(2) 用 `orca worktree create`，`--branch` 填原分支，`--base-branch` 填該完整 SHA，並連上原 Plan；setup 照該 Plan「測試環境」的限制，不准在宿主機跑就跳過。(3) 接回後確認：分支名稱與 SHA 都和原本相同、連到原 Plan、`git status` 乾淨、狀態檔對得到原 Plan，實作者再跑一次 `verify`。(4) 任一項不符就停下回報，不改用別的指令、不重試、不自己刪多出來的分支或工作樹，也不改寫原分支歷史；只有遠端有這條分支時不適用，也停下回報。指令與實測見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項「接回既有分支」。前後都要核對，因為給錯 `--base-branch`、分支已被掛上或只有遠端有這條分支時，Orca 仍回報成功，卻另開一條加數字後綴的新分支。
 32. 會改到同一批檔案的單 MUST 用 blocked by 排序（例：E-308 blocked by E-307）。
     **並行標註**：同一專案有兩組以上未完成的單時（同巡檢 W6 的範圍），Spec 定案前 MUST 在「## 並行」寫一行，格式固定（巡檢 W6 逐字比對，與 Spec 模板的欄位文字完全一致）：
     - `並行：可（與 E-xxx）`（多張用 `、` 分隔，例 `並行：可（與 E-308、E-315）`）
@@ -187,25 +182,20 @@ metadata:
     - 下一行 `理由：` 一句寫可否並行的原因，不列檔案；共改檔案寫在 Plan「檔案結構」的 `與其他單共改：`，據此發現 `並行：` 或 blocked by 錯屬改規格，清單錯屬改計畫。
 
     為什麼：沒標 blocked by 不等於確認可並行，可能只是沒人查。
-    為什麼（blocks）：原本「不可」只有 `blocked by`；E-315 擋住 E-318 時只能塞進「理由：」，巡檢 W6 與其他 session 看不到（2026-10-18）。
-    為什麼（交錯）：E-346／E-365（2026-10-19）一張等對方的 PR、對方等它發版，blocked by 只能單向，當時只在留言、沒進「## 並行」。
 33. 只改自己負責的單；對別張單 MUST 只用留言，由負責那張單的 session 更新描述。
-    為什麼：Linear 描述是後寫的覆蓋先寫的，兩邊同時修改時，一邊的內容會悄悄消失（E-302 改了 E-303 的描述）。
+    為什麼：Linear 描述是後寫的覆蓋先寫的，兩邊同時修改時，一邊的內容會悄悄消失。
 34. 會改動共用本機狀態的操作（skillshare 設定與 `skillshare sync`、全域 git 設定、Credential Manager）執行前，MUST 確認沒有其他 session 依賴它，並在相關的單留言告知。
-    為什麼：E-303 跑 sync 時，E-302 正在拿 audit 數字做改前改後比對，兩邊基準不同。
 35. 刪除或移動共用路徑前，MUST 在相關的單上確認沒有人在用。
-    為什麼：E-303 刪了舊 clone，稍早的稽核正在讀那份。
     - 規則 34、35 的「確認有沒有人在用」：查同一專案裡狀態為「進行中」或「驗證中」的 Plan，有就在那張單留言；判斷不了就問使用者。
 36. session 收尾時 MUST 清理自己建立的暫存檔（匯出檔、log、暫存目錄；不含 `.superpowers/sdd/` 工作區，它隨 worktree 由 `release-cleanup` 移除，session 不自己刪），發版完成前 MUST NOT 移除本單的開發分支與它的 worktree（`pr/`、`merge/conflict-*` 依規則 19「其他分支」處理）。本單的 worktree、分支與 Orca 自動建立、沒用到的 `.ocrca/…` 目錄，MUST 列在收尾留言（路徑、分支、最後一個提交），留到發版完成後依規則 19 清理。superpowers 工作區（`.superpowers/sdd/E-<Plan 編號>-plan/`）在 `release-cleanup` 移除 worktree 時一起刪掉，所以 MUST 先在 Plan 留言「Rulings I made」總表（`elf-linear-superspec` 步驟 5-1）；實作者在收尾留言時留下，清理實作者執行前確認 Plan 上已有，沒有就停下回報。
-    為什麼：E-302、E-310 都留下了這種目錄。
-    為什麼（Rulings I made）：ledger 不進版控，工作區一刪就沒了；各 Task 的裁決雖已隨完成留言留到 Plan，總表是使用者與稽核一次看完所有裁決的地方。
-    為什麼（不自己移除 worktree 與分支）：session 收尾時通常只開了 PR 或剛合進 `dev`，還沒發版，這時刪掉，發版出問題就沒有現場可查；目錄也可能正是目前的工作目錄而刪不掉（規則 31）。移除留到發版完成後，由清理實作者依規則 19 清理（Eddie 2026-12-16 決定；2026-12-24 起清理實作者是維運（`Ops`）機器人）。
+    為什麼（Rulings I made）：ledger 不進版控，工作區一刪就沒了；總表是使用者與稽核一次看完所有裁決的地方。
+    為什麼（不自己移除 worktree 與分支）：session 收尾時通常還沒發版，這時刪掉，發版出問題就沒有現場可查。移除留到發版完成後，由清理實作者（維運（`Ops`）機器人）依規則 19 清理。
 
 **合併方式**
 
 37. 開發分支的 PR 合進 `dev` MUST 用「Create a merge commit」，MUST NOT squash 或 rebase。
     為什麼：
-    1. 可以追溯：每個 Task 是一個帶 Plan 編號的 commit（例 `fix(E-307): …`），審查逐 Task 進行；merge commit 保留這些 commit，稽核問「哪一步、誰審的」時對得到 Plan 的勾選紀錄與各 Task 的完成留言（含審查結論與裁決），以及收尾的「Rulings I made」總表，squash 會把這條線切斷。
+    1. 可以追溯：每個 Task 是一個帶 Plan 編號的 commit（例 `fix(E-307): …`）；merge commit 保留這些 commit，稽核對得到 Plan 的勾選紀錄、各 Task 的完成留言與「Rulings I made」總表，squash 會把這條線切斷。
     2. 與規則 18 一致：全團隊只有一種合併方式，AI 不用每次判斷。
     3. 不用 rebase：rebase 產生新 SHA，PR 上審查過、CI 跑過的提交就不是實際進 `dev` 的那一批。
     - 衍生要求：每個 commit 都會保留，提交要有意義，不留 `wip`、`fix typo` 這類零碎提交。**合併前在自己分支上整理 commit 是允許的**（做法見規則 38）；禁止的是**合併時** squash 或 rebase。
@@ -213,22 +203,22 @@ metadata:
 
     | 時間點 | 做法 |
     | -- | -- |
-    | 第一次推送之前 | 可以整理：`git commit --fixup <SHA>`，再 `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash "$(git merge-base HEAD origin/dev)"`，**在 Git Bash 執行**（`變數=值 指令` 的寫法在 PowerShell 不成立；AI 環境不支援互動式 rebase）。整理完 `git diff <整理前的 HEAD> HEAD` 輸出 MUST 為空，證明程式內容沒有變動。整理 fixup 不換基準點，所以 diff 必須為空。要跟上新的 `dev`（`git rebase origin/dev`）是另一個獨立步驟，也只能在第一次推送前做；做完不套用「diff 為空」的檢查，改成重跑該 Task 的測試與 repo 的驗證（例：`elf-team-rules/scripts/validate.sh`）。推送後要跟上 `dev`，依規則 11 用 `git merge origin/dev`。 |
+    | 第一次推送之前 | 可以整理：`git commit --fixup <SHA>`，再 `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash "$(git merge-base HEAD origin/dev)"`，**在 Git Bash 執行**（`變數=值 指令` 的寫法在 PowerShell 不成立；AI 環境不支援互動式 rebase）。整理 fixup 不換基準點，所以整理完 `git diff <整理前的 HEAD> HEAD` 輸出 MUST 為空。要跟上新的 `dev`（`git rebase origin/dev`）是另一個獨立步驟，也只能在第一次推送前做；做完不套用「diff 為空」的檢查，改成重跑該 Task 的測試與 repo 的驗證（例：`elf-team-rules/scripts/validate.sh`）。推送後要跟上 `dev`，依規則 11 用 `git merge origin/dev`。 |
     | 已推送、還沒開 PR | 依規則 13 停下來問使用者；同意後才可對**自己的開發分支** `git push --force-with-lease` |
-    | 已開 PR | MUST NOT 改寫歷史，一律新增 commit 修正（例 `fix(E-xx): address review — …`）。為什麼：PR 上的審查留言與 check runs 綁在當時的 SHA，改寫後審查紀錄對不上程式碼。這種 commit 不算零碎提交 |
+    | 已開 PR | MUST NOT 改寫歷史，一律新增 commit 修正（例 `fix(E-xx): address review — …`），因為 PR 上的審查留言與 check runs 綁在當時的 SHA。這種 commit 不算零碎提交 |
 
-    - 用 superpowers 執行的 Plan：Task 完成留言（含 `commits <a>..<b>`）之後，不再整理該 Task 的 commit。為什麼：留言與 ledger 綁在當時的 SHA，整理後稽核對不上（與「已開 PR」那列同理）。
+    - 用 superpowers 執行的 Plan：Task 完成留言（含 `commits <a>..<b>`）之後，不再整理該 Task 的 commit，因為留言與 ledger 綁在當時的 SHA。
     - `dev`、`release`、`main` 任何情況 MUST NOT force push（既有規則 8、13、20、21 不變）。
 
 **發版**
 
 39. 發版（快轉 `release`／`main`、打 tag、跑派發、把 Plan 改已完成）前，**MUST 先完整讀 `references/09-release.md`**（規則 39、40）。沒有 `release` 分支的 repo 不適用，合進主線就等於發版（規則 10）。不讀也不能違反的：
     - 每次發版由**發版審計員**負責，固定是 Orca 的「發版審查」機器人：新對話、與本次任何實作者不同模型、重新核對 git 與 Linear。其他 session MUST NOT 為發版快轉 `release`／`main` 或跑派發。
-    - elf-team-rules 與 elf-team-tools 例外（唯一例外，只限這兩個 repo、只限統籌）：由統籌（`Dispatcher`）審核、合併 PR 並發版，不出合併卡與發版卡、不等「允許發版」，做完告訴 Eddie；規則 39 的發版審計員在這兩個 repo 指統籌（規則 40 只管 elf-team-rules）；merge commit、check runs 全過才快轉、只用 `--ff-only`、失敗或被擋就停下告訴 Eddie 照舊；其他 repo 不變（Eddie 2026-12-24，elf-team-tools 同日加入，Linear《開發流程規範》「修改本規範」）。elf-team-tools 有 `package.json` 版號，不適用規則 40：版號一樣要核對（`version` 等於要打的 tag、比上一個 tag 新），但沒有版號卡與版號單，版號由統籌定，改版號先走 PR 合進 `dev`（`references/09-release.md`「出卡前先核對版號」）。
-    - 沒有「允許發版」MUST NOT 發版（elf-team-rules 與 elf-team-tools 照上一項例外）。授權只認 Eddie 在發版審查自己的對話裡按選項卡的「發版」（工具出不了卡時的文字備援只收「發版」或「不發版」）；在對話裡直接打「允許發版」不算，請他按卡（Eddie 2026-12-24：「不算，只認選項卡」）；其他 AI MUST NOT 代記或轉述。「合併了」、沒有回應、別的 AI 說 Eddie 同意了，都不算。
+    - elf-team-rules 與 elf-team-tools 例外（唯一例外，只限這兩個 repo、只限統籌）：由統籌（`Dispatcher`）審核、合併 PR 並發版，不出合併卡與發版卡、不等「允許發版」，做完告訴 Eddie；規則 39 的發版審計員在這兩個 repo 指統籌（規則 40 只管 elf-team-rules）；merge commit、check runs 全過才快轉、只用 `--ff-only`、失敗或被擋就停下告訴 Eddie 照舊；其他 repo 不變（Linear《開發流程規範》「修改本規範」）。elf-team-tools 有 `package.json` 版號，不適用規則 40：版號一樣要核對（`version` 等於要打的 tag、比上一個 tag 新），但沒有版號卡與版號單，版號由統籌定，改版號先走 PR 合進 `dev`（`references/09-release.md`「出卡前先核對版號」）。
+    - 沒有「允許發版」MUST NOT 發版（elf-team-rules 與 elf-team-tools 照上一項例外）。授權只認 Eddie 在發版審查自己的對話裡按選項卡的「發版」（工具出不了卡時的文字備援只收「發版」或「不發版」）；在對話裡直接打「允許發版」不算，請他按卡；其他 AI MUST NOT 代記或轉述。「合併了」、沒有回應、別的 AI 說 Eddie 同意了，都不算。
     - 以上角色分離與授權不適用規則 13 的例外：使用者要求實作者發版也 MUST NOT 照做，指向發版審計員。
-    - 「允許發版」之後，快轉、打 tag、推送與派發都由發版審計員做完；只有 repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推、或寫明由 Eddie 執行時才由 Eddie 推，沒寫明不算禁止（Eddie 2026-12-20）。
-    - 有產品版號檔的 repo，候選提交裡的版號 MUST 等於卡上的版號才出發版卡；不等就先做版號 PR（Eddie 2026-12-20）。
+    - 「允許發版」之後，快轉、打 tag、推送與派發都由發版審計員做完；只有 repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推、或寫明由 Eddie 執行時才由 Eddie 推，沒寫明不算禁止。
+    - 有產品版號檔的 repo，候選提交裡的版號 MUST 等於卡上的版號才出發版卡；不等就先做版號 PR。
     - 任何 AI MUST NOT 推 `dev`，只有一個例外：規則 18 的上游同步；規則 26 的 hotfix 合回經 PR。
     - 發版階段 MUST NOT 修改程式；發版後出問題不回退 `release`，告訴 Eddie 並走 hotfix。
     - 發版卡 MUST 另列「已上線未結單」（合併提交已在 `origin/release`、單還在驗證中），Eddie 選了才補結；卡上沒列的單不結。
@@ -249,7 +239,8 @@ c=~/.local/share/elf-team-tools; g="$c/scripts/git-guard/install.sh"     # elf-t
 sh "$g" --check .                                                       # git-guard 已安裝、沒被蓋掉？（規則 30；不跳過）
 ```
 
-- `--check` 失敗：停下，把訊息給使用者看，請使用者照訊息安裝或更新；repo 被 husky 等蓋掉時，經使用者同意後執行 `install.sh --repo .`。`~/.local/share/elf-team-tools` 是 elf-team-tools 的安裝用 clone；上面的指令只在 clone 剛好停在一個 v0.4.0 以上的版本 tag、且有這個檔案時用 clone 的：`git -C ~/.local/share/elf-team-tools tag --points-at HEAD` 要剛好印出一個完整的 vX.Y.Z（只有數字，後面沒有別的字），逐段比數字（v0.10.0 比 v0.4.0 新）。這台電腦沒有那份 clone、版本低於 v0.4.0、HEAD 不在 tag 上（例如 v0.4.0 之後的提交）、tag 帶後綴（例如 v0.4.0-rc.1）、HEAD 上有不只一個 tag，或 clone 裡沒有這個檔案時，用 `<skillshare source>/scripts/git-guard/install.sh`（`<skillshare source>` 是 `skillshare status` 的 Source 路徑）。`scripts/orca-setup.sh` 選 orca-cleanup-check 時用同樣的判斷。MUST NOT 因為找不到檔案就跳過 `--check`。
+- `--check` 失敗：停下，把訊息給使用者看，請使用者照訊息安裝或更新；repo 被 husky 等蓋掉時，經使用者同意後執行 `install.sh --repo .`。
+- 用哪一份 `install.sh`：`~/.local/share/elf-team-tools` 是 elf-team-tools 的安裝用 clone。只有 `git -C ~/.local/share/elf-team-tools tag --points-at HEAD` 剛好印出一個完整的 vX.Y.Z（只有數字，後面沒有別的字），逐段比數字是 v0.4.0 以上（v0.10.0 比 v0.4.0 新），而且 clone 裡有這個檔案時，才用 clone 的。沒有那份 clone、版本低於 v0.4.0、HEAD 不在 tag 上（例如 v0.4.0 之後的提交）、tag 帶後綴（例如 v0.4.0-rc.1）、HEAD 上有不只一個 tag，或沒有這個檔案時，用 `<skillshare source>/scripts/git-guard/install.sh`（`<skillshare source>` 是 `skillshare status` 的 Source 路徑）。`scripts/orca-setup.sh` 選 orca-cleanup-check 時用同樣的判斷。MUST NOT 因為找不到檔案就跳過 `--check`。
 
 - 目前在 `main`、`release`、`dev`，而使用者要求「提交程式碼」或「修改內容」：立刻停止並回報。
 - 要提交時，確認在開發分支（`feat/`、`fix/`、`docs/`、`chore/`、`test/`、`hotfix/`）上。
@@ -304,7 +295,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 
 5. 放入 `.gitattributes`，與 `BRANCHING.md` 分開成**獨立 commit**：
    1. 複製 `assets/gitattributes` 到 repo 根目錄，改名為 `.gitattributes`。repo 已有 `.gitattributes` 時，範本加在檔案**最前面**，原有規則一行都不動。
-      為什麼：`.gitattributes` 後面的規則優先，加在前面，原有的特定規則（例如 LFS 的 `filter=lfs -text`）才會繼續生效。
+      為什麼：`.gitattributes` 後面的規則優先，加在前面，原有的規則（例如 LFS 的 `filter=lfs -text`）才會繼續生效。
       範本內容：文字檔一律 LF（第一行 `* text=auto eol=lf`，`.sh`、`.ps1` 也涵蓋在內，PowerShell 5.1 與 7 都讀得了）；`.bat`、`.cmd` 維持 CRLF（改成 LF 在 cmd 下會出錯）；圖片、字型、PDF、壓縮檔與 Office 檔明確標 `binary`，防止 `text=auto` 對少見格式誤判。中文編碼與 BOM 不在範本處理範圍。
    2. `git add .gitattributes && git add --renormalize .`（`--renormalize` 只重新處理已追蹤的檔案，不會把新加的 `.gitattributes` 加進 stage）
    3. `git diff --cached --ignore-cr-at-eol -- . ':!.gitattributes'` 輸出 MUST 為空，證明只改了行尾。
@@ -379,7 +370,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 | 合併狀態一直 pending | 安裝的 GitHub App 建了 check suite 卻從不回報 | 回報使用者，由管理員決定移除 App 或調整必要檢查 |
 | `release` 快轉後 `main` 推不上去 | 有 bot 或人直接在 `main` 提交（例如舊的 `version.yml` 自動 bump 版號） | 停下來回報；舊專案依 `elf-cicd-versioning` 3.4 遷移 |
 | 開發中的 worktree 與本機分支不見了，`orca workspace cleanup report` 有一筆 `removed` | Orca 的自動清理對這個 repo 開著（「使用全域」，或機器人頁的 Delete finished bot workspaces），它不看 Linear 與發版 | 依規則 19 把這個 repo 的工作區清理設為「關閉」；遠端分支還在就從遠端重建 worktree，提交沒推送過就停下回報 |
-| Plan 已留完成 SHA、還沒發版，GitHub 上卻沒有那條分支或分支不含那個 SHA（巡檢 R16） | 遠端分支在發版前被刪（2026-12-20 E-556、E-633、E-634、E-635） | 交統籌處理，由維運（`Ops`）用原本的完整 SHA 推回原名分支、不強推，推完留言「只是備份，未復工，不開 PR」；見 `references/07-cleanup.md` 規則 19「還沒發版的遠端分支不見了」 |
+| Plan 已留完成 SHA、還沒發版，GitHub 上卻沒有那條分支或分支不含那個 SHA（巡檢 R16） | 遠端分支在發版前被刪 | 交統籌處理，由維運（`Ops`）用原本的完整 SHA 推回原名分支、不強推，推完留言「只是備份，未復工，不開 PR」；見 `references/07-cleanup.md` 規則 19「還沒發版的遠端分支不見了」 |
 | 合進 `dev` 後 Plan 被自動標成已完成 | Linear 的 PR 自動化設定被改動，或沒有套用到這個 repo（正常是合進 `dev` → 驗證中） | 依規則 10：Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」 |
 
 ## 7. 待確認
