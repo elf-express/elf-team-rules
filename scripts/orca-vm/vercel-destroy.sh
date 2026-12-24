@@ -18,10 +18,10 @@ esac
   die "refusing to remove the snapshot build sandbox $resource_id"
 
 # The image this sandbox booted from must survive; it may differ from today's state.
-created_from="$(node -e '
-  const payload = JSON.parse(process.argv[1] || "{}");
+created_from="$(printf '%s' "$payload" | node -e '
+  const payload = JSON.parse(require("node:fs").readFileSync(0, "utf8") || "{}");
   process.stdout.write(String(payload.recipeResult?.userData?.snapshotId ?? ""));
-' "$payload")"
+')"
 
 pending_file="$(pending_snapshots_file "$resource_id")"
 
