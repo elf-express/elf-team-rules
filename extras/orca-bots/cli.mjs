@@ -55,10 +55,21 @@ try {
     if (dryRun) {
       console.log('dry run: nothing was written')
     } else {
-      const { changed, backup, soulDiffers, skipped } = install(template, bot, { soul: false, ownEdits: false })
-      console.log(`done: ${changed.length} file(s) written${backup ? `, previous version in ${backup}` : ''}`)
+      const { changed, backup, soulDiffers, skipped, error, recordError } = install(template, bot, { soul: false, ownEdits: false })
+      const where = backup ? `, previous version in ${backup}` : ''
+      if (error) {
+        console.error(`error: ${error}`)
+        console.log(`stopped: ${changed.length} file(s) written before it${changed.length ? ` (${changed.join(', ')})` : ''}${where}; the rest was left as it was`)
+        process.exitCode = 1
+      } else {
+        console.log(`done: ${changed.length} file(s) written${where}`)
+      }
       if (soulDiffers || skipped.length > 0) {
         console.log(`not written: ${[...(soulDiffers ? ['SOUL.md'] : []), ...skipped].join(', ')}; open this bot in the panel to see the preview`)
+      }
+      if (recordError) {
+        console.error(`warning: the record of what was written could not be saved (${recordError}); next time these files count as changed by the bot and are skipped and listed`)
+        process.exitCode = 1
       }
     }
   } else {

@@ -244,7 +244,22 @@ export function planInstall(templateId, folder) {
       next
     }
   })
-  return { files }
+  return { files, token: previewToken(templateId, folder, files) }
+}
+
+/**
+ * Binds a preview to what it showed: the template, the bot, and every file's path and content on both sides.
+ * The panel's single apply sends it back, and install writes nothing unless it still matches.
+ */
+const previewToken = (templateId, folder, files) =>
+  hash(JSON.stringify([templateId, folder, files.map(({ path, current, next }) => [path, current, next])]))
+
+/** The panel's preview no longer matches the bot, the template or the files: nothing was written. */
+export class StalePreview extends Error {
+  constructor() {
+    super('the preview is out of date: nothing was written; preview again')
+    this.name = 'StalePreview'
+  }
 }
 
 /**
@@ -259,15 +274,24 @@ function written(differs, { soul, ownEdits }) {
 
 /**
  * Installs a template. Never touches bot.json, AGENTS.md, CLAUDE.md, MEMORY.md or memory/.
- * The panel's single apply passes no options and writes everything it previewed. Returns what still
- * differs afterwards: `soulDiffers`, and `skipped`, the skill files left as the bot had them.
+ * The panel's single apply passes `previewed`, the token of the preview Eddie saw, and writes everything that
+ * preview showed; with another token it throws StalePreview before the first write. Update-all and the
+ * command line pass `soul: false, ownEdits: false` and no token.
+ *
+ * The result always tells what really happened: `changed` is what was written, even when a write failed
+ * halfway (`error` then says why, and the rest was left as it was). `recordError` says the record of what was
+ * written could not be saved: the files are written, but next time update-all counts them as the bot's own,
+ * skips them and lists them. `soulDiffers` and `skipped` are what still differs and was left alone on purpose.
  */
-export function install(templateId, folder, { soul = true, ownEdits = true } = {}) {
-  const { files } = planInstall(templateId, folder)
+export function install(templateId, folder, { soul = true, ownEdits = true, previewed } = {}) {
+  const { files, token } = planInstall(templateId, folder)
+  if (previewed !== undefined && previewed !== token) {
+    throw new StalePreview()
+  }
   const home = join(botsDir(), folder)
   const differs = files.filter((file) => file.status !== 'same')
-  const changed = written(differs, { soul, ownEdits })
-  const replaced = changed.filter((file) => file.status === 'replace')
+  const planned = written(differs, { soul, ownEdits })
+  const replaced = planned.filter((file) => file.status === 'replace')
   let backup = null
   if (replaced.length > 0) {
     mkdirSync(join(backupDir(), folder), { recursive: true })
@@ -278,17 +302,33 @@ export function install(templateId, folder, { soul = true, ownEdits = true } = {
       cpSync(join(home, path), join(backup, path))
     }
   }
-  for (const { path } of changed) {
-    mkdirSync(dirname(join(home, path)), { recursive: true })
-    cpSync(join(TEMPLATES_DIR, templateId, path), join(home, path))
+  const changed = []
+  let error = null
+  for (const file of planned) {
+    try {
+      mkdirSync(dirname(join(home, file.path)), { recursive: true })
+      // The content the plan read, so what is written is what was compared (and previewed).
+      writeFileSync(join(home, file.path), file.next)
+      changed.push(file)
+    } catch (failure) {
+      error = `${file.path}: ${failure instanceof Error ? failure.message : String(failure)}`
+      break
+    }
   }
-  // A file equal to the template is known not to be the bot's own, whoever wrote it.
-  writeRecord(folder, [...changed, ...files.filter((file) => file.status === 'same')])
-  const left = differs.filter((file) => !changed.includes(file))
+  let recordError = null
+  try {
+    // A file equal to the template is known not to be the bot's own, whoever wrote it.
+    writeRecord(folder, [...changed, ...files.filter((file) => file.status === 'same')])
+  } catch (failure) {
+    recordError = failure instanceof Error ? failure.message : String(failure)
+  }
+  const left = differs.filter((file) => !planned.includes(file))
   return {
     changed: changed.map((file) => file.path),
     backup,
     soulDiffers: left.some((file) => file.path === SOUL),
-    skipped: left.filter((file) => file.path !== SOUL).map((file) => file.path)
+    skipped: left.filter((file) => file.path !== SOUL).map((file) => file.path),
+    error,
+    recordError
   }
 }

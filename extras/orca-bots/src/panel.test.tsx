@@ -48,6 +48,11 @@ const run = {
   request: (name: string, input: unknown) =>
     (worker.handlers(orca, undefined, () => skillshare(), (path: string) => ignores(path), () => skillshareTargets()) as never)[name](input) as Promise<any>
 }
+/** The panel's single apply: a preview, then install with that preview's token. */
+const apply = async (choice: { template: string; bot: string }) => {
+  const { token } = await run.request('templates.plan', choice)
+  return run.request('templates.install', { ...choice, token })
+}
 const addBot = (folder: string, name: string) => {
   mkdirSync(join(root, 'bots', folder), { recursive: true })
   writeFileSync(join(root, 'bots', folder, 'bot.json'), JSON.stringify({ id: folder, name }))
@@ -172,7 +177,7 @@ test('a plan writes nothing; an install writes only its own files and backs up',
   assert.equal(read('SOUL.md'), 'old soul')
   assert.equal(existsSync(join(root, 'backups')), false)
 
-  const { changed, backup } = await run.request('templates.install', CHOICE)
+  const { changed, backup } = await apply(CHOICE)
   assert.deepEqual(changed, ['SOUL.md', SKILL])
   assert.equal(read('SOUL.md'), files[0].next)
   assert.equal(read(SKILL), files[1].next)
@@ -180,7 +185,7 @@ test('a plan writes nothing; an install writes only its own files and backs up',
   for (const path of KEPT) assert.equal(read(path), 'keep')
   assert.equal(read('bot.json'), BOT)
 
-  assert.deepEqual(await run.request('templates.install', CHOICE), { changed: [], backup: null, soulDiffers: false, skipped: [] })
+  assert.deepEqual(await apply(CHOICE), { stale: false, changed: [], backup: null, soulDiffers: false, skipped: [], error: null, recordError: null })
   assert.equal(readdirSync(join(root, 'backups', 'ops')).length, 1)
 })
 
@@ -278,7 +283,7 @@ test('one press updates only created bots that differ, and says when there is no
   addBot('removed', '審計員')
   writeFileSync(join(root, 'bots', 'other', 'SOUL.md'), 'mine')
   shown = ['ops', 'dispatcher', 'other']
-  await run.request('templates.install', { template: 'dispatcher', bot: 'dispatcher' })
+  await apply({ template: 'dispatcher', bot: 'dispatcher' })
 
   const view = await mountPanel('zh-Hant')
   await view.press({ type: 'Button', text: '一鍵更新' })
@@ -298,7 +303,7 @@ test('one press updates only created bots that differ, and says when there is no
   assert.ok(view.find({ type: 'Callout', label: '1 個機器人的 SOUL.md 和範本不同' }))
   assert.equal(view.find({ type: 'Text', text: '已建立的機器人都和範本一致，不用更新。' }), null)
 
-  await run.request('templates.install', CHOICE)
+  await apply(CHOICE)
   await view.press({ type: 'Button', text: '一鍵更新' })
   assert.ok(view.find({ type: 'Text', text: '已建立的機器人都和範本一致，不用更新。' }))
   assert.deepEqual(view.errors, [])
@@ -310,7 +315,7 @@ const record = (folder: string) => join(root, 'installed', `${folder}.json`)
 const template = (path: string) => readFileSync(fileURLToPath(new URL(`../templates/ops/${path}`, import.meta.url)), 'utf8')
 
 test('update-all never writes SOUL.md: a bot that differs only there is listed, not updated', async () => {
-  await run.request('templates.install', CHOICE)
+  await apply(CHOICE)
   writeFileSync(join(home, 'SOUL.md'), 'decisions only this bot has')
   const before = readdirSync(join(root, 'backups', 'ops')).length
   const { updated, soulDiffers, skipped, failed } = await run.request('templates.updateAll', {})
@@ -332,7 +337,7 @@ test('update-all updates a skill file the bot left alone and skips one it change
   // pr: installed, then the bot changed its skill file and its SOUL.md.
   addBot('pr', 'PR review')
   shown = ['ops', 'pr', 'auditor']
-  await run.request('templates.install', { template: 'pr-review', bot: 'pr' })
+  await apply({ template: 'pr-review', bot: 'pr' })
   const prSkill = join(root, 'bots', 'pr', 'skills', 'pr-review-checklist', 'SKILL.md')
   writeFileSync(prSkill, 'the bot wrote this')
   writeFileSync(join(root, 'bots', 'pr', 'SOUL.md'), 'pr soul')
@@ -366,7 +371,7 @@ test('update-all updates a skill file the bot left alone and skips one it change
 })
 
 test('the single apply shows each changed skill file in the preview and replaces it with a backup', async () => {
-  await run.request('templates.install', CHOICE)
+  await apply(CHOICE)
   writeFileSync(join(home, SKILL), 'the bot wrote this')
   writeFileSync(join(home, 'SOUL.md'), 'the bot changed its soul')
   const earlier = readdirSync(join(root, 'backups', 'ops'))
@@ -403,6 +408,137 @@ test('the panel lists the skipped files and the bots whose SOUL.md differs, in E
   assert.equal(read(SKILL), 'no record of this one')
   assert.equal(read('SOUL.md'), 'old soul')
   assert.deepEqual(view.errors, [])
+})
+
+test('the single apply writes nothing without the preview it showed, or when a file changed after it', async () => {
+  const { token } = await run.request('templates.plan', CHOICE)
+  for (const input of [CHOICE, { ...CHOICE, token: 'not this preview' }]) {
+    const done = await run.request('templates.install', input)
+    assert.equal(done.stale, true)
+    assert.deepEqual(done.changed, [])
+  }
+  // A preview of another bot of the same role does not open this one.
+  addBot('ops-2', 'Ops')
+  shown = ['ops', 'ops-2']
+  assert.equal((await run.request('templates.install', { template: 'ops', bot: 'ops-2', token })).stale, true)
+  mkdirSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  writeFileSync(join(home, SKILL), 'written by the bot after the preview')
+  assert.equal((await run.request('templates.install', { ...CHOICE, token })).stale, true)
+  assert.equal(read('SOUL.md'), 'old soul')
+  assert.equal(read(SKILL), 'written by the bot after the preview')
+  assert.equal(existsSync(join(root, 'backups')), false)
+})
+
+test('in the panel, a file the bot changes after the preview is not written, and a new preview is asked for', async () => {
+  const view = await mountPanel('zh-Hant')
+  await view.press({ type: 'ListItem', testId: 'ops' })
+  await view.press({ type: 'Button', text: '套用範本…' })
+  assert.ok(view.find({ type: 'Collapsible', label: `安裝後的 ${SKILL}` }))
+  mkdirSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  writeFileSync(join(home, SKILL), 'written by the bot after the preview')
+  await view.press({ type: 'Button', text: '安裝' })
+  assert.equal(read('SOUL.md'), 'old soul')
+  assert.equal(read(SKILL), 'written by the bot after the preview')
+  assert.ok(view.find({ type: 'Text', text: '什麼都沒寫：預覽之後機器人、範本或檔案變了，或這份預覽是別的機器人的。請再按一次「套用範本…」，看過新的預覽再安裝。' }))
+  assert.equal(view.find({ type: 'Badge', text: '已安裝' }), null)
+  assert.ok(view.find({ type: 'Button', text: '套用範本…' }))
+})
+
+test('a preview that arrives after another bot was chosen is not shown for it', async () => {
+  addBot('ops-2', 'Ops')
+  shown = ['ops', 'ops-2']
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  const ask = (name: string) => (input: unknown) => run.request(name, input)
+  const host = mockHost({
+    requests: {
+      'templates.list': ask('templates.list'),
+      'templates.plan': async (input: unknown) => { await held; return run.request('templates.plan', input) },
+      'templates.install': ask('templates.install')
+    } as never
+  })
+  const view = await mount(panel, { host, locale: 'en' })
+  await view.press({ type: 'ListItem', testId: 'ops' })
+  const several = { type: 'Select', label: 'Several bots have this role. Pick one:' } as const
+  await view.select(several, 'ops')
+  // The preview of ops is held until ops-2 has been chosen; it then arrives for a bot no longer chosen.
+  const pressing = view.press({ type: 'Button', text: 'Update from template…' })
+  const selecting = view.select(several, 'ops-2')
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  release()
+  await Promise.all([pressing, selecting])
+  assert.equal(view.find({ type: 'Button', text: 'Install' }), null)
+  assert.equal(read('SOUL.md'), 'old soul')
+  assert.deepEqual(view.errors, [])
+})
+
+test('when the record cannot be saved the files still count as written, and each caller says so', async () => {
+  writeFileSync(join(root, 'installed'), 'a file where the record folder should be')
+  const done = await apply(CHOICE)
+  assert.deepEqual(done.changed, ['SOUL.md', SKILL])
+  assert.equal(done.error, null)
+  assert.ok(done.recordError)
+  assert.equal(read(SKILL), template(SKILL))
+  assert.equal(readFileSync(join(done.backup, 'SOUL.md'), 'utf8'), 'old soul')
+
+  rmSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  const all = await run.request('templates.updateAll', {})
+  assert.deepEqual(all.updated.map((bot: { files: string[] }) => bot.files), [[SKILL]])
+  assert.deepEqual(all.failed, [])
+  assert.deepEqual(all.unrecorded.map((bot: { folder: string; files: string[] }) => [bot.folder, bot.files]), [['ops', [SKILL]]])
+
+  rmSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  const view = await mountPanel('en')
+  await view.press({ type: 'Button', text: 'Update all' })
+  assert.ok(view.find({ type: 'Callout', label: 'Skill files updated in 1 bot(s)' }))
+  assert.ok(view.find({ type: 'Callout', label: 'Record not saved for 1 bot(s)' }))
+
+  rmSync(join(home, 'skills', 'workspace-hygiene'), { recursive: true })
+  const cli = spawnSync(process.execPath, [CLI, 'install', 'ops', 'ops'], { encoding: 'utf8', env: process.env })
+  assert.equal(cli.status, 1)
+  assert.match(cli.stdout, /done: 1 file\(s\) written/)
+  assert.match(cli.stderr, /could not be saved/)
+  assert.equal(read(SKILL), template(SKILL))
+})
+
+test('a write that fails halfway reports what was already written', async () => {
+  const folder = join(home, 'skills', 'workspace-hygiene')
+  mkdirSync(folder, { recursive: true })
+  chmodSync(folder, 0o555)
+  try {
+    writeFileSync(join(folder, 'probe'), '')
+    chmodSync(folder, 0o755)
+    return // Windows or root: a read-only folder can still be written.
+  } catch {}
+  try {
+    const done = await apply(CHOICE)
+    assert.deepEqual(done.changed, ['SOUL.md'])
+    assert.match(done.error, /workspace-hygiene/)
+    assert.equal(read('SOUL.md'), template('SOUL.md'))
+    assert.equal(readFileSync(join(done.backup, 'SOUL.md'), 'utf8'), 'old soul')
+    assert.equal(existsSync(join(home, SKILL)), false)
+
+    writeFileSync(join(home, 'SOUL.md'), 'old soul')
+    const all = await run.request('templates.updateAll', {})
+    assert.deepEqual(all.updated, [])
+    assert.deepEqual(all.failed.map((bot: { folder: string; written: string[] }) => [bot.folder, bot.written]), [['ops', []]])
+    assert.match(all.failed[0].reason, /workspace-hygiene/)
+    assert.equal(read('SOUL.md'), 'old soul')
+
+    const cli = spawnSync(process.execPath, [CLI, 'install', 'ops', 'ops'], { encoding: 'utf8', env: process.env })
+    assert.equal(cli.status, 1)
+    assert.match(cli.stdout, /stopped: 0 file\(s\) written/)
+
+    const view = await mountPanel('zh-Hant')
+    await view.press({ type: 'ListItem', testId: 'ops' })
+    await view.press({ type: 'Button', text: '套用範本…' })
+    await view.press({ type: 'Button', text: '安裝' })
+    assert.ok(view.find({ type: 'Callout', label: '只寫了一部分' }))
+    assert.ok(view.find({ type: 'Text', text: '已寫入：SOUL.md。其他檔案沒有動。' }))
+    assert.equal(view.find({ type: 'Badge', text: '已安裝' }), null)
+  } finally {
+    chmodSync(folder, 0o755)
+  }
 })
 
 test('a bot that cannot be updated is named and the others are still updated', async () => {

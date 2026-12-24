@@ -224,6 +224,7 @@ the way back). In elf-team-tools v0.2.0 both scripts are byte-identical to the c
   test setup only: the elf-team-tools copy adds mock `docker`, `sbx`, `ssh`, `gh` and `orca` commands and
   `GIT_CEILING_DIRECTORIES`, so its tests stay off real hosts. They are removed in the next version.
 - No script, test or CI here may depend on elf-team-tools: it is private and this repo is public.
+- Not tested: the `~/` in these commands needs a shell that expands it; on Windows and in PowerShell the path is untested.
 
 ### No application code lives here
 

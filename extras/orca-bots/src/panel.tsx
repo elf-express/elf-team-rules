@@ -26,7 +26,7 @@ import {
   Stack,
   Text
 } from 'orca'
-import type { Bot, Category, PlannedFile, RoleBot, SettingProblem, SettingsReport, Template, UpdateResult } from './protocol'
+import type { Bot, Category, InstallResult, Plan as Preview, PlannedFile, RoleBot, SettingProblem, SettingsReport, Template, UpdateResult } from './protocol'
 import { categoryName, shown, words } from './text'
 
 const CATEGORIES: Category[] = ['coding', 'releases', 'support', 'planning', 'ops', 'personal']
@@ -43,8 +43,9 @@ const chosenBot = atom<string>('')
 const asker = atom<string>('')
 const asked = atom(false)
 const picture = atom<string>('')
-const plan = atom<PlannedFile[] | null>(null)
-const result = atom<{ backup: string | null } | null>(null)
+/** The preview on show, bound to the bot and template it was made for. */
+const plan = atom<Preview | null>(null)
+const result = atom<InstallResult | null>(null)
 const updates = atom<UpdateResult | null>(null)
 const settings = atom<SettingsReport | null>(null)
 const problem = atom<string | null>(null)
@@ -104,15 +105,27 @@ function open(template: Template | null): void {
 const preview = (template: Template, bot: RoleBot): Promise<void> =>
   run(async () => {
     set(result, null)
-    const { files } = await plugin.request('templates.plan', { template: template.id, bot: bot.folder })
-    set(plan, files)
+    const { files, token } = await plugin.request('templates.plan', { template: template.id, bot: bot.folder })
+    // Another bot or template may have been chosen while this was on its way: then it is not shown.
+    if (read(openId) === template.id && target(template)?.folder === bot.folder) {
+      set(plan, { template: template.id, bot: bot.folder, files, token })
+    }
   })
 
-const install = (template: Template, bot: RoleBot): Promise<void> =>
+/** Writes exactly what `shownPlan` showed for this bot; the worker refuses when anything changed since. */
+const install = (template: Template, bot: RoleBot, shownPlan: Preview): Promise<void> =>
   run(async () => {
-    const { backup } = await plugin.request('templates.install', { template: template.id, bot: bot.folder })
     set(plan, null)
-    set(result, { backup })
+    if (shownPlan.template !== template.id || shownPlan.bot !== bot.folder) {
+      set(problem, words().previewStale)
+      return
+    }
+    const done = await plugin.request('templates.install', { template: template.id, bot: bot.folder, token: shownPlan.token })
+    if (done.stale) {
+      set(problem, words().previewStale)
+    } else {
+      set(result, done)
+    }
     await fetchAll()
   })
 
@@ -178,7 +191,7 @@ function Updates() {
   if (!done) {
     return null
   }
-  const { updated, failed, soulDiffers, skipped } = done
+  const { updated, failed, soulDiffers, skipped, unrecorded } = done
   return (
     <Stack gap="xs">
       {updated.length > 0 ? (
@@ -210,11 +223,23 @@ function Updates() {
       {failed.length > 0 ? (
         <Callout tone="danger" title={`${t.notUpdated} (${failed.length})`}>
           {failed.map((bot) => (
+            <Stack key={bot.folder} gap="xs">
+              <Text>{`${bot.name}: ${bot.reason}`}</Text>
+              {bot.written.length > 0 ? <Text>{t.alreadyWritten(bot.written)}</Text> : null}
+              {bot.backup ? <Text muted size="xs">{`${t.backup} ${bot.backup}`}</Text> : null}
+            </Stack>
+          ))}
+        </Callout>
+      ) : null}
+      {unrecorded.length > 0 ? (
+        <Callout tone="warning" title={t.unrecorded(unrecorded.length)}>
+          <Text muted size="xs">{t.recordNotSaved}</Text>
+          {unrecorded.map((bot) => (
             <Text key={bot.folder}>{`${bot.name}: ${bot.reason}`}</Text>
           ))}
         </Callout>
       ) : null}
-      {updated.length + failed.length + soulDiffers.length + skipped.length === 0 ? (
+      {updated.length + failed.length + soulDiffers.length + skipped.length + unrecorded.length === 0 ? (
         <Text tone="success">{t.nothingToUpdate}</Text>
       ) : null}
     </Stack>
@@ -349,8 +374,9 @@ function Catalog({ all }: { all: Template[] }) {
   )
 }
 
-function Plan({ template, bot, files }: { template: Template; bot: RoleBot; files: PlannedFile[] }) {
+function Plan({ template, bot, shownPlan }: { template: Template; bot: RoleBot; shownPlan: Preview }) {
   const t = words()
+  const files: PlannedFile[] = shownPlan.files
   if (files.every((file) => file.status === 'same')) {
     return <Text tone="success">{t.upToDate}</Text>
   }
@@ -386,7 +412,7 @@ function Plan({ template, bot, files }: { template: Template; bot: RoleBot; file
           </Stack>
         ))}
       <Row gap="xs">
-        <Button disabled={read(busy)} onPress={() => install(template, bot)}>
+        <Button disabled={read(busy)} onPress={() => install(template, bot, shownPlan)}>
           {t.install}
         </Button>
         <Button variant="ghost" onPress={() => set(plan, null)}>
@@ -431,7 +457,7 @@ function Use({ template }: { template: Template }) {
   const t = words()
   const found = roleBots(template)
   const bot = target(template)
-  const files = read(plan)
+  const shownPlan = read(plan)
   const done = read(result)
   return (
     <Stack gap="sm">
@@ -454,8 +480,8 @@ function Use({ template }: { template: Template }) {
           <Text>{`${t.renameHelp}「${template.name}」${t.renameTail}`}</Text>
         </Callout>
       ) : null}
-      {bot && files ? (
-        <Plan template={template} bot={bot} files={files} />
+      {bot && shownPlan && shownPlan.template === template.id && shownPlan.bot === bot.folder ? (
+        <Plan template={template} bot={bot} shownPlan={shownPlan} />
       ) : bot?.upToDate ? (
         <Text tone="success">{t.upToDate}</Text>
       ) : (
@@ -463,7 +489,19 @@ function Use({ template }: { template: Template }) {
           {t.preview}
         </Button>
       )}
-      {done ? <Badge tone="success">{t.installed}</Badge> : null}
+      {done && !done.error ? <Badge tone="success">{t.installed}</Badge> : null}
+      {done?.error ? (
+        <Callout tone="danger" title={t.partlyWritten}>
+          <Text>{done.error}</Text>
+          <Text>{done.changed.length > 0 ? t.alreadyWritten(done.changed) : t.nothingWritten}</Text>
+        </Callout>
+      ) : null}
+      {done?.recordError ? (
+        <Callout tone="warning" title={t.unrecorded(1)}>
+          <Text>{t.recordNotSaved}</Text>
+          <Text muted size="xs">{done.recordError}</Text>
+        </Callout>
+      ) : null}
       {done?.backup ? <Text muted size="xs">{`${t.backup} ${done.backup}`}</Text> : null}
       <Stack gap="xs">
         <Text muted size="xs">{t.pictureHelp}</Text>
