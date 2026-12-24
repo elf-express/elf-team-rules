@@ -34,14 +34,21 @@ export type RoleBot = Bot & { upToDate: boolean }
 export type PlannedFile = {
   path: string
   status: 'add' | 'same' | 'replace'
+  /** A file to replace that the bot changed after this plugin last wrote it, or that has no record of being written. */
+  edited: boolean
   current: string | null
   next: string
 }
 
 export type UpdateResult = {
-  updated: { folder: string; name: string; backup: string | null }[]
+  /** Bots with at least one skill file written; `files` are the paths written. */
+  updated: { folder: string; name: string; backup: string | null; files: string[] }[]
   /** Left as they were, or only partly written; `reason` says why. */
   failed: { folder: string; name: string; reason: string }[]
+  /** Bots whose SOUL.md differs from the template: update-all never writes it, the panel applies it one bot at a time. */
+  soulDiffers: { folder: string; name: string }[]
+  /** Skill files the bot changed itself, or with no record of being written: left as they are. */
+  skipped: { folder: string; name: string; files: string[] }[]
 }
 
 /** A setting on this computer that differs from the team rules. `project` is null for a setting of the whole computer. */
@@ -77,9 +84,13 @@ declare module 'orca' {
     /** Asks the bot `asker` to show Orca's card for a new bot of this role. */
     'templates.create': { input: { template: string; asker: string }; output: { asked: string } }
     'templates.picture': { input: { template: string }; output: { path: string } }
-    /** Updates every bot whose role files differ from the template; creates none. */
+    /** Updates the skill files of every bot of a role, never SOUL.md or a file the bot changed; creates none. */
     'templates.updateAll': { input: Record<string, never>; output: UpdateResult }
-    'templates.install': { input: Choice; output: { changed: string[]; backup: string | null } }
+    /** The single apply after a preview: writes every file that differs, SOUL.md and changed skill files included. */
+    'templates.install': {
+      input: Choice
+      output: { changed: string[]; backup: string | null; soulDiffers: boolean; skipped: string[] }
+    }
     /** Compares Orca's and skillshare's settings on this computer with the team rules; changes nothing. */
     'settings.check': { input: Record<string, never>; output: SettingsReport }
   }

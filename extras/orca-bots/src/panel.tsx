@@ -178,16 +178,32 @@ function Updates() {
   if (!done) {
     return null
   }
-  const { updated, failed } = done
+  const { updated, failed, soulDiffers, skipped } = done
   return (
     <Stack gap="xs">
       {updated.length > 0 ? (
-        <Callout tone="success" title={`${t.updatedAll} (${updated.length})`}>
+        <Callout tone="success" title={t.updatedAll(updated.length)}>
           {updated.map((bot) => (
             <Stack key={bot.folder} gap="xs">
-              <Text>{bot.name}</Text>
+              <Text>{`${bot.name}: ${bot.files.join(', ')}`}</Text>
               {bot.backup ? <Text muted size="xs">{`${t.backup} ${bot.backup}`}</Text> : null}
             </Stack>
+          ))}
+        </Callout>
+      ) : null}
+      {skipped.length > 0 ? (
+        <Callout tone="warning" title={t.skippedFiles(skipped.reduce((sum, bot) => sum + bot.files.length, 0))}>
+          <Text muted size="xs">{t.skippedHelp}</Text>
+          {skipped.map((bot) => (
+            <Text key={bot.folder}>{`${bot.name}: ${bot.files.join(', ')}`}</Text>
+          ))}
+        </Callout>
+      ) : null}
+      {soulDiffers.length > 0 ? (
+        <Callout tone="warning" title={t.soulDiffers(soulDiffers.length)}>
+          <Text muted size="xs">{t.soulDiffersHelp}</Text>
+          {soulDiffers.map((bot) => (
+            <Text key={bot.folder}>{bot.name}</Text>
           ))}
         </Callout>
       ) : null}
@@ -198,7 +214,9 @@ function Updates() {
           ))}
         </Callout>
       ) : null}
-      {updated.length + failed.length === 0 ? <Text tone="success">{t.nothingToUpdate}</Text> : null}
+      {updated.length + failed.length + soulDiffers.length + skipped.length === 0 ? (
+        <Text tone="success">{t.nothingToUpdate}</Text>
+      ) : null}
     </Stack>
   )
 }
@@ -340,7 +358,9 @@ function Plan({ template, bot, files }: { template: Template; bot: RoleBot; file
   return (
     <Stack gap="sm">
       <Text>{t.confirm}</Text>
-      <KeyValue items={files.map((file) => ({ label: file.path, value: t[file.status] }))} />
+      <KeyValue
+        items={files.map((file) => ({ label: file.path, value: file.edited ? t.replaceEdited : t[file.status] }))}
+      />
       {soul?.status === 'replace' ? (
         <Collapsible title={t.currentSoul}>
           <CodeView code={soul.current ?? ''} language="markdown" label={t.currentSoul} wrap maxHeight="md" />
@@ -351,6 +371,20 @@ function Plan({ template, bot, files }: { template: Template; bot: RoleBot; file
           <CodeView code={soul.next} language="markdown" label={t.nextSoul} wrap maxHeight="md" />
         </Collapsible>
       ) : null}
+      {files
+        .filter((file) => file.path !== 'SOUL.md' && file.status !== 'same')
+        .map((file) => (
+          <Stack key={file.path} gap="xs">
+            {file.status === 'replace' ? (
+              <Collapsible title={t.fileNow(file.path)}>
+                <CodeView code={file.current ?? ''} language="markdown" label={t.fileNow(file.path)} wrap maxHeight="md" />
+              </Collapsible>
+            ) : null}
+            <Collapsible title={t.fileAfter(file.path)}>
+              <CodeView code={file.next} language="markdown" label={t.fileAfter(file.path)} wrap maxHeight="md" />
+            </Collapsible>
+          </Stack>
+        ))}
       <Row gap="xs">
         <Button disabled={read(busy)} onPress={() => install(template, bot)}>
           {t.install}

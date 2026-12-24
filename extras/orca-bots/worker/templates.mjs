@@ -2,7 +2,8 @@
 // and the command line (../cli.mjs), so both write the same files in the same way.
 //
 // Why files are copied, not linked: Orca ignores a SKILL.md that is itself a symlink.
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -56,6 +57,32 @@ export const pluginVersion = () => JSON.parse(readFileSync(join(ROOT, 'orca-plug
 export const botsDir = () => process.env.ORCA_BOTS_DIR || join(homedir(), '.orca', 'bots')
 // Outside the bots folder, so Orca never takes a backup for a bot.
 const backupDir = () => process.env.ORCA_BOT_BACKUP_DIR || join(homedir(), '.orca', 'elf-bot-backups')
+/**
+ * What this plugin last wrote into each bot, one JSON file per bot folder: `{ "<path>": "<sha256>" }`.
+ * Outside the bots folder too, for the same reason. A file whose hash differs from it, or that it has no
+ * hash for, was changed by the bot or cannot be told apart from one that was.
+ */
+const recordDir = () => process.env.ORCA_BOT_RECORD_DIR || join(homedir(), '.orca', 'elf-bot-installed')
+const SOUL = 'SOUL.md'
+const hash = (text) => createHash('sha256').update(text).digest('hex')
+const recordPath = (folder) => join(recordDir(), `${folder}.json`)
+function readRecord(folder) {
+  try {
+    const record = JSON.parse(readFileSync(recordPath(folder), 'utf8'))
+    return record && typeof record === 'object' ? record : {}
+  } catch {
+    return {}
+  }
+}
+/** Adds the hashes of what is now in the bot and equal to the template; written whole, then renamed into place. */
+function writeRecord(folder, files) {
+  const record = { ...readRecord(folder) }
+  for (const { path, next } of files) record[path] = hash(next)
+  mkdirSync(recordDir(), { recursive: true })
+  const temporary = `${recordPath(folder)}.${process.pid}.tmp`
+  writeFileSync(temporary, `${JSON.stringify(record, null, 2)}\n`)
+  renameSync(temporary, recordPath(folder))
+}
 
 export const CATEGORIES = ['coding', 'releases', 'support', 'planning', 'ops', 'personal']
 const CONNECTORS = ['github', 'slack', 'linear', 'google', 'composio']
@@ -193,6 +220,7 @@ export function planInstall(templateId, folder) {
   const source = join(TEMPLATES_DIR, templateId)
   const home = join(botsDir(), folder)
   const paths = [['SOUL.md'], ...folders(join(source, 'skills')).map((skill) => ['skills', skill, 'SKILL.md'])]
+  const record = readRecord(folder)
   const files = paths.map((parts) => {
     // A link anywhere on the way would send the write somewhere else.
     parts.forEach((part, index) => {
@@ -205,9 +233,13 @@ export function planInstall(templateId, folder) {
     const target = join(home, ...parts)
     const next = readFileSync(join(source, ...parts), 'utf8')
     const current = existsSync(target) ? readFileSync(target, 'utf8') : null
+    const path = parts.join('/')
+    const status = current === null ? 'add' : current === next ? 'same' : 'replace'
     return {
-      path: parts.join('/'),
-      status: current === null ? 'add' : current === next ? 'same' : 'replace',
+      path,
+      status,
+      // Changed by the bot since this plugin last wrote it, or written before there was a record.
+      edited: status === 'replace' && record[path] !== hash(current),
       current,
       next
     }
@@ -215,11 +247,26 @@ export function planInstall(templateId, folder) {
   return { files }
 }
 
-/** Installs a template. Never touches bot.json, AGENTS.md, CLAUDE.md, MEMORY.md or memory/. */
-export function install(templateId, folder) {
+/**
+ * What a run writes, given every file that differs. `soul: false` is update-all and the command line: they
+ * write the skill files only (Eddie: only the panel, one bot at a time after its preview, replaces SOUL.md).
+ * `ownEdits: false` is update-all: a skill file the bot changed itself, or one with no record, is skipped and
+ * listed (Eddie, 2026-12-24: 「跳過並列出來，我逐個看」). This is the one place that decides it.
+ */
+function written(differs, { soul, ownEdits }) {
+  return differs.filter((file) => (file.path === SOUL ? soul : ownEdits || !file.edited))
+}
+
+/**
+ * Installs a template. Never touches bot.json, AGENTS.md, CLAUDE.md, MEMORY.md or memory/.
+ * The panel's single apply passes no options and writes everything it previewed. Returns what still
+ * differs afterwards: `soulDiffers`, and `skipped`, the skill files left as the bot had them.
+ */
+export function install(templateId, folder, { soul = true, ownEdits = true } = {}) {
   const { files } = planInstall(templateId, folder)
   const home = join(botsDir(), folder)
-  const changed = files.filter((file) => file.status !== 'same')
+  const differs = files.filter((file) => file.status !== 'same')
+  const changed = written(differs, { soul, ownEdits })
   const replaced = changed.filter((file) => file.status === 'replace')
   let backup = null
   if (replaced.length > 0) {
@@ -235,5 +282,13 @@ export function install(templateId, folder) {
     mkdirSync(dirname(join(home, path)), { recursive: true })
     cpSync(join(TEMPLATES_DIR, templateId, path), join(home, path))
   }
-  return { changed: changed.map((file) => file.path), backup }
+  // A file equal to the template is known not to be the bot's own, whoever wrote it.
+  writeRecord(folder, [...changed, ...files.filter((file) => file.status === 'same')])
+  const left = differs.filter((file) => !changed.includes(file))
+  return {
+    changed: changed.map((file) => file.path),
+    backup,
+    soulDiffers: left.some((file) => file.path === SOUL),
+    skipped: left.filter((file) => file.path !== SOUL).map((file) => file.path)
+  }
 }

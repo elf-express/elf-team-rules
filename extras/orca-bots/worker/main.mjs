@@ -54,24 +54,36 @@ export function handlers(call, reveal = revealPicture, status, ignores, targets)
       await checked(template, bot)
       return install(template, bot)
     },
-    /** Checks each bot again now, so an old list in the panel does not matter. One failure does not stop the rest. */
+    /**
+     * Checks each bot again now, so an old list in the panel does not matter. One failure does not stop the rest.
+     * Writes skill files only, never SOUL.md, and skips a skill file the bot changed itself: those bots are
+     * listed so Eddie can open each one and apply it after its preview.
+     */
     'templates.updateAll': async () => {
       const bots = await shownBots(call)
       const updated = []
       const failed = []
+      const soulDiffers = []
+      const skipped = []
       for (const template of loadTemplates()) {
         for (const { folder, name } of botsForTemplate(template, bots)) {
           try {
-            const { changed, backup } = install(template.id, folder)
-            if (changed.length > 0) {
-              updated.push({ folder, name, backup })
+            const result = install(template.id, folder, { soul: false, ownEdits: false })
+            if (result.changed.length > 0) {
+              updated.push({ folder, name, backup: result.backup, files: result.changed })
+            }
+            if (result.soulDiffers) {
+              soulDiffers.push({ folder, name })
+            }
+            if (result.skipped.length > 0) {
+              skipped.push({ folder, name, files: result.skipped })
             }
           } catch (error) {
             failed.push({ folder, name, reason: error instanceof Error ? error.message : String(error) })
           }
         }
       }
-      return { updated, failed }
+      return { updated, failed, soulDiffers, skipped }
     },
     'templates.create': async ({ template, asker }) => {
       const bots = await shownBots(call)
