@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.31.0
+  version: 1.32.0
   owner: Elf Express
 ---
 
@@ -173,18 +173,18 @@ metadata:
     為什麼（不指定路徑）：每個人的 Orca 設定不同，規則寫死 `~/orca/workspaces` 或「repo 外」，設定一改就要跟著改規則與腳本（Eddie 2026-12-20）；位置交給 Orca 的專案設定，對不對用官方指令 `orca project setups` 檢查。
     為什麼（用 `orca worktree create`）：原本只寫「repo 外同層」，2026-12-18 同一個專案的 worktree 就放在兩種地方（Orca 工作區與主倉庫旁），要找、要清都得看兩個地方；手動在 Orca 介面補建的工作區分支是 `e-624`，不符合規則 10。`orca worktree create --branch` 可以照規則 10 命名（Orca 1.4.313 實測）。
 32. 會改到同一批檔案的單 MUST 用 blocked by 排序（例：E-308 blocked by E-307）。
-    **並行標註**：同一專案有兩組以上未完成的單時（與巡檢 W6 的範圍一致），Spec 定案前 MUST 在「## 並行」一節寫一行，格式固定（巡檢 W6 逐字判斷，與 Spec 模板的欄位文字完全一致）：
+    **並行標註**：同一專案有兩組以上未完成的單時（同巡檢 W6 的範圍），Spec 定案前 MUST 在「## 並行」寫一行，格式固定（巡檢 W6 逐字比對，與 Spec 模板的欄位文字完全一致）：
     - `並行：可（與 E-xxx）`（多張用 `、` 分隔，例 `並行：可（與 E-308、E-315）`）
-    - `並行：不可（blocked by E-xxx）`：本單被別張單擋住
-    - `並行：不可（blocks E-xxx）`：本單擋住別張單
-    - 兩種關係同時存在時寫在同一行：`並行：不可（blocked by E-xxx；blocks E-yyy）`
-    - `並行：不可（交錯 E-xxx）`：兩張單互相等對方的某個階段，blocked by 無法雙向設定。下一行寫 `順序：`，用 `→` 依時間列出各階段，例 `順序：E-346 工具 PR 合進 dev → E-365 開工到發版 → E-346 打 v1.0.0 tag`；Linear 上只設最先發生的那段關係（例：E-365 blocked by E-346），再下一行照常寫 `理由：`。
-    - 括號裡的單號寫關係另一端、Linear 上實際設定關係的那張單；關係設在 Plan 上就寫 Plan 號，不要換成 Spec 號。例：E-317 寫 `並行：不可（blocks E-338）`（Linear 上的關係是 E-338 blocked by E-318，E-318 是 E-317 的 Plan）。
-    - 下一行 `理由：` 寫兩邊要改的檔案清單比對結果。
+    - `並行：不可（blocked by E-xxx）`：本單被別張擋住
+    - `並行：不可（blocks E-xxx）`：本單擋住別張
+    - 兩種關係都有時寫同一行：`並行：不可（blocked by E-xxx；blocks E-yyy）`
+    - `並行：不可（交錯 E-xxx）`：兩張單互等對方某階段，blocked by 無法雙向。下一行寫 `順序：`，用 `→` 依時間列各階段，例 `順序：E-346 工具 PR 合進 dev → E-365 開工到發版 → E-346 打 v1.0.0 tag`；Linear 上只設最先發生的關係（例：E-365 blocked by E-346），再下一行寫 `理由：`。
+    - 括號裡寫關係另一端、Linear 上實際設定關係的那張單；關係設在 Plan 上就寫 Plan 號，不換成 Spec 號。例：E-317 寫 `並行：不可（blocks E-338）`（Linear 上的關係是 E-338 blocked by E-318，E-318 是 E-317 的 Plan）。
+    - 下一行 `理由：` 一句寫可否並行的原因，不列檔案；共改檔案寫在 Plan「檔案結構」的 `與其他單共改：`，據此發現 `並行：` 或 blocked by 錯屬改規格，清單錯屬改計畫。
 
-    為什麼：沒標 blocked by 不等於確認過可以並行，可能只是沒人檢查。
-    為什麼（blocks）：原本「不可」只有 `blocked by` 一種格式；E-315 擋住 E-318 時沒有格式可寫，只能塞進「理由：」，巡檢 W6 與其他 session 都看不到（2026-10-18）。
-    為什麼（交錯）：E-346／E-365（2026-10-19）一張等另一張的 PR、另一張等這張發版，blocked by 只能單向，當時只能寫在留言裡，沒寫進「## 並行」。
+    為什麼：沒標 blocked by 不等於確認可並行，可能只是沒人查。
+    為什麼（blocks）：原本「不可」只有 `blocked by`；E-315 擋住 E-318 時只能塞進「理由：」，巡檢 W6 與其他 session 看不到（2026-10-18）。
+    為什麼（交錯）：E-346／E-365（2026-10-19）一張等對方的 PR、對方等它發版，blocked by 只能單向，當時只在留言、沒進「## 並行」。
 33. 只改自己負責的單；對別張單 MUST 只用留言，由負責那張單的 session 更新描述。
     為什麼：Linear 描述是後寫的覆蓋先寫的，兩邊同時修改時，一邊的內容會悄悄消失（E-302 改了 E-303 的描述）。
 34. 會改動共用本機狀態的操作（skillshare 設定與 `skillshare sync`、全域 git 設定、Credential Manager）執行前，MUST 確認沒有其他 session 依賴它，並在相關的單留言告知。
@@ -352,7 +352,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 各張依序確認上游已合入、base 為 `dev`，重核差異與試車、重審並重跑 CI，提交變更已重測；由 PR review 轉正式並通過最終複審後由 Eddie 逐張合併，遠端與 Linear 證據已核實，發版前維持「驗證中」（規則 17）
 - [ ] 全部必要 PR 已合入，Test driver 在候選 SHA 驗收整個 Spec 通過，Release review 已核對整批範圍與檢查才出卡。候選變動已重核，發版另獲 Eddie 授權（規則 17、39）
 - [ ] 上線後已通知 Security check，必要驗收證據已補齊，Release review 依規則 10 逐張結單、留言並確認 Spec 已關閉（規則 17）
-- [ ] 同一專案有兩組以上未完成的單時，Spec 定案前已在「## 並行」寫好並行標註（規則 32）
+- [ ] 同一專案有兩組以上未完成的單時，Spec 定案前已寫好「## 並行」，`理由：` 不列檔案（規則 32）
 - [ ] 發佈後依 `references/05` 確認 `release`、`main` 與來源對齊
 - [ ] `pr/`、`merge/conflict-*` 已刪除；開發分支與 worktree 沒有在發版完成前刪除、沒有由發版審計員刪除，發版完成後由清理實作者（維運（`Ops`）機器人）依規則 19 清理，實作者沒有自己清
 - [ ] 這台電腦的 Orca 對本 repo 關閉了工作區清理：`orca workspace cleanup preview --json` 裡本 repo 每一列都是 `keep`，而且 `cause` 是 `project-off`、`rules-off` 或 `not-removable`（規則 19）
