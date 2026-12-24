@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.32.0
+  version: 1.33.0
   owner: Elf Express
 ---
 
@@ -172,6 +172,8 @@ metadata:
     為什麼：E-302（2026-10-17）停在 Orca 建的中文分支目錄，後來另開 worktree，舊的那個因為正是當下的工作目錄而刪不掉。
     為什麼（不指定路徑）：每個人的 Orca 設定不同，規則寫死 `~/orca/workspaces` 或「repo 外」，設定一改就要跟著改規則與腳本（Eddie 2026-12-20）；位置交給 Orca 的專案設定，對不對用官方指令 `orca project setups` 檢查。
     為什麼（用 `orca worktree create`）：原本只寫「repo 外同層」，2026-12-18 同一個專案的 worktree 就放在兩種地方（Orca 工作區與主倉庫旁），要找、要清都得看兩個地方；手動在 Orca 介面補建的工作區分支是 `e-624`，不符合規則 10。`orca worktree create --branch` 可以照規則 10 命名（Orca 1.4.313 實測）。
+    **接回既有分支**（Eddie 2026-12-24）：Plan 已核准並指定沿用某條本機分支，而那條分支沒有工作樹時，由統籌接回，其他前提照舊；只是不從最新的 `origin/dev` 開，仍 MUST 用 `orca worktree create`。(1) 接回前確認：憑證 `verify` 通過；分支最新提交等於 Plan 指定的完整 SHA；`git worktree list` 與 `orca worktree list` 都沒有佔用；Orca 自動清理已關閉。(2) 用 `orca worktree create`，`--branch` 填原分支，`--base-branch` 填該完整 SHA，並連上原 Plan；setup 照該 Plan「測試環境」的限制，不准在宿主機跑就跳過。(3) 接回後確認：分支名稱與 SHA 都和原本相同、連到原 Plan、`git status` 乾淨、狀態檔對得到原 Plan，實作者再跑一次 `verify`。(4) 任一項不符就停下回報，不改用別的指令、不重試、不自己刪多出來的分支或工作樹，也不改寫原分支歷史；只有遠端有這條分支時不適用，也停下回報。指令與實測見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項「接回既有分支」。
+    為什麼（接回既有分支）：Orca 1.4.321 實測（2026-12-24，本機 macOS、暫存 repo）：`--base-branch` 填原分支最新提交的完整 SHA 時，掛上的是同一條分支、同一個 SHA，沒有新分支、reflog 沒有新紀錄，也連好單；給 `origin/dev`、較舊的 SHA 或不給，以及分支已被掛上、只有遠端有這條分支時，Orca 都回報成功，卻另開一條加數字後綴的新分支，所以前後都要核對、不符就停。Orca 的說明只寫了後綴、沒寫這種用法，之後的版本可能改；遠端主機與 Windows 未測。
 32. 會改到同一批檔案的單 MUST 用 blocked by 排序（例：E-308 blocked by E-307）。
     **並行標註**：同一專案有兩組以上未完成的單時（同巡檢 W6 的範圍），Spec 定案前 MUST 在「## 並行」寫一行，格式固定（巡檢 W6 逐字比對，與 Spec 模板的欄位文字完全一致）：
     - `並行：可（與 E-xxx）`（多張用 `、` 分隔，例 `並行：可（與 E-308、E-315）`）
