@@ -56,7 +56,7 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
-3.55.0（2026-12-25，配合 elf-team-rule 1.41.0；Eddie 的原話與選項只有：「這個我認同」（不急的錯誤照一般流程、修法要選方案轉 Spec／Plan 並告訴他、兩個規範庫不開單）、「邊界要寫清楚」、選「我決定，試車員出卡給我選」、「一張 Plan 超過 8 個 Task 就要拆，Task 10基本上都失敗」、「只有 hotfix：合成一張，超過 8 個 Task 就改走 Spec＋Plan」、「每一個plan只能指定一個實作者」「如果一個spec牽連到前端後端db，那一定會有3個plan」「不過是什麼單，都要按這個規則」；其餘是做法）：走哪條路只寫在 Linear《流程總覽》「先判斷走哪條路」，本 skill、`orca-hotfix-version-tickets.md` 與 elf-team-rule 規則 25 指過去；hotfix 由 Eddie 在試車員的卡上選緊急才開，只屬於一類、不超過 8 個 Task，做到一半不符就轉 Spec＋Plan 並告訴 Eddie。`orca-roles.md`「主線」：每張 Plan、hotfix 單、版號單只屬於前端、後端、DB 一類，`實作角色：` 依序填 `Frontend implementer`、`Backend implementer`、`Database gatekeeper`；資料庫守門員兼做 DB 的 Plan，檢查別人的腳本時照舊不改、不推；其他檔的重述改成指過去。規則 16 改成超過 8 個 Task 必拆。`open-items.md` 決定 3 的第 1、8 項與第 15 項的 hotfix 條件改為已決議。
+3.55.0（2026-12-25，配合 elf-team-rule 1.41.0；Eddie 的原話與選項只有：「這個我認同」（不急的錯誤照一般流程、修法要選方案轉 Spec／Plan 並告訴他、兩個規範庫不開單）、「邊界要寫清楚」、選「我決定，試車員出卡給我選」、「一張 Plan 超過 8 個 Task 就要拆，Task 10基本上都失敗」、「只有 hotfix：合成一張，超過 8 個 Task 就改走 Spec＋Plan」、「每一個plan只能指定一個實作者」「如果一個spec牽連到前端後端db，那一定會有3個plan」「不過是什麼單，都要按這個規則」；其餘是做法）：走哪條路只寫在 Linear《流程總覽》「先判斷走哪條路」，本 skill、`orca-hotfix-version-tickets.md` 與 elf-team-rule 規則 25 指過去；hotfix 由 Eddie 在試車員的卡上選緊急才開，只屬於一類、不超過 8 個 Task，做到一半不符就轉 Spec＋Plan 並告訴 Eddie。`orca-roles.md`「主線」：每張 Plan、hotfix 單、版號單只屬於前端、後端、DB 一類，`實作角色：` 依序填 `Frontend implementer`、`Backend implementer`、`Database gatekeeper`；定義資料表、欄位、索引的 CodeFirst 實體類別算 DB；資料庫守門員兼做 DB 的 Plan，檢查別人的腳本時照舊不改、不推；其他檔的重述改成指過去。規則 16 改成超過 8 個 Task 必拆。`open-items.md` 決定 3 的第 1、8 項與第 15 項的 hotfix 條件改為已決議。
 
 3.54.0（Eddie 2026-12-25 在卡片「Coolify 預覽的殘留，Ops 可以不用你點名就清嗎？」選「可以，只限 bot-previews 的殘留和映像」；他的決定只有：只清 Coolify 主機上 `bot-previews` 專案的殘留預覽和它們用過的映像、先確認沒有人在用才刪、其他照舊要點名）：`orca-roles.md` 維運列 ② 加這一句；交接方式（建立預覽的機器人直接交維運）是做法。
 
