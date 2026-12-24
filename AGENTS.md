@@ -260,7 +260,9 @@ in the install clone. `scripts/orca-vm/` followed after the Vercel trial (item 8
   `scripts/orca-setup.sh` on a computer without the install clone only warns that cleanup was not checked.
 - The elf-team-tools copies differ from the frozen ones only in a message that names the elf-team-tools install clone
   instead of elf-team-rules: one line each in `git-guard/chain`, `git-guard/install.sh`, `git-guard/README.md`,
-  `release-ff.sh` and `release-ff.ps1` (its `rules-compat.test.sh` checks that). Every other file is byte-identical.
+  `release-ff.sh` and `release-ff.ps1` (its `rules-compat.test.sh` checks that). Its `release-ff.sh` also writes `${name}`
+  where a name comes right before non-ASCII text: macOS `/bin/bash` 3.2 under a UTF-8 locale stops the frozen copy with
+  `unbound variable`, so on a Mac use the one in the install clone. Every other file is byte-identical.
   git-guard stays at `VERSION` 4, so an installed copy from either repo passes the other's `--check`.
 - The install clone is used only when it stands exactly on one release tag of v0.4.0 or newer and has the file:
   `git -C ~/.local/share/elf-team-tools tag --points-at HEAD` must print exactly one line, a complete vX.Y.Z (digits
@@ -275,7 +277,7 @@ in the install clone. `scripts/orca-vm/` followed after the Vercel trial (item 8
   the same for `release-cleanup.sh`, `release-cleanup.ps1`, `elf-search-guard.cjs` and `elf-search-guard.hooks.yaml`
   (each prints nothing and exits 0), and `diff -r scripts/git-guard ~/.local/share/elf-team-tools/scripts/git-guard`
   plus `diff scripts/release-ff.sh ~/.local/share/elf-team-tools/scripts/release-ff.sh` and the same for `release-ff.ps1`,
-  which show only the message lines above.
+  which show only the message lines above and, in `release-ff.sh`, those braces.
 - `scripts/elf-auto-update.cjs` still lists 「重跑 sh scripts/git-guard/install.sh」 when `scripts/git-guard/` changes on
   `release` here. The frozen copy does not change any more, so that reminder no longer fires; a git-guard update now
   comes with an update of the elf-team-tools install clone, and that clone's README says to rerun its `install.sh`.
