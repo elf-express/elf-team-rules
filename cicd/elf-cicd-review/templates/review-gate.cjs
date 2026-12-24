@@ -16,6 +16,10 @@
 //   REVIEW_SESSION_ID  output `session_id`, to prove the file is this run's
 //   EVENT_HEAD_SHA     github.event.pull_request.head.sha, the commit this check run belongs to
 //   LIVE_HEAD_SHA      the PR's head commit read from the API right before this step
+//   REVIEW_COMMENT     whether claude[bot] added or updated a top-level PR comment during this run:
+//                      'present' / 'absent'; anything else (the lookup failed) means unknown. The
+//                      workflow compares the comments' ids and update times from before and after
+//                      the review; no comment text reaches this step (elf-cicd-review rule 25).
 //   RUNNER_TEMP        set by the runner
 //
 // It prints only its own fixed messages, fixed categories and counts. It never prints `result`,
@@ -85,7 +89,20 @@ function checkReview(r) {
 }
 
 // readFile returns the file's text, or null when it does not exist.
-function decide({ outcome, conclusion, sessionId, eventSha, liveSha, readFile }) {
+// What the result line says about the PR comment. A missing comment changes the wording and adds a
+// warning, never the colour: the verdict alone decides the check, and a lookup that failed is
+// reported as unknown, not as either.
+function commentState(value) {
+  const v = (value || '').trim()
+  return v === 'present' || v === 'absent' ? v : 'unknown'
+}
+const WHERE = {
+  present: '內容見 PR 留言。',
+  absent: '審查沒有留下留言，請重跑審查。',
+  unknown: '無法確認審查有沒有留下留言（查詢失敗）；請到 PR 查看，沒有就重跑審查。',
+}
+
+function decide({ outcome, conclusion, sessionId, eventSha, liveSha, comment, readFile }) {
   const out = (outcome || '').trim()
   const c = (conclusion || '').trim()
   const sid = (sessionId || '').trim()
@@ -100,6 +117,8 @@ function decide({ outcome, conclusion, sessionId, eventSha, liveSha, readFile })
     }
   }
   const diagnosis = raw === null ? { file: 'missing' } : diagnose(messages)
+  const state = commentState(comment)
+  diagnosis.comment = state
 
   if (out !== 'success') {
     return fail('action-failed', `claude-code-action 這一步的結果是「${['failure', 'skipped', 'cancelled'].includes(out) ? out : '（未知）'}」，審查沒有完成。`, diagnosis)
@@ -137,9 +156,10 @@ function decide({ outcome, conclusion, sessionId, eventSha, liveSha, readFile })
   if (r.head_sha !== ev) return fail('sha-mismatch', `結論針對的是 ${r.head_sha}，不是這個 check 所屬的 ${ev}。`, diagnosis)
   if (live !== ev) return fail('sha-mismatch', `PR 的 head 已經換成 ${live}，這次結論針對的 ${ev} 已過時；新提交會另跑一次審查。`, diagnosis)
 
-  const counts = `必須處理 ${r.blocking.length} 條、建議 ${r.suggestion_count} 條（${ev}）；內容見 PR 留言。`
+  const counts = `必須處理 ${r.blocking.length} 條、建議 ${r.suggestion_count} 條（${ev}）；${WHERE[state]}`
   if (r.blocking.length > 0) return fail('blocking', `審查未通過：${counts}`, diagnosis)
-  return { ok: true, code: 'pass', message: `審查通過：${counts}`, diagnosis }
+  const warning = state === 'present' ? null : state === 'absent' ? '審查通過，但這次審查沒有留下留言。' : '審查通過，但無法確認這次審查有沒有留下留言。'
+  return { ok: true, code: 'pass', message: `審查通過：${counts}`, warning, diagnosis }
 }
 
 function format(d) {
@@ -156,6 +176,7 @@ function main(env = process.env, out = console) {
     sessionId: env.REVIEW_SESSION_ID,
     eventSha: env.EVENT_HEAD_SHA,
     liveSha: env.LIVE_HEAD_SHA,
+    comment: env.REVIEW_COMMENT,
     readFile: () => {
       if (!file) return null
       try {
@@ -167,6 +188,7 @@ function main(env = process.env, out = console) {
   })
   out.log(`診斷：${format(result.diagnosis)}`)
   if (result.ok) {
+    if (result.warning) out.log(`::warning title=review no-comment::${result.warning}`)
     out.log(result.message)
     return 0
   }

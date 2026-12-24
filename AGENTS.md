@@ -378,7 +378,14 @@ PR's base commit into `.review-gate/`, so a PR cannot change its own gate; it ru
 checkout succeeded and its HEAD is the base commit, and the job fails when it did not. It reads the verdict from
 the action's execution file for this run (matched by `session_id`), never from a step's env, because
 the runner prints a step's env in the log; test it with
-`node scripts/review-gate.test.cjs` after touching it or the workflow (CI does not run it). `review` is
+`node scripts/review-gate.test.cjs` after touching it or the workflow (CI does not run it). The result line says
+whether the review left a top-level comment: the job lists `claude[bot]`'s comments (ids and update
+times only, into `$RUNNER_TEMP`) before the review and again before the gate, and passes only
+`present` / `absent` / `unknown` to it; a missing comment changes the wording and adds a warning,
+never the colour (elf-cicd-review rule 25). The prompt has the reviewer post that comment before it
+returns the verdict, with no line starting with `#`: Claude Code 2.1.302 refuses such a multi-line
+`--body` even though `gh pr comment` is allowed, which is how PR #242's red run ended without a
+comment (rule 15). `review` is
 not a required check on `dev` yet: until a ruleset makes it one, `validate` remains the release gate and a
 red `review` does not block a merge by itself.
 

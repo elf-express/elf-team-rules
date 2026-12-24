@@ -165,6 +165,43 @@ test('sha: a result for another commit, a moved head or a missing SHA fails', ()
   assert.equal(run({ liveSha: 'null' }).code, 'sha-input')
 })
 
+test('comment: the result line says whether the review left a comment, the colour does not change', () => {
+  const blocking = { raw: file({ structured_output: review({ verdict: 'changes_requested', blocking: [{ title: 'x' }] }) }) }
+  let r = run({ ...blocking, comment: 'present' })
+  assert.equal(r.code, 'blocking')
+  assert.match(r.message, /內容見 PR 留言。$/)
+  r = run({ ...blocking, comment: 'absent' })
+  assert.equal(r.code, 'blocking')
+  assert.match(r.message, /審查沒有留下留言，請重跑審查。$/)
+  assert.doesNotMatch(r.message, /內容見 PR 留言/)
+  for (const comment of [undefined, '', 'unknown', 'yes', 'present ', ' absent']) {
+    r = run({ ...blocking, comment })
+    assert.equal(r.code, 'blocking', String(comment))
+    if (comment && comment.trim() === 'present') assert.match(r.message, /內容見 PR 留言/)
+    else if (comment && comment.trim() === 'absent') assert.match(r.message, /請重跑審查/)
+    else {
+      assert.match(r.message, /無法確認審查有沒有留下留言/, String(comment))
+      assert.doesNotMatch(r.message, /內容見 PR 留言/)
+    }
+  }
+  r = run({ comment: 'present' })
+  assert.equal(r.ok, true)
+  assert.equal(r.warning, null)
+  assert.match(r.message, /內容見 PR 留言/)
+  r = run({ comment: 'absent' })
+  assert.equal(r.ok, true, 'green stays green without a comment')
+  assert.match(r.warning, /沒有留下留言/)
+  assert.match(r.message, /請重跑審查/)
+  r = run({ comment: 'nope' })
+  assert.equal(r.ok, true, 'a failed lookup does not turn green red')
+  assert.match(r.warning, /無法確認/)
+  // A failed lookup never turns red green either, and every outcome reports the state.
+  assert.equal(run({ comment: 'present', outcome: 'failure' }).code, 'action-failed')
+  assert.equal(run({ comment: 'present', raw: null }).code, 'no-file')
+  assert.equal(run({ comment: 'absent' }).diagnosis.comment, 'absent')
+  assert.equal(run({ comment: 'x', raw: null }).diagnosis.comment, 'unknown')
+})
+
 // ---- CLI: what really reaches the log
 function cli(env, contents) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'review-gate-'))
@@ -182,6 +219,21 @@ test('cli: exit 0 on pass', () => {
   assert.equal(ok.status, 0)
   assert.match(ok.stdout, /審查通過/)
   assert.doesNotMatch(ok.stdout + ok.stderr, new RegExp(MARK))
+})
+
+test('cli: a pass without a comment stays green and prints a warning', () => {
+  const r = cli({ ACTION_OUTCOME: 'success', REVIEW_CONCLUSION: 'success', REVIEW_COMMENT: 'absent' }, file())
+  assert.equal(r.status, 0)
+  assert.match(r.stdout, /^::warning title=review no-comment::審查通過，但這次審查沒有留下留言。$/m)
+  assert.match(r.stdout, /comment=absent/)
+  const ok = cli({ ACTION_OUTCOME: 'success', REVIEW_CONCLUSION: 'success', REVIEW_COMMENT: 'present' }, file())
+  assert.doesNotMatch(ok.stdout, /::warning/)
+  const red = cli(
+    { ACTION_OUTCOME: 'success', REVIEW_CONCLUSION: 'success', REVIEW_COMMENT: 'absent' },
+    file({ structured_output: review({ verdict: 'changes_requested', blocking: [{ title: 'x' }] }) }),
+  )
+  assert.equal(red.status, 1)
+  assert.match(red.stdout, /^::error title=review blocking::審查未通過：必須處理 1 條、建議 2 條（a{40}）；審查沒有留下留言，請重跑審查。$/m)
 })
 
 test('cli: blocking, missing result and failed action never print model text', () => {
@@ -306,6 +358,72 @@ for (const w of WORKFLOWS) {
     assert.match(text, /^\s+name: review$/m)
     assert.match(text, /- id: gate-src\n\s+uses: actions\/checkout@[0-9a-f]{40} # v5\.1\.0\n\s+if: \$\{\{ !cancelled\(\) \}\}\n/)
     assert.match(text, /permissions:\n\s+contents: read\n\s+pull-requests: write\n\s+id-token: write\n\s+steps:/)
+  })
+}
+
+// ---- the comment check: the snippets in the workflows, run against a fake gh
+function snippet(text, from, to) {
+  const lines = text.split('\n')
+  const a = lines.findIndex((l) => l.includes(from))
+  const b = lines.findIndex((l, i) => i >= a && l.includes(to))
+  assert.ok(a >= 0 && b >= a, `${from} … ${to}`)
+  return lines.slice(a, b + 1).map((l) => l.replace(/^ {10}/, '')).join('\n')
+}
+// before / after: the lines `gh api` prints, or null when the call fails.
+function commentCheck(text, { before, after }) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'review-comment-'))
+  const bin = path.join(tmp, 'bin')
+  fs.mkdirSync(bin)
+  const state = path.join(tmp, 'calls')
+  fs.writeFileSync(
+    path.join(bin, 'gh'),
+    `#!/bin/bash\nn=$(cat "${state}" 2>/dev/null || echo 0); echo $((n+1)) > "${state}"\n` +
+      `f="${tmp}/out$n"; [ -f "$f.fail" ] && { echo 'HTTP 403' >&2; exit 1; }; cat "$f"\n`,
+    { mode: 0o755 },
+  )
+  ;[before, after].forEach((v, i) => fs.writeFileSync(path.join(tmp, v === null ? `out${i}.fail` : `out${i}`), v === null ? '' : v))
+  const pre = snippet(text, 'if ! gh api --paginate', '          fi')
+  const check = snippet(text, 'REVIEW_COMMENT=unknown', 'export REVIEW_COMMENT')
+  const r = spawnSync('bash', ['-e', '-c', `${pre}\n${check}\necho "RESULT=$REVIEW_COMMENT"`], {
+    env: { PATH: `${bin}:${process.env.PATH}`, RUNNER_TEMP: tmp, REPO: 'o/r', PR_NUMBER: '1' },
+    encoding: 'utf8',
+  })
+  fs.rmSync(tmp, { recursive: true, force: true })
+  assert.equal(r.status, 0, r.stderr)
+  return (r.stdout.match(/^RESULT=(.*)$/m) || [])[1]
+}
+
+for (const w of WORKFLOWS) {
+  const text = fs.readFileSync(path.join(ROOT, w.file), 'utf8')
+  test(`${w.file}: the comment check reports present / absent / unknown`, () => {
+    const A = '1 2026-12-24T04:00:00Z\n'
+    const B = '2 2026-12-24T05:00:00Z\n'
+    assert.equal(commentCheck(text, { before: '', after: '' }), 'absent')
+    assert.equal(commentCheck(text, { before: A, after: A }), 'absent')
+    assert.equal(commentCheck(text, { before: '', after: B }), 'present', 'first review posted')
+    assert.equal(commentCheck(text, { before: A, after: A + B }), 'present', 'new comment')
+    assert.equal(commentCheck(text, { before: A, after: '1 2026-12-24T06:00:00Z\n' }), 'present', '--edit-last updated it')
+    assert.equal(commentCheck(text, { before: null, after: B }), 'unknown', 'lookup before the review failed')
+    assert.equal(commentCheck(text, { before: A, after: null }), 'unknown', 'lookup after the review failed')
+  })
+
+  test(`${w.file}: the comment lookup runs before the review, prints no comment text and the prompt says how to post`, () => {
+    const all = steps(text)
+    const pre = text.indexOf('- name: Record the review comments before the review')
+    assert.ok(pre > 0 && pre < text.indexOf('- id: claude'))
+    const preStep = text.slice(pre, text.indexOf('- id: claude'))
+    assert.doesNotMatch(preStep, /^\s+if:/m, 'runs whenever the job runs')
+    assert.doesNotMatch(preStep, /continue-on-error/)
+    // Only ids and update times are selected, and they go to files, not the log.
+    for (const part of [preStep, text.slice(text.indexOf('REVIEW_COMMENT=unknown'))]) {
+      assert.match(part, /--jq '\.\[\] \| select\(\.user\.login == "claude\[bot\]"\) \| "\\\(\.id\) \\\(\.updated_at\)"' \\\n\s+> "\$RUNNER_TEMP\/review-comments-(before|after)\.txt"/)
+    }
+    assert.ok(all.findIndex((st) => st.id === 'claude') > 0)
+    // The prompt: comment first, no --edit-last on a first review, no `#` line, then the result.
+    assert.match(text, /Post the top-level comment before you return the structured\n\s+result\./)
+    assert.match(text, /Do not add --edit-last: with no earlier comment it fails with/)
+    assert.match(text, /no line starts with `#`/)
+    assert.match(text, /Return the structured result only after the comment was\n\s+posted\./)
   })
 }
 

@@ -54,6 +54,24 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      # Lists the top-level comments claude[bot] already has on this PR, ids
+      # and update times only, into a file and never into the log, so the
+      # gate step can tell whether this review added or updated one
+      # (elf-cicd-review rule 25). A failed lookup leaves no file, and the
+      # gate then reports the comment as unknown instead of present or absent.
+      - name: Record the review comments before the review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if ! gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments?per_page=100" \
+              --jq '.[] | select(.user.login == "claude[bot]") | "\(.id) \(.updated_at)"' \
+              > "$RUNNER_TEMP/review-comments-before.txt"; then
+            rm -f "$RUNNER_TEMP/review-comments-before.txt"
+            echo '::warning title=review comment-lookup::Could not list the PR comments before the review; the gate will report the comment as unknown.'
+          fi
+
       # Draws on the Claude subscription. Swap to `anthropic_api_key` with an
       # ANTHROPIC_API_KEY secret to bill an API account instead — pass exactly
       # one of the two; passing both only earns a warning for whichever secret
@@ -192,16 +210,39 @@ jobs:
             The 必須處理 findings in your top-level comment and in `blocking`
             must be the same list.
 
-            Review process (re-reviews after a new push):
+            Posting the review (first review and every re-review):
             1. Run `gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --comments`
                first to read existing comments.
             2. If an earlier review of yours exists, check which findings the
                new commits fixed. Do not repeat feedback on fixed text and do
                not re-post inline comments that are still open.
-            3. Update your previous top-level review comment instead of adding
-               a new one (`gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --edit-last`);
-               say in it which earlier
-               findings are now resolved and which are still open.
+            3. Post the top-level comment before you return the structured
+               result. It lists every 必須處理 finding and how many 建議 you
+               posted; on a re-review it also says which earlier findings are
+               now resolved and which are still open.
+               - No top-level comment of yours on this PR yet (first review):
+                 `gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body "<text>"`.
+                 Do not add --edit-last: with no earlier comment it fails with
+                 "no comments found for current user".
+               - An earlier one exists: update it instead of adding a new one,
+                 `gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --edit-last --body "<text>"`.
+                 If that prints "no comments found for current user", post a
+                 new one without --edit-last.
+            4. Write <text> so that no line starts with `#`: use a **bold** line
+               instead of a Markdown heading. Claude Code refuses a quoted
+               argument in which a newline is followed by `#` ("Newline followed
+               by # inside a quoted argument can hide arguments from path
+               validation"), even though gh pr comment is on the allow-list.
+               Pass the text directly in --body "..."; do not wrap the command
+               in $( ), a pipe, a heredoc or a temporary file. Escape each
+               backtick in the text as \`.
+            5. The comment is posted only when the command printed its URL. If
+               the command was refused or failed, read the message, fix the
+               text (for example drop the line that starts with `#`) and run it
+               again. Return the structured result only after the comment was
+               posted. If it still fails after three tries, return the
+               structured result anyway: the check then reports that the review
+               left no comment.
 
             Note: The working directory holds the PR's base commit, not the PR
             branch, so a gh command without a PR number may pick no PR or the
@@ -270,6 +311,20 @@ jobs:
           fi
           LIVE_HEAD_SHA=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .head.sha) || LIVE_HEAD_SHA=
           export LIVE_HEAD_SHA
+          # Did this review add or update a top-level comment? Only the word
+          # present / absent / unknown reaches the gate (rule 25).
+          REVIEW_COMMENT=unknown
+          if [ -f "$RUNNER_TEMP/review-comments-before.txt" ] &&
+            gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments?per_page=100" \
+              --jq '.[] | select(.user.login == "claude[bot]") | "\(.id) \(.updated_at)"' \
+              > "$RUNNER_TEMP/review-comments-after.txt"; then
+            if grep -qvxF -f "$RUNNER_TEMP/review-comments-before.txt" "$RUNNER_TEMP/review-comments-after.txt"; then
+              REVIEW_COMMENT=present
+            else
+              REVIEW_COMMENT=absent
+            fi
+          fi
+          export REVIEW_COMMENT
           node .review-gate/cicd/elf-cicd-review/templates/review-gate.cjs
 
       # Belt and braces: the gate step above is skipped when the base checkout
