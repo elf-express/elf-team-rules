@@ -80,7 +80,7 @@ Spec drafting 彙整版本與位置，Frontend implementer 同版核對，Spec a
 - 交出的一方每補發一次通知（第 2、3 次），送出後 MUST 馬上再查一次之前每一則通知有沒有回覆：`orca orchestration check --all --json`，比對回覆的 `payload.requestId` 與自己送過的每一個 message ID。任何一則有回覆就算交出，停止補發、不再等。
 - 被叫醒的一方回「收到」之前 MUST 先確認這一棒還沒有人在做：看自己有沒有已經回過完全相同 subject（含「第 N 次」）的「收到」，以及單上在這則交接留言之後有沒有自己這一棒的留言。已經有了就只回「收到，處理中」或「收到，已處理」，不重做。一張單同一棒只做一次。
 
-為什麼：在 Linear 留言或改狀態叫不醒對方。兩個機器人都以 Eddie 的身分操作 Linear，Orca 規定 owner 自己的留言與變更不觸發任何機器人，Linear 的觸發事件也沒有「新留言」（`orca automations trigger-options --bot 審計員`）。`--type status` 的訊息與 item 留言同樣不叫醒對方，只有 `--type handoff`／`question` 會。只靠留言時，循環停在沒有人轉交的那一棒。
+為什麼：在 Linear 留言或改狀態叫不醒對方。兩個機器人都以 Eddie 的身分操作 Linear，Orca 規定 owner 自己的留言與變更不觸發任何機器人，Linear 的觸發事件也沒有「新留言」（`orca automations trigger-options --bot "Spec auditor"`）。`--type status` 的訊息與 item 留言同樣不叫醒對方，只有 `--type handoff`／`question` 會。只靠留言時，循環停在沒有人轉交的那一棒。
 
 - 被叫醒的一方回了「收到」之後，先讀單的內容與全部留言再動作；訊息只是通知，內容以單為準。做完自己這一棒，同樣照四步交回。
 - **規格定案後續追蹤**　「規格已定案，請繼續寫實作計畫」收到回覆只停止重送。Spec auditor 保留同一父 Spec 審計卡，依 orca-handoff-spec.md「同一 Spec 持續追蹤到整組 Plan 交接」跨對話追蹤，下一則留言、換串、待決及升級均不結案。此條優先於下一項一般等待規則。
