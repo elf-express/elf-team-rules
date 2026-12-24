@@ -2,7 +2,7 @@
 name: elf-orca-remote
 description: Elf Express 的 Orca 遠端測試主機部署規範，當任務涉及準備 Ubuntu 遠端伺服器、安裝 docker-sbx、設定 KVM 權限或驗證 Orca 工作區的 Docker Sandboxes 時觸發。
 metadata:
-  version: 1.0.3
+  version: 1.0.4
   owner: Elf Express
 ---
 
@@ -15,7 +15,7 @@ metadata:
 本節的路徑都相對於 `elf-express/elf-team-rules` 已核對版本的 repo 根目錄。
 
 - Orca 部署入口（`scripts/orca-vm/README.md`）與 `orca.yaml` 記錄兩種 recipe。Vercel 由 `scripts/orca-vm/remote/base-install.sh` 準備映像、`scripts/orca-vm/remote/start-serve.sh` 啟動 Orca server。共用 SSH 主機由 `scripts/orca-vm/ssh-create.sh` 準備 repo，無須在該機啟動 Orca server。兩者都不自動設定測試主機。
-- Ubuntu bootstrap（`scripts/orca-vm/remote/ubuntu-test-host.sh`）只處理測試工具。同步後只有 skill 時，切到團隊來源 checkout，以 `git remote get-url origin` 在終端核對 repo（不要回傳可能含憑證的 URL），再用 `git rev-parse HEAD` 比對已審核的 SHA、`git status --short -- scripts/orca-vm/remote/ubuntu-test-host.sh` 確認沒有本地修改。若遠端沒有此 checkout，可由已核對的來源以 `git show HEAD:scripts/orca-vm/remote/ubuntu-test-host.sh` 匯出單檔，經專案核准的檔案傳輸方式送至遠端私有暫存目錄，兩端核對 SHA-256 後以該檔絕對路徑取代下列腳本路徑。不傳整個 repo 或憑證。
+- Ubuntu bootstrap（`scripts/orca-vm/remote/ubuntu-test-host.sh`）只處理測試工具，正本在 elf-team-tools。遠端主機的安裝用 clone `~/.local/share/elf-team-tools` 剛好停在一個 v0.4.0 以上的完整版本 tag、且有這個檔案時（和 `elf-team-rule` §3 同一個判斷，見 §3.1），用 clone 的檔案：以 `git -C ~/.local/share/elf-team-tools remote get-url origin` 在終端核對 repo（不要回傳可能含憑證的 URL），再用 `git -C ~/.local/share/elf-team-tools rev-parse HEAD` 比對已審核的 SHA、`git -C ~/.local/share/elf-team-tools status --porcelain` 確認沒有輸出。否則用 elf-team-rules 的凍結副本：同步後只有 skill 時，切到團隊來源 checkout，以 `git remote get-url origin` 在終端核對 repo（不要回傳可能含憑證的 URL），再用 `git rev-parse HEAD` 比對已審核的 SHA、`git status --short -- scripts/orca-vm/remote/ubuntu-test-host.sh` 確認沒有本地修改。若遠端沒有此 checkout，可由已核對的來源以 `git show HEAD:scripts/orca-vm/remote/ubuntu-test-host.sh` 匯出單檔，經專案核准的檔案傳輸方式送至遠端私有暫存目錄，兩端核對 SHA-256 後以該檔絕對路徑取代下列腳本路徑。不傳整個 repo 或憑證。
 
 ## 2. 固定規則
 
@@ -31,7 +31,11 @@ metadata:
 在指定遠端工作區的互動 Bash 終端，先核對 `id -un`、`id -u`（不得是 0）、`/etc/os-release`、`dpkg --print-architecture` 和 `test -c /dev/kvm`。以 [Docker Linux 安裝條件](https://docs.docker.com/ai/sandboxes/install/) 為準。主機需支援 KVM，虛擬機另需巢狀虛擬化。
 
 ```bash
-bootstrap=scripts/orca-vm/remote/ubuntu-test-host.sh
+c=~/.local/share/elf-team-tools; bootstrap="$c/scripts/orca-vm/remote/ubuntu-test-host.sh"  # elf-team-tools 安裝用 clone（§1）
+[ -e "$c/.git" ] && [ -f "$bootstrap" ] && git -C "$c" tag --points-at HEAD 2>/dev/null |
+  awk -F'[v.]' 'NR==1&&/^v[0-9]+\.[0-9]+\.[0-9]+$/{ok=$2+0>0||$3+0>=4}END{exit !(NR==1&&ok)}' ||
+  bootstrap=scripts/orca-vm/remote/ubuntu-test-host.sh  # 不是剛好一個 v0.4.0 以上的 tag 或沒有這個檔案：凍結副本，在已核對的 checkout 根目錄執行
+printf 'bootstrap=%s\n' "$bootstrap"
 bash "$bootstrap" --check
 rc=$?
 printf 'check exit=%s\n' "$rc"
@@ -61,7 +65,7 @@ sg kvm -c 'sbx --no-input policy ls'
 
 1. 以目標帳號執行 `sbx --no-input ls -q`。若顯示 `not signed in to Docker`，由本人在該主機執行 `sbx login` 並完成授權，再查一次。不要使用 sudo、轉送開發機 token 或記錄登入連結。
 2. 單獨執行 `sbx --no-input policy ls`。成功則檢視並保留原政策。只有明確顯示 `global network policy has not been initialized`，且環境擁有者核准首次採用 balanced，才由擁有者執行 `sbx --no-input policy init balanced`，接著重查。其他失敗不得推定為尚未初始化。
-3. 依共用流程核對全域秘密範圍與政策，確定不會帶入正式或個人授權。執行 `bash "$bootstrap" --check` 通過後，獲准建立暫存沙盒才執行 `bash "$bootstrap" --smoke`。舊終端用 `sg kvm -c 'bash scripts/orca-vm/remote/ubuntu-test-host.sh --smoke'`。不傳入 repo、家目錄、金鑰或主機 socket。
+3. 依共用流程核對全域秘密範圍與政策，確定不會帶入正式或個人授權。執行 `bash "$bootstrap" --check` 通過後，獲准建立暫存沙盒才執行 `bash "$bootstrap" --smoke`。舊終端用 `sg kvm -c "bash '$bootstrap' --smoke"`。不傳入 repo、家目錄、金鑰或主機 socket。
 4. 腳本建立唯一名稱的無掛載 shell，驗證成功命令回傳 0、預期失敗回傳 7。退出時只對本次建立成功的名稱執行 `sbx --no-input rm --force "$owned"`，再以 `sbx --no-input ls -q` 精確比對該名稱已消失。建立結果不明時只記錄候選名稱，先確認歸屬。清理失敗須另記，不能遮蔽原失敗。
 5. 留存去敏後的執行位置、指令、版本、退出碼、通過／失敗／跳過數及清理證據。冒煙驗證只證明環境可用。應用測試須另依對應測試 skill 執行。
 

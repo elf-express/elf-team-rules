@@ -85,7 +85,8 @@ scripts/git-guard/                 git hook that blocks pushes to release / main
 orca.yaml                          Orca project defaults: worktree setup script and the per-workspace environment recipes (Vercel Sandbox, SSH host)
 scripts/orca-setup.sh              Orca worktree setup: checks tools, writes a per-worktree skillshare config in the git dir, fails when Orca's workspace cleanup is on for the repo, and builds the worktree's CodeGraph index
 scripts/orca-cleanup-check.cjs     checks that Orca's automatic workspace cleanup can remove nothing in a repo (elf-team-rule rule 19); frozen copy, the original is in elf-team-tools (see Tools moved to elf-team-tools)
-scripts/orca-vm/                   lifecycle scripts for those recipes, run by Orca on the user's machine (see its README.md)
+scripts/orca-vm-run.sh             runs one orca-vm lifecycle script for orca.yaml: the elf-team-tools install clone's copy when it is new enough, else the frozen one
+scripts/orca-vm/                   lifecycle scripts for those recipes, run by Orca on the user's machine (see its README.md); frozen copy, the original is in elf-team-tools (see Tools moved to elf-team-tools)
 docs/                              screenshots and docs/superpowers/ (Guard doc, state files) — not a skill
 evals/<flattened-skill-name>/      pressure scenarios and their RED / GREEN records per skill — not a skill (see Evals)
 extras/agents-md/AGENTS.md         global rules summary, synced by skillshare extras — not a skill
@@ -232,8 +233,7 @@ the way back). In elf-team-tools v0.2.0 both scripts are byte-identical to the c
 
 Batch 2 followed (Eddie, 2026-12-24, item 833: 「照建議切換」 for git-guard with release-ff, release-cleanup,
 orca-cleanup-check and elf-search-guard; 「一起搬」 for the search guard's YAML generator). They need elf-team-tools v0.4.0 or newer
-in the install clone. `scripts/orca-vm/` and `orca.yaml` are not part of it: they stay here, unchanged, until the Vercel
-trial is done.
+in the install clone. `scripts/orca-vm/` followed after the Vercel trial (item 833 again; item 870 done), see below.
 
 | Tool | Use | Frozen copy here (the way back) |
 |---|---|---|
@@ -249,10 +249,10 @@ trial is done.
 - The frozen copies are deleted in the version after this one, except `scripts/git-guard/`. The elf-search-guard half of
   `scripts/make-hooks-yaml.cjs` (`SEARCH_*`, `generateSearchGuard` and its entry in `outputs`) goes with them; the
   `elf-guard.hooks.yaml` half stays, because elf-guard, elf-sessionstart and elf-approval stay here.
-- `scripts/git-guard/` stays until `scripts/orca-vm/` is switched too: the Vercel base image installs git-guard from this
-  repo's clone (`scripts/orca-vm/remote/base-install.sh`, `sh scripts/git-guard/install.sh`), and the SSH host steps in
-  `scripts/orca-vm/README.md` do the same. Nothing else that stays here runs a frozen file. After the other copies are
-  deleted, `scripts/orca-setup.sh` on a computer without the install clone only warns that cleanup was not checked.
+- `scripts/git-guard/` stays as long as the frozen `scripts/orca-vm/` does: the frozen base image script installs
+  git-guard from this repo's clone (`scripts/orca-vm/remote/base-install.sh`, `sh scripts/git-guard/install.sh`), and
+  the SSH host steps in `scripts/orca-vm/README.md` do the same. After the other copies are deleted,
+  `scripts/orca-setup.sh` on a computer without the install clone only warns that cleanup was not checked.
 - The elf-team-tools copies differ from the frozen ones only in a message that names the elf-team-tools install clone
   instead of elf-team-rules: one line each in `git-guard/chain`, `git-guard/install.sh`, `git-guard/README.md`,
   `release-ff.sh` and `release-ff.ps1` (its `rules-compat.test.sh` checks that). Every other file is byte-identical.
@@ -274,6 +274,36 @@ trial is done.
 - `scripts/elf-auto-update.cjs` still lists 「重跑 sh scripts/git-guard/install.sh」 when `scripts/git-guard/` changes on
   `release` here. The frozen copy does not change any more, so that reminder no longer fires; a git-guard update now
   comes with an update of the elf-team-tools install clone, and that clone's README says to rerun its `install.sh`.
+
+`scripts/orca-vm/` (the Vercel Sandbox and SSH host recipes) needs elf-team-tools v0.4.11 (the orca-vm switch,
+elf-team-tools PR #25, commit 5e9e882) or newer in the install clone.
+
+| Entry | Use | Frozen copy here (the way back) |
+|---|---|---|
+| recipes in `orca.yaml` | `./scripts/orca-vm-run.sh <script>` runs `~/.local/share/elf-team-tools/scripts/orca-vm/<script>` when the clone stands on exactly one tag vX.Y.Z of at least `tools_min` in that file (the test above) and has the script, else `scripts/orca-vm/<script>` | `scripts/orca-vm/` |
+| base and login images, by hand | `~/.local/share/elf-team-tools/scripts/orca-vm/vercel-base-snapshot.sh`, then `vercel-base-auth.sh` in the same folder | `scripts/orca-vm/vercel-base-{snapshot,auth}.sh` |
+
+- Orca keeps the recipe of each environment as it was at `create` and runs that command for `suspend`, `resume` and
+  `destroy` (Orca `src/main/ipc/ephemeral-vm-recipe-context.ts`: `runtime.recipe ??` the current `orca.yaml`). An
+  environment made before this switch therefore still runs `./scripts/orca-vm/vercel-*.sh`, and one made after it runs
+  `./scripts/orca-vm-run.sh`. Both copies read the same per-user state file, and `vercel-suspend.sh`,
+  `vercel-resume.sh`, `vercel-destroy.sh`, `ssh-create.sh` and `vercel-lib.sh` are byte-identical in both, so either
+  copy suspends, resumes and destroys any environment (`scripts/orca-vm-run.test.sh` R14-R16). From elf-team-tools
+  v0.4.12, `vercel-create.sh` differs (the source is cited below); create only makes a new environment.
+- A recipe command must stay a repo-relative path: `orca vm recipe doctor` warns on an absolute or `~` path
+  (Orca `src/shared/ephemeral-vm-recipe-doctor.ts`). That is why `orca.yaml` calls `scripts/orca-vm-run.sh` and not
+  the clone directly. `scripts/orca-vm-run.sh` is not a frozen copy and stays when `scripts/orca-vm/` is deleted.
+- Do not delete `scripts/orca-vm/vercel-{suspend,resume,destroy}.sh` while an environment made before this switch may
+  still exist: Orca would run the recorded path and fail. Check Orca's environment list on each computer first.
+- From v0.4.11 (PR #25, commit 5e9e882), the elf-team-tools copy differs in `vercel-base-snapshot.sh` (the skillshare
+  pin, the tag passed on, and a snapshot only with this run's completion marker) and `remote/base-install.sh`: the
+  base image fetches elf-team-tools at `refs/tags/<tag>` with the same Git token, installs and checks git-guard from
+  there, and writes the marker as its last step. From elf-team-tools v0.4.12 (PR #29, commit 9f2e50a,
+  9f2e50af033f8f96c9b93a93da4ceefd215a696b), `vercel-create.sh` and `remote/sync-repo.sh` also differ: create starts
+  the Orca server only with the marker that sync-repo writes as its last step for this run.
+  `remote/ubuntu-test-host.sh` is the same in both (blob faff9fab from v0.4.0, commit d264ac6, to v0.4.12);
+  `workflow/elf-orca-remote` runs the remote host's clone copy when that clone passes the same test (v0.4.0 or newer),
+  else the frozen copy here.
 
 ### No application code lives here
 
@@ -466,6 +496,7 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs`. Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 | `orca-cleanup-check.cjs` | `node scripts/orca-cleanup-check.test.cjs` (covers the decision only; reading the live preview needs Orca running). Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 | `scripts/orca-setup.sh` | `bash scripts/orca-setup.test.sh` (which orca-cleanup-check copy setup runs: the install clone's only at v0.4.0 or newer with the file, else the frozen one, else none; clones on v0.3.4, v0.4.0, v0.10.0, v1.0.0, untagged, one commit after v0.4.0, v0.4.0-rc.1, v0.5.0-beta, two tags on HEAD, not a Git repo, without the file; fake checks, temporary HOME) |
+| `scripts/orca-vm-run.sh` | `bash scripts/orca-vm-run.test.sh` (which orca-vm copy a recipe runs, for the same clone cases as orca-setup.test.sh; stdin, stdout and exit code pass through; suspend and destroy of the real scripts with a fake vercel give the same calls from the frozen copy, as recorded before the switch, and from the clone). `scripts/orca-vm/` itself is a frozen copy: change it in elf-team-tools |
 | `elf-auto-update.cjs` | `node scripts/elf-auto-update.test.cjs` (covers the update run only; the scheduler registration in `--install` and fetching a private repo with the token are not tested) |
 | `elf-ops.cjs` | `node scripts/elf-ops.test.cjs` (fake machines; Docker, sbx and ssh are not touched). Frozen copy, and this test differs from the elf-team-tools one in its setup only: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 | `workflow/elf-linear-superspec/scripts/linear-upload.cjs` | `node scripts/linear-upload.test.cjs` (a fake Linear server; nothing reaches Linear, so a real upload is tested only by hand with a key stored by `--set-key`). Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
