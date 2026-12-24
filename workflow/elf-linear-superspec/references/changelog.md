@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+3.46.0（Eddie 2026-12-24：「共用 skill 也現在一起精簡」；配合 elf-team-rule 1.38.0）：只精簡文字，不改任何規則。拿掉日期、卡號、單號與「原本／改名」等沿革，以及不影響決定的理由；同一條規則只留在角色那一步讀的檔案，其他檔案指過去（`references/orca-handoff-spec.md` 的「原串交棒與一次性喚醒」「各角色即時單題請示」「Spec 或 Plan 退回補件」三節改指 `references/orca-handoff.md` 同名一節）；`references/open-items.md` 已決定的項目只留一行、編號不變。規則編號、標題（只拿掉標題裡的日期）、固定字串、指令與 bot 用的 `sed` 擷取結果都不變。elf-superspec 未改。
+
 3.45.0（Eddie 2026-12-24，選項卡：「要，每張最多 1.5 萬字，超過就精簡或拆單，規格審計會退回」；配合 elf-team-rule 1.37.0）：Linear 建立時間在 2026-12-25（台灣時間）以後的 Spec 與 Plan，描述最多 15,000 字（以附的 `orca linear issue` 計數指令印出的數字為準），超過就精簡或照規則 16、17 拆單，規格審計在送審時檢查、超過就退回；更早開的單不改，hotfix 單、版號單與維運單不適用。全文在 `references/step-1-brainstorming.md` 第 6 項「字數上限」，附計數指令；`references/step-3-writing-plans.md` 第 5 項與 elf-team-rule 規則 16 只指過去。Linear 同主題文件與兩個模板同日一起改。
 
 3.44.0（2026-12-24，配合 elf-team-rule 1.36.0、elf-cicd-review 1.4.2、elf-cicd-versioning 2.2.1、elf-pre-submit-review 1.0.3；Linear 同主題文件同日一起改）：規則庫與 Linear 不一致、會讓人做錯的地方對齊。hotfix 發版後改經 PR 合回 `dev`（Eddie：「改用 PR 合回」）：發版審計員從 `origin/release` 開 `merge/release-<YYYYMMDD>` 對 `dev` 開 PR，不拿 `release` 當 head；產品 repo 的這個 PR 不再經 PR 審查，必要檢查全過由 Eddie 合併（Eddie：「不用再審，必要檢查全過就由我合併」），兩個規範庫照舊要 `review` 通過、由統籌合併，`merge/conflict-*` 照原規定；AI 推 `dev` 只剩規則 18 的上游同步。發版授權只認選項卡上的「發版」，直接打「允許發版」不算（Eddie：「不算，只認選項卡」）。等別份 Spec 的單要等它合進 `dev` 才開工（Eddie：「要等合進 dev」）。兩張 Plan 改到同一個檔案時由統籌排先後，排不出來才問 Eddie（Eddie：「統籌自己排，排不出來才問你」）；統籌監看到整組 Plan 都真的開工（Eddie：「看到整組計畫都真的開工」）。其餘照同庫較新的規定補齊：Minor 與範圍外 bug 寫得出誰會受影響才進後續清單；選項卡最後一項固定「其他（直接打字）」；機器人範本改指 elf-team-tools 的 13 份；本 repo 的 tag、快轉前先更新本機分支、清理由 Ops、上游行為變了不開單；自動審查留言要逐條回覆和 PR review 的 Minor 不擋合併兩條並存；版號合進 `dev` 只是備好、發不發由發版卡決定；`save_issue` 等工具名改成不綁工具的寫法；拿掉過時的小修正單、群組名單與「步驟 1 還沒改」。
