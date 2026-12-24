@@ -100,7 +100,7 @@ metadata:
     - 估點 **8**：可以不拆，但 MUST 在 Plan 留言說明不拆的理由。
     - 估點 **5 以下**：照常進行。
 
-    新開的 Spec 與 Plan 另有描述字數上限（Eddie 2026-12-24），見 `elf-linear-superspec` 的 `references/step-1-brainstorming.md` 第 6 項「字數上限」。
+    Spec 與 Plan 的描述最多 15,000 字，超過就精簡或拆單（Eddie 2026-12-24），細節見 `elf-linear-superspec` 的 `references/step-1-brainstorming.md` 第 6 項「字數上限」。
 
     本規則約束的是**單一 Plan**，不是 Spec 的總估點：Spec 可以是 13 點，底下由 5 點與 8 點兩張 Plan 組成（規則 17）。
 
