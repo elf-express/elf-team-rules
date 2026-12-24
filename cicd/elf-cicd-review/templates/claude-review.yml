@@ -78,8 +78,16 @@ jobs:
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
 
       # The action reports only `is_error: true` and swallows the reason. The
-      # full result is written to a file, so print it when something fails —
-      # otherwise diagnosing an auth or quota problem is guesswork.
-      - name: Show the raw result when the review fails
+      # full result is written to a file, but that file holds every tool result
+      # and every file the reviewer read, and in a public repo anyone can read
+      # the Actions log. Print only the fields of the final result message,
+      # which is where an auth or quota error shows up. Never cat the whole
+      # file or upload it as an artifact.
+      - name: Show the result summary when the review fails
         if: failure()
-        run: cat "$RUNNER_TEMP/claude-execution-output.json" || echo 'no output file'
+        run: |
+          file="$RUNNER_TEMP/claude-execution-output.json"
+          if [ ! -f "$file" ]; then echo 'no output file'; exit 0; fi
+          jq '[.[] | select(.type == "result")] | last
+            | {subtype, is_error, num_turns, duration_ms, result, errors,
+               permission_denials: [(.permission_denials // [])[].tool_name]}' "$file"
