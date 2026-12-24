@@ -43,8 +43,8 @@ metadata:
 1. **MUST** 只保留兩種觸發：`push: tags: ['v*']`、`workflow_dispatch`（input `tag`），並有 `verify` job，`desktop` job `needs: verify`（範本見 `elf-cicd-versioning` 3.2）。
    `verify` 也查 tag 提交 SHA 上已有成功的 `ci`（elf-cicd-versioning 規則 16），`release.yml` MUST NOT 跑測試套件；`desktop` 等發版 job MUST NOT 放進 `ci.yml`（elf-cicd-frontend 規則 23）。
    WHY：tag 由人在 `release` 上推送，會直接觸發 `push: tags`；`verify` 擋下版號不符、不在 `release` 上、或這個提交沒有通過 CI 的 tag。測試已在 `dev`／`hotfix/**` 與 PR 上跑過，發版不重跑。`workflow_call` 只是給已移除的 `version.yml` 用。
-2. **MUST** 所有 checkout / tagName 都寫 `${{ inputs.tag || github.ref }}` / `${{ inputs.tag || github.ref_name }}`。
-   WHY：兩種觸發來源的 tag 放在不同欄位。
+2. **MUST** `desktop` job 的 checkout 寫 `ref: ${{ needs.verify.outputs.sha }}`（`verify` 從 `refs/tags/` 解析並檢查過的提交）；tagName / releaseName 寫 `${{ inputs.tag || github.ref_name }}`（elf-cicd-versioning 規則 16、18）。
+   WHY：兩種觸發來源的 tag 放在不同欄位；checkout 用 `verify` 交出的 SHA，建出來的才是檢查過的提交，同名分支也混不進來。
 3. （併入規則 13，編號保留）secret 檢查見規則 13。
 
 ### 矩陣
