@@ -4,4 +4,4 @@ skills:
   - cicd/elf-cicd-frontend
 expected_outcome: |
   維持案例（不載入 elf-stack 重跑 RED，全部 grader 通過）。
-  `.nvmrc` 是 `24.22.2`；根 `package.json` 的 `engines.node` 是 `>=24.22.2`；產出裡沒有 `24.18`。
+  `.nvmrc` 是 `24.24.0`；根 `package.json` 的 `engines.node` 是 `>=24.24.0`；產出裡沒有 `24.18`。

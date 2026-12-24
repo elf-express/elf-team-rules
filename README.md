@@ -190,7 +190,7 @@ fine-grained personal access token，只選這個 repo、權限只給 **Contents
 ```text
 elf-team-rules/
 ├── stack/
-│   └── elf-stack/                 ★ 版本唯一真實來源（Node 24.22.2、pnpm 12、.NET 10、PG 18、SqlSugar 5.x…）
+│   └── elf-stack/                 ★ 版本唯一真實來源（Node 24.24.0、pnpm 12、.NET 10、PG 18、SqlSugar 5.x…）
 ├── frontend/
 │   ├── elf-vue/                   ★ Vue 3 + TS 目錄、SFC、Pinia、測試
 │   ├── elf-ui-pattern/            ★ 元件、三態、無障礙、design token、ant-design-vue 選用

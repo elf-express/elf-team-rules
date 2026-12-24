@@ -6,7 +6,7 @@ description: |
   當任務涉及設置測試報告、讓測試框架輸出 Allure 結果、撰寫 `allurerc.*`、CI 產出 / 上傳報告、
   quality gate、watch 即時報告、多框架或 rerun 結果合併時觸發。
 metadata:
-  version: 1.0.2
+  version: 1.0.3
   owner: Elf Express
   upstream:
     name: Allure Report
@@ -17,7 +17,7 @@ metadata:
 # Elf Express Allure Report v3 規範
 
 > 相關 skill：`elf-e2e`（Playwright，團隊標準 E2E 框架）、`elf-unit`（Vitest / xUnit）、`elf-integration`、
-> `elf-cicd-frontend` / `elf-cicd-backend`（CI 上產出與發布報告）、`elf-stack`（Node 24.22.2 / pnpm / .NET 10）。
+> `elf-cicd-frontend` / `elf-cicd-backend`（CI 上產出與發布報告）、`elf-stack`（Node 24.24.0 / pnpm / .NET 10）。
 
 ## 1. 何時使用
 

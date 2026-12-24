@@ -2,7 +2,7 @@
 name: elf-cicd-docs
 description: 當自有專案導入 VitePress 技術文件、設定隨發版發布文件的 GitHub Actions，或排查公開與內部文件站未更新時使用。
 metadata:
-  version: 1.1.0
+  version: 1.1.1
   owner: Elf Express
 ---
 
