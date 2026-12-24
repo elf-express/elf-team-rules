@@ -253,7 +253,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 - 工作單**最多兩層**（Spec → Plan），Plan 底下不開子工作單，Task 一律是 Plan 描述裡的打勾清單。
 - 多個 AI 同時開發（Orca）：照 elf-team-rule 規則 31–36。一個 AI 只負責一個 worktree、一條分支、一張 Plan，兩個 session 不用同一條分支；先在 Plan 留言認領；不切分支、不碰主目錄、不改別人的 Plan；會改到同一個檔案就先問使用者。另外：
   - 開始前確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹，分支名稱符合規則 10），不在 Orca 自動建立的 `.ocrca/…` 目錄裡做事（規則 31）。
-  - 同批檔案的單用 blocked by 排序；同專案有兩組以上未完成的單時，Spec 定案前照規則 32 在「## 並行」寫 `並行：` 與一句 `理由：`，共改檔案列在 Plan「檔案結構」。
+  - 同批檔案的單用 blocked by 排序；同專案有兩組以上未完成的單時，Spec 定案前照規則 32 寫「## 並行」（`並行：`＋一句 `理由：`），共改檔案列在 Plan「檔案結構」。
   - 別張單只留言，不改它的描述，由負責那張單的 session 更新（規則 33）。
   - 改動共用本機狀態（skillshare 設定與 `skillshare sync`、全域 git 設定、Credential Manager）或刪除、移動共用路徑前，先確認沒有其他 session 在用，並在相關的單留言告知（規則 34、35）。
   - 收尾時清理自己的暫存檔（匯出檔、log、暫存目錄；不含 `.superpowers/sdd/`，它隨 worktree 由 `release-cleanup` 清掉）；worktree 與分支（含 Orca 自動建立、沒用到的 `.ocrca/…` 目錄）列在收尾留言，發版完成前不刪，發版完成、Plan 已完成後才依規則 19 清理（規則 19、36）。
