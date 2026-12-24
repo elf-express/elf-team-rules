@@ -91,8 +91,8 @@ scripts/orca-vm/                   lifecycle scripts for those recipes, run by O
 docs/                              screenshots and docs/superpowers/ (Guard doc, state files) — not a skill
 evals/<flattened-skill-name>/      pressure scenarios and their RED / GREEN records per skill — not a skill (see Evals)
 extras/agents-md/AGENTS.md         global rules summary, synced by skillshare extras — not a skill
-extras/orca-bots/                  Orca plugin with the team's bot templates (templates/<role>/), see its README.md — not team skills
-orca-catalog.json                  Orca plugin catalog: teammates install that plugin by link; each release pins a commit (see 發布新版 in the plugin's README)
+extras/orca-bots/                  old copy of the Orca plugin with the team's bot templates; the original is in elf-team-tools, do not install from here — not team skills
+orca-catalog.json                  Orca plugin catalog for that old copy; do not install from it (each release pins a commit, see 發布新版 in the plugin's README)
 ```
 
 A folder is a skill only if it contains `SKILL.md`; that is why `docs/`, `scripts/`, `agents/` and `evals/`

@@ -266,8 +266,8 @@ elf-team-rules/
 ├── scripts/orca-vm/                 上述環境設定的生命週期腳本，由 Orca 在使用者電腦執行（說明見該目錄的 README.md）；凍結副本，正本在 elf-team-tools
 ├── evals/                           各 skill 的壓力情境與 RED／GREEN 紀錄，不是 skill
 ├── extras/agents-md/                全域規範摘要，由 skillshare extras 同步（安裝見第 7-2 步）
-├── extras/orca-bots/              ★ Orca 插件：團隊機器人範本（安裝見 extras/orca-bots/README.md）
-├── orca-catalog.json                Orca 插件目錄，讓同事用連結安裝上面的插件
+├── extras/orca-bots/              舊副本，正本在 elf-team-tools，不要安裝（Orca 插件：團隊機器人範本）
+├── orca-catalog.json                Orca 插件目錄，指向上面的舊副本，不要用它安裝
 └── docs/                            截圖與 docs/superpowers/（Guard 說明、狀態檔）
 ```
 
