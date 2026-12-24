@@ -64,7 +64,7 @@ gh pr create --repo elf-express/<repo> --base dev --head feat/e-<編號>-<短名
 
 經 PR 合回 `dev`，用 merge commit（規則 37），不可 squash 或 rebase。
 
-合進 `dev` 後不刪除 `feat/e-<編號>-<短名>`（本地、遠端與它的 worktree）：發版完成、Plan 與 Spec 已完成後，由清理實作者（Orca 的「工作區清理」機器人）依規則 19 用 `release-cleanup` 刪除；實作者不自己刪。
+合進 `dev` 後不刪除 `feat/e-<編號>-<短名>`（本地、遠端與它的 worktree）：發版完成、Plan 與 Spec 已完成後，由清理實作者（Orca 的維運（`Ops`）機器人）依規則 19 用 `release-cleanup` 刪除；實作者不自己刪。
 
 ### B2. 發佈（`dev` → `release`）
 
@@ -82,7 +82,7 @@ git push origin release
 
 也可以用 `elf-team-rules/scripts/release-ff.sh`（Git Bash）／`elf-team-rules/scripts/release-ff.ps1`（PowerShell）執行 B2 與 B3：腳本含規則 24、28 的檢查（列提交、查 check runs），每次推送前要輸入發佈提交的前 8 碼確認，`--dry-run`／`-DryRun` 只檢查不推送。
 
-部署一律使用 `release`。
+正式環境一律部署 `release`；測試環境可以部署 Eddie 指定的分支或提交，沒指定就用 `release`（Eddie 2026-12-24：「測試環境可以，正式環境只用 release」）。
 
 * 發佈後依 `references/04-release-ci-check.md` 核對 `release` 指向的提交在 GitHub 上的 check runs 與部署結果，依 `references/05-alignment-check.md` 確認分支對齊。
 
@@ -148,14 +148,14 @@ git push origin main
 * `git merge --ff-only origin/dev` 失敗或 `git log origin/dev..dev` 有輸出，代表本機 `dev` 有沒推的提交（違反規則 9）→ **停下來回報**。使用者決定先保留那些提交時，可以改用不依賴本機 `dev` 的做法合回：`git switch --detach origin/dev && git merge --no-edit origin/release && git push origin HEAD:dev`。
 * 合回 `dev` 有衝突 → `git merge --abort`，**停下來回報**；使用者同意後從 `origin/dev` 開出 `merge/conflict-<YYYYMMDD>`（同一天已有就加 `-2`），合併 `origin/release`、解衝突、測試後經 PR 合回 `dev`，**MUST 用「Create a merge commit」合併**，不可 squash 或 rebase，否則 `release` 不再是 `dev` 的祖先，下次發佈無法快轉。
 * 每個 hotfix 都要開這個 draft PR（規則 25），CI 已有 `hotfix/**` 推送觸發（`elf-cicd-*` 現行範本）或 repo 沒有任何 workflow 時也一樣：PR 審查在它上面做，也讓 `pull_request` 觸發的 CI 執行。PR 審查不審草稿 PR 的 repo，可以把它轉成 ready 讓審查跑（規則 25；時點與兩種 repo 的順序見 `references/08-hotfix.md`「發佈順序」）；草稿或 ready 都不用 GitHub 合併它：`release` 快轉後 GitHub 會自動把它標成已合併；放棄發佈時關閉它。開了卻沒有任何 check run（例如 workflow 的 `pull_request` 只篩 `main`、`dev`）→ 依規則 28、29 處理，不要一直等。
-* 發佈後不立刻刪除 `hotfix/e-<編號>-<短名>`（本地與遠端）：該單已完成、發版證據齊全後，由清理實作者（Orca 的「工作區清理」機器人）依規則 19 用 `release-cleanup` 刪除。
+* 發佈後不立刻刪除 `hotfix/e-<編號>-<短名>`（本地與遠端）：該單已完成、發版證據齊全後，由清理實作者（Orca 的維運（`Ops`）機器人）依規則 19 用 `release-cleanup` 刪除。
 
 ---
 
 ## C. 禁止事項
 
 * 不在 `main`、`release` 上提交，也不 force push。緊急修正一律走 hotfix，不直接改 `release`／`main`。
-* 不把 `main` 當穩定版或部署來源；部署一律用 `release`。
+* 不把 `main` 當穩定版或部署來源；正式環境一律部署 `release`；測試環境可以部署 Eddie 指定的分支或提交，沒指定就用 `release`。
 * 不直接在 `dev` 上開發。
 * 不在 check runs 未全部通過、或沒有 CI 且使用者未明確同意例外時快轉 `release`。
 * `--ff-only` 失敗或合併有衝突時，停下來回報。

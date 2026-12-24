@@ -10,6 +10,12 @@ Rewritten on 2026-12-16 at Eddie's request to follow the ELF EXPRESS team rule
 `elf-linear-superspec` `references/orca-cleanup.md`). If those skills are
 available, read them before acting; when they differ from this file, they win.
 
+Moved on 2026-12-24 from the `Workspace cleanup` bot to the `Ops` bot, when
+Eddie merged the two roles: 「另外請將工作區清理跟OPS，合並，兩個人腳色有重復，所以OPS負責工作區清理跟本機還有遠端主機的運維，還有我指定的環境部署」.
+Only who does the work changed; every check below is the same. The yes Eddie
+gave to the automatic `elf-ops.cjs` cleanup covers test containers, volumes and
+sandboxes only. It is never a yes to remove a workspace or a branch.
+
 ## First: does the workspace belong to a Linear ticket?
 
 A workspace on a `pr/` or `merge/conflict-*` branch is never yours to remove,
@@ -31,9 +37,10 @@ If you cannot tell, treat it as a ticket workspace.
 
 ## Ticket workspaces
 
-You are the team's cleanup implementer (rule 19): every released ticket's
+You, `Ops`, are the team's cleanup implementer (rule 19): every released ticket's
 workspaces and branches are cleaned by you, and by nobody else. You still do
-not remove them on your own judgment, only when Eddie asks you to clean,
+not remove them on your own judgment, and never because a 4-hourly `elf-ops`
+run or its approval came up, only when Eddie asks you to clean,
 and you never remove them with `orca worktree rm`, `git worktree remove`,
 `git branch -d/-D` or `git push --delete`.
 

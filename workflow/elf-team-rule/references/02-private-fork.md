@@ -114,7 +114,7 @@ gh pr create --repo elf-express/<私有repo> --base dev --head feat/e-<編號>-<
 
 經 PR 合回 `dev`，用 merge commit（規則 37），不可 squash 或 rebase。
 
-合進 `dev` 後不刪除 `feat/e-<編號>-<短名>`（本地、遠端與它的 worktree）：發版完成、Plan 與 Spec 已完成後，由清理實作者（Orca 的「工作區清理」機器人）依規則 19 用 `release-cleanup` 刪除；實作者不自己刪。
+合進 `dev` 後不刪除 `feat/e-<編號>-<短名>`（本地、遠端與它的 worktree）：發版完成、Plan 與 Spec 已完成後，由清理實作者（Orca 的維運（`Ops`）機器人）依規則 19 用 `release-cleanup` 刪除；實作者不自己刪。
 
 ### B4. 發佈（`dev` → `release`）
 
@@ -130,7 +130,7 @@ git merge --ff-only origin/dev
 git push origin release
 ```
 
-* 部署一律使用 `release`。
+* 正式環境一律部署 `release`；測試環境可以部署 Eddie 指定的分支或提交，沒指定就用 `release`（Eddie 2026-12-24：「測試環境可以，正式環境只用 release」）。
 * 發佈後依 `references/04-release-ci-check.md` 核對 `release` 指向的提交在 GitHub 上的 check runs 與部署結果，依 `references/05-alignment-check.md` 確認分支對齊。
 * `release` 不 force push。
 
@@ -177,7 +177,7 @@ git push origin dev              # 被拒 → 停下來回報，不要 pull --re
 * 合回 `dev` 有衝突 → `git merge --abort`，**停下來回報**；使用者同意後從 `origin/dev` 開出 `merge/conflict-<YYYYMMDD>`（同一天已有就加 `-2`），合併 `origin/release`、解衝突、測試後經 PR 合回 `dev`，**MUST 用「Create a merge commit」合併**，不可 squash 或 rebase，否則 `release` 不再是 `dev` 的祖先，下次發佈無法快轉。
 * 每個 hotfix 都要開這個 draft PR（規則 25），CI 已有 `hotfix/**` 推送觸發（`elf-cicd-*` 現行範本）或 repo 沒有任何 workflow 時也一樣：PR 審查在它上面做，也讓 `pull_request` 觸發的 CI 執行。PR 審查不審草稿 PR 的 repo，可以把它轉成 ready 讓審查跑（規則 25；時點與兩種 repo 的順序見 `references/08-hotfix.md`「發佈順序」）；草稿或 ready 都不用 GitHub 合併它：`release` 快轉後 GitHub 會自動把它標成已合併；放棄發佈時關閉它。開了卻沒有任何 check run（例如 workflow 的 `pull_request` 只篩 `main`、`dev`）→ 依規則 28、29 處理，不要一直等。
 * 只在本 repo 修，不回饋第 1 種或原作者。問題如果出在上游，另外跟使用者確認是否到第 1 種修正（見 C 節第一題）。
-* 發佈後不立刻刪除 `hotfix/e-<編號>-<短名>`（本地與遠端）：該單已完成、發版證據齊全後，由清理實作者（Orca 的「工作區清理」機器人）依規則 19 用 `release-cleanup` 刪除。
+* 發佈後不立刻刪除 `hotfix/e-<編號>-<短名>`（本地與遠端）：該單已完成、發版證據齊全後，由清理實作者（Orca 的維運（`Ops`）機器人）依規則 19 用 `release-cleanup` 刪除。
 
 ---
 
@@ -190,7 +190,7 @@ git push origin dev              # 被拒 → 停下來回報，不要 pull --re
 不行。第 2 種的同步來源只能是第 1 種的 `release`。需要上游的新東西，請使用者先在第 1 種做同步上游、測試、發佈 release。
 
 **可以把 main 拿來部署嗎？**
-不行。`main` 只是第 1 種 `release` 的鏡像，沒有我們私有的改動。部署一律用 `release`。
+不行。`main` 只是第 1 種 `release` 的鏡像，沒有我們私有的改動。正式環境一律部署 `release`。
 
 **為什麼 main 要獨立出來，不直接把 upstream/release 合進 dev？**
 `main` 是乾淨的對照點。任何時候執行 `git diff main dev`，就能看到「我們私有版本跟上游差在哪裡」，排查問題和同步衝突時很有用。
@@ -198,7 +198,7 @@ git push origin dev              # 被拒 → 停下來回報，不要 pull --re
 ## D. 禁止事項
 
 * 不在 `main`、`release` 上提交，也不 force push。緊急修正一律走 hotfix，不直接改 `release`／`main`。
-* 不把 `main` 當穩定版或部署來源；部署一律用 `release`。
+* 不把 `main` 當穩定版或部署來源；正式環境一律部署 `release`；測試環境可以部署 Eddie 指定的分支或提交，沒指定就用 `release`。
 * 同步來源只能是第 1 種的 `release`，不是它的 `main` 或 `dev`，也不是原作者的 repo。
 * 不直接在 `dev` 上開發。
 * 不在 check runs 未全部通過、或沒有 CI 且使用者未明確同意例外時快轉 `release`。

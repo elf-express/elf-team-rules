@@ -15,8 +15,8 @@ let home: string
 const read = (path: string): string => readFileSync(join(home, path), 'utf8')
 const KEPT = ['AGENTS.md', 'CLAUDE.md', 'MEMORY.md', 'memory/a.md', 'skills/own/SKILL.md']
 const CLI = fileURLToPath(new URL('../cli.mjs', import.meta.url))
-const BOT = '{"id":"workspace-cleanup","name":"Workspace cleanup"}'
-const CHOICE = { template: 'workspace-cleanup', bot: 'workspace-cleanup' }
+const BOT = '{"id":"ops","name":"Ops"}'
+const CHOICE = { template: 'ops', bot: 'ops' }
 /** Bots Orca shows; a folder that is not here belongs to a removed bot. */
 let shown: string[]
 let calls: string[][]
@@ -58,13 +58,13 @@ beforeEach(() => {
   process.env.ORCA_BOTS_DIR = join(root, 'bots')
   process.env.ORCA_BOT_BACKUP_DIR = join(root, 'backups')
   process.env.ORCA_BOT_PICTURE_DIR = join(root, 'pictures')
-  home = join(root, 'bots', 'workspace-cleanup')
+  home = join(root, 'bots', 'ops')
   mkdirSync(join(home, 'memory'), { recursive: true })
   mkdirSync(join(home, 'skills', 'own'), { recursive: true })
   for (const path of KEPT) writeFileSync(join(home, path), 'keep')
   writeFileSync(join(home, 'bot.json'), BOT)
   writeFileSync(join(home, 'SOUL.md'), 'old soul')
-  shown = ['workspace-cleanup']
+  shown = ['ops']
   calls = []
   sendFails = false
   setups = []
@@ -83,7 +83,7 @@ test('every template is valid and has the team roles', async () => {
     [
       'auditor', 'bug-investigation', 'db-gatekeeper', 'dispatcher', 'fix-auditor', 'fix-implementer', 'fix-pr-review',
       'implementer', 'ops', 'pr-review', 'release-review', 'security-check', 'spec-drafting', 'test-auditor',
-      'test-driver', 'test-implementer', 'test-pr-review', 'uiux-designer', 'workspace-cleanup'
+      'test-driver', 'test-implementer', 'test-pr-review', 'uiux-designer'
     ]
   )
 })
@@ -137,7 +137,7 @@ test('every teamSkills name of the shipped templates is a skill in this repo', (
 
 test('a bot not called by its English name is asked to be renamed', async () => {
   addBot('dispatcher', '統籌')
-  shown = ['workspace-cleanup', 'dispatcher']
+  shown = ['ops', 'dispatcher']
   const view = await mountPanel('zh-Hant')
   assert.ok(view.find({ type: 'Badge', text: '名稱不對' }))
   await view.press({ type: 'ListItem', testId: 'dispatcher' })
@@ -150,12 +150,15 @@ test('every bot a SOUL names in Who is who is a template, by its English name', 
   const templates = readdirSync(dir).map((id) => JSON.parse(readFileSync(join(dir, id, 'template.json'), 'utf8')))
   // Docs upkeep comes from Orca's own template, not from this plugin.
   const known = new Set([...templates.map((template) => template.name), 'Docs upkeep'])
+  // Ops already carries the list of Eddie's card 771 decisions (2026-12-23), because Eddie applies it to the live bot
+  // right after this release; the three mainline implementers get their templates in the template batch.
+  const notYet: Record<string, string[]> = { ops: ['Frontend implementer', 'API implementer', 'Backend implementer'] }
   for (const template of templates) {
     const soul = readFileSync(join(dir, template.id, 'SOUL.md'), 'utf8')
     const line = soul.split('\n').find((entry) => entry.startsWith('- Who is who in Orca'))
     if (!line) continue
     const named = [...line.split('. A handover')[0].matchAll(/`([^`]+)`/g)].map((match) => match[1]).slice(1)
-    assert.deepEqual(new Set(named), known, template.id)
+    assert.deepEqual(new Set(named), new Set([...known, ...(notYet[template.id] ?? [])]), template.id)
   }
 })
 
@@ -174,13 +177,13 @@ test('a plan writes nothing; an install writes only its own files and backs up',
   assert.equal(read('bot.json'), BOT)
 
   assert.deepEqual(await run.request('templates.install', CHOICE), { changed: [], backup: null })
-  assert.equal(readdirSync(join(root, 'backups', 'workspace-cleanup')).length, 1)
+  assert.equal(readdirSync(join(root, 'backups', 'ops')).length, 1)
 })
 
 test('an unknown bot, a path and an unknown template are refused', async () => {
   for (const choice of [
     { ...CHOICE, bot: 'missing' },
-    { ...CHOICE, bot: '../bots/workspace-cleanup' },
+    { ...CHOICE, bot: '../bots/ops' },
     { ...CHOICE, template: '../templates/auditor' }
   ]) {
     await assert.rejects(run.request('templates.install', choice))
@@ -206,7 +209,7 @@ test('the command line lists, previews without writing, installs, and fails on b
     spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env: process.env })
   const list = cli()
   assert.equal(list.status, 0, list.stderr)
-  assert.ok(list.stdout.includes('workspace-cleanup  Workspace cleanup'))
+  assert.ok(list.stdout.includes('ops  Ops'))
 
   const choice = ['install', CHOICE.template, CHOICE.bot]
   assert.equal(cli(...choice, '--dry-run').status, 0)
@@ -244,7 +247,7 @@ test('the panel shows sections, filters, and installs after a preview', async ()
   assert.equal(view.findAll({ type: 'ListItem' }).length, 1)
   await view.type({ type: 'Input', label: '搜尋範本' }, '', { replace: true })
 
-  await view.press({ type: 'ListItem', testId: 'workspace-cleanup' })
+  await view.press({ type: 'ListItem', testId: 'ops' })
   assert.equal(view.find({ type: 'Select' }), null)
   await view.press({ type: 'Button', text: '套用範本…' })
   assert.equal(read('SOUL.md'), 'old soul')
@@ -260,7 +263,7 @@ test('one press updates only created bots that differ, and says when there is no
   addBot('other', '別的機器人')
   addBot('removed', '審計員')
   writeFileSync(join(root, 'bots', 'other', 'SOUL.md'), 'mine')
-  shown = ['workspace-cleanup', 'dispatcher', 'other']
+  shown = ['ops', 'dispatcher', 'other']
   await run.request('templates.install', { template: 'dispatcher', bot: 'dispatcher' })
 
   const view = await mountPanel('zh-Hant')
@@ -268,8 +271,8 @@ test('one press updates only created bots that differ, and says when there is no
   assert.ok(view.find({ type: 'Callout', title: '已更新 (1)' }))
   assert.equal(view.find({ type: 'Badge', text: '可更新' }), null)
   assert.notEqual(read('SOUL.md'), 'old soul')
-  const [backup] = readdirSync(join(root, 'backups', 'workspace-cleanup'))
-  assert.equal(readFileSync(join(root, 'backups', 'workspace-cleanup', backup, 'SOUL.md'), 'utf8'), 'old soul')
+  const [backup] = readdirSync(join(root, 'backups', 'ops'))
+  assert.equal(readFileSync(join(root, 'backups', 'ops', backup, 'SOUL.md'), 'utf8'), 'old soul')
   for (const path of KEPT) assert.equal(read(path), 'keep')
   assert.equal(readFileSync(join(root, 'bots', 'other', 'SOUL.md'), 'utf8'), 'mine')
   assert.equal(existsSync(join(root, 'bots', 'removed', 'SOUL.md')), false)
@@ -282,12 +285,31 @@ test('one press updates only created bots that differ, and says when there is no
 
 test('a bot that cannot be updated is named and the others are still updated', async () => {
   addBot('dispatcher', '統籌')
-  shown = ['workspace-cleanup', 'dispatcher']
+  shown = ['ops', 'dispatcher']
   mkdirSync(join(root, 'bots', 'dispatcher', 'SOUL.md'))
   const { updated, failed } = await run.request('templates.updateAll', {})
-  assert.deepEqual(updated.map((bot: { folder: string }) => bot.folder), ['workspace-cleanup'])
+  assert.deepEqual(updated.map((bot: { folder: string }) => bot.folder), ['ops'])
   assert.deepEqual(failed.map((bot: { name: string }) => bot.name), ['統籌'])
   assert.match(failed[0].reason, /SOUL\.md/)
+})
+
+test('a bot whose template was removed is left alone', async () => {
+  // Workspace cleanup was merged into Ops (Eddie, 2026-12-24); its bot stays as it is on a computer.
+  addBot('workspace-cleanup', 'Workspace cleanup')
+  writeFileSync(join(root, 'bots', 'workspace-cleanup', 'SOUL.md'), 'cleanup soul')
+  shown = ['ops', 'workspace-cleanup']
+  const { roles } = await run.request('templates.list', {})
+  assert.equal(Object.values(roles).flat().some((bot) => (bot as { folder: string }).folder === 'workspace-cleanup'), false)
+  const { updated, failed } = await run.request('templates.updateAll', {})
+  assert.deepEqual(updated.map((bot: { folder: string }) => bot.folder), ['ops'])
+  assert.deepEqual(failed, [])
+  await assert.rejects(run.request('templates.install', { template: 'ops', bot: 'workspace-cleanup' }))
+  await assert.rejects(run.request('templates.install', { template: 'workspace-cleanup', bot: 'workspace-cleanup' }))
+  const cli = (...args: string[]) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env: process.env })
+  assert.equal(cli('install', 'ops', 'workspace-cleanup').status, 1)
+  assert.equal(cli('install', 'workspace-cleanup', 'workspace-cleanup').status, 1)
+  assert.equal(readFileSync(join(root, 'bots', 'workspace-cleanup', 'SOUL.md'), 'utf8'), 'cleanup soul')
+  assert.equal(existsSync(join(root, 'backups', 'workspace-cleanup')), false)
 })
 
 test('a role without a bot offers to create one, never to overwrite another', async () => {
@@ -296,7 +318,7 @@ test('a role without a bot offers to create one, never to overwrite another', as
   assert.equal(view.find({ type: 'Button', text: '套用範本…' }), null)
   await view.press({ type: 'Button', text: '建立機器人' })
   const sent = calls.find((args) => args[1] === 'send') ?? []
-  assert.ok(sent.includes('bot:Workspace cleanup'))
+  assert.ok(sent.includes('bot:Ops'))
   assert.ok(sent.at(-1)?.includes("orca bot create --offer --name 'Dispatcher'"))
   assert.deepEqual(calls.at(-1), ['terminal', 'close', '--terminal', 'term_test'])
   assert.equal(read('SOUL.md'), 'old soul')
@@ -315,7 +337,7 @@ test('only bots Orca shows count, matched by name with or without a suffix or an
   addBot('bot-3', '審計員')
   addBot('pull-request-review', 'PR 審查(code review)')
   addBot('release-notes', '發版審查[realease]')
-  shown = ['workspace-cleanup', 'bot-3', 'pull-request-review', 'release-notes']
+  shown = ['ops', 'bot-3', 'pull-request-review', 'release-notes']
   const { version, bots, roles } = await run.request('templates.list', {})
   const folders = (id: string) => roles[id].map((bot: { folder: string }) => bot.folder)
   assert.match(version, /^\d+\.\d+\.\d+$/)
@@ -361,8 +383,8 @@ test('one bot that cannot be checked does not hide the others', async () => {
     return // Windows without the right to make links.
   }
   const { templates, roles } = await run.request('templates.list', {})
-  assert.equal(templates.length, 19)
-  assert.equal(roles['workspace-cleanup'][0].upToDate, false)
+  assert.equal(templates.length, 18)
+  assert.equal(roles['ops'][0].upToDate, false)
 })
 
 test('the sending terminal is closed even when the mail fails', async () => {

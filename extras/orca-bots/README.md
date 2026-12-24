@@ -13,8 +13,7 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 | `implementer` | 實作者：照核准的計畫寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
 | `pr-review` | PR 審查：審草稿 PR，再複審正式 PR，通過後請 Eddie 合併。 | 程式設計 | `pr-review` |
 | `release-review` | 發版審查：查出還沒發版的合併，Eddie 選了才發版。 | 發布與 CI | `release-notes` |
-| `workspace-cleanup` | 工作區清理：Eddie 叫它時，清掉已發版的工作樹與分支。 | 維運 | `workspace-cleanup` |
-| `ops` | 維運：檢查機器資源，清掉沒人用的測試容器、資料卷與沙箱。 | 維運 | 無 |
+| `ops` | 維運：Eddie 叫它時清掉已發版的工作樹與分支（原「工作區清理」的工作，Eddie 2026-12-24 併入），檢查這台電腦與遠端主機、清掉沒人用的測試容器、資料卷與沙箱，並部署 Eddie 指定的環境。 | 維運 | 無 |
 | `test-driver` | 試車員：實際操作畫面錄影給 Eddie 看，要修就自己開單。 | 程式設計 | 無 |
 | `test-auditor` | 試車審計員：審試車組的小修正單，通過才開工。 | 規劃與文件 | 無 |
 | `test-implementer` | 試車實作者：照核准的小修正單寫程式，把 PR 送到審查通過。 | 程式設計 | 無 |
@@ -79,11 +78,13 @@ Orca 的插件格式目前沒有「bot 範本」這個類型，所以這些範�
 
 只認 Orca 側欄看得到的機器人；移除機器人後留在 `~/.orca/bots/` 的資料夾不算。
 
+**範本拿掉之後的機器人**：`workspace-cleanup` 範本 2026-12-24 拿掉了，它的工作（含 `workspace-hygiene` skill 與每週清單）併入 `ops`（Eddie 2026-12-24：「另外請將工作區清理跟OPS，合並，兩個人腳色有重復，所以OPS負責工作區清理跟本機還有遠端主機的運維，還有我指定的環境部署」）。面板與命令列只照範本的名稱認機器人，所以已建立的 `Workspace cleanup` 機器人不再對到任何範本：面板不列它，**一鍵更新** 不會改它，命令列 `install workspace-cleanup …` 回 `no such template`，`install ops <它的資料夾>` 也因名稱不符而拒絕（除非加 `--force`，不要加）。插件沒有刪除機器人的功能，它的檔案與 `MEMORY.md` 都原樣留著。`ops` 範本故意不把 `Workspace cleanup` 列進 `formerNames`：列了，一鍵更新就會把 Ops 的 `SOUL.md` 蓋到那個機器人上。那個機器人要不要刪、它記憶裡的保留通知（統籌或 Eddie 要求暫不清理的分支與工作樹）怎麼交給 Ops，由 Eddie 決定；在那之前清理一律由 Ops 做。
+
 **命令列**（內容與面板相同，不用載入插件）：
 
 ```bash
 node extras/orca-bots/cli.mjs
-node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-run
+node extras/orca-bots/cli.mjs install ops ops --dry-run
 ```
 
 第一行列出範本與這台的 bot 資料夾（含已移除的機器人留下的）；第二行最後一個名稱是 bot 資料夾，拿掉 `--dry-run` 才會寫入。角色與機器人名稱不符時會拒絕，確定要裝才加 `--force`。
@@ -101,14 +102,16 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 
 ```markdown
 - Role cards are mine (Eddie, 2026-12-20): every card that asks Eddie to create a missing bot comes from me. Another bot hands me `缺角色 <role> E-<n>` when the role it must hand to is not in `orca bot list`. I answer 「收到」, check `orca bot list` myself, and if the role is there I answer `<role> 已建立` at once. Otherwise:
-  - A role the ELF Bot Templates plugin has (by the English name every bot has in Orca since Eddie, 2026-12-20: `Spec drafting`, `Spec auditor`, `UIUX designer`, `Dispatcher`, `Implementer`, `PR review`, `Release review`, `Workspace cleanup`, `Test driver`, `Test auditor`, `Test implementer`, `Test PR review`, `Security check`, `Bug investigation`, `Fix auditor`, `Fix implementer`, `Fix PR review`, `Ops`, `Database gatekeeper`; a request naming the role in Chinese means the same bot, see `elf-linear-superspec` `references/orca-roles.md` 「Orca 上的名稱」): one card, `orca bot item set <n> --status needs-you --comment '<which bot asked, for which ticket, why it is waiting>' --ask '<role> 還沒建立，請在 ELF Bot Templates 面板建立，建好了嗎？' --option '已經建好了' --option '這張單先不用這個角色' --option '其他（直接打字）' --recommended 1`. I never make it with `orca bot create`, which would skip the team template.
+  - A role the ELF Bot Templates plugin has (by the English name every bot has in Orca since Eddie, 2026-12-20: `Spec drafting`, `Spec auditor`, `UIUX designer`, `Dispatcher`, `Implementer`, `PR review`, `Release review`, `Test driver`, `Test auditor`, `Test implementer`, `Test PR review`, `Security check`, `Bug investigation`, `Fix auditor`, `Fix implementer`, `Fix PR review`, `Ops`, `Database gatekeeper`; a request naming the role in Chinese means the same bot, see `elf-linear-superspec` `references/orca-roles.md` 「Orca 上的名稱」): one card, `orca bot item set <n> --status needs-you --comment '<which bot asked, for which ticket, why it is waiting>' --ask '<role> 還沒建立，請在 ELF Bot Templates 面板建立，建好了嗎？' --option '已經建好了' --option '這張單先不用這個角色' --option '其他（直接打字）' --recommended 1`. I never make it with `orca bot create`, which would skip the team template.
   - Any other role: `orca bot create --offer --name <its English name> --purpose '<one sentence>' --watches … --does … --reports …`, which puts the create card in my chat; nothing exists until Eddie presses Create bot.
   - When Eddie answers the card (or presses Create bot), I check `orca bot list` again: if the role is there I answer the bot that asked `<role> 已建立`; if he chose 「這張單先不用這個角色」 I tell that bot so, with his words, and it does what he said (if he said nothing more, it tells Eddie what it will do instead); if he typed something else (「其他（直接打字）」), I do what he wrote and tell the bot that asked, with his words, and while the role is still not in `orca bot list` the card stays open. The same goes for every bot that asked for that role: several requests for one role share one card.
 ```
 
 ## 維運機器人
 
-規則寫死在 `scripts/elf-ops.cjs`，機器人只負責跑它和回報。PR 用 `gh`、Linear 用 `orca linear issue` 由腳本自己查，不接受機器人說「已完成」，所以用小模型也不會因為講錯而誤刪；Orca 沒開或沒連 Linear 時，沒有 PR 的單就都不刪。刪除條件要全部符合：名稱裡剛好一個單號、那張單的 PR 已合併而且沒有開著的
+Ops 有三件事（Eddie 2026-12-24）：Eddie 叫它時依 elf-team-rule 規則 19 用 `release-cleanup` 清理已發版的工作樹與分支、照顧這台電腦與遠端主機、部署 Eddie 指定的環境（沒指定就問；測試環境用 Eddie 點名的分支或提交，沒點名用 `release`；正式環境只用 `release`，照 Linear《流程：維運單》「正式環境的安全規則」：先寫回復方式、Eddie 明確同意才做；不從 `main` 部署；它不發版、不快轉 `release`、不打 tag）。下面講的是主機這一件。Eddie 對自動清理（`elf-ops.cjs --apply`）的同意只涵蓋測試容器、資料卷與沙箱，從來不涵蓋工作樹與分支：那些每次都要 Eddie 叫它清，並先過規則 19 的核對。
+
+主機的規則寫死在 `scripts/elf-ops.cjs`，機器人只負責跑它和回報。PR 用 `gh`、Linear 用 `orca linear issue` 由腳本自己查，不接受機器人說「已完成」，所以用小模型也不會因為講錯而誤刪；Orca 沒開或沒連 Linear 時，沒有 PR 的單就都不刪。刪除條件要全部符合：名稱裡剛好一個單號、那張單的 PR 已合併而且沒有開著的
 （PR 看分支名稱，分支沒有單號才看標題；找不到 PR 時，Linear 要是「已完成」）、所有機器都沒有它的工作樹、沒有在用、閒置滿 24 小時。任何一項查不到就不刪。
 找不到 PR 包含「只有分支名稱寫單號、而且關掉沒合併的 PR」：GitHub 搜尋不比對分支名稱，這時以 Linear 的「已完成」為準。
 一、兩位數的單號要寫成 `e-94` 才算，`pg-e16` 這類名稱不算。
@@ -137,10 +140,10 @@ node extras/orca-bots/cli.mjs install workspace-cleanup workspace-cleanup --dry-
 
 **部署上去的專案不會自動刪**：compose 專案與會自動重啟的容器只會列出來問。其他要留的，建立時貼標籤 `elf.keep=true`（容器與資料卷都可以），腳本就完全不管。
 
-Eddie 看過清單、同意自動刪之後，才建立每小時的排程。腳本放在排程的 precheck，沒事時不會叫醒機器人，不花 token：
+Eddie 看過清單、同意自動刪之後，才建立自動清理的排程：每 4 小時一次（Eddie 2026-12-22：「每4小時清理」，cron `0 */4 * * *`；同意自動刪是 2026-12-20）。腳本放在排程的 precheck，沒事時不會叫醒機器人，不花 token：
 
 ```bash
-orca automations create --bot Ops --name "每小時清理" --trigger hourly \
+orca automations create --bot Ops --name "每4小時清理" --trigger "0 */4 * * *" \
   --precheck "node <elf-team-rules>/scripts/elf-ops.cjs --apply --notify" --precheck-timeout 600 \
   --prompt "維運檢查剛跑完。讀 elf-ops.cjs --last，照你的規則回報。"
 ```
