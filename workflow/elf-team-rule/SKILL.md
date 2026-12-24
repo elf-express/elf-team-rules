@@ -92,17 +92,16 @@ metadata:
 
 **Plan 容量（Plan & Task Capacity）**
 
-16. 單一 Plan 的 Task 數分三級（Eddie 2026-12-25：「Task 10基本上都失敗，模型撐不住」）：
-    - **3–5 個**：建議範圍。
-    - **6–8 個**：允許不拆。
-    - **超過 8 個**：MUST 拆：停止新增 Task，在同一個 Spec 底下增加 Plan（規則 17）；實作途中要加到超過 8 個也一樣，照計畫要改的流程交回統籌。已核准或已開工的 Plan 不回頭拆。
+16. 單一 Plan 的 Task 數分兩級（Eddie 2026-12-25：「Task 10基本上都失敗，模型撐不住」，之後再改：「1萬個字，那task任務數改成task5 以上就拆plan 所以一個plan分給前端 可能因為task數量超過五個 變成2個plan，linear上面應該可以見子任務」）：
+    - **3–5 個**：建議範圍，最多 5 個。
+    - **超過 5 個**（第 6 個起）：MUST 拆：停止新增 Task，在同一個 Spec 底下增加 Plan 子 issue（規則 17）；拆出來的 Plan 實作角色可以相同，例：前端有 7 個 Task 就開兩張 Plan，都寫 `實作角色：Frontend implementer`，有先後用 blocked by 標明。實作途中要加到超過 5 個也一樣，照計畫要改的流程交回統籌。已核准或已開工的 Plan 不回頭拆。hotfix 單與版號單用同一個數字：超過 5 個 Task 就不開 hotfix 單或版號單，改走 Spec＋Plan（Eddie 2026-12-25：「hotfix 也一起改成 5 個 Task」；版號單跟著用 5 是我們為了只留一個數字而定的；Linear《流程總覽》「先判斷走哪條路」第 4 列）。
 
-    不到 8 個時，仍可能因估點、類別（前端、後端、DB，`elf-linear-superspec` 的 `references/orca-roles.md`「主線」）或獨立交付的邊界而拆；不是「超過 8 個才准拆」。預估總工時是否超過團隊標準容量，依 Plan 的估點分三級：
+    不到 5 個時，仍可能因估點、類別（前端、後端、DB，`elf-linear-superspec` 的 `references/orca-roles.md`「主線」）或獨立交付的邊界而拆；不是「超過 5 個才准拆」。預估總工時是否超過團隊標準容量，依 Plan 的估點分三級：
     - 估點 **13 以上**：MUST 拆單。
     - 估點 **8**：可以不拆，但 MUST 在 Plan 留言說明不拆的理由。
     - 估點 **5 以下**：照常進行。
 
-    Spec 與 Plan 的描述最多 15,000 字，超過就精簡或拆單，細節見 `elf-linear-superspec` 的 `references/step-1-brainstorming.md` 第 6 項「字數上限」。
+    Spec 描述最多 15,000 字、Plan 最多 10,000 字，超過就精簡或拆單，細節見 `elf-linear-superspec` 的 `references/step-1-brainstorming.md` 第 6 項「字數上限」。
 
     本規則約束的是**單一 Plan**，不是 Spec 的總估點：Spec 可以是 13 點，底下由 5 點與 8 點兩張 Plan 組成（規則 17）。
 
@@ -361,7 +360,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 這台電腦的 Orca 對本 repo 關閉了工作區清理：`orca workspace cleanup preview --json` 裡本 repo 每一列都是 `keep`，而且 `cause` 是 `project-off`、`rules-off` 或 `not-removable`（規則 19）
 - [ ] session 收尾時自己的暫存檔已清理，本單的 worktree 與分支（含沒用到的 `.ocrca/…`）已列在收尾留言（規則 36）
 - [ ] 刪除 superpowers 工作區或移除 worktree 之前，已在 Plan 留言「Rulings I made」總表（規則 36）
-- [ ] 單一 Plan 的 Task 數不超過 8；6–8 個時已考慮依估點或交付邊界拆（規則 16）
+- [ ] 單一 Plan 的 Task 數不超過 5，超過就在同一個 Spec 底下拆成多張 Plan，同一個實作角色可以有兩張以上（規則 16）
 
 ## 6. 常見錯誤
 

@@ -37,5 +37,5 @@
   13. **待 Eddie 決定**：群組裡已有 Plan 派工、之後才補核准的 Plan，寫與審的模型怎麼選。
   14. **已釐清**（規格審計 2026-12-23 裁定，不是 Eddie 的決定）：沒有相依的 Plan 可以同時派、從 `origin/dev` 開；群內只等工作完成、PR 不依賴上游變更的 blocked by 也從 `origin/dev` 開、對 `dev`，轉正式不等上游合入；只有依賴上游變更的才等上游合進 `dev`、按需改 base 重核。這是《流程步驟 2》「先後順序」與《流程步驟 5》第 8 點的合讀（elf-team-rule `references/06-plan-groups.md`）。
   15. hotfix 的開單條件已決議（Linear《流程總覽》「先判斷走哪條路」第 4 列）。**待 Eddie 決定**：`[修正]`／`Spec+Plan` 仍會被巡檢 R3 認成小修正，hotfix 單與版號單的標籤、送審名稱怎麼處理？（`references/orca-hotfix-version-tickets.md`）
-  16. **待 Eddie 決定**：版號單沒有父 Spec，試車照「只有一張時就是那一張」連單上全部驗收條件一起試；合併後要不要由 PR 審查直接通知發版審查？（`references/orca-hotfix-version-tickets.md`）
+  16. **已結案**（2026-12-25 定案的流程圖：版號單走「同第三段（從第 4 步開始）」）：版號單沒有父 Spec，試車照「只有一張時就是那一張」連單上全部驗收條件一起試；合進 `dev` 後由 PR 審查直接通知發版審查，發版卡照舊由 Eddie 選（`references/orca-hotfix-version-tickets.md`）。
   17. **待確認**：Orca 內建瀏覽器能不能直接連到沒有公開埠的 Sandbox，還沒有實測，只是從現有連線方式推論連不到。Vercel Sandbox 試車的其他做法已寫進 `references/step-6-verification.md`「試車在哪裡做」；在 Sandbox 裡操作 Chromium、存檔與送即時畫面的指令由試車員寫在它自己的 skill，規範裡不寫指令、尺寸、幀率或時限。
