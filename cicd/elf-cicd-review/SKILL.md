@@ -6,7 +6,7 @@ description: |
   ANTHROPIC_API_KEY、調整審查 prompt、Dependabot 或 bot PR 審查失敗、AI 審查 job 報
   is_error 卻看不到原因，或設定 branch protection 要求 AI 審查通過時觸發。
 metadata:
-  version: 1.1.2
+  version: 1.2.0
   owner: Elf Express
 ---
 
@@ -55,8 +55,9 @@ metadata:
 
 **失敗診斷**
 
-10. MUST 保留最後一個 step：`if: failure()` 時 `cat "$RUNNER_TEMP/claude-execution-output.json"`。
-    為什麼：action 失敗時只回報 `is_error: true` 並吞掉原因；完整結果只寫在這個檔案，不印出來的話 auth / 額度問題只能用猜的。
+10. MUST 保留最後一個 step `Show the result summary when the review fails`：`if: failure()` 時用 `jq` 只印 `$RUNNER_TEMP/claude-execution-output.json` 裡最後一則 `type: "result"` 訊息的欄位（`subtype`、`is_error`、`num_turns`、`duration_ms`、`result`、`errors`，與 `permission_denials` 的工具名稱），檔案不存在時印 `no output file`。照範本逐字抄。
+    為什麼：action 失敗時只回報 `is_error: true` 並吞掉原因；原因只寫在這個檔案，不印出來的話 auth / 額度問題只能用猜的，而 auth / 額度錯誤就出現在最後一則 result 訊息。
+    MUST NOT `cat` 整個檔案、MUST NOT 把它上傳成 artifact。為什麼：整個檔案含審查者每一次工具呼叫的結果與讀過的每個檔案內容；公開 repo 的 Actions log 與 artifact 任何人都讀得到（action 的 `docs/security.md` 也這樣警告），私有 repo 也不該讓檔案內容離開 PR。
 
 **Prompt 內容**
 
@@ -111,7 +112,7 @@ Known pitfalls in this repo — check every PR against them:
 - [ ] `permissions` 只有 `contents: read` / `pull-requests: write` / `id-token: write`
 - [ ] 只傳一種憑證，且 secret 已在 repo 設定
 - [ ] `--allowedTools` 與規則 9 完全相同
-- [ ] 有 `if: failure()` 印 `$RUNNER_TEMP/claude-execution-output.json` 的 step
+- [ ] 有 `if: failure()` 的 step，只用 `jq` 印 `$RUNNER_TEMP/claude-execution-output.json` 最後一則 result 訊息的欄位，沒有 `cat` 整個檔案、沒有上傳成 artifact（規則 10）
 - [ ] prompt 已列出 repo 目錄與本專案地雷（或已刪除佔位段落）
 - [ ] `dev` branch protection 已把 `review` 設為 required
 - [ ] 開一個測試 PR，確認 PR 上出現 AI 總評留言與至少能留逐行留言
@@ -121,7 +122,8 @@ Known pitfalls in this repo — check every PR against them:
 
 | 症狀 | 原因 | 修正 |
 |------|------|------|
-| job 紅燈只寫 `is_error: true` | action 吞掉錯誤原因 | 看 `Show the raw result when the review fails` step 的輸出（規則 10） |
+| job 紅燈只寫 `is_error: true` | action 吞掉錯誤原因 | 看 `Show the result summary when the review fails` step 印出的 `result` / `errors`（規則 10）；不要改成 `cat` 整個檔案 |
+| 失敗時 log 印出整份執行紀錄（工具結果、檔案內容） | 失敗 step 用 `cat` 印整個 `claude-execution-output.json`，或把它上傳成 artifact | 換回範本的 `jq` step（規則 10） |
 | 每個 Dependabot PR 審查都紅 | bot PR 讀不到 secrets，token 為空 | 加 `if: ${{ !endsWith(github.actor, '[bot]') }}`（已決定：bot PR 跳過） |
 | draft PR 轉 ready、或重新開啟的 PR 沒有被審查 | `types` 只有 `opened, synchronize` | 補上 `reopened`、`ready_for_review`（規則 2） |
 | log 出現某個 secret 不存在的 warning | 同時傳了 `claude_code_oauth_token` 與 `anthropic_api_key` | 只留一個 |

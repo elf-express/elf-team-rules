@@ -6,14 +6,14 @@ description: |
   nginx.conf、docker-compose.yml、.dockerignore、release.yml 的 docker job、GHCR 映像名稱與 tag、
   GHA build cache，或排查容器建置 / 啟動 / 推送失敗時觸發。
 metadata:
-  version: 1.1.0
+  version: 1.1.1
   owner: Elf Express
 ---
 
 # Elf Express 容器映像規範（Docker + GHCR）
 
 > 參考實作：`TypingTrainer/docker/*`、`.dockerignore`、`release.yml` 的 `docker` job。
-> 本 skill 以團隊標準改寫：pnpm 12、Node 24.22.2、.NET 10、**PostgreSQL 18**（參考專案用 SQLite）、SqlSugar 5.x。
+> 本 skill 以團隊標準改寫：pnpm 12、Node 24.24.0、.NET 10、**PostgreSQL 18**（參考專案用 SQLite）、SqlSugar 5.x。
 
 相關 skill：
 - `elf-cicd-desktop` — 同一個 `release.yml` 的桌面 job；有桌面版時 docker job 放進那個檔案
@@ -56,7 +56,7 @@ metadata:
 
 ### web.Dockerfile（pnpm + Vite + nginx）
 
-7. **MUST** 建置階段 `FROM node:24.22.2-alpine`，以 `npm install -g pnpm@${PNPM_VERSION}` 安裝 pnpm，版本與根 `package.json` 的 `packageManager` 一致。既有專案的版本落差依 `elf-stack` §0 與規則 1 處理。
+7. **MUST** 建置階段 `FROM node:24.24.0-alpine`，以 `npm install -g pnpm@${PNPM_VERSION}` 安裝 pnpm，版本與根 `package.json` 的 `packageManager` 一致。既有專案的版本落差依 `elf-stack` §0 與規則 1 處理。
 8. **MUST** 先 COPY `package.json pnpm-lock.yaml pnpm-workspace.yaml` 與各 workspace 的 `package.json` → `pnpm install --frozen-lockfile` → 再 COPY 原始碼。
    WHY：原始碼變更不重跑安裝；少了 `pnpm-workspace.yaml` 時 pnpm 看不到 workspace，`--frozen-lockfile` 會失敗。
 9. **MUST** `VITE_*` 用 `ARG` + `ENV` 傳入，`VITE_API_BASE_URL` 預設 `/api`。WHY：Vite 在 build 時把值寫死進 bundle；相對路徑 `/api` 讓瀏覽器維持同源，不需要 CORS。
@@ -172,7 +172,7 @@ docker pull ghcr.io/<owner>/<repo>/web:latest
 - [ ] api.Dockerfile：有 COPY `global.json`、`server/Directory.Build.props`、`server/Directory.Packages.props`；每個 ProjectReference 都有對應 `COPY *.csproj`；沒有任何 `ENV ConnectionStrings__…`
 - [ ] api.Dockerfile：最終階段裝了 `curl`、`TZ=UTC`；healthcheck 用 `curl`，不是 `wget`
 - [ ] api.Dockerfile：`FROM mcr.microsoft.com/dotnet/sdk:10.0.403` 與 `mcr.microsoft.com/dotnet/aspnet:10.0.14`，不是 `10.0`（既有專案的版本落差依 `elf-stack` §0 與規則 1 處理）
-- [ ] web.Dockerfile：`node:24.22.2-alpine`、`PNPM_VERSION` 等於 `packageManager`、有 COPY `pnpm-workspace.yaml`、`--frozen-lockfile`（既有專案的版本落差依 `elf-stack` §0 與規則 1 處理）
+- [ ] web.Dockerfile：`node:24.24.0-alpine`、`PNPM_VERSION` 等於 `packageManager`、有 COPY `pnpm-workspace.yaml`、`--frozen-lockfile`（既有專案的版本落差依 `elf-stack` §0 與規則 1 處理）
 - [ ] web.Dockerfile：執行階段 `nginx:1.31.8-alpine`、刪除 `default.conf`、設定檔名為 `<app>.conf`
 - [ ] web.Dockerfile 有 `ARG VITE_USE_MOCK=false` + `ENV`；compose 與 release job 都傳 `VITE_USE_MOCK=false`
 - [ ] nginx：`/api/` 代理到 `http://api:8080/api/`、IPv4 + IPv6 listen、SPA fallback

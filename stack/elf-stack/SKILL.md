@@ -7,7 +7,7 @@ description: |
   與 crate／Tauri plugin 版本、MSRV 或版本升級要誰核准、CI 的 setup-* 或任何 `uses:` 行、審查 Dependabot PR、
   審查 PR 時比對既有專案與團隊版本的差距、使用者要求「用最新版」、例外登記，或需要回答「團隊用哪一版」時觸發。
 metadata:
-  version: 2.4.0
+  version: 2.5.0
   owner: Elf Express
 ---
 
@@ -16,7 +16,7 @@ metadata:
 本 skill 是版本號的**唯一來源**。其他 skill（elf-dotnet、elf-sqlsugar、elf-postgresql、elf-vue、
 elf-cicd-backend…）只引用這張表，不自行寫版本號。表上沒有的東西，AI **不得自行決定版本**。
 
-版本依據：v1 依參考專案 `TypingTrainer`（2026-09）；v2 依 Linear E-426（2026-10-25 lint／TS 盤點，見 `references/lint-toolchain-audit.md`）與 Eddie 對 2026-10-29 盤點的裁定（Multica E-45 定案）。表中並列 v1 值，讓既有專案看得到自己在哪。
+版本依據：v1 依參考專案 `TypingTrainer`（2026-09）；v2 依 Linear E-426（2026-10-25 lint／TS 盤點，見 `references/lint-toolchain-audit.md`）與 Eddie 對 2026-10-29 盤點的裁定（Multica E-45 定案）。Node.js 與 web 建置映像的 24.24.0 依 Eddie 2026-12-24 的指示（nodejs.org 2026-12-07 發布的 24 線 LTS（Krypton）安全性版本，npm 11.21.3）；同批的 `@types/node` 維持 `^24.19.2`（2026-12-24 查 npm，24 線最新為 24.19.5，已在此 range 內），`actions/setup-node` 不動（3.7）。表中並列 v1 值，讓既有專案看得到自己在哪。
 參考專案與團隊標準不一致的地方，在表中以「參考專案現況」註明。
 
 單號寫法：單號前面寫來源（Linear E-426、Multica E-45），後面加幾個字說明它是什麼；新增單號時照做，只寫數字，下一個代理讀不懂。
@@ -65,7 +65,7 @@ range 寫法：npm range 除註明外一律用 caret（`^`）；NuGet 套件、`
 
 | 項目 | v1 | **v2** | 釘選方式 | 備註 |
 |------|----|--------|----------|------|
-| Node.js | 24.18 | **24.22.2**（24 線） | `.nvmrc`（內容 `24.22.2`）＋ `package.json` `"engines": { "node": ">=24.22.2" }` ＋ `pnpm-workspace.yaml` `engineStrict: true` | Node 26 LTS 是 major，要團隊決議並附遷移計畫（第 6 節）；`@types/node` 跟著 Node 維持 24 線。參考專案用 npm，以 `.npmrc` `engine-strict=true` 達成；新專案改由 `pnpm-workspace.yaml` 設定，`.npmrc` 只放 registry / auth |
+| Node.js | 24.18 | **24.24.0**（24 線） | `.nvmrc`（內容 `24.24.0`）＋ `package.json` `"engines": { "node": ">=24.24.0" }` ＋ `pnpm-workspace.yaml` `engineStrict: true` | Node 26 LTS 是 major，要團隊決議並附遷移計畫（第 6 節）；`@types/node` 跟著 Node 維持 24 線。參考專案用 npm，以 `.npmrc` `engine-strict=true` 達成；新專案改由 `pnpm-workspace.yaml` 設定，`.npmrc` 只放 registry / auth |
 | pnpm | 11.x（暫定） | **12.16.1** | `package.json` `"packageManager": "pnpm@12.16.1"`（完整版號）；CI 用 `pnpm/action-setup`（不寫 `version:`，讀 `packageManager`）；Docker 用 `npm install -g pnpm@${PNPM_VERSION}`（值為 `12.16.1`）。**不使用 corepack** | 已決定 12 線。v4.4.0 的 `pnpm/action-setup`（3.5）讀得到 pnpm 12 的 `packageManager`（2026-12-18 實測，E-608，見第 8 節）。參考專案仍用 npm（`package-lock.json`）；新專案用 pnpm |
 | .NET SDK | 10.0（feature band 未定） | **10.0.403** | repo 根目錄 `global.json`：`"version": "10.0.403"`, `"rollForward": "latestFeature"` | 最低 feature band 改為 4xx。CI 以 `global-json-file: global.json` 讀取 |
 | .NET TFM | net10.0 | **net10.0** | `server/Directory.Build.props` 的 `<TargetFramework>net10.0</TargetFramework>` | 參考專案寫在每個 csproj；新專案集中 |
@@ -81,7 +81,7 @@ range 寫法：npm range 除註明外一律用 caret（`^`）；NuGet 套件、`
 
 | 映像 | v1 | **v2** | 釘選方式 | 備註 |
 |---|---|---|---|---|
-| Node（web 建置） | 表未列 | **`node:24.22.2-alpine`** | `docker/web.Dockerfile` 建置階段 `FROM` | 與 Node.js 列同版，屬 Node 批次 |
+| Node（web 建置） | 表未列 | **`node:24.24.0-alpine`** | `docker/web.Dockerfile` 建置階段 `FROM` | 與 Node.js 列同版，屬 Node 批次 |
 | nginx（web 執行） | 表未列（範本 `nginx:alpine`） | **`nginx:1.31.8-alpine`** | `docker/web.Dockerfile` 執行階段 `FROM` | mainline 線（`nginx:alpine` 所指的線）；改用 stable 線是版本決定，走第 6 節 |
 | .NET SDK 映像 | 表未列（範本 `10.0`） | **`mcr.microsoft.com/dotnet/sdk:10.0.403`** | `docker/api.Dockerfile` 建置階段 `FROM` | 與 .NET SDK 列（`global.json`）同值 |
 | ASP.NET Core 執行映像 | 表未列（範本 `10.0`） | **`mcr.microsoft.com/dotnet/aspnet:10.0.14`** | `docker/api.Dockerfile` 執行階段 `FROM` | 與 ASP.NET Core 套件列同值，屬 ASP.NET 批次；MCR 沒有 `aspnet:10.0.403` |
@@ -189,7 +189,7 @@ pnpm catalog 專案把 range 集中在 `pnpm-workspace.yaml`，使用端寫 `cat
 
 - `typescript-eslint` 的 ESLint peer 支援 `^8.57.0 || ^9.0.0 || ^10.0.0`，TypeScript 支援 `>=4.8.4 <6.1.0`。因此 3.2 的 TS 維持 `^6.0.3`，即使 registry 最新穩定為 TS 7，也不能直接升；antfu 內部同樣受這個上限限制。**解除條件**：TypeScript 7.1 正式版發布，且 typescript-eslint 正式版的 peer 涵蓋 7.x；之後重新確認 antfu／parser／vue-tsc 組合、更新本表，再由產品另單驗證（Multica E-48 追蹤）。
 - `^6.0.3` 是已決定的宣告 range，**本身仍允許 6.1+，不等於 `<6.1.0` 的保證**。MUST 在每次產生／更新 lockfile 時檢查實際 TypeScript 解析值仍 `<6.1.0`，CI 使用 frozen lockfile；解析越界就停止更新並回報，不關閉 peer／不支援版本檢查來通過。WHY：保留核准 range 的同時，必須由 lockfile 驗證守住目前支援上限。
-- antfu 的 ESLint peer 支援 `^9.10.0 || ^10.0.0`；Vue plugin／parser 與 format plugin 都支援 ESLint 10；vue-tsc 的 peer 要求 TS `>=5.0.0`。ESLint 10 的 Node 要求 `^20.19.0 || ^22.13.0 || >=24`，涵蓋 3.1 的 Node 24.22.2。
+- antfu 的 ESLint peer 支援 `^9.10.0 || ^10.0.0`；Vue plugin／parser 與 format plugin 都支援 ESLint 10；vue-tsc 的 peer 要求 TS `>=5.0.0`。ESLint 10 的 Node 要求 `^20.19.0 || ^22.13.0 || >=24`，涵蓋 3.1 的 Node 24.24.0。
 - Peer／engine 範圍相容只是遷移前提，**不是產品驗收**（規則 12）。ESLint 10 改變 config 查找方式與 recommended 規則；antfu 的規則集也不同，必須在產品 PR 核對 lint 範圍、規則、formatter 的副檔名覆蓋及 CI。
 
 ELF.Studio、ELF.BasicApp 的過渡例外與收斂條件登記在 `references/exceptions.md`。
@@ -210,7 +210,7 @@ ELF.Studio、ELF.BasicApp 的過渡例外與收斂條件登記在 `references/ex
 | Lint | 3.6 的全部套件 |
 | docker actions | `docker/build-push-action`、`docker/login-action`、`docker/setup-buildx-action` |
 
-批次規範的是專案的升級單。本表自己的 patch 更新（例如 Node 24.18→24.22.2）不要求同批的 action 一起動；`actions/setup-node` 的 major 依 3.5 另開單。
+批次規範的是專案的升級單。本表自己在同一 major 線內的更新（例如 Node 24.18→24.22.2、24.22.2→24.24.0）不要求同批的 action 一起動；`actions/setup-node` 的 major 依 3.5 另開單。
 
 ## 4. 標準範本
 
@@ -218,7 +218,7 @@ ELF.Studio、ELF.BasicApp 的過渡例外與收斂條件登記在 `references/ex
 
 `.nvmrc`
 ```
-24.22.2
+24.24.0
 ```
 
 `pnpm-workspace.yaml`（片段）
@@ -236,7 +236,7 @@ engineStrict: true
   "type": "module",
   "packageManager": "pnpm@12.16.1",
   "engines": {
-    "node": ">=24.22.2"
+    "node": ">=24.24.0"
   }
 }
 ```
@@ -326,7 +326,7 @@ services:
 
 ## 5. 檢查清單
 
-- [ ] repo 根目錄有 `.nvmrc`（`24.22.2`）、`global.json`（`10.0.403`）；`pnpm-workspace.yaml` 有 `engineStrict: true`；`.npmrc` 只有 registry / auth
+- [ ] repo 根目錄有 `.nvmrc`（`24.24.0`）、`global.json`（`10.0.403`）；`pnpm-workspace.yaml` 有 `engineStrict: true`；`.npmrc` 只有 registry / auth
 - [ ] 根 `package.json` 有 `engines.node` 與 `packageManager`（完整版號 `pnpm@12.16.1`）
 - [ ] `pnpm-lock.yaml`／`Cargo.lock` 已 commit，CI 以鎖定模式安裝
 - [ ] `server/Directory.Packages.props` 存在且 `ManagePackageVersionsCentrally=true`

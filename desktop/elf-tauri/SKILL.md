@@ -7,7 +7,7 @@ description: |
   tauri.conf.json、tauri-plugin-updater、自動更新、@tauri-apps/* 在前端的使用、簽章金鑰或
   docs/signing-and-keys.md 時觸發。
 metadata:
-  version: 1.0.1
+  version: 1.0.2
   owner: Elf Express
 ---
 
@@ -21,7 +21,7 @@ metadata:
 - `elf-cicd-desktop` — 三平台 release workflow、secrets 檢查、latest.json 驗證
 - `elf-cicd-versioning` — `<repo>/scripts/version.mjs`、版號 PR 與在 `release` 上打 tag
 - `elf-vue` — 前端元件 / store 規範（desktop 橋接只能在 `api/` 層被呼叫）
-- `elf-stack` — 團隊版本總表（Node 24.22.2、pnpm 版號）
+- `elf-stack` — 團隊版本總表（Node 24.24.0、pnpm 版號）
 
 ---
 
@@ -153,7 +153,7 @@ fn main() {
 ```jsonc
 {
   "packageManager": "pnpm@<PNPM_VERSION>",   // full version; exact team version in elf-stack. No corepack.
-  "engines": { "node": ">=24.22.2" },
+  "engines": { "node": ">=24.24.0" },
   "scripts": {
     "dev": "pnpm --filter <web> dev",
     "build": "pnpm --filter <web> build",
