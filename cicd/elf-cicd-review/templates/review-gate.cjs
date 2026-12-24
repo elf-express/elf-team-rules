@@ -88,7 +88,6 @@ function checkReview(r) {
   return null
 }
 
-// readFile returns the file's text, or null when it does not exist.
 // What the result line says about the PR comment. A missing comment changes the wording and adds a
 // warning, never the colour: the verdict alone decides the check, and a lookup that failed is
 // reported as unknown, not as either.
@@ -102,6 +101,7 @@ const WHERE = {
   unknown: '無法確認審查有沒有留下留言（查詢失敗）；請到 PR 查看，沒有就重跑審查。',
 }
 
+// readFile returns the file's text, or null when it does not exist.
 function decide({ outcome, conclusion, sessionId, eventSha, liveSha, comment, readFile }) {
   const out = (outcome || '').trim()
   const c = (conclusion || '').trim()

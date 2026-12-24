@@ -384,8 +384,9 @@ times only, into `$RUNNER_TEMP`) before the review and again before the gate, an
 `present` / `absent` / `unknown` to it; a missing comment changes the wording and adds a warning,
 never the colour (elf-cicd-review rule 25). The prompt has the reviewer post that comment before it
 returns the verdict, with no line starting with `#`: Claude Code 2.1.302 refuses such a multi-line
-`--body` even though `gh pr comment` is allowed, which is how PR #242's red run ended without a
-comment (rule 15). `review` is
+`--body` even though `gh pr comment` is allowed. That is the likely reason PR #242's red run ended
+without a comment, inferred from the denial count and a local rerun: the CI log shows how many
+commands were refused, not which (rule 15). `review` is
 not a required check on `dev` yet: until a ruleset makes it one, `validate` remains the release gate and a
 red `review` does not block a merge by itself.
 
