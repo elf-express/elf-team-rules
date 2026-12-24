@@ -1,26 +1,59 @@
 // Tests for cicd/elf-cicd-review/templates/review-gate.cjs, the step that turns the Claude
-// review's structured result into the colour of the `review` check. Run: node scripts/review-gate.test.cjs
+// review's structured result into the colour of the `review` check, and for the workflow lines
+// around it. Run: node scripts/review-gate.test.cjs
 'use strict'
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const os = require('node:os')
 const path = require('node:path')
 const { spawnSync } = require('node:child_process')
 
 const ROOT = path.join(__dirname, '..')
 const GATE = path.join(ROOT, 'cicd/elf-cicd-review/templates/review-gate.cjs')
-const { decide } = require(GATE)
+const { decide, category } = require(GATE)
 
 const HEAD = 'a'.repeat(40)
 const OTHER = 'b'.repeat(40)
-const SECRET_TITLE = 'TITLE-FROM-MODEL ::warning::injected'
+const SID = '11111111-2222-3333-4444-555555555555'
+// Any model-shaped text carries this marker; it must never reach stdout or stderr.
+const MARK = 'MODEL-TEXT-MARKER-7f3a'
 
 function review(over = {}) {
-  return JSON.stringify({ head_sha: HEAD, verdict: 'pass', blocking: [], suggestion_count: 2, ...over })
+  return { head_sha: HEAD, verdict: 'pass', blocking: [], suggestion_count: 2, ...over }
+}
+function resultMsg(over = {}) {
+  return {
+    type: 'result',
+    subtype: 'success',
+    is_error: false,
+    num_turns: 7,
+    session_id: SID,
+    result: `${MARK} final text`,
+    structured_output: review(),
+    ...over,
+  }
+}
+function file(over = {}, extra = []) {
+  return JSON.stringify([
+    { type: 'system', subtype: 'init', session_id: SID, model: 'x' },
+    { type: 'assistant', message: { content: [{ type: 'text', text: `${MARK} turn` }] } },
+    ...extra,
+    resultMsg(over),
+  ])
 }
 function run(over = {}) {
-  return decide({ conclusion: 'success', output: review(), eventSha: HEAD, liveSha: HEAD, ...over })
+  const { raw = file(), ...rest } = over
+  return decide({
+    outcome: 'success',
+    conclusion: 'success',
+    sessionId: SID,
+    eventSha: HEAD,
+    liveSha: HEAD,
+    readFile: () => raw,
+    ...rest,
+  })
 }
 
 test('pass: suggestions only keeps the check green', () => {
@@ -31,42 +64,74 @@ test('pass: suggestions only keeps the check green', () => {
 })
 
 test('blocking: a 必須處理 finding turns the check red', () => {
-  const r = run({ output: review({ verdict: 'changes_requested', blocking: [{ title: SECRET_TITLE, path: 'a.md' }] }) })
+  const r = run({
+    raw: file({ structured_output: review({ verdict: 'changes_requested', blocking: [{ title: `${MARK} title`, path: `${MARK}.md` }] }) }),
+  })
   assert.equal(r.ok, false)
   assert.equal(r.code, 'blocking')
   assert.match(r.message, /必須處理 1 條/)
-  assert.doesNotMatch(r.message, /TITLE-FROM-MODEL/)
 })
 
-test('skipped: no conclusion and no output (workflow validation skip) fails', () => {
+test('skipped: success outcome, no conclusion and no file (workflow validation skip) fails', () => {
   for (const conclusion of ['', undefined, '  ']) {
-    const r = run({ conclusion, output: '' })
-    assert.equal(r.ok, false)
+    const r = run({ conclusion, raw: null })
     assert.equal(r.code, 'skipped')
     assert.match(r.message, /claude-review\.yml/)
   }
 })
 
-test('not success: a failed or unknown conclusion fails even with output', () => {
-  for (const conclusion of ['failure', 'cancelled']) {
-    const r = run({ conclusion })
-    assert.equal(r.code, 'not-success')
+test('action failed or skipped: the gate fails and diagnoses with fixed fields', () => {
+  for (const outcome of ['failure', 'skipped', 'cancelled', '', 'weird']) {
+    assert.equal(run({ outcome }).code, 'action-failed', outcome)
   }
+  const r = run({
+    outcome: 'failure',
+    raw: file({ subtype: 'success', is_error: true, result: `${MARK} Invalid API key · Please run /login`, structured_output: undefined }),
+  })
+  assert.equal(r.diagnosis.category, 'auth')
+  assert.equal(r.diagnosis.is_error, true)
+  assert.equal(r.diagnosis.subtype, 'success')
+  assert.equal(r.diagnosis.num_turns, 7)
+  assert.equal(run({ outcome: 'failure', raw: null }).diagnosis.file, 'missing')
 })
 
-test('no output: a successful run without structured output fails', () => {
-  for (const output of ['', undefined, '   ']) {
-    assert.equal(run({ output }).code, 'no-output')
-  }
+test('category: auth, quota, max-turns, other', () => {
+  assert.equal(category('OAuth token has expired'), 'auth')
+  assert.equal(category('Credit balance is too low'), 'quota')
+  assert.equal(category('API Error: 429 rate_limit_error'), 'quota')
+  assert.equal(category('Reached max turns'), 'max-turns')
+  assert.equal(category('something else'), 'other')
 })
 
-test('format: malformed results fail', () => {
+test('not success: a failed or unknown conclusion, or a failed result, fails', () => {
+  assert.equal(run({ conclusion: 'failure' }).code, 'not-success')
+  assert.equal(run({ conclusion: 'cancelled' }).code, 'not-success')
+  assert.equal(run({ raw: file({ subtype: 'error_max_turns' }) }).code, 'not-success')
+  assert.equal(run({ raw: file({ is_error: true }) }).code, 'not-success')
+})
+
+test('no file / no output: a success without a result file or structured output fails', () => {
+  assert.equal(run({ raw: null }).code, 'no-file')
+  assert.equal(run({ raw: file({ structured_output: undefined }) }).code, 'no-output')
+  assert.equal(run({ raw: file({ structured_output: null }) }).code, 'no-output')
+})
+
+test('session: the file must be this run’s', () => {
+  assert.equal(run({ sessionId: '' }).code, 'session')
+  assert.equal(run({ sessionId: 'other' }).code, 'session')
+  assert.equal(run({ raw: file({ session_id: 'other' }) }).code, 'session')
+  const noInit = JSON.stringify([resultMsg()])
+  assert.equal(run({ raw: noInit }).code, 'session')
+  const noResult = JSON.stringify([{ type: 'system', subtype: 'init', session_id: SID }])
+  assert.equal(run({ raw: noResult }).code, 'session')
+})
+
+test('format: malformed files and results fail', () => {
+  for (const raw of ['not json', '{}', 'null', '"x"']) assert.equal(run({ raw }).code, 'format', raw)
   const bad = [
-    'not json',
-    '[]',
-    'null',
-    '"pass"',
-    JSON.stringify({ head_sha: HEAD, verdict: 'pass', blocking: [] }),
+    [],
+    'pass',
+    { head_sha: HEAD, verdict: 'pass', blocking: [] },
     review({ extra: 1 }),
     review({ head_sha: 'abc' }),
     review({ head_sha: HEAD.toUpperCase() }),
@@ -82,64 +147,109 @@ test('format: malformed results fail', () => {
     review({ suggestion_count: -1 }),
     review({ suggestion_count: 1.5 }),
     review({ suggestion_count: '2' }),
-    // verdict and blocking disagree, both ways
     review({ verdict: 'changes_requested', blocking: [] }),
     review({ verdict: 'pass', blocking: [{ title: 'x' }] }),
   ]
-  for (const output of bad) {
-    assert.equal(run({ output }).code, 'format', output)
+  for (const structured_output of bad) {
+    assert.equal(run({ raw: file({ structured_output }) }).code, 'format', JSON.stringify(structured_output))
   }
 })
 
-test('sha mismatch: a result for another commit fails', () => {
-  assert.equal(run({ output: review({ head_sha: OTHER }) }).code, 'sha-mismatch')
-})
-
-test('sha mismatch: the PR head moved after the event fails', () => {
-  const r = run({ liveSha: OTHER })
-  assert.equal(r.code, 'sha-mismatch')
-  assert.match(r.message, /已過時/)
-})
-
-test('sha input: a missing event or live head SHA fails', () => {
+test('sha: a result for another commit, a moved head or a missing SHA fails', () => {
+  assert.equal(run({ raw: file({ structured_output: review({ head_sha: OTHER }) }) }).code, 'sha-mismatch')
+  const moved = run({ liveSha: OTHER })
+  assert.equal(moved.code, 'sha-mismatch')
+  assert.match(moved.message, /已過時/)
   assert.equal(run({ eventSha: '' }).code, 'sha-input')
   assert.equal(run({ liveSha: '' }).code, 'sha-input')
   assert.equal(run({ liveSha: 'null' }).code, 'sha-input')
 })
 
-function cli(env) {
-  return spawnSync(process.execPath, [GATE], { env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' })
+// ---- CLI: what really reaches the log
+function cli(env, contents) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'review-gate-'))
+  if (contents !== null) fs.writeFileSync(path.join(tmp, 'claude-execution-output.json'), contents)
+  const r = spawnSync(process.execPath, [GATE], {
+    env: { PATH: process.env.PATH, RUNNER_TEMP: tmp, EVENT_HEAD_SHA: HEAD, LIVE_HEAD_SHA: HEAD, REVIEW_SESSION_ID: SID, ...env },
+    encoding: 'utf8',
+  })
+  fs.rmSync(tmp, { recursive: true, force: true })
+  return r
 }
 
-test('cli: exit 0 on pass, 1 with an ::error:: line otherwise, never the finding text', () => {
-  const ok = cli({ REVIEW_CONCLUSION: 'success', REVIEW_JSON: review(), EVENT_HEAD_SHA: HEAD, LIVE_HEAD_SHA: HEAD })
+test('cli: exit 0 on pass', () => {
+  const ok = cli({ ACTION_OUTCOME: 'success', REVIEW_CONCLUSION: 'success' }, file())
   assert.equal(ok.status, 0)
   assert.match(ok.stdout, /審查通過/)
-
-  const blocked = cli({
-    REVIEW_CONCLUSION: 'success',
-    REVIEW_JSON: review({ verdict: 'changes_requested', blocking: [{ title: SECRET_TITLE }] }),
-    EVENT_HEAD_SHA: HEAD,
-    LIVE_HEAD_SHA: HEAD,
-  })
-  assert.equal(blocked.status, 1)
-  assert.match(blocked.stdout, /^::error title=review blocking::/)
-  assert.doesNotMatch(blocked.stdout + blocked.stderr, /TITLE-FROM-MODEL/)
-  assert.equal(blocked.stdout.trim().split('\n').length, 1)
-
-  const skipped = cli({ EVENT_HEAD_SHA: HEAD, LIVE_HEAD_SHA: HEAD })
-  assert.equal(skipped.status, 1)
-  assert.match(skipped.stdout, /review skipped/)
+  assert.doesNotMatch(ok.stdout + ok.stderr, new RegExp(MARK))
 })
 
-// The workflows and the gate must agree: same schema keys, gate run from the base commit.
+test('cli: blocking, missing result and failed action never print model text', () => {
+  const cases = [
+    ['blocking', { ACTION_OUTCOME: 'success', REVIEW_CONCLUSION: 'success' },
+      file({ structured_output: review({ verdict: 'changes_requested', blocking: [{ title: `${MARK} ::warning::x`, path: `${MARK}.md` }] }) })],
+    ['no-output', { ACTION_OUTCOME: 'success', REVIEW_CONCLUSION: 'success' }, file({ structured_output: undefined })],
+    ['action-failed', { ACTION_OUTCOME: 'failure', REVIEW_CONCLUSION: 'failure' },
+      file({ is_error: true, errors: [`${MARK} error`], structured_output: undefined })],
+    ['format', { ACTION_OUTCOME: 'success', REVIEW_CONCLUSION: 'success' }, file({ structured_output: { [MARK]: MARK } })],
+    ['skipped', { ACTION_OUTCOME: 'success' }, null],
+  ]
+  for (const [code, env, contents] of cases) {
+    const r = cli(env, contents)
+    assert.equal(r.status, 1, code)
+    assert.match(r.stdout, new RegExp(`^::error title=review ${code}::`, 'm'), code)
+    assert.doesNotMatch(r.stdout + r.stderr, new RegExp(MARK), code)
+    assert.equal(r.stdout.trim().split('\n').length, 2, code) // one diagnosis line, one error line
+  }
+})
+
+// ---- the workflows around the gate
 const WORKFLOWS = [
-  { file: '.github/workflows/claude-review.yml', gate: 'cicd/elf-cicd-review/templates/review-gate.cjs' },
-  { file: 'cicd/elf-cicd-review/templates/claude-review.yml', gate: 'scripts/review-gate.cjs' },
+  { file: '.github/workflows/claude-review.yml', gate: 'cicd/elf-cicd-review/templates/review-gate.cjs', draftSkip: true, forkSkip: true },
+  { file: 'cicd/elf-cicd-review/templates/claude-review.yml', gate: 'scripts/review-gate.cjs', draftSkip: false, forkSkip: false },
 ]
-for (const { file, gate } of WORKFLOWS) {
-  test(`workflow ${file} matches the gate`, () => {
-    const text = fs.readFileSync(path.join(ROOT, file), 'utf8')
+
+function jobIf(text) {
+  const m = text.match(/\n {4}if: >-\n {6}\$\{\{([\s\S]*?)\}\}\n/)
+  assert.ok(m, 'job-level if')
+  const expr = m[1]
+  // Only the tokens these conditions use; anything else means the test must be extended.
+  assert.match(expr, /^[\s\w.!&|=()'[\],-]+$/)
+  const js = expr.replace(/\bgithub\./g, 'ctx.').replace(/'/g, '"')
+  // eslint-disable-next-line no-new-func
+  const fn = new Function('ctx', 'endsWith', `return (${js});`)
+  return (ctx) => fn(ctx, (a, b) => String(a ?? '').toLowerCase().endsWith(String(b).toLowerCase()))
+}
+
+function event({ actor, author, type = 'User', draft = false, head = 'elf-express/x' }) {
+  return {
+    actor,
+    repository: 'elf-express/x',
+    event: { pull_request: { user: { login: author, type }, draft, head: { repo: head === null ? null : { full_name: head } } } },
+  }
+}
+
+for (const w of WORKFLOWS) {
+  const text = fs.readFileSync(path.join(ROOT, w.file), 'utf8')
+  const code = text.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n')
+
+  test(`${w.file}: job condition`, () => {
+    const runs = jobIf(text)
+    // A human's PR runs, also when a bot or app triggered this event by pushing to it.
+    assert.equal(runs(event({ actor: 'alice', author: 'alice' })), true)
+    assert.equal(runs(event({ actor: 'some-app[bot]', author: 'alice' })), true)
+    assert.equal(runs(event({ actor: 'dependabot[bot]', author: 'alice' })), true)
+    // A bot's PR is skipped (a human reviews its diff), whoever pushed.
+    assert.equal(runs(event({ actor: 'dependabot[bot]', author: 'dependabot[bot]', type: 'Bot' })), false)
+    assert.equal(runs(event({ actor: 'alice', author: 'renovate[bot]', type: 'Bot' })), false)
+    assert.equal(runs(event({ actor: 'alice', author: 'x[bot]' })), false)
+    // Drafts and forks: skipped in this repo, reviewed / left to the action in the template.
+    assert.equal(runs(event({ actor: 'alice', author: 'alice', draft: true })), !w.draftSkip)
+    assert.equal(runs(event({ actor: 'alice', author: 'alice', head: 'someone/x' })), !w.forkSkip)
+    assert.doesNotMatch(code, /github\.actor/)
+  })
+
+  test(`${w.file}: matches the gate and keeps model text out of env and run`, () => {
     const m = text.match(/--json-schema '([^']+)'/)
     assert.ok(m, 'claude_args has --json-schema')
     const schema = JSON.parse(m[1])
@@ -151,14 +261,43 @@ for (const { file, gate } of WORKFLOWS) {
     // The gate is checked out from the base commit into its own folder and run from there.
     const checkout = text.match(/ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}\n\s+path: \.review-gate\n\s+sparse-checkout: (\S+)/)
     assert.ok(checkout, 'gate checkout uses base.sha and path .review-gate')
-    assert.equal(checkout[1], gate)
-    assert.ok(text.includes(`node .review-gate/${gate}\n`), 'gate runs from .review-gate')
-    assert.match(text, /REVIEW_JSON: \$\{\{ steps\.claude\.outputs\.structured_output \}\}/)
-    assert.match(text, /REVIEW_CONCLUSION: \$\{\{ steps\.claude\.outputs\.conclusion \}\}/)
-    assert.match(text, /EVENT_HEAD_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/)
-    assert.match(text, /if: failure\(\) && steps\.claude\.outcome == 'failure'/)
+    assert.equal(checkout[1], w.gate)
+    assert.ok(text.includes(`node .review-gate/${w.gate}\n`), 'gate runs from .review-gate')
+
+    // No step may receive model output: not structured_output, not the execution file's content.
+    assert.doesNotMatch(code, /outputs\.structured_output/)
+    assert.doesNotMatch(code, /claude-execution-output/, 'no step names the file; only the gate reads it')
+    assert.doesNotMatch(code, /(^|[\s|;])(jq|cat)\s/m)
+    const gateStep = text.slice(text.indexOf('- name: Fail unless the review passed'))
+    const envBlock = gateStep.slice(gateStep.indexOf('env:'), gateStep.indexOf('run:'))
+    const envValues = [...envBlock.matchAll(/^\s+(\w+): (.+)$/gm)].map((e) => [e[1], e[2]])
+    assert.deepEqual(envValues, [
+      ['GH_TOKEN', '${{ github.token }}'],
+      ['REPO', '${{ github.repository }}'],
+      ['PR_NUMBER', '${{ github.event.pull_request.number }}'],
+      ['ACTION_OUTCOME', '${{ steps.claude.outcome }}'],
+      ['REVIEW_CONCLUSION', '${{ steps.claude.outputs.conclusion }}'],
+      ['REVIEW_SESSION_ID', '${{ steps.claude.outputs.session_id }}'],
+      ['EVENT_HEAD_SHA', '${{ github.event.pull_request.head.sha }}'],
+    ])
+    const runBlock = gateStep.slice(gateStep.indexOf('run: |'))
+    assert.doesNotMatch(runBlock, /\$\{\{/, 'no expression is expanded into the run script')
+    assert.match(gateStep, /^\s+if: \$\{\{ !cancelled\(\) \}\}/m)
+
+    // The action's own switches that would print Claude-authored text stay off.
+    assert.match(text, /show_full_output: "false"/)
+    assert.match(text, /display_report: "false"/)
+
+    // Every gh command in the prompt names this PR and repo.
+    const PRN = '${{ github.event.pull_request.number }} --repo ${{ github.repository }}'
+    const gh = [...code.matchAll(/`(gh pr [a-z]+[^`]*)`/g)].map((g) => g[1])
+    assert.ok(gh.length >= 4)
+    for (const cmd of gh) assert.ok(cmd.startsWith(`gh pr ${cmd.split(' ')[2]} ${PRN}`), cmd)
+    assert.ok(gh.some((c) => c.includes('--json headRefOid')))
+    // The tool allow-list stays exactly as rule 9 has it.
+    assert.ok(text.includes('--allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"'))
+
     assert.match(text, /^\s+name: review$/m)
-    // Permissions stay as rule 6 has them.
     assert.match(text, /permissions:\n\s+contents: read\n\s+pull-requests: write\n\s+id-token: write\n\s+steps:/)
   })
 }

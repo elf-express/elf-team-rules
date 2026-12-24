@@ -19,12 +19,16 @@ jobs:
     # PRs cannot read repository secrets by design, so the token would always
     # arrive empty and every dependency bump would carry a red check for a
     # review that never could have run. A skipped job still satisfies a
-    # required status check.
+    # required status check, so the exception is decided by who OPENED the PR
+    # (pull_request.user), never by who triggered this event (github.actor):
+    # a human's PR that a bot or app pushed to still runs, and the action then
+    # refuses the non-human actor (checkHumanActor), so the check is red.
     # This repo also keeps two conditions it had before: drafts wait until
-    # `ready_for_review`, and PRs from forks (which cannot read secrets either)
-    # are reviewed by hand.
+    # `ready_for_review` (after that the new run must finish; the skipped
+    # draft check is not a pass), and PRs from forks (which cannot read
+    # secrets either) are reviewed by hand.
     if: >-
-      ${{ !endsWith(github.actor, '[bot]') &&
+      ${{ !endsWith(github.event.pull_request.user.login, '[bot]') &&
           github.event.pull_request.user.type != 'Bot' &&
           !github.event.pull_request.draft &&
           github.event.pull_request.head.repo.full_name == github.repository }}
@@ -57,6 +61,11 @@ jobs:
         uses: anthropics/claude-code-action@f27be6b65a4652f08a2ba3cff79114829b588967 # v1.0.252
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Both are the action's defaults; written out because either one
+          # set to true puts Claude-authored text in the public log or step
+          # summary (action.yml input descriptions).
+          show_full_output: "false"
+          display_report: "false"
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
@@ -171,7 +180,8 @@ jobs:
             Your final structured result decides the `review` check: any
             必須處理 finding turns it red, suggestions alone keep it green.
             - head_sha: the commit you reviewed. Read it first with
-              `gh pr view --json headRefOid` and review that commit.
+              `gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --json headRefOid`
+              and review that commit.
             - verdict: `changes_requested` when there is at least one
               必須處理 finding, otherwise `pass`.
             - blocking: one entry per 必須處理 finding, every one of them,
@@ -182,18 +192,25 @@ jobs:
             must be the same list.
 
             Review process (re-reviews after a new push):
-            1. Run `gh pr view --comments` first to read existing comments.
+            1. Run `gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --comments`
+               first to read existing comments.
             2. If an earlier review of yours exists, check which findings the
                new commits fixed. Do not repeat feedback on fixed text and do
                not re-post inline comments that are still open.
             3. Update your previous top-level review comment instead of adding
-               a new one (`gh pr comment --edit-last`); say in it which earlier
+               a new one (`gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --edit-last`);
+               say in it which earlier
                findings are now resolved and which are still open.
 
             Note: The working directory holds the PR's base commit, not the PR
-            branch. Read the PR's changes with `gh pr diff` and `gh pr view`.
+            branch, so a gh command without a PR number may pick no PR or the
+            wrong one. Every gh command names this PR and repo:
+            `gh pr diff ${{ github.event.pull_request.number }} --repo ${{ github.repository }}`,
+            `gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }}`,
+            `gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }}`.
 
-            Use `gh pr comment` for top-level feedback.
+            Use `gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }}` for
+            top-level feedback.
             Use `mcp__github_inline_comment__create_inline_comment` (with
             `confirmed: true`) to highlight specific code issues.
             Only post GitHub comments - don't submit review text as messages.
@@ -206,11 +223,18 @@ jobs:
       # The check's colour is the review's verdict, not "the review ran"
       # (elf-cicd-review rule 18). The gate script is checked out from the PR's
       # base commit into its own folder after the review, so a PR cannot edit
-      # the gate it is judged by. It reads only the action's outputs and the
-      # PR's head SHA from the API, prints only fixed messages and counts, and
-      # fails when the review was skipped, produced no or malformed output, or
-      # is not for the current head commit.
+      # the gate it is judged by. The verdict never passes through a
+      # step's env or `run:` line, because the runner prints a step's env in
+      # the log: the gate reads this run's execution file
+      # ($RUNNER_TEMP/claude-execution-output.json) itself and checks its
+      # session id against the action's `session_id` output. It prints only
+      # fixed messages, fixed categories and counts, and fails when the action
+      # failed or skipped itself, the result is missing, malformed or from
+      # another run, or it is not for the current head commit. It also runs
+      # after a failed action step and then replaces the old jq summary
+      # (rule 10): auth / quota problems show as a fixed category.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        if: ${{ !cancelled() }}
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: .review-gate
@@ -220,31 +244,16 @@ jobs:
           persist-credentials: false
 
       - name: Fail unless the review passed
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          ACTION_OUTCOME: ${{ steps.claude.outcome }}
           REVIEW_CONCLUSION: ${{ steps.claude.outputs.conclusion }}
-          REVIEW_JSON: ${{ steps.claude.outputs.structured_output }}
+          REVIEW_SESSION_ID: ${{ steps.claude.outputs.session_id }}
           EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           LIVE_HEAD_SHA=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .head.sha) || LIVE_HEAD_SHA=
           export LIVE_HEAD_SHA
           node .review-gate/cicd/elf-cicd-review/templates/review-gate.cjs
-
-      # The action reports only `is_error: true` and swallows the reason. The
-      # full result is written to a file. This repo is public, so its logs are
-      # readable by anyone: print only the fields of the final result message
-      # (no tool output, file content or model text from earlier turns), which
-      # is what an auth or quota error shows up in. Only when the action step
-      # itself failed: a red gate is explained by the gate step and the PR
-      # comment, and printing the result text then would put the review's
-      # model text in the log.
-      - name: Show the result summary when the review fails
-        if: failure() && steps.claude.outcome == 'failure'
-        run: |
-          file="$RUNNER_TEMP/claude-execution-output.json"
-          if [ ! -f "$file" ]; then echo 'no output file'; exit 0; fi
-          jq '[.[] | select(.type == "result")] | last
-            | {subtype, is_error, num_turns, duration_ms, result, errors,
-               permission_denials: [(.permission_denials // [])[].tool_name]}' "$file"
