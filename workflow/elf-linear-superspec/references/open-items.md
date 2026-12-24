@@ -30,7 +30,7 @@
   6. **已結案**：Linear 團隊文件已改版，衝突時以 Linear 正本為準。
   7. 草稿審查通過後怎麼通知實作者：草稿 PR 由試車員送審，PR 審查的 reply 只到試車員。規則寫成：沒有下一張 Plan 時不通知；還有下一張時，PR 審查另送上手實作者一則 handoff 請他交下一棒（`references/orca-handoff-pr.md` 交接表）。只在有下一棒時通知，依據是規則 17「疊加分支」(4)；通知方式與 subject 的寫法是推定，待 Eddie 確認。
   8. **已決議**：hotfix 單與版號單是 Linear《流程總覽》「先判斷走哪條路」的兩列，不是小修正單（`references/orca-hotfix-version-tickets.md`）；標題、標籤與字樣見第 15 項。
-  9. **待 Eddie 決定**：hotfix 轉正式已有依據：Linear《流程步驟 5》第 8 點由 PR 審查轉正式並獨立複審；不能審草稿的 repo 照分支規範由負責 session 為啟動審查轉 ready（elf-team-rule `references/08-hotfix.md`「發佈順序」）；規則 25 是推送後對 `release` 開草稿 PR、先試車再審。待決的只有：要不要另訂 hotfix 特例、草稿 PR 的開稿人與時點。
+  9. **部分已決議**：草稿 PR 的開稿人與時點已決議，依據是 Eddie 2026-12-25 定案的流程圖第四段：單上那一位實作者在試車前開草稿 PR。hotfix 轉正式已有依據：Linear《流程步驟 5》第 8 點由 PR 審查轉正式並獨立複審；不能審草稿的 repo 照分支規範由負責 session 為啟動審查轉 ready（elf-team-rule `references/08-hotfix.md`「發佈順序」）；規則 25 是推送後對 `release` 開草稿 PR、先試車再審。**待 Eddie 決定**的只剩：要不要另訂 hotfix 特例。
   10. 實作者交「請確認 bug」的時點：實作者成功時不會被叫回，所以改成交試車時一併送出（`references/orca-no-new-tickets.md` 第 4 點）。這是配合改動的寫法，不是 Eddie 的決定，待確認。
   11. `extras/orca-bots/templates/` 裡開小修正單、草稿通過後由實作者轉正式的寫法（例如規格草擬、規格審計、統籌、PR 審查的範本）還沒改，要另外更新（同第 4 項）。
   12. **已決議**：統籌的監看追到整組 Plan 都真的開工為止（`references/orca-handoff-spec.md`「任務設計組的交棒順序」第 2 項、Linear《Task Design Team v2》§1 第 5 項）。
