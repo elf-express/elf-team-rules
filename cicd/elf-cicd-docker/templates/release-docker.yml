@@ -22,31 +22,84 @@ on:
         type: string
 
 jobs:
-  # The tag must equal package.json's version and point at a commit on the
-  # release branch (elf-cicd-versioning). Nothing is built when it does not.
+  # The tag must equal package.json's version, point at a commit on the
+  # release branch, and that commit must already have a successful `ci` check
+  # (elf-cicd-versioning). Nothing is built when it does not. This workflow
+  # runs no tests; they belong in ci.yml only.
   verify:
     name: verify tag
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # Read the `ci` check run of the tagged commit; nothing else.
+      checks: read
+    # Every later job checks out this exact commit (needs.verify.outputs.sha).
+    outputs:
+      sha: ${{ steps.tag.outputs.sha }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ inputs.tag || github.ref }}
           # Full history, so origin/release is there to compare against.
+          # No `ref:` here: the commit is resolved from refs/tags/ below, never
+          # from a short name that a branch could also have.
           fetch-depth: 0
 
-      - name: Tag must match the version and sit on release
+      # `shell: bash` runs `bash -eo pipefail`; without it a step runs `bash -e`,
+      # and a failed page in a pipe is hidden by the commands after it.
+      - name: Resolve the tag to one commit
+        id: tag
+        shell: bash
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          version=$(node -p "require('./package.json').version")
-          if [ "v$version" != "$TAG" ]; then
-            echo "::error::tag $TAG does not match package.json version $version"
+          # Only an existing tag counts: a branch with the same name is ignored.
+          if ! git fetch --no-tags origin "+refs/tags/$TAG:refs/tags/$TAG"; then
+            echo "::error::tag $TAG does not exist on origin. Push the tag first; a branch with that name does not count."
             exit 1
           fi
-          if ! git merge-base --is-ancestor "$(git rev-parse "$TAG^{commit}")" origin/release; then
-            echo "::error::$TAG is not on release. Fast-forward release first, then tag the commit it points to."
+          sha=$(git rev-parse --verify "refs/tags/$TAG^{commit}")
+          echo "$TAG -> $sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Tag must match the version and sit on release
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          SHA: ${{ steps.tag.outputs.sha }}
+        run: |
+          version=$(git show "$SHA:package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::tag $TAG does not match package.json version $version at $SHA"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$SHA" origin/release; then
+            echo "::error::$TAG ($SHA) is not on release. Fast-forward release first, then tag the commit it points to."
+            exit 1
+          fi
+
+      # No tests run here: CI already ran on this exact commit (dev, hotfix/**
+      # or the PR), and check runs belong to the commit SHA.
+      - name: Commit must already have a successful ci check
+        shell: bash
+        env:
+          SHA: ${{ steps.tag.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Latest `ci` check run made by GitHub Actions on this commit.
+          # pipefail (from `shell: bash`) fails the step when any page fails,
+          # even after an earlier page printed a success row.
+          latest=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=ci&filter=latest&per_page=100" \
+            --jq '.check_runs[] | select(.app.slug == "github-actions") | [.id, .status, (.conclusion // "none"), .html_url] | @tsv' \
+            | sort -n | tail -n 1)
+          if [ -z "$latest" ]; then
+            echo "::error::commit $SHA has no ci check from GitHub Actions. Release only a commit CI passed on dev or hotfix/**."
+            exit 1
+          fi
+          IFS=$'\t' read -r _ status conclusion url <<< "$latest"
+          echo "ci on $SHA: status=$status conclusion=$conclusion $url"
+          if [ "$status" != "completed" ] || [ "$conclusion" != "success" ]; then
+            echo "::error::ci on $SHA is $status/$conclusion, not completed/success. Nothing is published."
             exit 1
           fi
 
@@ -60,7 +113,8 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ inputs.tag || github.ref }}
+          # The commit verify resolved from refs/tags/, not the short tag name.
+          ref: ${{ needs.verify.outputs.sha }}
 
       # GHCR rejects upper-case names, and the repository slug may have them.
       - name: Normalise image prefix

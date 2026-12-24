@@ -6,7 +6,7 @@ description: |
   .nvmrc / engines / packageManager 釘版、format / lint / typecheck / 單元測試 / 覆蓋率門檻、
   前端 build artifact、Playwright 在 CI 上執行，或把專案從 npm 轉成 pnpm 時觸發。
 metadata:
-  version: 1.1.1
+  version: 1.2.0
   owner: Elf Express
 ---
 
@@ -78,8 +78,9 @@ metadata:
 
 **Workflow 本身**
 
-23. MUST 只有一個 `.github/workflows/ci.yml`，觸發條件固定 `push: branches: [dev, release, 'hotfix/**']` + `pull_request`，並保留彙總 job `ci`（`needs:` 列出所有其他 job）。
-    為什麼：開發分支一律經 PR 進 `dev`（elf-team-rule），`pull_request` 擋住合併前，`push` `dev` 驗證合併後的結果。`release` 的提交雖然在 `dev` 跑過，但 push `release` 會在 `release` 名下留一筆 run，發佈時用 `gh run list -b release` 就查得到，不必回頭找 `dev` 的紀錄。`main` 只從 `release` 快轉，同一個提交已有 `release` 名下的紀錄，不再重跑。`hotfix/**` 讓緊急修正推送後就有 check run，`release` 才能快轉過去（elf-team-rule 規則 25、28）。GitHub 組織 ruleset `elf-require-ci` 只要求 `ci` 這一個檢查，各 repo job 名稱不同也不影響。
+23. MUST 只有一個 `.github/workflows/ci.yml`，觸發條件固定 `push: branches: [dev, 'hotfix/**']` + `pull_request`，並保留彙總 job `ci`（`needs:` 列出所有其他 job）。MUST NOT 在 push 觸發加 `release`。`ci.yml` MUST 只放測試 job（`web`、`e2e`、`server` 等）與彙總 job `ci`；發版 job（verify tag、映像、GitHub Release、安裝檔）MUST 放在獨立的 `release.yml`（elf-cicd-versioning 規則 15、16），MUST NOT 放進 `ci.yml`，就算加了 `if:` 只在 tag 上跑也不行。
+    為什麼：開發分支一律經 PR 進 `dev`（elf-team-rule），`pull_request` 擋住合併前，`push` `dev` 驗證合併後的結果。`hotfix/**` 讓緊急修正推送後就有 check run，`release` 才能快轉過去（elf-team-rule 規則 25、28）。`release` 只會快轉到已經在 `dev` 或 `hotfix/**` 測過的提交，check run 掛在提交 SHA 上，push `release` 再跑一次只是重複同一套測試（nginxWebUI v5.10.8 的提交 `dbb71a92`：push `dev` run 50843724925 約 17 分、push `release` run 50862402500 約 12 分，Eddie 2026-12-24 決定拿掉）；發佈前與 `release.yml` 的 `verify` 都用提交 SHA 查 `ci`（elf-team-rule 規則 22、28），不靠分支名下的 run。`main` 只從 `release` 快轉，同樣不跑。發版 job 放在 `ci.yml` 裡，每個 PR 都會掛著幾個 skipped 的檢查（nginxWebUI PR #329 的 GitHub Release、Release image、Verify release tag）。GitHub 組織 ruleset `elf-require-ci` 只要求 `ci` 這一個檢查，各 repo job 名稱不同也不影響。
+    例外：本規則只管測試用的 `ci.yml`。在 push `release` 時部署的 workflow（例如 mcp-library 的 Docker Publish、elf-team-rules 的 `docs-publish.yml`）不在此限；沒有產品版號、沒有 tag 觸發測試 workflow 的 repo（elf-team-rule 規則 40，例如 elf-team-rules 自己的 `.github/workflows/validate.yml`）可以維持 push `release` 觸發。
 24. MUST NOT 在 `ci.yml` 使用 `paths:` / `paths-ignore:` 過濾。
     為什麼：組織 ruleset 把 `ci` 設為 required check；被路徑過濾掉的 workflow 不會回報狀態，PR 與發佈會永遠卡在 "Expected — Waiting for status"。
 25. MUST NOT 改彙總 job 的 `name: ci`：組織 ruleset 以這個名稱比對。其他 job 可以改名；改 job id 時，同一個 PR 必須同步改 `ci` 的 `needs:`。
@@ -167,7 +168,8 @@ export default defineConfig({
 - [ ] 預設 e2e 跑 mock 模式、沒有 auth setup project
 - [ ] CI 上 Playwright reporter 含 `github` 與 `html`
 - [ ] `ci.yml` 沒有 `paths:` 過濾、沒有 `continue-on-error`
-- [ ] push 觸發含 `'hotfix/**'`；有 `ci` job，`needs:` 列出所有其他 job
+- [ ] push 觸發是 `[dev, 'hotfix/**']`（沒有 `release`）；有 `ci` job，`needs:` 列出所有其他 job
+- [ ] `ci.yml` 只有測試 job 與 `ci`；verify tag、映像、GitHub Release 等發版 job 在 `release.yml`
 - [ ] 有 `ci` job 後，請管理員把 repo 的 custom property `has_ci` 設為 `true`
 - [ ] 本機 `pnpm verify` 全綠、`pnpm test:e2e` 全綠
 - [ ] 刻意把一個被測函式改壞，確認對應測試會變紅，再改回來（綠燈不等於有測到）
@@ -186,6 +188,7 @@ export default defineConfig({
 | 測試寫了卻沒跑、覆蓋率沒變 | 測試放在 `__tests__/` 或寫成 `.test.vue` | 改成同資料夾 `xxx.test.ts` |
 | E2E 全部失敗 `Executable doesn't exist` | CI 裝的瀏覽器與 config 的 `channel` 不符（`channel: 'chrome'` 就必須裝 `chrome`） | `pnpm exec playwright install --with-deps chrome` |
 | E2E 失敗但 artifact 顯示 `No files were found` | CI reporter 只有 `github`，根本沒產生 `playwright-report/`（參考專案就是這樣） | CI reporter 保留 `github` 並加 `['html', { open: 'never' }]`，並上傳 `test-results/` |
+| PR 上出現 skipped 的 Verify release tag、Release image、GitHub Release 等檢查 | 發版 job 放在 `ci.yml`，只靠 `if:` 在 tag 上跑 | 搬到獨立的 `release.yml`（規則 23、elf-cicd-versioning 規則 15） |
 | PR 永遠卡 "Expected — Waiting for status to be reported" | workflow 加了 `paths:` 過濾，或 job 被改名 | 移除 `paths:`；改名要同步改 branch protection |
 | E2E 斷言中文字串「不存在」永遠通過 | 全新的 Playwright context 沒有儲存的語系，畫面是英文 | 斷言英文文案（詳見 elf-e2e） |
 | 測試全綠但 bug 還在 | 測試沒有真的覆蓋到該行為 | 修完後刻意改壞，確認測試會紅（檢查清單最後一項） |

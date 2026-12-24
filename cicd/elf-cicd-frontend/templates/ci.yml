@@ -6,13 +6,18 @@ name: CI
 #   server  → owned by elf-cicd-backend (paste templates/ci-server-job.yml under `jobs:`)
 #   ci      → aggregate; the only check the org ruleset `elf-require-ci` requires (elf-team-rule E-244)
 #
+# Test jobs only. Release jobs (verify tag, images, GitHub Release, installers)
+# live in .github/workflows/release.yml (elf-cicd-versioning), so they never
+# show up as skipped checks on a pull request.
+#
 # The org ruleset requires only the `ci` job (by name). Keep `name: ci`, and keep its
 # `needs:` listing every other job id — a job left out of `needs:` is not enforced.
 
 on:
-  # PRs target dev (elf-team-rule); release is fast-forwarded from a tested dev.
+  # PRs target dev (elf-team-rule). No `release`: it is only fast-forwarded to a
+  # commit already tested on dev or hotfix/**, and check runs belong to the SHA.
   push:
-    branches: [dev, release, 'hotfix/**']
+    branches: [dev, 'hotfix/**']
   pull_request:
 
 jobs:
