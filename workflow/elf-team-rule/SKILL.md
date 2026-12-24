@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.35.0
+  version: 1.36.0
   owner: Elf Express
 ---
 
@@ -58,7 +58,7 @@ metadata:
 7. `main` 只用來同步：只快轉（`--ff-only`），MUST NOT 在上面提交，MUST NOT 當穩定版或部署來源。
 8. `release` 是唯一的穩定版：給下游同步、給部署使用，MUST 只從測過的 `origin/dev` 快轉（緊急修正例外：從 `origin/hotfix/*` 快轉，見規則 25），MUST NOT 提交、MUST NOT force push。
    為什麼：第 2 種的 `main` 用 `--ff-only` 從第 1 種的 `release` 同步，`release` 一旦改寫歷史，所有下游同步都會失敗。
-9. `dev` 是整合測試：只能經由開發分支的 PR 合併進來，MUST NOT 直接在 `dev` 上開發。例外只有兩種：第 1、2 種的「`main` → `dev` 同步合併」，只含上游提交、沒有衝突時，AI 或維護者都可以直接推送（見規則 18）；hotfix 發佈後的「`release` → `dev` 合回」由發版審計員在 Eddie「允許發版」後直接推送（見規則 26、39）。AI 角色推 `dev` 只有這兩種。
+9. `dev` 是整合測試：只能經由開發分支的 PR 合併進來，MUST NOT 直接在 `dev` 上開發。例外只有一種：第 1、2 種的「`main` → `dev` 同步合併」，只含上游提交、沒有衝突時，AI 或維護者都可以直接推送（見規則 18）。hotfix 發佈後的「`release` → `dev` 合回」也經 PR（規則 26，Eddie 2026-12-24：「改用 PR 合回」）。AI 角色推 `dev` 只有規則 18 這一種。
 10. 開發分支命名 MUST 為 `<類型>/e-<編號>-<英文短名>`，例如 `feat/e-235-elf-team-rule`、`fix/e-88-upload-timeout`、`hotfix/e-250-login-crash`；沒有 Linear 單時才用 `<類型>/<英文短名>`。類型限 `feat`、`fix`、`docs`、`chore`、`test`、`hotfix`。短名用英文小寫加連字號。
     編號：有 `[Spec]`＋`[Plan]` 時用 **Plan 編號**；沒有 Spec／Plan 的單一工作單（例如緊急修正）用**該單編號**。本規則是團隊唯一的分支命名，Linear「開發流程規範」引用本規則，不另外定義。
     **工作單狀態**：
@@ -70,7 +70,7 @@ metadata:
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
 
     為什麼：Linear 的 PR 自動化（開草稿 PR、開 PR、合進 `dev` 都是 驗證中；PR 有審查活動也是驗證中；合進 `release` 不動；其他分支合併是已完成；2026-12-16 讀 Linear 團隊設定頁的實際值）靠分支名稱裡的 `e-<編號>` 對應工作單；`release` 是快轉推送、沒有 PR，Linear 的 PR 自動化不會觸發，所以「已完成」要手動設定。分支名稱 MUST NOT 含中文或全形符號，Linear 自動產生的 `gitBranchName` 常帶中文標題，不要直接用。
-11. 開發分支 MUST 從 `origin/dev` 開出，合回 `dev` 前先在開發分支上 `git merge origin/dev` 並跑完測試。例外有兩種：`hotfix/` 從 `origin/release` 開出、不經 PR 合回 `dev`（規則 25、26）；Plan 群組裡要用到上游程式的 Plan，從直接上游交付的完整已審 SHA 開出，Draft PR 暫以上游分支為 base，上游合進 `dev` 後改以 `dev` 為 base 並重審才合併；沒有相依的照常從 `origin/dev` 開、可同時派，只等工作完成的 blocked by 等上游完成後也從 `origin/dev` 開（規則 17）。
+11. 開發分支 MUST 從 `origin/dev` 開出，合回 `dev` 前先在開發分支上 `git merge origin/dev` 並跑完測試。例外有兩種：`hotfix/` 從 `origin/release` 開出、hotfix 分支不對 `dev` 開 PR，發版後經 `merge/release-*` 的 PR 合回 `dev`（規則 25、26）；Plan 群組裡要用到上游程式的 Plan，從直接上游交付的完整已審 SHA 開出，Draft PR 暫以上游分支為 base，上游合進 `dev` 後改以 `dev` 為 base 並重審才合併；沒有相依的照常從 `origin/dev` 開、可同時派，只等工作完成的 blocked by 等上游完成後也從 `origin/dev` 開（規則 17）。
 12. 第 1 種送原作者的 PR MUST 用 `pr/<英文短名>`，從 `main` 開出，只放 cherry-pick 的提交，一個分支一個主題。
 
 **一定要停下來回報**
@@ -78,7 +78,7 @@ metadata:
 13. 遇到以下任何一種，MUST 停止操作、說明現況、等使用者決定：
     - `git merge --ff-only` 失敗（`main` 或 `release` 被直接提交過，或上游改寫了歷史）
     - 任何合併、cherry-pick、rebase 出現衝突
-    - 需要 `--force`、`--force-with-lease`、`reset --hard`、刪除遠端分支（規則 19 的清理實作者，以及 `pr/`、`merge/conflict-*` 的清理除外）等破壞性操作
+    - 需要 `--force`、`--force-with-lease`、`reset --hard`、刪除遠端分支（規則 19 的清理實作者，以及 `pr/`、`merge/conflict-*`、`merge/release-*` 的清理除外）等破壞性操作
     - 工作目錄有未提交的變更，而接下來的操作會切換分支
     - 無法確定 repo 類型，或 `BRANCHING.md` 與 remote 設定不一致
     - 使用者的要求違反本規範（例如「直接推到 main」）：說明違反哪一條，請使用者確認是否例外（規則 19 的清理關卡、規則 39 的「允許發版」與發版角色除外，不能以例外放行）
@@ -125,14 +125,14 @@ metadata:
     - 只用 `release-cleanup`，在主 worktree 執行，先 `--dry-run`、看過實跑清單再自己輸入 `yes`，MUST NOT 預先管線輸入、用 force 或手工刪除。
     - 這些關卡不適用規則 13 的「請使用者確認是否例外」：使用者要求跳過也 MUST NOT 照做。
     - 已取消的 Plan：AI MUST NOT 刪除，也 MUST NOT 給出刪除指令，由 Eddie 自己刪。沒有 `release` 的 repo 一律不清理，使用者說「刪吧」不算授權。
-    - `pr/` 在原作者合併或拒絕後、`merge/conflict-*` 合回 `dev` 後，連同 worktree 由負責的 session 刪除。
+    - `pr/` 在原作者合併或拒絕後、`merge/conflict-*` 與 `merge/release-*` 合回 `dev` 後，連同 worktree 由負責的 session 刪除。
     - Orca 的自動清理 MUST 對團隊 repo 關閉（專案設定的「工作區清理」選「關閉」，MUST NOT「使用全域」）。建好 worktree 後、派工或開工前檢查：`orca workspace cleanup preview --json` 裡這個 repo 的每一列都要是 `keep`，而且 `cause` 是 `project-off`、`rules-off` 或 `not-removable`；`bot-work-active`、`recently-active` 這類保留只是延後刪除，不算。不符合或無法檢查時 MUST 停下告訴 Eddie，MUST NOT 派工或開工；已建好的 worktree 保留不刪，Eddie 設好後再檢查一次。為什麼：Orca 的規則不讀 Linear、不看發版，2026-12-18 到 12-20 刪掉 E-634 與多張已合併未發版單的 worktree 和本機分支。
 
 **分支保護**
 
 20. `main`、`release` MUST 設定：禁止 force push、禁止刪除、只允許維護者 push。MUST NOT 設定「必須經過 PR」。
     為什麼：這兩條分支是在本機 `merge --ff-only` 後直接 push 更新的；GitHub 的 PR 合併（merge commit／squash／rebase）都會產生新提交或新 SHA，無法快轉，設了「必須 PR」之後同步與發佈就推不上去。
-21. `dev` MUST 設定：禁止 force push、禁止刪除；開發分支一律經 PR，維護者帳號保留直接 push 權限給規則 18 的同步合併（AI 或維護者執行）與規則 26 的 hotfix 合回（由發版審計員執行，規則 39）。`dev` 設了 required status checks（elf-cicd-review 規則 17）時，維護者 MUST 列在 bypass 名單：本機做出的同步合併提交沒有任何 check，不 bypass 就推不上去（2026-10-13 沙盒實測：required status checks 對直接推送也生效，admin 列入 bypass 後才推得上去；E-244）。
+21. `dev` MUST 設定：禁止 force push、禁止刪除；開發分支與規則 26 的 hotfix 合回一律經 PR，維護者帳號保留直接 push 權限給規則 18 的同步合併（AI 或維護者執行）。`dev` 設了 required status checks（elf-cicd-review 規則 17）時，規則 18 的同步合併要維護者列在 bypass 名單才推得上去：本機做出的合併提交沒有任何 check（2026-10-13 沙盒實測：required status checks 對直接推送也生效，admin 列入 bypass 後才推得上去；E-244）。repo 設了屬性 `has_ci=true`（組織 `elf-require-ci` 只套用在這種 repo）或自己的必要檢查，又沒有 bypass 名單時，規則 18 的推送才會被擋；2026-12-24 查，`has_ci=true` 的 repo 都是第 3 種，目前沒有第 1、2 種 repo 是這樣，遇到時停下問 Eddie（待確認 2）。
 
 **核對 CI/CD 與對齊**
 
@@ -148,7 +148,7 @@ metadata:
     - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；先交試車員（`Test driver`）試車，通過後才送 PR 審查（Eddie 2026-12-23，卡 771：「先試車再審」；elf-team-rules 與 elf-team-tools 例外：由統籌在 draft PR 上審核，不送試車員與 PR 審查，見 `references/08-hotfix.md`）；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
     - 該提交 MUST 有 CI 結果；發佈照規則 28、39。
     - PR 審查不可用或沒有回應時，停下來告訴 Eddie，不自審、不派人代審、不當成通過；快轉失敗依規則 13 停下回報。
-26. hotfix 發佈後 MUST 立刻把 `release` 合回 `dev`（做法在 `references/08-hotfix.md`）：由發版審計員在「允許發版」後推送（repo 的 `AGENTS.md` 或 `BRANCHING.md` 規定 AI 不推 `dev` 時由 Eddie 推）；有衝突就 `git merge --abort`、依規則 13 停下回報。
+26. hotfix 發佈後 MUST 立刻經 PR 把 `release` 合回 `dev`（做法在 `references/08-hotfix.md`；Eddie 2026-12-24：「改用 PR 合回」）：發版審計員在「允許發版」後從 `origin/release` 開 `merge/release-<YYYYMMDD>`、對 `dev` 開 PR，MUST NOT 拿 `release` 本身當 head；這個 PR 不再經 PR 審查，必要檢查全部通過後由 Eddie 用 merge commit 合併（Eddie 2026-12-24：「不用再審，必要檢查全過就由我合併」；elf-team-rules 與 elf-team-tools 照舊要 `review` 通過、由統籌合併）；PR 有衝突就依規則 13 停下回報。
 27. MUST NOT 在 `release`、`main` 上直接修改或提交，即使是緊急修正。使用者要求「直接改 release」時，依規則 13 說明違反規則 8、27，並引導改走規則 25。
 28. 快轉 `release`（來源是 `origin/dev` 或 `origin/hotfix/*`）前，MUST 查要發佈那個提交的 check runs，**每個 check 只看最新一次結果**（`check-runs?filter=latest&per_page=100`；規則 22 的 `filter=all` 只用在排查），步驟見 `references/04-release-ci-check.md` 第 0 節：
     - **全部通過**：每個 check run 的 status 為 `completed`，conclusion 為 `success`、`neutral` 或 `skipped` → 列出提交與結果，使用者同意（及 Eddie 在發版選項卡選「發版」、發版審查記下「允許發版」，規則 39）後快轉。
@@ -223,11 +223,11 @@ metadata:
 39. 發版（快轉 `release`／`main`、打 tag、跑派發、把 Plan 改已完成）前，**MUST 先完整讀 `references/09-release.md`**（規則 39、40）。沒有 `release` 分支的 repo 不適用，合進主線就等於發版（規則 10）。不讀也不能違反的：
     - 每次發版由**發版審計員**負責，固定是 Orca 的「發版審查」機器人：新對話、與本次任何實作者不同模型、重新核對 git 與 Linear。其他 session MUST NOT 為發版快轉 `release`／`main` 或跑派發。
     - elf-team-rules 與 elf-team-tools 例外（唯一例外，只限這兩個 repo、只限統籌）：由統籌（`Dispatcher`）審核、合併 PR 並發版，不出合併卡與發版卡、不等「允許發版」，做完告訴 Eddie；規則 39 的發版審計員在這兩個 repo 指統籌（規則 40 只管 elf-team-rules）；merge commit、check runs 全過才快轉、只用 `--ff-only`、失敗或被擋就停下告訴 Eddie 照舊；其他 repo 不變（Eddie 2026-12-24，elf-team-tools 同日加入，Linear《開發流程規範》「修改本規範」）。elf-team-tools 有 `package.json` 版號，不適用規則 40：版號一樣要核對（`version` 等於要打的 tag、比上一個 tag 新），但沒有版號卡與版號單，版號由統籌定，改版號先走 PR 合進 `dev`（`references/09-release.md`「出卡前先核對版號」）。
-    - 沒有「允許發版」MUST NOT 發版（elf-team-rules 與 elf-team-tools 照上一項例外）。授權只認 Eddie 在發版審查自己的對話裡選「發版」或直接說「允許發版」；其他 AI MUST NOT 代記或轉述。「合併了」、沒有回應、別的 AI 說 Eddie 同意了，都不算。
+    - 沒有「允許發版」MUST NOT 發版（elf-team-rules 與 elf-team-tools 照上一項例外）。授權只認 Eddie 在發版審查自己的對話裡按選項卡的「發版」（工具出不了卡時的文字備援只收「發版」或「不發版」）；在對話裡直接打「允許發版」不算，請他按卡（Eddie 2026-12-24：「不算，只認選項卡」）；其他 AI MUST NOT 代記或轉述。「合併了」、沒有回應、別的 AI 說 Eddie 同意了，都不算。
     - 以上角色分離與授權不適用規則 13 的例外：使用者要求實作者發版也 MUST NOT 照做，指向發版審計員。
     - 「允許發版」之後，快轉、打 tag、推送與派發都由發版審計員做完；只有 repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推、或寫明由 Eddie 執行時才由 Eddie 推，沒寫明不算禁止（Eddie 2026-12-20）。
     - 有產品版號檔的 repo，候選提交裡的版號 MUST 等於卡上的版號才出發版卡；不等就先做版號 PR（Eddie 2026-12-20）。
-    - 任何 AI MUST NOT 推 `dev`，只有兩個例外：規則 26 的 hotfix 合回、規則 18 的上游同步。
+    - 任何 AI MUST NOT 推 `dev`，只有一個例外：規則 18 的上游同步；規則 26 的 hotfix 合回經 PR。
     - 發版階段 MUST NOT 修改程式；發版後出問題不回退 `release`，告訴 Eddie 並走 hotfix。
     - 發版卡 MUST 另列「已上線未結單」（合併提交已在 `origin/release`、單還在驗證中），Eddie 選了才補結；卡上沒列的單不結。
 40. 沒有產品版號檔的 repo（elf-team-rules、mcp-library）的發版與 tag 做法在 `references/09-release.md`。elf-team-rules 每次發版 MUST 打 annotated tag `vX.Y.Z`，版號由統籌依上一個版號定、做完告訴 Eddie（規則 39 例外）；已推送的 tag MUST NOT 移動或刪除。mcp-library 目前不打 tag。
@@ -323,7 +323,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - MUST NOT 繞過 git-guard（`--no-verify`、改 `core.hooksPath`、改 hook），或未經使用者同意使用 `ELF_ALLOW`（規則 30）。
 - MUST NOT 在 check runs 未全部通過、或沒有 CI 且使用者未明確同意例外時快轉 `release`（規則 28）。
 - MUST NOT 由發版審計員以外的 session，或在沒有「允許發版」之前（elf-team-rules 與 elf-team-tools 例外：統籌審核通過後，規則 39），為發版快轉 `release`（第 3 種含接著快轉 `main`）或跑派發；repo 的 `AGENTS.md` 或 `BRANCHING.md` 規定 AI 不推時，發版審計員也不推（規則 39）。
-- MUST NOT 拿掉或放寬規則 19 的清理關卡（先 `--dry-run`、群組全部已完成、清理實作者自己輸入 `yes`、發版完成前不刪、發版審計員不刪），也 MUST NOT 拿掉或放寬規則 39 的發版角色分離與「允許發版」（含只有發版審查能依 Eddie 在它自己對話裡的選擇或原話記下該留言、其他 AI 不得代記或轉述、AI 推 `dev` 只有規則 18 上游同步與規則 26 hotfix 合回兩種的限制）。
+- MUST NOT 拿掉或放寬規則 19 的清理關卡（先 `--dry-run`、群組全部已完成、清理實作者自己輸入 `yes`、發版完成前不刪、發版審計員不刪），也 MUST NOT 拿掉或放寬規則 39 的發版角色分離與「允許發版」（含只有發版審查能依 Eddie 在它自己對話裡按選項卡的選擇（或文字備援的「發版」）記下該留言、其他 AI 不得代記或轉述、AI 推 `dev` 只有規則 18 上游同步一種、hotfix 合回經 PR 的限制）。
 - MUST NOT 把團隊 repo 的 Orca 工作區清理改回「使用全域」或打開任何刪除規則，也 MUST NOT 拿掉 `orca-setup.sh` 與統籌派工前的清理預覽檢查（規則 19）。
 - MUST NOT 以 squash 或 rebase 合併開發分支 PR，一律用「Create a merge commit」（規則 37）。
 - 已開 PR 後 MUST NOT 改寫歷史，一律新增 commit 修正（規則 38）。
@@ -339,10 +339,10 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 快轉 `release`／`main` 前已列出會帶進去的提交，使用者看過
 - [ ] `release` 要快轉的提交 check runs 全部通過（或沒有 CI 而使用者已明確同意例外，規則 28）
 - [ ] `release` 指向的提交在 GitHub 上的 check runs 全綠（`references/04`）
-- [ ] hotfix 發佈後已把 `release` 合回 `dev`（規則 26）
-- [ ] 發版前 Eddie 已在發版審查自己的對話裡選「發版」或直接說「允許發版」，發版審查已在單上記下「允許發版」（選擇、時間、提交、包含的單）；發版審計員是全新 session（不是實作者的 session）、與實作者不同模型；發版審計員以外的 session 沒有為發版快轉 `release`（第 3 種含接著快轉 `main`）、沒有跑派發（規則 39 的測試例外不算派發）；快轉、tag 與派發由發版審計員執行，repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推時才由 Eddie 執行（規則 39）
+- [ ] hotfix 發佈後已經 `merge/release-*` 的 PR 把 `release` 合回 `dev`（規則 26）
+- [ ] 發版前 Eddie 已在發版審查自己的對話裡按選項卡的「發版」（或文字備援的「發版」），發版審查已在單上記下「允許發版」（選擇、時間、提交、包含的單）；發版審計員是全新 session（不是實作者的 session）、與實作者不同模型；發版審計員以外的 session 沒有為發版快轉 `release`（第 3 種含接著快轉 `main`）、沒有跑派發（規則 39 的測試例外不算派發）；快轉、tag 與派發由發版審計員執行，repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推時才由 Eddie 執行（規則 39）
 - [ ] 有產品版號檔的 repo：出發版卡前，候選提交裡的版號已等於卡上的版號（規則 39）
-- [ ] 沒有任何 AI 角色推 `dev`（規則 18 的上游同步、規則 26 由發版審計員執行的 hotfix 合回除外）；除了發版審查記錄 Eddie 在它自己對話裡的選擇或原話，沒有 AI 代記或轉述「允許發版」（規則 39）
+- [ ] 沒有任何 AI 角色推 `dev`（規則 18 的上游同步除外；規則 26 的 hotfix 合回經 PR）；除了發版審查記錄 Eddie 在它自己對話裡按選項卡的選擇（或文字備援的「發版」），沒有 AI 代記或轉述「允許發版」（規則 39）
 - [ ] 發版後，發版審計員已把 Plan 群組內每一張都依規則 10 改為已完成並留證據，清理實作者才開始清理（規則 39、19）
 - [ ] 範圍寫「不發版」的單，已寫明由哪張單或誰負責發版（規則 39）
 - [ ] 另開兩組以上 Spec＋Plan 時，放在同一個專案，有先後的已設 blocked by（規則 17）

@@ -6,7 +6,7 @@ description: |
   ANTHROPIC_API_KEY、調整審查 prompt、Dependabot 或 bot PR 審查失敗、AI 審查 job 報
   is_error 卻看不到原因、AI 列出必須處理的問題 `review` 卻是綠燈、`review` 紅燈但 PR 上沒有 AI 留言，或設定 branch protection 要求 AI 審查通過時觸發。
 metadata:
-  version: 1.4.1
+  version: 1.4.2
   owner: Elf Express
 ---
 
@@ -79,7 +79,7 @@ metadata:
 
 17. MUST 在 `dev` 的 repo 層 ruleset（或 branch protection）把 `review` 設為 required check。CI 的 `web` / `e2e` / `server` 不再逐一設定：組織 ruleset `elf-require-ci` 統一要求彙總 job `ci`（elf-team-rule E-244）。
     為什麼：開發分支一律經 PR 進 `dev`（elf-team-rule）；`main`、`release` 只快轉、不經 PR，設在那裡永遠用不到。
-18. MUST 理解：`review` 綠燈代表「審查者對這個 PR **目前的 head 提交**產出了合格的結論，而且裡面沒有必須處理的問題」；紅燈代表有必須處理的問題，或審查被跳過、沒有產出結論、結論格式不對、結論不是針對目前的 head 提交（規則 21）。綠燈**不代表沒有建議**：PR 作者 MUST 逐條回應 AI 留言（含建議；修正或說明不修的理由）後才合併。MUST NOT 在紅燈時以「審查有跑完」為由合併。
+18. MUST 理解：`review` 綠燈代表「審查者對這個 PR **目前的 head 提交**產出了合格的結論，而且裡面沒有必須處理的問題」；紅燈代表有必須處理的問題，或審查被跳過、沒有產出結論、結論格式不對、結論不是針對目前的 head 提交（規則 21）。綠燈**不代表沒有建議**：PR 作者 MUST 逐條回應 AI 留言（含建議；修正或說明不修的理由）後才合併。這條只管自動審查的留言；PR review 提的 Minor 不擋合併、合併後交 Test driver 確認（Linear《流程步驟 5》「Minor 的去處」），兩條不衝突。MUST NOT 在紅燈時以「審查有跑完」為由合併。
     為什麼：在規則 20–23 之前，job 成功只代表審查跑完，AI 列出必須修的問題時照樣綠燈（Eddie，2026-12-24：「沒有審查通過就不能合併，這是最後一關」）。被 skip 的 job（規則 5 的 bot PR、fork PR）對 required check 仍視同通過，所以那些 PR 照舊 MUST 由人看過 diff。
 19. MUST `uses:` 一律釘 40 碼 commit SHA 並在行尾註解版本，SHA 與版本逐字取自 `stack/elf-stack` 3.5 節對照表；MUST NOT 改回 `@vN`、`@stable` 或分支名。為什麼：見 elf-stack 規則 9 與 `stack/elf-stack/references/simplification-evidence.md`。
 
@@ -211,5 +211,5 @@ Known pitfalls in this repo — check every PR against them:
 - 規則 10 的 `category` 比對用的是一般的 auth / 額度錯誤字樣，實際錯誤訊息的寫法尚未在失敗的 run 上確認；比對不到時印 `other`。
 - 規則 5：人開、bot 推送更新的 PR 由 action 的 `checkHumanActor` 拒絕而紅燈，依 v1.0.252 原始碼判斷，尚未實測。
 - 規則 23 的放行方式是 elf-team-rules 的決定（Eddie，2026-12-24）；其他 repo 是否照用，待確認。
-- `dev` 設了 required status check 之後，直接推到 `dev` 的提交（例如 elf-team-rule 規則 26 hotfix 合回 `dev`）會不會因為沒有 `review` 結果而被拒，尚未實測；依 GitHub 文件，required status checks 要求提交先在別的分支通過檢查。`main`、`release` 不在這個 ruleset 範圍。
+- `dev` 設了 required status check 之後，直接推到 `dev` 的提交（例如 elf-team-rule 規則 18 的上游同步；規則 26 的 hotfix 合回 2026-12-24 起改經 PR）會不會因為沒有 `review` 結果而被拒，尚未實測；依 GitHub 文件，required status checks 要求提交先在別的分支通過檢查。`main`、`release` 不在這個 ruleset 範圍。
 - 規則 24 所說「轉 ready 後到新的 check run 建立前，草稿時的 skipped `review` 視同通過」，依 GitHub 對 skipped job 與 required check 的既有行為推論，尚未實測；在實測前，規則 24 的「等新的一次 review 跑完」照樣適用。

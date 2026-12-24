@@ -54,6 +54,6 @@
     為什麼（受控拆分）：只允許寫 Plan 時拆，實作時才發現低估就只剩硬塞進原 Plan，或違規擴大範圍（E-397 第 22 點）。
     另開**兩組以上** `[Spec]`＋`[Plan]` 時，MUST：(1) 放在同一個專案；(2) 有先後順序的，用 blocked by 標出依賴。不建里程碑（Eddie 2026-12-19 拿掉）。
     為什麼：沒有 blocked by 就看不出哪張要先做。
-    工作單結構 MUST 最多兩層：`[Spec]` → `[Plan]`，一張 Spec 預設一張 Plan，工作量大時可以有多張（見上）；**Plan 底下不開子工作單**，Task 一律是 Plan 描述裡的打勾清單。維持單一工作單、不套 Spec＋Plan 的只有：單純維運（維運單）、緊急修正（hotfix 單）與版號單；hotfix 單與版號單會 commit 到 repo，標題 `[修正] 主題`、label `Spec+Plan`，格式見 `elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`（原本借用小修正單的格式，做法不變）。明確的錯誤修正與小型改善 2026-12-23 起不再開小修正單（Eddie 2026-12-23，卡 771：「以後沒有小修正單」）；要 commit 的走 Spec／Plan（Linear《流程總覽》）。原本「brainstorming 判斷為小變更就取消 Spec＋Plan、改開小修正單」不再適用（開發流程規範步驟 1 還沒改，Linear 之後再改版）。
+    工作單結構 MUST 最多兩層：`[Spec]` → `[Plan]`，一張 Spec 預設一張 Plan，工作量大時可以有多張（見上）；**Plan 底下不開子工作單**，Task 一律是 Plan 描述裡的打勾清單。維持單一工作單、不套 Spec＋Plan 的只有：單純維運（維運單）、緊急修正（hotfix 單）與版號單；hotfix 單與版號單會 commit 到 repo，標題 `[修正] 主題`、label `Spec+Plan`，格式見 `elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`（原本借用小修正單的格式，做法不變）。明確的錯誤修正與小型改善 2026-12-23 起不再開小修正單（Eddie 2026-12-23，卡 771：「以後沒有小修正單」）；要 commit 的走 Spec／Plan（Linear《流程總覽》）。原本「brainstorming 判斷為小變更就取消 Spec＋Plan、改開小修正單」不再適用。
     Label：階段 `Spec`／`Plan`／`Spec+Plan` 單選（`Spec+Plan` 用在 hotfix 單與版號單；原本只用在小修正單）；「工作類型」群組單選一個（`新功能`／`改善`／`錯誤`／`維運`），加在 Spec（單一工作單就加在該單），Plan 不另加；`稽核` 可另外加。
     為什麼：AI 依 label 與層級判斷流程走到哪一步；Task 拆成子工作單後要讀十幾張單才知道進度，最容易接不上。

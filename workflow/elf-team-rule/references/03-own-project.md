@@ -122,7 +122,7 @@ git log --oneline origin/release..origin/hotfix/e-<編號>-<短名>
 gh api "repos/elf-express/<repo>/commits/$(git rev-parse origin/hotfix/e-<編號>-<短名>)/check-runs?filter=latest&per_page=100" --jq '.check_runs[]|"\(.status) \(.conclusion) \(.name)"'
 ```
 
-Eddie 在發版選項卡選「發版」、發版審查記下「允許發版」（規則 39）後，由規則 39 決定的執行者發佈，並**立刻**把 `release` 合回 `dev`（規則 26；其中 `git push origin dev` 由發版審計員執行，是第 3 種任何 AI 角色唯一可推 `dev` 的情形；規則 18 的上游同步只用於第 1、2 種，規則 39），再依 B3 更新主庫（`main` 只依賴 `release`，合回卡在衝突走 PR 時也可以先快轉 `main`）：
+Eddie 在發版選項卡選「發版」、發版審查記下「允許發版」（規則 39）後，由規則 39 決定的執行者發佈，並**立刻**把 `release` 合回 `dev`（規則 26：發版審計員從 `origin/release` 開 `merge/release-<YYYYMMDD>`，對 `dev` 開 PR；第 3 種沒有 AI 角色可推 `dev`，規則 18 的上游同步只用於第 1、2 種，規則 39），再依 B3 更新主庫（`main` 只依賴 `release`，合回的 PR 還沒合併時也可以先快轉 `main`）：
 
 ```
 git fetch origin                 # 等待同意期間 release／dev 可能被更新
@@ -132,11 +132,10 @@ git merge --ff-only origin/hotfix/e-<編號>-<短名>   # 失敗 → 停下來�
 git push origin release
 
 git fetch origin
-git switch dev
-git merge --ff-only origin/dev   # 先把本機 dev 更新到最新；失敗 → 停下來回報
-git log --oneline origin/dev..dev   # 必須是空的；有輸出 → 本機 dev 有沒推的提交，停下來回報
-git merge --no-edit origin/release   # 有衝突 → git merge --abort，停下來回報
-git push origin dev              # 被拒 → 停下來回報，不要 pull --rebase 或 force push
+git switch -c merge/release-<YYYYMMDD> origin/release   # 同一天已有就加 -2；不拿 release 本身當 PR 的 head
+git push -u origin merge/release-<YYYYMMDD>
+gh pr create --base dev --head merge/release-<YYYYMMDD> --title "chore: merge release back into dev (E-<編號>)" --body "E-<編號>"
+# 必要檢查全部通過後用「Create a merge commit」合併（MUST NOT squash 或 rebase）；PR 有衝突 → 停下來回報
 
 git switch main
 git merge --ff-only origin/main   # 先把本機 main 更新到最新
@@ -145,8 +144,8 @@ git push origin main
 ```
 
 * 快轉 hotfix 失敗代表開出 hotfix 後 `release` 又被更新 → **停下來回報**；使用者同意後在 hotfix 分支上 `git merge --no-edit origin/release`、測試、`git push`（draft PR 會跟著更新，CI 在新提交上重新執行，不是在舊提交上重跑），再從頭判斷 check runs 後發佈。
-* `git merge --ff-only origin/dev` 失敗或 `git log origin/dev..dev` 有輸出，代表本機 `dev` 有沒推的提交（違反規則 9）→ **停下來回報**。使用者決定先保留那些提交時，可以改用不依賴本機 `dev` 的做法合回：`git switch --detach origin/dev && git merge --no-edit origin/release && git push origin HEAD:dev`。
-* 合回 `dev` 有衝突 → `git merge --abort`，**停下來回報**；使用者同意後從 `origin/dev` 開出 `merge/conflict-<YYYYMMDD>`（同一天已有就加 `-2`），合併 `origin/release`、解衝突、測試後經 PR 合回 `dev`，**MUST 用「Create a merge commit」合併**，不可 squash 或 rebase，否則 `release` 不再是 `dev` 的祖先，下次發佈無法快轉。
+* 合回經 PR（Eddie 2026-12-24：「改用 PR 合回」）：`dev` 設了必要檢查時，直接推會被擋。PR 由發版審計員開，不再經 PR 審查，必要檢查全部通過後由 Eddie 合併（Eddie 2026-12-24：「不用再審，必要檢查全過就由我合併」）；elf-team-rules 與 elf-team-tools 照舊要 `review` 通過、由統籌合併。衝突後改開的 `merge/conflict-*` PR 不適用這一句。不拿 `release` 當 head：在 PR 上按 Update branch 會把 `dev` 合進 `release`。合回後由開它的 session 刪掉 `merge/release-*`（規則 19「其他分支」）。
+* 合回 `dev` 的 PR 有衝突 → **停下來回報**；使用者同意後從 `origin/dev` 開出 `merge/conflict-<YYYYMMDD>`（同一天已有就加 `-2`），合併 `origin/release`、解衝突、測試後經 PR 合回 `dev`、關掉原本的 PR，**MUST 用「Create a merge commit」合併**，不可 squash 或 rebase，否則 `release` 不再是 `dev` 的祖先，下次發佈無法快轉。
 * 每個 hotfix 都要開這個 draft PR（規則 25），CI 已有 `hotfix/**` 推送觸發（`elf-cicd-*` 現行範本）或 repo 沒有任何 workflow 時也一樣：PR 審查在它上面做，也讓 `pull_request` 觸發的 CI 執行。PR 審查不審草稿 PR 的 repo，可以把它轉成 ready 讓審查跑（規則 25；時點與兩種 repo 的順序見 `references/08-hotfix.md`「發佈順序」）；草稿或 ready 都不用 GitHub 合併它：`release` 快轉後 GitHub 會自動把它標成已合併；放棄發佈時關閉它。開了卻沒有任何 check run（例如 workflow 的 `pull_request` 只篩 `main`、`dev`）→ 依規則 28、29 處理，不要一直等。
 * 發佈後不立刻刪除 `hotfix/e-<編號>-<短名>`（本地與遠端）：該單已完成、發版證據齊全後，由清理實作者（Orca 的維運（`Ops`）機器人）依規則 19 用 `release-cleanup` 刪除。
 
