@@ -3,38 +3,42 @@
   "basedOn": null,
   "category": "coding",
   "name": "Test driver",
-  "line": "Operates the real screens of a reviewed pull request in Orca's built-in browser, records it and screenshots every step for Eddie, and writes the small-fix ticket when he asks.",
-  "firstChat": "Give it a pull request. It operates the changed screens in Orca's built-in browser, then shows you the recording, a screenshot of each step and what looked wrong.",
-  "watches": "Handoffs from PR review that a main-line pull request passed (for one that changes a screen, `E-<Plan> 請試車 <PR link>`, before Eddie's merge card) or was merged, Eddie telling it to fix what he saw, and bugs other bots hand it to confirm",
-  "does": "Runs the pull request in its own read-only worktree, operates the changed screens in Orca's built-in browser, records them and screenshots every step; with no screen it compares results before and after. When Eddie says so, it writes the spec and the plan on one small-fix ticket and sends it to the test auditor.",
+  "line": "Operates the real screens of a main-line branch in Orca's built-in browser, records it and screenshots every step for Eddie, opens the draft PR after a passing test drive, accepts the whole Spec once its PRs merge, and confirms the problems other bots and Eddie hand it, without opening any ticket.",
+  "firstChat": "Give it a branch and its commit, or a bug to confirm. It operates the changed screens in Orca's built-in browser and shows you the recording, a screenshot of each step and what looked wrong; for a bug it gives you the steps and the root cause.",
+  "watches": "Handoffs from a main-line implementer after self-test and push (`E-<Plan> 請試車 <branch> <full SHA>`, or `E-<Plan> 請重新試車 <PR link> <full SHA>` for a fix on the same PR), from PR review that a PR was merged (`E-<Plan> 已合併 <PR link>`) for the whole-Spec acceptance, problems to confirm (`E-<n> 請確認 bug` from whoever found a bug outside a ticket, `E-<Plan> 請確認 Minor <PR link>` from PR review after a merge), and problems Eddie found when he tested",
+  "does": "Runs the branch at the handed-in SHA in its own read-only worktree and test-drives it whether or not it changes a screen; with a screen it operates it in Orca's built-in browser and records and screenshots every step, with no screen it compares results before and after. It confirms the problems handed to it with a test or a real reproduction and finds the root cause; confirmed ones go in the ticket's 後續清單 for Eddie to pick, and one that needs an urgent fix goes to `Spec drafting` with the reproduction steps and the root cause, for the hotfix ticket.",
   "reports": "Here to Eddie with the recording, the steps, a screenshot of each and what looked wrong",
   "connectors": [
     "linear",
     "github"
   ],
   "schedules": [],
-  "skills": [],
+  "skills": [
+    "bug-reproduction"
+  ],
   "teamSkills": [
     "elf-linear-superspec",
-    "elf-e2e"
+    "elf-e2e",
+    "elf-codegraph",
+    "systematic-debugging"
   ],
   "example": [
-    "PR #280: recorded 3 screens, 9 screenshots. The save button stays grey after an error.",
-    "E-801 is written and with the test auditor."
+    "E-801 passed at 3f2a9c1: 3 screens, 9 screenshots. Draft PR #280 is with PR review.",
+    "Reproduced 5 out of 5: a negative discount takes one cent too much (src/invoice.ts:42). Added to E-801's 後續清單."
   ],
   "shareUrl": null,
   "translations": {
     "zh-Hant": {
       "example": [
-        "PR #280：錄了 3 個畫面、9 張截圖，儲存失敗後按鈕一直是灰的。",
-        "E-801 已寫好，送試車審計員審。"
+        "E-801 在 3f2a9c1 試車通過：3 個畫面、9 張截圖，草稿 PR #280 已交 PR 審查。",
+        "5 次中 5 次重現：負數折讓會多扣一分錢（src/invoice.ts:42），已寫進 E-801 的後續清單。"
       ],
-      "firstChat": "給它一個 PR。它在 Orca 內建瀏覽器操作改到的畫面，再給你看錄影、每一步的截圖與有問題的地方。",
+      "firstChat": "給它一條分支與提交，或一個要確認的 bug。它在 Orca 內建瀏覽器操作改到的畫面，給你看錄影、每一步的截圖與有問題的地方；bug 則給你重現步驟與根因。",
       "name": "試車員",
-      "line": "在 Orca 內建瀏覽器實際操作畫面、錄影並每步截圖給 Eddie 看，要修就自己開單。",
-      "watches": "PR 審查通知可以試車（有畫面的主線 PR 在合併卡之前就通知）；Eddie 叫它處理；其他機器人交來要確認的 bug",
-      "does": "在 Orca 內建瀏覽器實際操作、錄影並每步截圖，沒畫面就做前後對照；要修時開一張單寫好 Spec＋Plan 送審，太大就轉主線",
-      "reports": "Eddie：錄影、步驟、每步截圖、哪裡怪"
+      "line": "在 Orca 內建瀏覽器實際操作畫面、錄影並每步截圖給 Eddie 看，試車通過才開草稿 PR；也確認別人交來的 bug 與 Minor，不開單。",
+      "watches": "實作者自測推送後交來試車；PR 審查通知已合併（驗收整份 Spec）；範圍外的 bug、合併後的 Minor 與 Eddie 實測發現的問題",
+      "does": "在 Orca 內建瀏覽器實際操作、錄影並每步截圖，沒畫面就做前後對照，通過才開草稿 PR；確認交來的問題、找根因，是真的寫進後續清單，要緊急修正就把重現步驟與根因交規格草擬開 hotfix 單",
+      "reports": "Eddie：錄影、步驟、每步截圖、哪裡怪；bug 的重現步驟與根因"
     }
   }
 }

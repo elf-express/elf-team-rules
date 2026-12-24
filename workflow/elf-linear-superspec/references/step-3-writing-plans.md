@@ -4,7 +4,7 @@
 
 1. 以 Spec 最新內容為輸入（取代 superpowers 預設的設計文件路徑），並探索程式結構。這一步還沒有本 Plan 的 worktree（步驟 2 在核准之後），在主目錄唯讀探索即可，不開分支、不寫 repo 內的檔（步驟 1 的 Spec 暫存檔與第 9 項的暫存 JSON 都放 repo 外）；elf-team-rule 規則 31 的 worktree 要求從步驟 2 起適用。
 2. 照 writing-plans 寫，填進 Plan 描述，保留模板結構：
-   - 主線每張 Plan 轉「待辦」送審前，描述必須恰有一行 `實作角色：`（巡檢 R15），值只能是 `Frontend implementer`、`API implementer`、`Backend implementer` 三者之一。跨角色先拆單，逐張標明驗收歸屬與相依，避免錯派。
+   - 主線每張 Plan 轉「待辦」送審前，描述必須恰有一行 `實作角色：`（巡檢 R15），值只能是 `Frontend implementer` 或 `Backend implementer`（API 也填 `Backend implementer`，Eddie 2026-12-24；Linear《流程步驟 3》）。兩個都需要就拆成多張 Plan，，逐張標明驗收歸屬與相依，避免錯派。
    - 標頭：目標、Spec（父 issue 編號）、實作角色（上一行）、架構、技術棧
    - 全域限制（上游的 Global Constraints）：規格中全專案適用的要求，一條一行，數值照抄規格
    - 檢查重點（上游的 Review Focus）：規格沒寫、但最可能讓使用者出問題的輸入或情況，最多五種；每一條都在負責那段程式的 Task 加一個測試；沒有就寫「已檢查，沒有」

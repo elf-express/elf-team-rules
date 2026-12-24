@@ -4,7 +4,7 @@
 
 17. 預設一個 Spec 對應一個 Plan。Spec 定案後，Plan 因工作量大（規則 16）要拆時，MUST 在**同一個 Spec 底下增加 Plan**，不另開 Spec；新增的 Plan 只寫計畫，MUST NOT 重談規格，碰到 Spec 沒涵蓋的設計就回 Spec 談。只有要做 Spec「不做的事」列出的範圍，或拆出來的是另一個獨立需求時，才另開 `[Spec]`＋`[Plan]` 一組。
     為什麼：拆 Plan 是為了讓 AI 每次處理的 Task 不要太多，不是另一件事；同一件事拆成兩個 Spec 步驟更多、浪費時間，放在同一個 Spec 底下才看得出要一起做哪些（Eddie 2026-10-24 決定，E-397）。
-    主線每張 Plan 的核准版描述必須恰有一行 `實作角色：`，值只能是 `Frontend implementer`、`API implementer`、`Backend implementer` 三者之一。跨角色工作拆成不同 Plan，各條驗收只歸一張勾驗。
+    主線每張 Plan 的核准版描述必須恰有一行 `實作角色：`，值只能是 `Frontend implementer` 或 `Backend implementer`（API 也填 `Backend implementer`，Eddie 2026-12-24）。跨角色工作拆成不同 Plan，各條驗收只歸一張勾驗。
 
     拆分原則：優先按模組（不同業務領域分開）；其次按依賴（前置任務獨立成一個 Plan，完成並測試後再啟動後續）；拆完每份都要能獨立開發、測試、交付，太小不能獨立交付的就併入同角色的 Plan，當成其中一個 Task（打勾清單），不開子工作單。
     同一個 Spec 底下有兩張以上 Plan 時，MUST：(1) Spec 的驗收條件每一條結尾標明由哪張 Plan 勾（例 `（E-387）`），各 Plan 只勾自己的；(2) Spec 估點等於各 Plan 估點加總；(3) Plan 之間有先後就用 blocked by。這些 Plan 不寫規則 32 的「## 並行」（跨 Spec 才用）。
@@ -23,7 +23,7 @@
     - (3) 各張 Task 完成、勾選並在 Linear 留步驟 6 自測證據後，整合負責人推送分支，將完整 SHA、測試方式與驗收條件直接交試車員（Test driver）。有無畫面變更都 MUST 先試車，未完成或失敗不得開 PR，失敗直接退原實作者。通過後由 Test driver 核實遠端 head 等於試車 SHA，建立本張 Draft PR，描述只寫本張 Plan 編號，附試車報告於 PR 留言並通知 PR review。回填本張 PR 連結，確認 Plan 為「驗證中」，自動化未更新時手動補正（規則 10）。
     - (4) PR review MUST 用全新會話及不同於所有實作模型的模型獨立審查。試車、審查、必要 CI 全過且遠端 head 仍等於受審 SHA，PR review 回報通過後，實際疊加時上手實作者核實試車、初審、必要 CI 通過且遠端 head 等於已審 SHA，再把已審 SHA 與證據**直接交給下手實作者**，同時回報統籌。交付父 Spec、兩張 Plan、遠端分支、完整已審 SHA、PR 連結、試車報告、審查與 CI 證據、介面及遷移異動、剩餘工作。不等上游合併或發版；不經統籌轉交的只有 SHA 與證據。下一張仍由統籌核對條件後正式派工、留「已派工」，下手收到 SHA 不自行開工（Linear《流程步驟 2》「誰做」「先後順序」、v2 §5）。交接不授權合併。
     - (5) 接手者 MUST 核對核准憑證、上游遠端提交與新 worktree 的 HEAD，兩個提交都須等於交付 SHA。接續既有 worktree 時，確認上游 SHA 是本張 HEAD 的祖先並核對本張差異。缺提交、證據不全、基線不符、退修或其他必要前置未齊，暫停該相依鏈。Orca 的 `new-child` 只表示工作樹關係，`--deps` 和 `worker_done` 都不能代替驗證。
-    - (6) 上游變動先暫停受影響的下游。PR review 將退修直接交回原實作者。合併前的 Critical、Important 與 CI／PR 檢查問題由原實作者在所屬分支與原 PR 修正，commit 註明所屬 Plan 並在該單留言，不另開 Spec 或修正單。重新整合後由 Test driver 重做試車、更新原 PR 送複審，重跑 CI，依 (4) 重新交付完整 SHA。依序同步下游，逐張重核差異、試車、審查與 CI 後才恢復。保留他人修改，衝突或需改寫歷史時停下回報，不自行強推。Minor 不擋合併，合併後交錯誤調查確認（`elf-linear-superspec` 的 `references/step-5-code-review.md`「Minor 的去處」）。
+    - (6) 上游變動先暫停受影響的下游。PR review 將退修直接交回原實作者。合併前的 Critical、Important 與 CI／PR 檢查問題由原實作者在所屬分支與原 PR 修正，commit 註明所屬 Plan 並在該單留言，不另開 Spec 或修正單。重新整合後由 Test driver 重做試車、更新原 PR 送複審，重跑 CI，依 (4) 重新交付完整 SHA。依序同步下游，逐張重核差異、試車、審查與 CI 後才恢復。保留他人修改，衝突或需改寫歷史時停下回報，不自行強推。Minor 不擋合併，合併後交試車員確認（2026-12-24 起，原為錯誤調查；`elf-linear-superspec` 的 `references/step-5-code-review.md`「Minor 的去處」）。
     - (7) 修法實質改動計畫時，在該 Plan 留「計畫已修改 vN」、撤回憑證。規格審計重新核准並 `create` 憑證後，實作者 `verify` 通過才繼續。
 
     為什麼（疊加）：分支名稱可以指向新提交。固定交付 SHA 才能確認下游接到的版本有相符的試車、審查與 CI 證據。
