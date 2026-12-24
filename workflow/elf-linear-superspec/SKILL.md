@@ -77,7 +77,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 | 狀態 | 待規劃 → 待辦 → 進行中 → 驗證中 → 已完成；另有 已取消、Duplicate、Triage |
 | 父子自動化 | 子 issue 全部完成 → 父 issue 自動關閉；子 issue 全部取消 → 父 issue 自動改為已取消；父 issue 關閉**不會**關子 issue |
 | Estimate | Spec、Plan 與 `Spec+Plan` 的單（hotfix 單、版號單）**必填**；維運單選填 |
-| GitHub PR 自動化 | 開草稿 PR → 驗證中；開 PR（轉正式）→ 驗證中；PR 合進 `dev` → 驗證中；PR 有審查活動 → 驗證中；合進 `release` → 不動（`release` 分支只覆寫合併這一項，對 `release` 開的草稿 PR 照預設變驗證中）；其他分支合併 → 已完成；PR 可合併、PR 未合併就關閉 → 不動。已導入 dev／release 的 repo，「已完成」在發版完成後於步驟 7 手動設定；還沒導入的 repo 維持 PR merge → 已完成 |
+| GitHub PR 自動化 | 開草稿 PR → 驗證中；開 PR（轉正式）→ 驗證中；PR 合進 `dev` → 驗證中；PR 有審查活動 → 驗證中；合進 `release` → 不動（`release` 分支只覆寫合併這一項，對 `release` 開的草稿 PR 照預設變驗證中）；其他分支合併 → 已完成；PR 可合併、PR 未合併就關閉 → 不動（讀自 Linear 團隊設定頁，2026-12-16）。已導入 dev／release 的 repo，「已完成」在發版完成後於步驟 7 手動設定；還沒導入的 repo 維持 PR merge → 已完成 |
 
 ## 生命週期對照
 
