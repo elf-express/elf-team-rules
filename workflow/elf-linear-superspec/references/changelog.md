@@ -56,7 +56,9 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
-3.57.0（Eddie 2026-12-25：「先清理已经搬过去的规则库：逐条与搬过去后的内容对照清楚，确认无误后再删除。」；配合 elf-team-rule 1.42.0）：elf-team-rules 裡已搬到 elf-team-tools 的凍結副本逐檔對照 elf-team-tools v0.4.38 後刪除（含本 skill 的 `scripts/linear-upload.cjs`），v1.54.2 是最後一個還有這些檔案的版本，退回用 git（`git show v1.54.2:<路徑>`）。`SKILL.md`、`step-6-verification.md` 的 linear-upload 與 `step-2-worktree.md` 的 orca-cleanup-check 在沒有 elf-team-tools 安裝用 clone 時，改成先照它的 README 安裝或更新，做不到就停下來告訴 Eddie，不再暫用本 repo 的副本；`orca-roles.md` 寫明舊的 `extras/orca-bots/` 已刪除。其他規則沒有改。
+3.58.0（Eddie 2026-12-25：「先清理已经搬过去的规则库：逐条与搬过去后的内容对照清楚，确认无误后再删除。」；配合 elf-team-rule 1.42.0）：elf-team-rules 裡已搬到 elf-team-tools 的凍結副本逐檔對照 elf-team-tools v0.4.38 後刪除（含本 skill 的 `scripts/linear-upload.cjs`），v1.54.2 是最後一個還有這些檔案的版本，退回用 git（`git show v1.54.2:<路徑>`）。`SKILL.md`、`step-6-verification.md` 的 linear-upload 與 `step-2-worktree.md` 的 orca-cleanup-check 在沒有 elf-team-tools 安裝用 clone 時，改成先照它的 README 安裝或更新，做不到就停下來告訴 Eddie，不再暫用本 repo 的副本；`orca-roles.md` 寫明舊的 `extras/orca-bots/` 已刪除。其他規則沒有改。
+
+3.57.0（Eddie 2026-12-25，item 1148：問「要不要把這三條 CPU 限制加進『一台主機三張單』的規則？」選「照建議加三條」；他的決定只有卡上三條：同一張單最多同時跑兩個指令；前端全套測試一台主機一次只跑一份，跑的時候同一張單不再跑別批；放下一張單前多看 CPU 負載，已經到核心數（現在是 12）就先等。一台三張不變，其餘是做法）：步驟 4「不閒等」第 5 點加這三條：「指令」指測試、建置、打包、型別檢查這類吃 CPU 的指令，查詢不算；前端全套和映像建置、打包一樣與別張單錯開；讀的是 1 分鐘平均負載，和實際讀到的核心數比，不寫死 12。第 4 點補：只因負載到核心數而先等算排隊，不算資源不夠、不出卡；手上的批次都跑完負載仍不低於核心數，才算 CPU 不夠。理由與數字（2026-12-25 .236 三張並行的單次讀數）只寫在第 5 點。`SKILL.md` 步驟 4 摘要與 `orca-roles.md` 統籌列跟著補幾個字。Linear《流程步驟 4》「不閒等」第 4、5 點與《隊友規範》統籌列同日先改。
 
 3.56.1（2026-12-25；只改實測紀錄，不改規則）：有回覆的留言轉成憑證輸入已實測：E-725 v3、E-726 v3（父 Spec E-664，prose-v2）各用兩種分頁大小讀兩次，轉換結果相同，在暫存資料夾 `create`、`verify` 都 exit 0，回覆改成「計畫已修改 v4」、「核准撤回」或另一則核准時 `verify` exit 1。`open-items.md`「Linear MCP 憑證輸入」、步驟 3 第 9 項與步驟 4「開工」把「有回覆的留言」從未驗證拿掉；仍未驗證的其他富文字與舊版憑證照舊停下回報。同時「共用群組 `elf-team`」改寫：群組裡的交接 2026-12-25 已實際做過（例如 PR #270）。
 
