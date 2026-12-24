@@ -28,7 +28,7 @@ irm https://raw.githubusercontent.com/runkids/skillshare/main/install.ps1 | iex
 curl -fsSL https://raw.githubusercontent.com/runkids/skillshare/main/install.sh | sh
 
 # 2. 把本 repo 設為來源（會 clone 到本機），再切到穩定版 release
-skillshare init -g --remote https://github.com/elf-express/elf-team-rules.git
+skillshare init -g --remote https://github.com/elf-express/elf-team-rules.git --no-copy   # 從空的來源開始，不把這台電腦原有的 skill 複製進團隊來源
 cd ~/.config/skillshare/skills     # source 目錄；實際路徑看 `skillshare status` 的 Source 一行
 git switch release
 skillshare pull                    # 只會拿到 release 上的內容；之後的更新交給第 9 步的自動更新
