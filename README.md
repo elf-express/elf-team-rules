@@ -75,12 +75,15 @@ skillshare sync agents
 #    （~/.claude/agents 裡舊的複製檔會先備份再換成連結；不是團隊的 agent 檔不會動）
 
 # 6. 安裝 git-guard（推錯 release／main／dev 時當場擋下；Windows 在 Git Bash 執行）
-sh scripts/git-guard/install.sh
-#    用 husky 的 repo（例如 Orca）另外執行：sh scripts/git-guard/install.sh --repo <repo 路徑>
-#    之後 `skillshare pull` 若更新了 git-guard，重新執行一次 install.sh
+#    git-guard 由 elf-team-tools 維護，從它的安裝用 clone ~/.local/share/elf-team-tools 執行
+#    （安裝與更新見 elf-team-tools README「安裝、更新與退回」）；這台電腦還沒有那份 clone 時，暫用本 repo 的 scripts/git-guard/install.sh
+sh ~/.local/share/elf-team-tools/scripts/git-guard/install.sh
+#    用 husky 的 repo（例如 Orca）另外執行：sh ~/.local/share/elf-team-tools/scripts/git-guard/install.sh --repo <repo 路徑>
+#    之後 elf-team-tools 的安裝用 clone 更新了 git-guard，重新執行一次 install.sh
 
 # 7. 安裝團隊 hook：擋掉 AI 從根目錄或整顆磁碟遞迴搜尋的命令（說明見 docs/search-guard.md）
-skillshare hooks add elf-search-guard --file scripts/elf-search-guard.hooks.yaml --sync -g
+#    YAML 由 elf-team-tools 維護；沒有那份 clone 時暫用本 repo 的 scripts/elf-search-guard.hooks.yaml
+skillshare hooks add elf-search-guard --file ~/.local/share/elf-team-tools/scripts/elf-search-guard.hooks.yaml --sync -g
 
 # 7-1. 安裝團隊 hook：計畫未核准前擋住實作檔寫入（Guard；安裝與 permissions.deny 設定見 docs/superpowers/guard.md 的「permissions.deny 片段」與「安裝與回滾」兩節）
 #      執行前確認沒有其他 session 正在用 skillshare，並在相關的單留言（團隊規則 34）
@@ -249,13 +252,13 @@ elf-team-rules/
 ├── _superpowers/                    追蹤 repo：obra/superpowers（開發流程 skill）
 ├── _openspec/                       追蹤 repo：Fission-AI/OpenSpec（規格 skill）
 ├── _vuejs-ai-skills/                追蹤 repo：vuejs-ai/skills（Vue 官方 skill；與 elf-vue 衝突時以 elf-vue 為準）
-├── scripts/elf-search-guard.*       擋從根目錄或整顆磁碟遞迴搜尋的 hook（說明見 docs/search-guard.md）
+├── scripts/elf-search-guard.*       擋從根目錄或整顆磁碟遞迴搜尋的 hook（說明見 docs/search-guard.md）；凍結副本，正本在 elf-team-tools
 ├── scripts/validate.sh              提交前檢查
-├── scripts/release-ff.*             發版快轉 dev → release → main（發版審計員用）
-├── scripts/release-cleanup.*        發版後依單號清理分支與 worktree（清理實作者用）
+├── scripts/release-ff.*             發版快轉 dev → release → main（發版審計員用）；凍結副本，正本在 elf-team-tools
+├── scripts/release-cleanup.*        發版後依單號清理分支與 worktree（清理實作者用）；凍結副本，正本在 elf-team-tools
 ├── scripts/elf-guard.*、elf-approval.cjs、make-hooks-yaml.cjs   superpowers 階段 Guard hooks 與核准憑證建立器（說明見 docs/superpowers/guard.md）
 ├── scripts/elf-sessionstart.cjs     Guard 的 SessionStart hook（說明見 docs/superpowers/guard.md）
-├── scripts/git-guard/               擋推錯 release／main／dev 的 git hook（說明見該目錄的 README.md）
+├── scripts/git-guard/               擋推錯 release／main／dev 的 git hook（說明見該目錄的 README.md）；凍結副本，正本在 elf-team-tools
 ├── orca.yaml                        Orca 專案預設：worktree 設定腳本與各工作區的環境設定（Vercel Sandbox、SSH 主機）
 ├── scripts/orca-setup.sh            Orca worktree 設定：檢查工具，並在 git 目錄寫入該 worktree 專用的 skillshare 設定
 ├── scripts/orca-vm/                 上述環境設定的生命週期腳本，由 Orca 在使用者電腦執行（說明見該目錄的 README.md）
