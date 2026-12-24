@@ -68,7 +68,7 @@ One comment on the pull request, in Traditional Chinese, that states the model t
     fixes it when it fails, else answers with the report, and you decide on that report. It
     blocks until then (`references/test-evidence.md` of `elf-linear-superspec`).
   - Minor: everything else. List it, but it never sends the pull request back and never
-    holds up the merge (Eddie, 2026-12-19). After the merge the fix group confirms it.
+    holds up the merge (Eddie, 2026-12-19). After the merge the test driver confirms it.
     Do not raise a Minor to Important to get it fixed, nor lower an Important to let it pass.
 - **驗收條件逐條對照:** every acceptance criterion of the Spec, met or not met, with
   the evidence. For a Plan group's pull request this is the whole Spec, including the
@@ -127,33 +127,37 @@ result on the pull request. A problem goes back to the implementer as above.
 When the final review passed, always ask Eddie to merge (Eddie, 2026-12-17). Put it on
 the ticket's item (`orca bot item add` first when there is none).
 
-**A main-line pull request that changes a screen is test-driven first** (Eddie, 2026-12-20):
-before the card, hand it to the test driver, subject `E-<Plan> 請試車 <PR link>`, and wait
-for `E-<Plan> 試車完成 <link to its 「試車報告」 comment>` (set the item Waiting, with a
-wake-up). The card's comment then links both the implementer's 「畫面實測」 comment
-(its recording in Orca's built-in browser and screenshots, uploaded to the ticket) and the 「試車報告」
-comment, so Eddie can watch them before he merges; link the comments, never the file
-URLs, which expire in minutes. What the test drive found still does not block the merge:
-list it on the card in one line and let Eddie decide. No test driver in `orca bot list`:
-no card yet; hand `Docs upkeep` `缺角色 Test driver E-<Plan>` and hand over when it
-answers 「Test driver 已建立」 (roles come first, Eddie 2026-12-20). No reply after three
-sends: post the card anyway and say the report has not arrived. No 「畫面實測」 comment,
-or one without a recording: say so on the card (「影片未上傳」). A pull request with no
-screen change, and those of the test and fix groups, get the card at once as before.
+**The test drive is done before the draft pull request is opened** (rule 17 「疊加分支」(3) of
+`elf-team-rule`; this replaces the 2026-12-20 way, where a main-line pull request with a screen
+change went to the test driver after the final review and the card waited for 「試車完成」).
+Every Plan is test-driven, with or without a screen change, and only a passed test drive gets
+a draft pull request. The card links the ticket's 「試車報告」 comment from that test drive, so
+Eddie can open it before he merges: link the comment, never the file URLs, which expire in
+minutes. With a screen change, the recording in Orca's built-in browser and the screenshots
+are in that report: the implementer hands in automatic test results only and records nothing
+(Eddie, 2026-12-24: 「好，實作者只交自動測試結果」).
 
+- The SHA in the report must equal the SHA you reviewed. No report, or another SHA: no card
+  yet. When the base changed or new commits came in, check the test drive, review again and
+  rerun CI (rule 17 「依序合併與整組發版」(1)) before the card; a fix that changed the SHA is
+  test-driven again, on the same pull request.
+- A report whose recording failed or was not uploaded: show the card and say so on it
+  (「影片未上傳」).
+- No test driver in `orca bot list`: no card yet; hand `Docs upkeep` `缺角色 Test driver E-<Plan>`
+  and hand over when it answers 「Test driver 已建立」 (roles come first, Eddie 2026-12-20).
 
 `orca bot item set <n> --status needs-you --comment '<PR link, ticket, verdict, criteria met,
-rebutted findings, open Minor count>' --ask '<PR title> 可以合併了，合併好了嗎？'
+rebutted findings, open Minor count, link to the 「試車報告」 comment>' --ask '<PR title> 可以合併了，合併好了嗎？'
 --option '已經完成合併' --option 'GitHub 上看到錯誤，退回再查' --option '其他（直接打字）' --recommended 1`
 
 - **已經完成合併:** check on GitHub that it really is merged. If not, tell him and keep the
-  card. If so, note his choice on the pull request and hand over to the release review bot,
-  subject `E-<Plan> 已合併 <PR link>`, with the merge commit. On the main line also tell the
-  test driver. A repo without a `release` branch has nothing to release: skip that handover.
-  Then hand over the open Minor findings (next section).
+  card. If so, note his choice on the pull request and tell the test driver only, subject
+  `E-<Plan> 已合併 <PR link>`, with the merge commit. Do not hand it to the release review bot:
+  once every pull request the Spec needs is merged, the test driver accepts the whole Spec and
+  hands it to release review. Then hand over the open Minor findings (next section).
 - **GitHub 上看到錯誤，退回再查:** look again. Found: send it back to the implementer. Not
   found: tell him what you checked. Then show the card again. If it was merged already,
-  it goes to bug investigation, and Eddie decides.
+  it goes to the test driver to confirm, and Eddie decides.
 - **其他:** do what he writes, ask when it is unclear, then show the card again.
 
 Keep going until he picks 已經完成合併. Without the card, list the choices as text and take
@@ -168,16 +172,17 @@ A bug that was there before, seen while reading callers, gets no grade and never
 pull request back (Eddie, 2026-12-19). Grade only what this pull request causes or fails to
 do. List the others under 「範圍外的 bug」 in the last review comment, with `file:line`, and
 after the final review passes hand them to the test driver in one handoff: subject
-`E-<Plan> 請確認 bug`, with the repo, branch and commit. 「收到」 ends it. The test group
-confirms them and fixes the real ones. One that cannot wait, such as a leak, tell Eddie at once.
+`E-<Plan> 請確認 bug`, with the repo, branch and commit. 「收到」 ends it. The test driver
+confirms them and writes the real ones in the ticket's 後續清單; Eddie picks before a ticket is opened. One that cannot wait, such as a leak, tell Eddie at once.
 
 ## Minor findings after the merge
 
-A reviewer is an AI that mostly reads code, so what it says is not always right: the fix
-group confirms first and fixes only what is real (Eddie, 2026-12-19).
+A reviewer is an AI that mostly reads code, so what it says is not always right: the test
+driver confirms first (Eddie, 2026-12-19; the test driver since Eddie, 2026-12-24, which merged
+the former bug investigation role into it), and real ones go in the ticket's 後續清單.
 
 - Once the merge is confirmed, list every open Minor of the pull request, earlier rounds
-  included, in one comment there, and hand them to bug investigation in one handoff:
+  included, in one comment there, and hand them to the test driver in one handoff:
   subject `E-<Plan> 請確認 Minor <PR link>`. Once per pull request; none open, send nothing.
   「收到」 ends it: do not wait for the result.
 - A hotfix: send it after the handover to the release review bot.

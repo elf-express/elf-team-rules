@@ -81,7 +81,7 @@ test('every template is valid and has the team roles', async () => {
   assert.deepEqual(
     templates.map((template) => template.id),
     [
-      'auditor', 'bug-investigation', 'db-gatekeeper', 'dispatcher', 'fix-auditor', 'fix-implementer', 'fix-pr-review',
+      'auditor', 'db-gatekeeper', 'dispatcher', 'fix-auditor', 'fix-implementer', 'fix-pr-review',
       'implementer', 'ops', 'pr-review', 'release-review', 'security-check', 'spec-drafting', 'test-auditor',
       'test-driver', 'test-implementer', 'test-pr-review', 'uiux-designer'
     ]
@@ -150,15 +150,15 @@ test('every bot a SOUL names in Who is who is a template, by its English name', 
   const templates = readdirSync(dir).map((id) => JSON.parse(readFileSync(join(dir, id, 'template.json'), 'utf8')))
   // Docs upkeep comes from Orca's own template, not from this plugin.
   const known = new Set([...templates.map((template) => template.name), 'Docs upkeep'])
-  // Ops already carries the list of Eddie's card 771 decisions (2026-12-23), because Eddie applies it to the live bot
-  // right after this release; the three mainline implementers get their templates in the template batch.
-  const notYet: Record<string, string[]> = { ops: ['Frontend implementer', 'API implementer', 'Backend implementer'] }
+  // The two main-line implementers (Eddie, 2026-12-24: API work merged into Backend implementer) get their templates
+  // in the template batch.
+  const MAIN = ['Frontend implementer', 'Backend implementer']
   for (const template of templates) {
     const soul = readFileSync(join(dir, template.id, 'SOUL.md'), 'utf8')
     const line = soul.split('\n').find((entry) => entry.startsWith('- Who is who in Orca'))
     if (!line) continue
     const named = [...line.split('. A handover')[0].matchAll(/`([^`]+)`/g)].map((match) => match[1]).slice(1)
-    assert.deepEqual(new Set(named), new Set([...known, ...(notYet[template.id] ?? [])]), template.id)
+    assert.deepEqual(new Set(named), new Set([...known, ...MAIN]), template.id)
   }
 })
 
@@ -383,7 +383,7 @@ test('one bot that cannot be checked does not hide the others', async () => {
     return // Windows without the right to make links.
   }
   const { templates, roles } = await run.request('templates.list', {})
-  assert.equal(templates.length, 18)
+  assert.equal(templates.length, 17)
   assert.equal(roles['ops'][0].upToDate, false)
 })
 

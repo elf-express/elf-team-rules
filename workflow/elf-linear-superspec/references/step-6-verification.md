@@ -2,15 +2,15 @@
 
 （原文自 `SKILL.md` 搬出；文中的「步驟 N」「與上游 superpowers 的分工」「待確認」等名稱，對照 `SKILL.md` 同名標題下寫的檔案。）
 
-所有 Task 完成後 Plan **維持進行中**（不手動改成驗證中；步驟 5-1 由試車員開草稿 PR 時自動化才會改，沒改時由試車員依規則 10 手動補正。Plan 群組每一張都一樣，各自試車、各自開 PR，不再有「不是最後一張的不開 PR、手動改驗證中、留言『等 E-<最後一張> 開 PR』」的例外；規則 17「疊加分支」(3)，Eddie 2026-12-23），由實作者自己做下列驗證並貼證據，**在步驟 5-1 交試車員試車之前完成**；合併前不經過規格審計，不等其他機器人，也不可跳過。有前端畫面變更時，實作者 MUST 在 Orca 內建瀏覽器實際操作受影響的頁面，錄影並截圖，用上傳腳本傳成單上的附件，留一則以「畫面實測」開頭的留言（做法見下一段）；這是實作者自己的工作，做完不用通知 Eddie、不用等他回覆，直接往下交試車員試車（步驟 5-1）；試車員的試車另外做，不取代這則畫面實測；測試證據、截圖這類留言都不提及（@）Eddie。
+所有 Task 完成後 Plan **維持進行中**（不手動改成驗證中；步驟 5-1 由試車員開草稿 PR 時自動化才會改，沒改時由試車員依規則 10 手動補正。Plan 群組每一張都一樣，各自試車、各自開 PR，不再有「不是最後一張的不開 PR、手動改驗證中、留言『等 E-<最後一張> 開 PR』」的例外；規則 17「疊加分支」(3)，Eddie 2026-12-23），由實作者自己做下列驗證並貼證據，**在步驟 5-1 交試車員試車之前完成**；合併前不經過規格審計，不等其他機器人，也不可跳過。有前端畫面變更時，實作者只交自動測試的結果，MUST NOT 錄影、不留「畫面實測」留言：在 Orca 內建瀏覽器實際操作、錄影與截圖都由試車員試車時做，上傳成單上的附件，寫在「試車報告」裡（Eddie 2026-12-24：「好，實作者只交自動測試結果」；Linear《流程步驟 6》；原本實作者先留「畫面實測」、試車員再另外試車，同一個畫面錄兩次）。測試證據、截圖這類留言都不提及（@）Eddie，做完不用通知 Eddie、不用等他回覆。
 
-**畫面實測的錄影與上傳**（Eddie 2026-12-20；PR 審查的合併卡要附這則留言的連結，Eddie 在合併前點開看）：
+**試車的錄影與上傳**（試車員做；Eddie 2026-12-20 定的做法，2026-12-24 起只由試車員做；PR 審查的合併卡只附「試車報告」留言的連結，Eddie 在合併前點開看）：
 
-- 瀏覽器：照 Orca 官方說明（`orca skills get orca-cli --reference browser`，第一步前讀）用 Orca 內建瀏覽器，它蓋過 skill 指定的其他瀏覽器工具（含 `agent-browser`）。開可見分頁 `orca tab create --url <本機網址> --worktree path:<工作樹> --focus --json`，不用 `--headless`；之後每個指令都帶輸出裡的 `--page <browserPageId>`，沒帶會打到當下的分頁，使用者點別的分頁後就變成他選的那個。用 `orca snapshot` 取 ref，`orca click`、`orca type`（真按鍵；按鍵不重要的欄位才用 `fill`）、`orca select`、`orca keypress` 操作，密碼只用 `--value-stdin`。單元測試、E2E、Playwright 或 agent-browser 腳本可以另外當證據，不能取代這段實測；App 在那裡跑不起來的畫面，留言寫「未測」與原因，不寫通過。
-- 錄影與截圖：第一步前 `orca exec --page <id> --command "record start <repo 外的資料夾>/e-<n>.webm"`，最後一步後 `orca exec --page <id> --command "record stop"`（Orca 說明經 `exec` 轉給 agent-browser 的 `record`；2026-12-20 實測可錄）。每一步之後 `orca screenshot --page <id>`，頁面比視窗長用 `orca full-screenshot`。錄影沒開成就在留言寫明，截圖照傳。
-- 上傳：`node <本 skill 資料夾>/scripts/linear-upload.cjs E-<n> <影片> <截圖>... --comment 畫面實測 --body-file <留言內文.md>`（同步後的資料夾，例如 `~/.claude/skills/elf-linear-superspec/`）。腳本把每個檔案掛成本單附件，再留一則留言：第一行「畫面實測」，接著內文，最後內嵌截圖、附上影片連結；結束時印一行 JSON，其中 `comment.url` 就是這則留言的連結。它只要 node 與一個 Linear API key，任何模型的機器人都能跑：`orca linear attach` 只能貼網址，機器人也沒有 Linear MCP 的上傳工具（Eddie 2026-12-20）。key 取自環境變數 `LINEAR_API_KEY`，或 `--set-key` 存的 `~/.config/elf-linear/api-key`（權限 600）；由該機器的使用者自己執行 `--set-key` 輸入，AI 不經手 key，不放在指令列或對話裡。`--check` 確認 key 可用。
-- 留言內文：跑的提交、操作步驟、看到什麼。附件的檔案網址帶簽章、約 5 分鐘失效，別人要看時給這則留言的連結，不給檔案網址。
-- 錄不到或傳不上去（沒有 key、腳本結束碼不是 0）：留言照樣寫，寫明原因與檔案在本機的路徑，不可因此停工；PR 審查的合併卡會寫「影片未上傳」。
+- 瀏覽器：照 Orca 官方說明（`orca skills get orca-cli --reference browser`，第一步前讀）用 Orca 內建瀏覽器，它蓋過 skill 指定的其他瀏覽器工具（含 `agent-browser`）。開可見分頁 `orca tab create --url <本機網址> --worktree path:<工作樹> --focus --json`，不用 `--headless`；之後每個指令都帶輸出裡的 `--page <browserPageId>`，沒帶會打到當下的分頁，使用者點別的分頁後就變成他選的那個。用 `orca snapshot` 取 ref，`orca click`、`orca type`（真按鍵；按鍵不重要的欄位才用 `fill`）、`orca select`、`orca keypress` 操作，密碼只用 `--value-stdin`。單元測試、E2E、Playwright 或 agent-browser 腳本可以另外當證據，不能取代試車（Linear《開發流程規範》：Playwright 不能取代試車）；App 在那裡跑不起來的畫面，試車報告寫「未測」與原因，不寫通過。
+- 錄影與截圖：第一步前 `orca exec --page <id> --command "record start <repo 外的資料夾>/e-<n>.webm"`，最後一步後 `orca exec --page <id> --command "record stop"`（Orca 說明經 `exec` 轉給 agent-browser 的 `record`；2026-12-20 實測可錄）。每一步之後 `orca screenshot --page <id>`，頁面比視窗長用 `orca full-screenshot`。錄影沒開成就在試車報告寫明，截圖照傳。
+- 上傳：`node <本 skill 資料夾>/scripts/linear-upload.cjs E-<n> <影片> <截圖>... --comment 試車報告 --body-file <留言內文.md>`（同步後的資料夾，例如 `~/.claude/skills/elf-linear-superspec/`）。腳本把每個檔案掛成本單附件，再留一則留言：第一行「試車報告」，接著內文，最後內嵌截圖、附上影片連結；結束時印一行 JSON，其中 `comment.url` 就是這則留言的連結。它只要 node 與一個 Linear API key，任何模型的機器人都能跑：`orca linear attach` 只能貼網址，機器人也沒有 Linear MCP 的上傳工具（Eddie 2026-12-20）。key 取自環境變數 `LINEAR_API_KEY`，或 `--set-key` 存的 `~/.config/elf-linear/api-key`（權限 600）；由該機器的使用者自己執行 `--set-key` 輸入，AI 不經手 key，不放在指令列或對話裡。`--check` 確認 key 可用。
+- 留言內文：試車報告的內容（跑的提交、操作步驟、看到什麼）。附件的檔案網址帶簽章、約 5 分鐘失效，別人要看時給這則留言的連結，不給檔案網址。
+- 錄不到或傳不上去（沒有 key、腳本結束碼不是 0）：試車報告照樣寫，寫明原因與檔案在本機的路徑，不可因此停工；PR 審查的合併卡會寫「影片未上傳」。
 
 1. 執行完整驗證指令（`dotnet test`、前端 build、lint），讀取並核對實際輸出。
 2. 資料庫腳本在測試環境重跑一次，確認冪等；要在正式環境跑，由 Eddie 執行或明確授權（AI 不得自行在正式環境執行變更，見「維運單（不 commit 到 repo 的工作）」一節）。

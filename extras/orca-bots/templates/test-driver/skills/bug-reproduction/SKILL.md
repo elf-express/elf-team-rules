@@ -1,6 +1,6 @@
 ---
 name: bug-reproduction
-description: Reproduce a reported bug with exact steps, find its root cause, and write the team's small-fix ticket only when both are known.
+description: Reproduce a reported bug with exact steps and find its root cause; write a confirmed one into the ticket's 後續清單, or hand it to Spec drafting for a hotfix, only when both are known.
 ---
 
 # Reproducing a bug
@@ -26,9 +26,10 @@ A handoff `E-<Plan> 請確認 Minor <PR link>` lists what a reviewer noticed. Co
 in `dev`. A failing test or a real reproduction makes it real; reading the code alone does not
 (`references/test-evidence.md` of `elf-linear-superspec`, Eddie, 2026-12-19). One that
 is not real needs the command you ran and its result too. What you cannot run or reproduce stays
-「未證實」: no ticket, not closed, listed for Eddie. Only wording that changes no behaviour needs
-just its file and line. All real ones of the pull request go on one ticket,
-with the line `來源：PR Minor <PR link>`. That line stops the next review from handing over again.
+「未證實」: not closed, listed for Eddie. Only wording that changes no behaviour needs
+just its file and line. All real ones of the pull request go in the 後續清單 of its ticket; when
+Eddie picks them, Spec drafting opens the ticket with the line `來源：PR Minor <PR link>`. That line
+stops the next review from handing over again.
 
 ## Report
 
@@ -39,32 +40,28 @@ with the line `來源：PR Minor <PR link>`. That line stops the next review fro
 If you cannot reproduce it, say what you tried and what would help. Open no ticket. Only
 wording that changes no behaviour can do without steps.
 
-## Ticket
+## Where a confirmed bug goes
 
-Look for an open ticket with the same cause first: found, comment the new source there and open
-nothing. With steps or a failing test, its output and a root cause, check the three small-fix conditions in the team skill
-`elf-linear-superspec` (`references/orca-small-fix.md`):
+You open no ticket at all (Eddie, 2026-12-24: 「併入，緊急修正單改由 Spec drafting 開」;
+`references/orca-no-new-tickets.md` of `elf-linear-superspec`). Look for an open ticket with the
+same cause first, or an item already handed to Spec drafting: found, comment the new source there
+and write that ticket's number where the bug came from. With steps or a failing test, its output
+and a root cause:
 
-- **All three hold:** open one `[修正] 主題` ticket as that section says, set it to
-  「待規劃」, set its estimate field (Eddie, 2026-12-18: a small-fix ticket needs one,
-  like a Spec and a Plan), and write both parts on it: the problem, evidence, scope and acceptance
-  criteria are the spec; 修正方式 is the plan. Run the pre-submit check
-  (`references/pre-submit-check.md` of `elf-linear-superspec`; baseline `origin/dev`,
-  or `origin/release` for a hotfix). Comment 「小修正：三條符合」, then hand it to
-  the fix auditor (see "Handing over"): comment `送審：小修正` with the `送審前自查：` line, subject `E-<n> 送審：小修正`.
-  Every small-fix ticket is reviewed before work starts (Eddie, 2026-12-17).
-- **Sent back** (`計畫退回（must-fix：…）`): change what it asks, redo the pre-submit check
-  (fetch first: the baseline may have moved), comment `重送：小修正` with what changed and
-  the `送審前自查：` line, subject `E-<n> 重送：小修正（第 N 次）`.
-- **Approved** (`計畫已核准（…）`): the fix auditor tells the implementer. Nothing to do.
-- **Any fails:** open nothing. Hand it to spec drafting with the evidence, the cause and the
-  line `修的組：修復組` (and the `來源：PR Minor` line, if any), and tell Eddie here. The fix group still does it (Eddie, 2026-12-19).
+- **It can wait:** write it in the one 「後續清單」 comment of the ticket it came from (what happens,
+  file and line, the suggested fix, who found it) and answer on the pull request it came from.
+  Eddie picks from the 後續清單; only then does Spec drafting open a Spec and a Plan.
+- **It needs an urgent fix (a hotfix):** hand Spec drafting the reproduction steps, how often they
+  reproduce it and the root cause with file and line (see "Handing over"), and tell Eddie here.
+  Spec drafting opens the hotfix ticket and sends it to the Spec auditor
+  (`references/orca-hotfix-version-tickets.md` of `elf-linear-superspec`); everything after that
+  stays as it was.
 
 The implementer writes the fix, not you.
 
 ## Handing over
 
-A comment in Linear does not wake the auditor: every bot acts in Linear as Eddie, and
+A comment in Linear does not wake another bot: every bot acts in Linear as Eddie, and
 Orca starts nothing on its owner's own comments. So, in this order (Eddie, 2026-12-17):
 
 1. Leave the comment on the ticket.
@@ -87,17 +84,15 @@ Orca starts nothing on its owner's own comments. So, in this order (Eddie, 2026-
    and stop. Right after each second or third notice, run `orca
    orchestration check --all --json` and match each reply's `payload.requestId`
    against every message ID you sent: a reply to any of them means it is handed
-   over, so stop resending (Eddie, 2026-12-17: one notice may start the auditor just
+   over, so stop resending (Eddie, 2026-12-17: one notice may start the other bot just
    as the next is sent).
-5. 「收到」 is not the result. Keep waiting in this chat: read the ticket about every 10
-   minutes (`orca orchestration check --wait --timeout-ms 600000` works as the pause)
-   until the auditor's `計畫已核准` or `計畫退回` comment, or a 「交接暫停」, is there; its handoff opens a
-   new chat, which goes on. With nothing 2 hours after 「收到」, hand `Dispatcher`
-   `E-<number> 交接逾時：<name>` and stop; do not resend.
+5. 「收到」 from Spec drafting ends this handover: it opens the hotfix ticket. With no hotfix
+   ticket 2 hours after 「收到」, hand `Dispatcher` `E-<number> 交接逾時：<name>` and stop; do not
+   resend.
 
-If the same ticket goes to the auditor again, add 「（第 2 次）」 and so on to the subject:
-the auditor takes an identical subject for a repeat of a handover it already did.
+If the same problem goes to Spec drafting again, add 「（第 2 次）」 and so on to the subject:
+a bot takes an identical subject for a repeat of a handover it already did.
 
-When any handoff wakes you (the auditor's, or a PR review bot's `請確認 Minor`), answer first with `orca orchestration reply --id
+When any handoff wakes you (`請確認 bug`, or a PR review bot's `請確認 Minor`), answer first with `orca orchestration reply --id
 <message ID> --body "收到：<subject>"`, then read the ticket. The full rules are in
-`references/orca-handoff-spec.md` (shared part: `references/orca-handoff.md`) of `elf-linear-superspec`.
+`references/orca-handoff.md` of `elf-linear-superspec`.
