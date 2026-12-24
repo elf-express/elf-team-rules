@@ -26,4 +26,4 @@
 
 - **誰開**：Eddie 在發版審查的版號卡選「開版號單 vX.Y.Z」後，發版審查交接給規格草擬 `<repo> 需要版號 vX.Y.Z`，由規格草擬開單（elf-team-rule 規則 39 的版號核對、elf-cicd-versioning 規則 7）；Eddie 指定併入別張單時不另開。
 - **內容**：做版號 PR，提交訊息與 PR 標題 `chore(release): vX.Y.Z`，經 PR 合進 `dev` 後發版審查再照常出發版卡。
-- **流程**：送審、派工照上面「共通的格式」；開發、試車、草稿 PR、PR 審查轉正式與最終複審、合併卡都照主線（`references/orca-handoff-pr.md`），base 為 `dev`。合併後不自動發版。整體驗收怎麼適用，待 Eddie 決定（`references/open-items.md` 第 16 項）。
+- **流程**：送審、派工照上面「共通的格式」；開發、試車、草稿 PR、PR 審查轉正式與最終複審、合併卡都照主線（`references/orca-handoff-pr.md`），base 為 `dev`。合併後不自動發版。版號單沒有父 Spec，試車照「只有一張時就是那一張」連單上全部驗收條件一起試；合併後要不要由 PR 審查通知發版審查，待 Eddie 決定（`references/open-items.md` 第 16 項）。

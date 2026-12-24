@@ -8,7 +8,7 @@ metadata:
 
 # Linear × superpowers 生命週期
 
-**主線 Plan 交接**依 elf-team-rule 規則 17：同一個 Spec 的多張 Plan 每張各開一份 PR；每張自測後先交試車員（`Test driver`）試車，通過後由試車員開草稿 PR，再由 PR 審查獨立審查、跑必要 CI；草稿審查通過後由 PR 審查轉正式並安排最終複審；全組合入後由試車員驗收整個 Spec。**不再新開小修正單**；要 commit 的走 Spec／Plan（Linear《流程總覽》）；hotfix 單與版號單另有自己的格式（`references/orca-hotfix-version-tickets.md`）。試車組與修復組已停用（`references/orca-roles.md`）。兩邊衝突時以 Linear 為準。
+**主線 Plan 交接**依 elf-team-rule 規則 17：同一個 Spec 的多張 Plan 每張各開一份 PR；每張自測後先交試車員（`Test driver`）試車，通過後由試車員開草稿 PR，再由 PR 審查獨立審查、跑必要 CI；草稿審查通過後由 PR 審查轉正式並安排最終複審；同一個 Spec 最後一張試車的 Plan 等其他各張合入後連整份 Spec 一起試車；全組必要 PR 都合入後由 PR 審查通知發版審查，合併後不再由試車員驗收。**不再新開小修正單**；要 commit 的走 Spec／Plan（Linear《流程總覽》）；hotfix 單與版號單另有自己的格式（`references/orca-hotfix-version-tickets.md`）。試車組與修復組已停用（`references/orca-roles.md`）。兩邊衝突時以 Linear 為準。
 
 **Orca 機器人例外**：你的設定（SOUL）有「Read first」時，只讀它列的檔案，其他等做到那一步、或規則指到時才讀，開工前不用讀完本檔。這只改「什麼時候讀」，不免除任何規則：做到某一步、或規則指到某份檔案時，該處的「必讀」「MUST 先完整讀」照樣適用。沒有機器人角色的 AI（含實作者開的 worker）不適用本例外。機器人與你要做的事對應哪一份，見 `references/orca-roles.md` 開頭的表。
 

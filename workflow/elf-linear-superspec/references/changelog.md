@@ -60,6 +60,8 @@
 
 3.55.0 補充（2026-12-25，配合 elf-team-rule 1.41.0）：hotfix 的條件拿掉「`dev` 有未測完的內容」；三份 `BRANCHING-type*.md` 範本與 elf-team-rule `references/01`–`03` 改成指向 Linear《流程總覽》「先判斷走哪條路」第 4 列，本 repo 的 `BRANCHING.md` 改成「正式版出問題要緊急修正時」（本 repo 的修改走邊界表第 1 列，不指第 4 列），`08-hotfix.md` 的理由改成從 `dev` 發佈「可能」連同未測完的內容一起出去，所以從 `release` 開分支。
 
+3.55.0 補充二（2026-12-25，配合 elf-team-rule 1.41.0）：拿掉全組合入後試車員對候選 `dev` SHA 驗收整個 Spec 的一關。改成同一個 Spec 最後一張試車的 Plan（其他各張都已有試車報告的那一張；只有一張時就是那一張）等其他各張合進 `dev`（或已疊在同一條線上）、吸收最新 `origin/dev` 後，連整份 Spec 的驗收條件一起試車，PR 審查審這一張時逐條對照整份 Spec；全組必要 PR 都合入後由 PR 審查直接通知發版審查，不再送試車員「已合併」，Minor 確認照舊交試車員。發版審查的條件改成必要 PR 全部合入、最後一張有整份 Spec 的試車報告與 PR 審查結論；候選 SHA 再變時只重核變更與檢查，不重做試車。改了 elf-team-rule 規則 17（`references/06-plan-groups.md`）、`09-release.md`、檢查清單，本 skill 的 `SKILL.md`、`orca-handoff-pr.md`、`orca-handoff.md`、`orca-roles.md`、`spec-verification.md` 第三節、步驟 5–7、`orca-hotfix-version-tickets.md`；`open-items.md` 第 5 項結案，第 16 項改寫。
+
 3.54.0（Eddie 2026-12-25 在卡片「Coolify 預覽的殘留，Ops 可以不用你點名就清嗎？」選「可以，只限 bot-previews 的殘留和映像」；他的決定只有：只清 Coolify 主機上 `bot-previews` 專案的殘留預覽和它們用過的映像、先確認沒有人在用才刪、其他照舊要點名）：`orca-roles.md` 維運列 ② 加這一句；交接方式（建立預覽的機器人直接交維運）是做法。
 
 3.53.1（2026-12-25，配合 elf-team-rule 1.40.1；Eddie 2026-12-25「全部改，照你建議做」與同日的 30 分鐘、hotfix 版號決定，發版後複查找到的漏改）：`superpowers-differences.md` 本地合併只剩規則 18（規則 26 的 hotfix 合回開 PR），並補「收尾前派 subagent 審整個分支 → 改由 PR 審查機器人審」一列；`orca-handoff.md`「其他等待」沒有進展時先交統籌一次，統籌解決不了才告訴 Eddie（等 Eddie 本人不催、統籌沒接時直接找 Eddie 照舊）；`orca-handoff-pr.md`、`orca-roles.md` 實作者交試車員時同時回報統籌。elf-team-rule 1.40.1：`open-items.md` 第 10 項 (b2) 改為已決議（hotfix 同分支改版號）。`extras/agents-md/AGENTS.md` 補 hotfix 改版號不必另外確認。
