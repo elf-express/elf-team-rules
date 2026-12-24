@@ -395,7 +395,9 @@ organization secret `CLAUDE_CODE_OAUTH_TOKEN`. Keep the workflow filename and jo
 file when changing what the reviewer should check. What this repo adds to the template:
 
 - Drafts wait until ready; bot PRs and PRs from forks are skipped and need manual review. One review
-  runs per PR at a time (`cancel-in-progress`), and a re-review edits the earlier summary comment.
+  per PR at a time (`concurrency` by PR number, `cancel-in-progress`) and a re-review that edits the
+  earlier summary comment are in the template too since elf-cicd-review 1.4.0: the comment check of
+  rule 25 relies on the first.
 - The job checks out the PR's base commit, not the PR, so the AGENTS.md the reviewer follows comes from
   merged history; the action restores `.claude/`, `CLAUDE.md` and `.mcp.json` from the base by itself,
   but not `AGENTS.md`, which `CLAUDE.md` imports. The PR's changes reach the reviewer only through
@@ -423,7 +425,15 @@ PR's base commit into `.review-gate/`, so a PR cannot change its own gate; it ru
 checkout succeeded and its HEAD is the base commit, and the job fails when it did not. It reads the verdict from
 the action's execution file for this run (matched by `session_id`), never from a step's env, because
 the runner prints a step's env in the log; test it with
-`node scripts/review-gate.test.cjs` after touching it or the workflow (CI does not run it). `review` is
+`node scripts/review-gate.test.cjs` after touching it or the workflow (CI does not run it). The result line says
+whether the review left a top-level comment: the job lists `claude[bot]`'s comments (ids and update
+times only, into `$RUNNER_TEMP`) before the review and again before the gate, and passes only
+`present` / `absent` / `unknown` to it; a missing comment changes the wording and adds a warning,
+never the colour (elf-cicd-review rule 25). The prompt has the reviewer post that comment before it
+returns the verdict, with no line starting with `#`: Claude Code 2.1.302 refuses such a multi-line
+`--body` even though `gh pr comment` is allowed. That is the likely reason PR #242's red run ended
+without a comment, inferred from the denial count and a local rerun: the CI log shows how many
+commands were refused, not which (rule 15). `review` is
 not a required check on `dev` yet: until a ruleset makes it one, `validate` remains the release gate and a
 red `review` does not block a merge by itself.
 
