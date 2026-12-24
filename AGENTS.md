@@ -69,7 +69,7 @@ frontend/design/ui-ux-pro-max/     tracked third-party skill, installed from an 
 _superpowers/                      tracked repo obra/superpowers (own .git, gitignored)
 _openspec/                         tracked repo Fission-AI/OpenSpec (own .git, gitignored)
 _vuejs-ai-skills/                  tracked repo vuejs-ai/skills (own .git, gitignored)
-scripts/elf-search-guard.*         Claude Code hook: block recursive searches of / or a whole drive (see docs/search-guard.md)
+scripts/elf-search-guard.*         Claude Code hook: block recursive searches of / or a whole drive (see docs/search-guard.md); frozen copy, the original is in elf-team-tools (see Tools moved to elf-team-tools)
 cicd/elf-cicd-docs/                documentation onboarding skill, caller and VitePress template
 scripts/docs-publish/              versioned documentation publishing and leak checks
 scripts/validate-pins.*            workflow reference validator and tests
@@ -77,14 +77,14 @@ scripts/validate-docs-publish.*    docs publishing isolation validator and tests
 scripts/validate.sh                run before every commit
 scripts/elf-auto-update.cjs        per-machine auto-update: a scheduled job fast-forwards the source clone to the highest v* tag on origin/release (see README 自動更新)
 scripts/elf-ops.cjs                checks the machines and removes test containers, volumes and sandboxes of finished tickets, run by the 維運 bot (see extras/orca-bots/README.md); frozen copy, the original is in elf-team-tools (see Tools moved to elf-team-tools)
-scripts/release-ff.{sh,ps1}        release: fast-forward dev → release → main (release auditor)
-scripts/release-cleanup.{sh,ps1}   post-release cleanup by issue number, run by the cleanup implementer
-scripts/elf-guard.*, elf-approval.cjs, make-hooks-yaml.cjs   superpowers phase Guard hooks and approval-credential builder (see docs/superpowers/guard.md)
+scripts/release-ff.{sh,ps1}        release: fast-forward dev → release → main (release auditor); frozen copy, the original is in elf-team-tools (see Tools moved to elf-team-tools)
+scripts/release-cleanup.{sh,ps1}   post-release cleanup by issue number, run by the cleanup implementer; frozen copy, the original is in elf-team-tools (see Tools moved to elf-team-tools)
+scripts/elf-guard.*, elf-approval.cjs, make-hooks-yaml.cjs   superpowers phase Guard hooks and approval-credential builder (see docs/superpowers/guard.md); the elf-search-guard half of make-hooks-yaml.cjs is frozen with that copy
 scripts/elf-sessionstart.cjs       Guard SessionStart hook (see docs/superpowers/guard.md)
-scripts/git-guard/                 git hook that blocks pushes to release / main / dev (see its README.md)
+scripts/git-guard/                 git hook that blocks pushes to release / main / dev (see its README.md); frozen copy, the original is in elf-team-tools (see Tools moved to elf-team-tools)
 orca.yaml                          Orca project defaults: worktree setup script and the per-workspace environment recipes (Vercel Sandbox, SSH host)
 scripts/orca-setup.sh              Orca worktree setup: checks tools, writes a per-worktree skillshare config in the git dir, fails when Orca's workspace cleanup is on for the repo, and builds the worktree's CodeGraph index
-scripts/orca-cleanup-check.cjs     checks that Orca's automatic workspace cleanup can remove nothing in a repo (elf-team-rule rule 19)
+scripts/orca-cleanup-check.cjs     checks that Orca's automatic workspace cleanup can remove nothing in a repo (elf-team-rule rule 19); frozen copy, the original is in elf-team-tools (see Tools moved to elf-team-tools)
 scripts/orca-vm/                   lifecycle scripts for those recipes, run by Orca on the user's machine (see its README.md)
 docs/                              screenshots and docs/superpowers/ (Guard doc, state files) — not a skill
 evals/<flattened-skill-name>/      pressure scenarios and their RED / GREEN records per skill — not a skill (see Evals)
@@ -229,6 +229,51 @@ the way back). In elf-team-tools v0.2.0 both scripts are byte-identical to the c
   `cmp scripts/elf-ops.cjs ~/.local/share/elf-team-tools/scripts/elf-ops.cjs` and
   `cmp workflow/elf-linear-superspec/scripts/linear-upload.cjs ~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs`
   (both print nothing and exit 0 when identical; elf-team-tools is private, so this cannot be checked from here).
+
+Batch 2 followed (Eddie, 2026-12-24, item 833: 「照建議切換」 for git-guard with release-ff, release-cleanup,
+orca-cleanup-check and elf-search-guard; 「一起搬」 for the search guard's YAML generator). They need elf-team-tools v0.4.0 or newer
+in the install clone. `scripts/orca-vm/` and `orca.yaml` are not part of it: they stay here, unchanged, until the Vercel
+trial is done.
+
+| Tool | Use | Frozen copy here (the way back) |
+|---|---|---|
+| git-guard | `sh ~/.local/share/elf-team-tools/scripts/git-guard/install.sh` (`--check <repo>`, `--repo <repo>`) | `scripts/git-guard/` |
+| release-ff | `bash ~/.local/share/elf-team-tools/scripts/release-ff.sh` / `scripts/release-ff.ps1` in that clone | `scripts/release-ff.{sh,ps1}` |
+| release-cleanup | `bash ~/.local/share/elf-team-tools/scripts/release-cleanup.sh` / `scripts/release-cleanup.ps1` in that clone | `scripts/release-cleanup.{sh,ps1}`, `scripts/release-cleanup.test.sh` |
+| orca-cleanup-check | `node ~/.local/share/elf-team-tools/scripts/orca-cleanup-check.cjs <repo>`; `scripts/orca-setup.sh` runs that copy only when the clone is v0.4.0 or newer and has it, else the frozen one, else it warns that cleanup was not checked | `scripts/orca-cleanup-check.cjs`, `scripts/orca-cleanup-check.test.cjs` |
+| elf-search-guard | `skillshare hooks add\|edit elf-search-guard --file ~/.local/share/elf-team-tools/scripts/elf-search-guard.hooks.yaml --sync -g` | `scripts/elf-search-guard.{cjs,hooks.yaml}`, `scripts/elf-search-guard.test.cjs` |
+| search guard YAML generator | `node scripts/make-hooks-yaml.cjs [--check]` in an elf-team-tools development clone: writes only `elf-search-guard.hooks.yaml`, byte-identical to the one here | the elf-search-guard half of `scripts/make-hooks-yaml.cjs` |
+
+- Same rules as batch 1: change these only in elf-team-tools, do not edit the frozen copies (not even a comment), use the
+  copy here when the install clone cannot be used (below), and no script, test or CI here may depend on elf-team-tools.
+- The frozen copies are deleted in the version after this one, except `scripts/git-guard/`. The elf-search-guard half of
+  `scripts/make-hooks-yaml.cjs` (`SEARCH_*`, `generateSearchGuard` and its entry in `outputs`) goes with them; the
+  `elf-guard.hooks.yaml` half stays, because elf-guard, elf-sessionstart and elf-approval stay here.
+- `scripts/git-guard/` stays until `scripts/orca-vm/` is switched too: the Vercel base image installs git-guard from this
+  repo's clone (`scripts/orca-vm/remote/base-install.sh`, `sh scripts/git-guard/install.sh`), and the SSH host steps in
+  `scripts/orca-vm/README.md` do the same. Nothing else that stays here runs a frozen file. After the other copies are
+  deleted, `scripts/orca-setup.sh` on a computer without the install clone only warns that cleanup was not checked.
+- The elf-team-tools copies differ from the frozen ones only in a message that names the elf-team-tools install clone
+  instead of elf-team-rules: one line each in `git-guard/chain`, `git-guard/install.sh`, `git-guard/README.md`,
+  `release-ff.sh` and `release-ff.ps1` (its `rules-compat.test.sh` checks that). Every other file is byte-identical.
+  git-guard stays at `VERSION` 4, so an installed copy from either repo passes the other's `--check`.
+- The install clone is used only when it stands exactly on one release tag of v0.4.0 or newer and has the file:
+  `git -C ~/.local/share/elf-team-tools tag --points-at HEAD` must print exactly one line, a complete vX.Y.Z (digits
+  only, nothing after it), compared part by part as numbers (v0.10.0 is newer than v0.4.0). Use the frozen copy here,
+  and update the clone as its README says, for anything else: no clone, a version below v0.4.0 (v0.3.x has these files
+  as review copies), HEAD on a commit after a tag (`git describe --tags` would print v0.4.0-6-g…), a tag with a suffix
+  (v0.4.0-rc.1, v0.5.0-beta), more than one tag on HEAD (`git describe --tags --exact-match` then picks one by its own
+  order, so the answer would depend on the other tag's name), or the file missing. The git-guard `--check` command in
+  elf-team-rule section 3 and `scripts/orca-setup.sh` make this choice the same way (`git tag --points-at HEAD` piped
+  into one `awk` line, no `sort -V`), and neither skips the check.
+- To check a computer with the clone: `cmp scripts/orca-cleanup-check.cjs ~/.local/share/elf-team-tools/scripts/orca-cleanup-check.cjs`,
+  the same for `release-cleanup.sh`, `release-cleanup.ps1`, `elf-search-guard.cjs` and `elf-search-guard.hooks.yaml`
+  (each prints nothing and exits 0), and `diff -r scripts/git-guard ~/.local/share/elf-team-tools/scripts/git-guard`
+  plus `diff scripts/release-ff.sh ~/.local/share/elf-team-tools/scripts/release-ff.sh` and the same for `release-ff.ps1`,
+  which show only the message lines above.
+- `scripts/elf-auto-update.cjs` still lists 「重跑 sh scripts/git-guard/install.sh」 when `scripts/git-guard/` changes on
+  `release` here. The frozen copy does not change any more, so that reminder no longer fires; a git-guard update now
+  comes with an update of the elf-team-tools install clone, and that clone's README says to rerun its `install.sh`.
 
 ### No application code lives here
 
@@ -414,19 +459,22 @@ and CI run none of them, so run the matching one yourself after touching one of 
 | `scripts/validate-pins.py` | `bash scripts/validate-pins.test.sh` |
 | `scripts/validate-docs-publish.py` | `bash scripts/validate-docs-publish.test.sh` |
 | `elf-guard.cjs`, `elf-sessionstart.cjs`, `elf-approval.cjs` | `node scripts/elf-guard.test.cjs` |
-| `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs` |
-| `orca-cleanup-check.cjs` | `node scripts/orca-cleanup-check.test.cjs` (covers the decision only; reading the live preview needs Orca running) |
+| `elf-search-guard.cjs` | `node scripts/elf-search-guard.test.cjs`. Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
+| `orca-cleanup-check.cjs` | `node scripts/orca-cleanup-check.test.cjs` (covers the decision only; reading the live preview needs Orca running). Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
+| `scripts/orca-setup.sh` | `bash scripts/orca-setup.test.sh` (which orca-cleanup-check copy setup runs: the install clone's only at v0.4.0 or newer with the file, else the frozen one, else none; clones on v0.3.4, v0.4.0, v0.10.0, v1.0.0, untagged, one commit after v0.4.0, v0.4.0-rc.1, v0.5.0-beta, two tags on HEAD, not a Git repo, without the file; fake checks, temporary HOME) |
 | `elf-auto-update.cjs` | `node scripts/elf-auto-update.test.cjs` (covers the update run only; the scheduler registration in `--install` and fetching a private repo with the token are not tested) |
 | `elf-ops.cjs` | `node scripts/elf-ops.test.cjs` (fake machines; Docker, sbx and ssh are not touched). Frozen copy, and this test differs from the elf-team-tools one in its setup only: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 | `workflow/elf-linear-superspec/scripts/linear-upload.cjs` | `node scripts/linear-upload.test.cjs` (a fake Linear server; nothing reaches Linear, so a real upload is tested only by hand with a key stored by `--set-key`). Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
-| `release-cleanup.{sh,ps1}` | `bash scripts/release-cleanup.test.sh` (`IMPL=sh` / `IMPL=ps1`, or case IDs such as `C01`, to narrow) |
+| `release-cleanup.{sh,ps1}` | `bash scripts/release-cleanup.test.sh` (`IMPL=sh` / `IMPL=ps1`, or case IDs such as `C01`, to narrow). Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 | `extras/orca-bots/` | In `extras/orca-bots`, the order of Orca's own plugin guide: `orca plugin types .`, the `tsc` line in the README there (it pins the TypeScript of `stack/elf-stack`, because another `tsc` on the machine may be a different version; the version is written only there; loading never type-checks), `orca plugin test .`, `orca plugin check .`, `orca plugin validate .`, and `orca plugin inspect .` to read the access it asks for. All six pass on Orca 1.4.315 (tested 2026-12-20); other versions were not run, except that `test` and `check` fail on 1.4.311 (see the README there for the command to use instead). The plugin itself declares Orca 1.4.248 or newer (`minimumOrca` in its catalog entry) |
-| `scripts/git-guard/` | `sh scripts/git-guard/tests/run.sh` |
+| `scripts/git-guard/` | `sh scripts/git-guard/tests/run.sh`. Frozen copy: change the tool in elf-team-tools, see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools) |
 
 `elf-guard.hooks.yaml` and `elf-search-guard.hooks.yaml` embed the `.cjs` sources verbatim and are
 generated — never hand-edit them. After changing any embedded `.cjs`, run `node scripts/make-hooks-yaml.cjs`
 and commit whichever YAML it changed (`elf-search-guard.cjs` feeds only `elf-search-guard.hooks.yaml`; the
 other three feed `elf-guard.hooks.yaml`). `node scripts/make-hooks-yaml.cjs --check` exits 1 when they are out of sync.
+`elf-search-guard.cjs` and its YAML are frozen here (see [Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools)), so in
+practice only `elf-guard.hooks.yaml` is regenerated.
 
 ### Evals (run by hand, no runner)
 
@@ -548,7 +596,9 @@ git switch main    && git merge --ff-only origin/release && git push origin main
 git tag -a vX.Y.Z -m "vX.Y.Z" origin/release && git push origin vX.Y.Z     # the Dispatcher picks the version from the previous one and tells Eddie
 ```
 
-`scripts/release-ff.sh` (Git Bash) and `scripts/release-ff.ps1` (Windows PowerShell 5.1 / PowerShell 7) run the
+`scripts/release-ff.sh` (Git Bash) and `scripts/release-ff.ps1` (Windows PowerShell 5.1 / PowerShell 7), run from the
+elf-team-tools install clone `~/.local/share/elf-team-tools` (the copies here are frozen, see
+[Tools moved to elf-team-tools](#tools-moved-to-elf-team-tools)), run the
 fast-forward steps (not the tag, which is still made by hand after them) with the rule 24 and 28 checks (commit list, check runs on `origin/dev`) and ask for the first 8 characters
 of the SHA before each push; `--dry-run` / `-DryRun` only checks. The release auditor runs them, and only after
 Eddie picks 「發版」 on the release review bot's release card, or says 「允許發版」 in that bot's own chat, and that bot records it as the 「允許發版」 comment on the ticket

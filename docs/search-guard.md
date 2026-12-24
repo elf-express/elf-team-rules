@@ -6,6 +6,8 @@ elf-search-guard 是 Claude Code 的 PreToolUse hook：AI 用 Bash 或 PowerShel
 - `scripts/elf-search-guard.hooks.yaml`：skillshare hooks entry，名稱 `elf-search-guard`，由 `scripts/make-hooks-yaml.cjs` 產生（與 `elf-guard.hooks.yaml` 同一支產生器）。
 - `scripts/elf-search-guard.test.cjs`：測試。
 
+這三個檔案與產生器的 elf-search-guard 那一半，正本已搬到私有 repo elf-team-tools（elf-team-tools v0.4.0 以上），從它的安裝用 clone `~/.local/share/elf-team-tools` 使用；本 repo 的 `scripts/` 是凍結副本，只當退回用，下一版刪除（`AGENTS.md`「Tools moved to elf-team-tools」）。elf-team-tools 的產生器也叫 `scripts/make-hooks-yaml.cjs`，只寫出與檢查 `elf-search-guard.hooks.yaml`，輸出和本 repo 產生的逐位元組相同。這台電腦沒有那份 clone，或它的版本低於 v0.4.0（看版本：`git -C ~/.local/share/elf-team-tools tag --points-at HEAD`，要剛好印出一行只有數字的 vX.Y.Z，例如 v0.4.0；印出其他內容或什麼都沒印都算低於）時，下面的指令把 `~/.local/share/elf-team-tools/scripts/` 換成本 repo 的 `scripts/`。
+
 ## 判斷規則
 
 先把命令文字前處理，再依 `;`、`|`、`||`、`&&`、換行切段，任一段符合下表任一條就擋。
@@ -53,12 +55,12 @@ elf-search-guard：已擋下從根目錄或整顆磁碟遞迴搜尋的命令。�
 
 ## 安裝與回滾
 
-所有 `skillshare hooks` 指令都要明確指定 `-g`（全域）或 `-p`（專案）；本文件一律用 `-g`。在 elf-team-rules 的 clone 目錄執行。
+所有 `skillshare hooks` 指令都要明確指定 `-g`（全域）或 `-p`（專案）；本文件一律用 `-g`。
 
 先預覽：
 
 ```bash
-skillshare hooks add elf-search-guard --file scripts/elf-search-guard.hooks.yaml --dry-run --json -g
+skillshare hooks add elf-search-guard --file ~/.local/share/elf-team-tools/scripts/elf-search-guard.hooks.yaml --dry-run --json -g
 ```
 
 預覽顯示 `blocked: true` 時停下，處理方式比照 `docs/superpowers/guard.md` 的衝突說明，不要自己加 `--replace`。
@@ -66,7 +68,7 @@ skillshare hooks add elf-search-guard --file scripts/elf-search-guard.hooks.yaml
 安裝：
 
 ```bash
-skillshare hooks add elf-search-guard --file scripts/elf-search-guard.hooks.yaml --sync -g
+skillshare hooks add elf-search-guard --file ~/.local/share/elf-team-tools/scripts/elf-search-guard.hooks.yaml --sync -g
 ```
 
 安裝後 hook command 為 `node "$HOME/.claude/hooks/skillshare/elf-search-guard/elf-search-guard.cjs"`，新開的 Claude Code session 才會載入。
@@ -78,13 +80,13 @@ skillshare hooks disable elf-search-guard --sync -g   # 停用 entry
 skillshare hooks restore <backup-id> -g               # 還原到指定備份
 ```
 
-改過 `scripts/elf-search-guard.cjs` 後，依序執行：
+`elf-search-guard.cjs` 只在 elf-team-tools 修改：在那個 repo 的開發用 clone 改完並執行它的 `node scripts/make-hooks-yaml.cjs` 與 `--check`，發版後更新安裝用 clone，再更新已安裝的 hook：
 
 ```bash
-node scripts/make-hooks-yaml.cjs                                                            # 重新產生兩份 YAML
-node scripts/make-hooks-yaml.cjs --check                                                    # 不同步時 exit 1
-skillshare hooks edit elf-search-guard --file scripts/elf-search-guard.hooks.yaml --sync -g # 更新已安裝的 hook
+skillshare hooks edit elf-search-guard --file ~/.local/share/elf-team-tools/scripts/elf-search-guard.hooks.yaml --sync -g # 更新已安裝的 hook
 ```
+
+本 repo 的 `scripts/make-hooks-yaml.cjs` 仍會寫出與檢查凍結的 `elf-search-guard.hooks.yaml`；它的 elf-search-guard 那一半在凍結副本刪除時一起拿掉，`elf-guard.hooks.yaml` 那一半留著。
 
 ## 測試
 
