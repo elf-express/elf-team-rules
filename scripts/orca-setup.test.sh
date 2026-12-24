@@ -25,43 +25,67 @@ fake_check() {
   printf 'console.log("checked by %s " + process.argv[2]); process.exit(%s);\n' "$2" "$3" >"$1"
 }
 
-# run_case <name> <clone exit or -> <frozen exit or -> <want setup exit> <text in output>
+# make_clone <dir> <kind> <check exit or ->: kind is a tag such as v0.4.0 (a clone on that tag),
+# untagged (a Git repo without tags), plain (a folder that is not a Git repo) or - (no clone).
+make_clone() {
+  [ "$2" = - ] && return 0
+  mkdir -p "$1"
+  [ "$3" = - ] || fake_check "$1/scripts/orca-cleanup-check.cjs" tools-clone "$3"
+  [ "$2" = plain ] && return 0
+  git init -q "$1"
+  git -C "$1" add -A
+  git -C "$1" -c user.name=t -c user.email=t@t commit -q --allow-empty -m clone
+  [ "$2" = untagged ] || git -C "$1" tag "$2"
+}
+
+# run_case <name> <clone kind> <clone exit or -> <frozen exit or -> <want setup exit> <text in output>
 run_case() {
   n=$((n + 1))
   local box="$root/case$n"
   mkdir -p "$box/home" "$box/wt/scripts" "$box/wt/stack/elf-stack"
   cp "$here/orca-setup.sh" "$box/wt/scripts/"
   : >"$box/wt/stack/elf-stack/SKILL.md"
-  [ "$2" = - ] || fake_check "$box/home/.local/share/elf-team-tools/scripts/orca-cleanup-check.cjs" tools-clone "$2"
-  [ "$3" = - ] || fake_check "$box/wt/scripts/orca-cleanup-check.cjs" frozen-copy "$3"
+  make_clone "$box/home/.local/share/elf-team-tools" "$2" "$3"
+  [ "$4" = - ] || fake_check "$box/wt/scripts/orca-cleanup-check.cjs" frozen-copy "$4"
   git init -q "$box/wt"
   local rc=0
   (cd "$box/wt" && env -i HOME="$box/home" PATH="$root/bin:/usr/bin:/bin" GIT_CONFIG_NOSYSTEM=1 \
     bash scripts/orca-setup.sh) >"$box/out" 2>&1 || rc=$?
-  if [ "$rc" = "$4" ] && grep -Fq -- "$5" "$box/out" && ! grep -q 'orca must not be called' "$box/out"; then
+  if [ "$rc" = "$5" ] && grep -Fq -- "$6" "$box/out" && ! grep -q 'orca must not be called' "$box/out"; then
     pass=$((pass + 1))
     echo "ok   $1"
   else
     fail=$((fail + 1))
-    echo "FAIL $1 (exit $rc, want $4; want text: $5)"
+    echo "FAIL $1 (exit $rc, want $5; want text: $6)"
     sed 's/^/     /' "$box/out"
   fi
 }
 
-run_case 'S01 the install clone copy runs when it is there' 0 0 0 'checked by tools-clone'
-run_case 'S02 the clone copy wins over the frozen copy' 0 0 0 'cleanup check: '
-run_case 'S03 no clone: the frozen copy runs' - 0 0 'checked by frozen-copy'
-run_case 'S04 neither copy: setup warns and goes on' - - 0 'Orca cleanup not checked'
-run_case 'S05 the clone copy reports cleanup on: setup stops' 1 0 1 "turn Orca's workspace cleanup off"
-run_case 'S06 the frozen copy reports cleanup on: setup stops' - 1 1 "turn Orca's workspace cleanup off"
-run_case 'S07 the check could not run (exit 3): only a warning' 3 - 0 'Orca cleanup not checked'
+# not_run <case number> <label>: that case must not have run this copy.
+not_run() {
+  if [ ! -f "$root/case$1/out" ] || grep -q "checked by $2" "$root/case$1/out"; then
+    fail=$((fail + 1)); echo "FAIL case $1 also ran $2"
+  else
+    pass=$((pass + 1)); echo "ok   case $1 did not run $2"
+  fi
+}
 
-# S02 must not have run the frozen copy at all.
-if grep -q 'checked by frozen-copy' "$root/case2/out"; then
-  fail=$((fail + 1)); echo 'FAIL S02b the frozen copy also ran'
-else
-  pass=$((pass + 1)); echo 'ok   S02b the frozen copy did not run'
-fi
+run_case 'S01 clone v0.4.0 with the file: its copy runs' v0.4.0 0 0 0 'checked by tools-clone'
+not_run 1 frozen-copy
+run_case 'S02 clone v0.10.0 (newer, compared as numbers): its copy runs' v0.10.0 0 0 0 'checked by tools-clone'
+run_case 'S03 clone v1.0.0: its copy runs' v1.0.0 0 0 0 'checked by tools-clone'
+run_case 'S04 clone v0.3.4 with the file (too old): the frozen copy runs' v0.3.4 0 0 0 'checked by frozen-copy'
+not_run 4 tools-clone
+run_case 'S05 clone without a tag (version unreadable): the frozen copy runs' untagged 0 0 0 'checked by frozen-copy'
+run_case 'S06 clone folder that is not a Git repo: the frozen copy runs' plain 0 0 0 'checked by frozen-copy'
+run_case 'S07 clone v0.4.0 without the file: the frozen copy runs' v0.4.0 - 0 0 'checked by frozen-copy'
+run_case 'S08 no clone: the frozen copy runs' - - 0 0 'checked by frozen-copy'
+run_case 'S09 no clone, no frozen copy: setup warns and goes on' - - - 0 'Orca cleanup not checked'
+run_case 'S10 too old clone, no frozen copy: setup warns, the clone copy does not run' v0.3.4 0 - 0 'Orca cleanup not checked'
+not_run 10 tools-clone
+run_case 'S11 the clone copy reports cleanup on: setup stops' v0.4.0 1 0 1 "turn Orca's workspace cleanup off"
+run_case 'S12 the frozen copy reports cleanup on: setup stops' - - 1 1 "turn Orca's workspace cleanup off"
+run_case 'S13 the check could not run (exit 3): only a warning' v0.4.0 3 - 0 'Orca cleanup not checked'
 
 echo "PASS $pass FAIL $fail SKIP 0"
 [ "$fail" -eq 0 ]
