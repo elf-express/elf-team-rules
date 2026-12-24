@@ -277,42 +277,45 @@ start_serve() {
     --env "ORCA_INSTANCE_ID=$instance" \
     --env "ORCA_GIT_USER_NAME=$(git -C "$repo_root" config user.name 2>/dev/null || true)" \
     --env "ORCA_GIT_USER_EMAIL=$(git -C "$repo_root" config user.email 2>/dev/null || true)")"
-  node -e '
-    const lines = process.argv[1].split("\n").map((line) => line.trim()).filter(Boolean);
+  # The JSON holds the pairing code, so it goes to node on stdin: any user on
+  # this machine can read a process's arguments. printf is a builtin.
+  printf '%s' "$recipe_json" | node -e '
+    const lines = require("node:fs").readFileSync(0, "utf8").split("\n").map((line) => line.trim()).filter(Boolean);
     const parsed = JSON.parse(lines[lines.length - 1]);
     if (!parsed.pairingCode || !parsed.projectRoot) throw new Error("orca serve returned no pairingCode/projectRoot");
     process.stdout.write(JSON.stringify({
       ...parsed,
       schemaVersion: 1,
-      userData: { ...parsed.userData, provider: "vercel-sandbox", resourceId: process.argv[2], snapshotId: process.argv[3] },
+      userData: { ...parsed.userData, provider: "vercel-sandbox", resourceId: process.argv[1], snapshotId: process.argv[2] },
     }) + "\n");
-  ' "$recipe_json" "$name" "$snapshot_id"
+  ' "$name" "$snapshot_id"
 }
 
 # lifecycle_resource_id <payload-json>: sandbox name from the lifecycle payload,
-# falling back to the name derived from the instance id.
+# falling back to the name derived from the instance id. The payload carries
+# the create result, pairing code included, so node reads it on stdin.
 lifecycle_resource_id() {
   local from_payload instance
-  from_payload="$(node -e '
-    const payload = JSON.parse(process.argv[1] || "{}");
+  from_payload="$(printf '%s' "$1" | node -e '
+    const payload = JSON.parse(require("node:fs").readFileSync(0, "utf8") || "{}");
     process.stdout.write(String(payload.recipeResult?.userData?.resourceId ?? ""));
-  ' "$1")"
+  ')"
   if [ -n "$from_payload" ]; then
     printf '%s' "$from_payload"
     return 0
   fi
-  instance="$(node -e '
-    const payload = JSON.parse(process.argv[1] || "{}");
+  instance="$(printf '%s' "$1" | node -e '
+    const payload = JSON.parse(require("node:fs").readFileSync(0, "utf8") || "{}");
     process.stdout.write(String(payload.instanceId ?? ""));
-  ' "$1")"
+  ')"
   instance="${instance:-${ORCA_VM_INSTANCE_ID:-}}"
   [ -n "$instance" ] || die "no resource id and no instance id in the lifecycle payload"
   sandbox_name "${ORCA_RECIPE_ID:-vercel-sandbox}" "$instance"
 }
 
 lifecycle_instance_id() {
-  node -e '
-    const payload = JSON.parse(process.argv[1] || "{}");
+  printf '%s' "$1" | node -e '
+    const payload = JSON.parse(require("node:fs").readFileSync(0, "utf8") || "{}");
     process.stdout.write(String(payload.instanceId ?? ""));
-  ' "$1"
+  '
 }

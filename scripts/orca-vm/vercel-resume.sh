@@ -14,10 +14,10 @@ instance_id="$(lifecycle_instance_id "$payload")"
 instance_id="${instance_id:-${ORCA_VM_INSTANCE_ID:-$resource_id}}"
 
 # Keep reporting the snapshot the sandbox was created from, not today's state.
-created_from="$(node -e '
-  const payload = JSON.parse(process.argv[1] || "{}");
+created_from="$(printf '%s' "$payload" | node -e '
+  const payload = JSON.parse(require("node:fs").readFileSync(0, "utf8") || "{}");
   process.stdout.write(String(payload.recipeResult?.userData?.snapshotId ?? ""));
-' "$payload")"
+')"
 snapshot_id="${created_from:-$snapshot_id}"
 
 vsb exec "$resource_id" --timeout 60s -- true >&2

@@ -9,12 +9,16 @@ const options = { skip: process.platform === 'win32' };
 const token = 'ghp_FAKE_TOKEN_OFFLINE_0001';
 const resourceId = 'orca-vercel-sandbox-fixture';
 const state = { snapshotId: 'snap_FIXTUREAUTH', authSourceSnapshotId: 'snap_FIXTUREBASE' };
+const pairingCode = 'fixture-pairing-code-0001';
 
 function fixture(t) {
   const home = fs.mkdtempSync(join(tmpdir(), 'vercel-token-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   const stateFile = join(home, 'state.json');
   fs.writeFileSync(join(home, 'gh'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  // Records the argv of every node process, then runs the real node.
+  fs.writeFileSync(join(home, 'node'), '#!/bin/sh\nprintf \'%s\\n\' CALL "$@" >> "$HOME/node-calls.log"\nexec '
+    + JSON.stringify(process.execPath) + ' "$@"\n', { mode: 0o755 });
   fs.writeFileSync(join(home, 'vercel'), String.raw`#!/bin/bash
 set -eu
 printf '%s\n' CALL "$@" >> "$HOME/vercel-calls.log"
@@ -41,7 +45,13 @@ case "$sub" in
     { echo EXEC_STDIN; cat; echo EXEC_END; } >> "$HOME/vercel-exec-stdin.log"
     case " $* " in
       *"ORCA_BASE_READY;"*) echo ORCA_BASE_READY ;;
-      *"/tmp/orca-vm-start-serve.sh"*) echo '{"pairingCode":"fixture-code","projectRoot":"/vercel/sandbox/skillshare-source"}' ;;
+      *"/tmp/orca-vm-start-serve.sh"*)
+        case "$FAKE_SERVE" in
+          nocode) echo '{"projectRoot":"/vercel/sandbox/skillshare-source"}' ;;
+          notjson) echo 'not json' ;;
+          fail) exit 23 ;;
+          *) echo 'serve noise'; echo '{"pairingCode":"${pairingCode}","projectRoot":"/vercel/sandbox/skillshare-source","userData":{"kept":"yes"}}' ;;
+        esac ;;
       *) if [ "$FAKE_EXEC_FAIL" = 1 ]; then exit 17; fi ;;
     esac ;;
   *) echo "unexpected command: $sub" >&2; exit 91 ;;
@@ -53,7 +63,7 @@ esac
     return fs.existsSync(path) ? fs.readFileSync(path, 'utf8') : '';
   }
 
-  function run(script, { missing = false, fail = false, input = '' } = {}) {
+  function run(script, { missing = false, fail = false, input = '', serve = 'ok' } = {}) {
     if (script !== 'base-snapshot') fs.writeFileSync(stateFile, JSON.stringify(state));
     const result = spawnSync('/bin/bash', [join(__dirname, 'vercel-' + script + '.sh')], {
       encoding: 'utf8', input,
@@ -69,12 +79,13 @@ esac
         FAKE_EXEC_RUN_REMOTE: '0',
         FAKE_EXEC_EMPTY_STDIN: '0',
         FAKE_EXEC_FAIL: fail ? '1' : '0',
+        FAKE_SERVE: serve,
         ...(!missing && { GH_TOKEN: token }),
       },
     });
     assert.ifError(result.error);
     return { ...result, calls: read('vercel-calls.log'), stdinLog: read('vercel-exec-stdin.log'),
-      saved: read('state.json'), stateExists: fs.existsSync(stateFile) };
+      saved: read('state.json'), stateExists: fs.existsSync(stateFile), nodeCalls: read('node-calls.log') };
   }
   run.home = home;
   run.read = read;
@@ -109,8 +120,8 @@ test('base snapshot passes the token via stdin, never argv/output/state', option
 function checkRecipe(result, snapshotId) {
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout), {
-    pairingCode: 'fixture-code', projectRoot: '/vercel/sandbox/skillshare-source',
-    schemaVersion: 1, userData: { provider: 'vercel-sandbox', resourceId, snapshotId },
+    pairingCode, projectRoot: '/vercel/sandbox/skillshare-source',
+    schemaVersion: 1, userData: { kept: 'yes', provider: 'vercel-sandbox', resourceId, snapshotId },
   });
   assert.deepEqual(JSON.parse(result.saved), state);
 }
@@ -121,9 +132,76 @@ test('create passes the token via stdin, never argv/output/state', options, t =>
   checkTransfer(result, 2);
 });
 
+// The payload Orca writes to suspend, resume and destroy on stdin: the create
+// result, pairing code included (Orca 1.4.315, `rl` in app.asar).
+function lifecyclePayload(snapshotId) {
+  return JSON.stringify({ schemaVersion: 1, mode: 'resume', recipeId: 'vercel-sandbox', instanceId: 'fixture',
+    recipeResult: { schemaVersion: 1, pairingCode, projectRoot: '/vercel/sandbox/skillshare-source',
+      userData: { provider: 'vercel-sandbox', resourceId, snapshotId } } });
+}
+
+function checkNoPairingInArgv(result) {
+  assert.match(result.nodeCalls, /^CALL$/m, 'the node wrapper recorded no call');
+  assert.ok(!result.nodeCalls.includes(pairingCode), 'node argv contains the pairing code');
+  assert.ok(!result.calls.includes(pairingCode), 'vercel argv contains the pairing code');
+}
+
+test('create keeps the pairing code out of every argv', options, t => {
+  const result = fixture(t)('create');
+  checkRecipe(result, state.snapshotId);
+  checkNoPairingInArgv(result);
+});
+
+test('resume, suspend and destroy keep the pairing code in the payload out of every argv', options, t => {
+  const run = fixture(t);
+  const resumed = run('resume', { input: lifecyclePayload(state.authSourceSnapshotId) });
+  checkRecipe(resumed, state.authSourceSnapshotId);
+  checkNoPairingInArgv(resumed);
+  for (const script of ['suspend', 'destroy']) {
+    fs.rmSync(join(run.home, 'node-calls.log'), { force: true });
+    fs.rmSync(join(run.home, 'vercel-calls.log'), { force: true });
+    const result = run(script, { input: lifecyclePayload(state.authSourceSnapshotId) });
+    assert.equal(result.status, 0, script + ': ' + result.stderr);
+    assert.equal(result.stdout, '');
+    assert.match(result.calls, new RegExp('^' + resourceId + '$', 'm'), script + ' did not use the payload resource id');
+    checkNoPairingInArgv(result);
+  }
+});
+
+test('lifecycle payload without a result falls back to the instance id', options, t => {
+  const result = fixture(t)('suspend', { input: JSON.stringify({ instanceId: 'other' }) });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.calls, /^orca-vercel-sandbox-other$/m);
+});
+
+// Existing behavior, kept as it is: the parse error is printed, and the name
+// comes from ORCA_VM_INSTANCE_ID.
+test('lifecycle payload that is not JSON falls back to ORCA_VM_INSTANCE_ID', options, t => {
+  const result = fixture(t)('suspend', { input: 'not json' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /SyntaxError/);
+  assert.match(result.calls, /^stop\n(?:.*\n)*orca-vercel-sandbox-fixture$/m);
+});
+
+test('a bad orca serve result keeps its error and exit code', options, t => {
+  const run = fixture(t);
+  for (const [serve, status, message] of [
+    ['nocode', 1, /orca serve returned no pairingCode\/projectRoot/],
+    ['notjson', 1, /SyntaxError/],
+    ['fail', 23, null],
+  ]) {
+    const result = run('create', { serve });
+    assert.equal(result.status, status, serve + ': ' + result.stderr);
+    assert.equal(result.stdout, '', serve);
+    if (message) assert.match(result.stderr, message, serve);
+    assert.match(result.stderr, /create failed; removing sandbox/, serve);
+  }
+});
+
 test('resume passes the token via stdin, never argv/output/state', options, t => {
   const snapshotId = state.authSourceSnapshotId;
-  const input = JSON.stringify({ recipeResult: { userData: { resourceId, snapshotId } }, instanceId: 'fixture' });
+  const input = lifecyclePayload(snapshotId);
   const result = fixture(t)('resume', { input });
   checkRecipe(result, snapshotId);
   checkTransfer(result, 1);

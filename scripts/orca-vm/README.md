@@ -109,6 +109,7 @@ Orca 的建立畫面只從**主要 checkout** 讀 `environmentRecipes`，所以�
 
 - 本機端權杖不再經過 `vercel` 指令參數。`GH_TOKEN` 會留在 sandbox 內 Orca server 的行程環境裡（終端機繼承它，agent 才能 fetch／push／開 PR）。用 `gh auth token` 時那是你完整權限的 token；想縮小範圍就自己 export 一個只給這個 repo 的 fine-grained token 當 `GH_TOKEN`。
 - Server 綁在 `0.0.0.0`，經 Vercel 的公開網域（`*.vercel.run`）對外。能連到的人都可以嘗試配對，擋住他們的是 `pairingCode`。Orca 文件建議走私有網路；這是用 Vercel Sandbox 當 provider 的既有取捨。`pairingCode` 等同密碼，不要貼到任何地方。
+- 本機腳本不把含 `pairingCode` 的 JSON 放進任何行程的指令參數（同一台電腦的其他使用者看得到參數）：`start_serve` 處理 `orca serve` 的結果、`suspend`／`resume`／`destroy` 讀 Orca 給的 lifecycle payload（裡面有 create 的完整結果，含 `pairingCode`）時，都經標準輸入交給 `node`。Orca 自己執行 recipe 時怎麼傳 payload 不在這些腳本的範圍內。
 - 登入快照裡有 Claude 的登入狀態。能讀到那個 Vercel project 快照的人就能用它。
 - `git-guard` 已裝進映像，sandbox 內一樣擋住對 `release`／`main`／`dev` 的推送。
 
