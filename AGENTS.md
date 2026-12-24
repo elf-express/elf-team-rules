@@ -276,7 +276,7 @@ in the install clone. `scripts/orca-vm/` followed after the Vercel trial (item 8
   comes with an update of the elf-team-tools install clone, and that clone's README says to rerun its `install.sh`.
 
 `scripts/orca-vm/` (the Vercel Sandbox and SSH host recipes) needs elf-team-tools v0.4.11 (the orca-vm switch,
-elf-team-tools PR #25) or newer in the install clone.
+elf-team-tools PR #25, commit 5e9e882) or newer in the install clone.
 
 | Entry | Use | Frozen copy here (the way back) |
 |---|---|---|
@@ -289,19 +289,21 @@ elf-team-tools PR #25) or newer in the install clone.
   `./scripts/orca-vm-run.sh`. Both copies read the same per-user state file, and `vercel-suspend.sh`,
   `vercel-resume.sh`, `vercel-destroy.sh`, `ssh-create.sh` and `vercel-lib.sh` are byte-identical in both, so either
   copy suspends, resumes and destroys any environment (`scripts/orca-vm-run.test.sh` R14-R16). From elf-team-tools
-  v0.4.12, `vercel-create.sh` differs (see below); create only makes a new environment.
+  v0.4.12, `vercel-create.sh` differs (the source is cited below); create only makes a new environment.
 - A recipe command must stay a repo-relative path: `orca vm recipe doctor` warns on an absolute or `~` path
   (Orca `src/shared/ephemeral-vm-recipe-doctor.ts`). That is why `orca.yaml` calls `scripts/orca-vm-run.sh` and not
   the clone directly. `scripts/orca-vm-run.sh` is not a frozen copy and stays when `scripts/orca-vm/` is deleted.
 - Do not delete `scripts/orca-vm/vercel-{suspend,resume,destroy}.sh` while an environment made before this switch may
   still exist: Orca would run the recorded path and fail. Check Orca's environment list on each computer first.
-- The elf-team-tools copy differs in `vercel-base-snapshot.sh` (the skillshare pin, the tag passed on, and a
-  snapshot only with this run's completion marker) and `remote/base-install.sh`: the base image fetches
-  elf-team-tools at `refs/tags/<tag>` with the same Git token, installs and checks git-guard from there, and writes
-  the marker as its last step. From elf-team-tools v0.4.12, `vercel-create.sh` and `remote/sync-repo.sh` also differ:
-  create starts the Orca server only with the marker that sync-repo writes as its last step for this run.
-  `remote/ubuntu-test-host.sh` is the same in both; `workflow/elf-orca-remote` runs the remote host's clone copy
-  when that clone passes the same test (v0.4.0 or newer), else the frozen copy here.
+- From v0.4.11 (PR #25, commit 5e9e882), the elf-team-tools copy differs in `vercel-base-snapshot.sh` (the skillshare
+  pin, the tag passed on, and a snapshot only with this run's completion marker) and `remote/base-install.sh`: the
+  base image fetches elf-team-tools at `refs/tags/<tag>` with the same Git token, installs and checks git-guard from
+  there, and writes the marker as its last step. From elf-team-tools v0.4.12 (PR #29, commit 9f2e50a,
+  9f2e50af033f8f96c9b93a93da4ceefd215a696b), `vercel-create.sh` and `remote/sync-repo.sh` also differ: create starts
+  the Orca server only with the marker that sync-repo writes as its last step for this run.
+  `remote/ubuntu-test-host.sh` is the same in both (blob faff9fab from v0.4.0, commit d264ac6, to v0.4.12);
+  `workflow/elf-orca-remote` runs the remote host's clone copy when that clone passes the same test (v0.4.0 or newer),
+  else the frozen copy here.
 
 ### No application code lives here
 
