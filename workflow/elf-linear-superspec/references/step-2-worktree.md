@@ -27,7 +27,7 @@
      - 建好後讀 `--json` 輸出，確認 `path`、`branch`、`head` 符合預期：`head` 等於 `--base-branch` 的 SHA，分支沒有設定上游。
      - **hotfix 單與版號單**：照 elf-team-rule 規則 31 由統籌建（不在實作者同一台電腦時由實作者建；2026-12-23 起，原本由試車實作者、修復實作者自己建），用同一個指令，`<Plan 編號>` 換成該單編號；版號單從 `origin/dev`、hotfix 從 `origin/release` 開。
      - **接回既有分支**（Eddie 2026-12-24）：Plan 已核准並指定沿用某條本機分支，而那條分支沒有工作樹時，由統籌接回，其他前提照舊。這只是第 3 項「從最新的 `origin/dev` 開出」的例外，不是用 `orca worktree create` 的例外：仍 MUST 用下面的指令，不改用 `git worktree add` 或 Orca 介面。
-       1. 接回前確認：憑證 `verify` 通過；分支最新提交等於 Plan 指定的完整 SHA；`git worktree list` 與 `orca worktree list` 都沒有佔用；Orca 自動清理已關閉（在該 repo 裡執行 `node ~/.local/share/elf-team-tools/scripts/orca-cleanup-check.cjs`，exit 0 表示已關閉）。
+       1. 接回前確認：憑證 `verify` 通過；分支最新提交等於 Plan 指定的完整 SHA；`git worktree list` 與 `orca worktree list` 都沒有佔用；Orca 自動清理已關閉（在該 repo 裡執行 `node ~/.local/share/elf-team-tools/scripts/orca-cleanup-check.cjs`，exit 0 表示已關閉；那份 clone 不在或低於 v0.4.0 時，照 elf-team-rule 規則 19「Orca 的自動清理」改用 elf-team-rules 的 `scripts/orca-cleanup-check.cjs`）。
        2. 用 `orca worktree create`，`--branch` 填原分支，`--base-branch` 填該完整 SHA，並連上原 Plan。setup 照該 Plan「測試環境」的限制，不准在宿主機跑就跳過（`--setup skip`）：
           ```bash
           orca worktree create --repo path:<主倉庫路徑> --name e-<Plan 編號>-<英文短名> \
