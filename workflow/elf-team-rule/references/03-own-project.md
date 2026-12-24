@@ -80,7 +80,7 @@ git merge --ff-only origin/dev
 git push origin release
 ```
 
-也可以用 `~/.local/share/elf-team-tools/scripts/release-ff.sh`（Git Bash）／`~/.local/share/elf-team-tools/scripts/release-ff.ps1`（PowerShell）執行 B2 與 B3（elf-team-tools vX.Y.Z（待填：elf-team-tools PR #12 發版的版號） 以上；這台電腦沒有 elf-team-tools 的安裝用 clone 時，暫用 elf-team-rules 的 `scripts/release-ff.sh`／`release-ff.ps1`）：腳本含規則 24、28 的檢查（列提交、查 check runs），每次推送前要輸入發佈提交的前 8 碼確認，`--dry-run`／`-DryRun` 只檢查不推送。
+也可以用 `~/.local/share/elf-team-tools/scripts/release-ff.sh`（Git Bash）／`~/.local/share/elf-team-tools/scripts/release-ff.ps1`（PowerShell）執行 B2 與 B3（elf-team-tools vX.Y.Z（待填：elf-team-tools PR #12 發版的版號） 以上；這台電腦沒有 elf-team-tools 的安裝用 clone，或它的版本低於 vX.Y.Z（待填；看版本：`git -C ~/.local/share/elf-team-tools describe --tags`）時，暫用 elf-team-rules 的 `scripts/release-ff.sh`／`release-ff.ps1`）：腳本含規則 24、28 的檢查（列提交、查 check runs），每次推送前要輸入發佈提交的前 8 碼確認，`--dry-run`／`-DryRun` 只檢查不推送。
 
 正式環境一律部署 `release`；測試環境可以部署 Eddie 指定的分支或提交，沒指定就用 `release`（Eddie 2026-12-24：「測試環境可以，正式環境只用 release」）。
 

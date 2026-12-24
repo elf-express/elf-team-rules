@@ -246,9 +246,13 @@ trial is done.
 
 - Same rules as batch 1: change these only in elf-team-tools, do not edit the frozen copies (not even a comment), use the
   copy here only when the install clone is missing, and no script, test or CI here may depend on elf-team-tools.
-- The frozen copies are deleted in the version after this one. The elf-search-guard half of `scripts/make-hooks-yaml.cjs`
-  (`SEARCH_*`, `generateSearchGuard` and its entry in `outputs`) goes with them; the `elf-guard.hooks.yaml` half stays,
-  because elf-guard, elf-sessionstart and elf-approval stay here.
+- The frozen copies are deleted in the version after this one, except `scripts/git-guard/`. The elf-search-guard half of
+  `scripts/make-hooks-yaml.cjs` (`SEARCH_*`, `generateSearchGuard` and its entry in `outputs`) goes with them; the
+  `elf-guard.hooks.yaml` half stays, because elf-guard, elf-sessionstart and elf-approval stay here.
+- `scripts/git-guard/` stays until `scripts/orca-vm/` is switched too: the Vercel base image installs git-guard from this
+  repo's clone (`scripts/orca-vm/remote/base-install.sh`, `sh scripts/git-guard/install.sh`), and the SSH host steps in
+  `scripts/orca-vm/README.md` do the same. Nothing else that stays here runs a frozen file. After the other copies are
+  deleted, `scripts/orca-setup.sh` on a computer without the install clone only warns that cleanup was not checked.
 - The elf-team-tools copies differ from the frozen ones only in a message that names the elf-team-tools install clone
   instead of elf-team-rules: one line each in `git-guard/chain`, `git-guard/install.sh`, `git-guard/README.md`,
   `release-ff.sh` and `release-ff.ps1` (its `rules-compat.test.sh` checks that). Every other file is byte-identical.
