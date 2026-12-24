@@ -275,8 +275,8 @@ in the install clone. `scripts/orca-vm/` followed after the Vercel trial (item 8
   `release` here. The frozen copy does not change any more, so that reminder no longer fires; a git-guard update now
   comes with an update of the elf-team-tools install clone, and that clone's README says to rerun its `install.sh`.
 
-`scripts/orca-vm/` (the Vercel Sandbox and SSH host recipes) needs elf-team-tools vX.Y.Z (TO FILL IN: the release
-of the elf-team-tools orca-vm switch PR) or newer in the install clone.
+`scripts/orca-vm/` (the Vercel Sandbox and SSH host recipes) needs elf-team-tools v0.4.11 (the orca-vm switch,
+elf-team-tools PR #25) or newer in the install clone.
 
 | Entry | Use | Frozen copy here (the way back) |
 |---|---|---|
@@ -293,9 +293,10 @@ of the elf-team-tools orca-vm switch PR) or newer in the install clone.
   the clone directly. `scripts/orca-vm-run.sh` is not a frozen copy and stays when `scripts/orca-vm/` is deleted.
 - Do not delete `scripts/orca-vm/vercel-{suspend,resume,destroy}.sh` while an environment made before this switch may
   still exist: Orca would run the recorded path and fail. Check Orca's environment list on each computer first.
-- The elf-team-tools copy differs in `vercel-base-snapshot.sh` (the skillshare pin and the tag passed on) and
-  `remote/base-install.sh`: the base image clones elf-team-tools at the clone's tag with the same Git token and
-  installs git-guard from there. `remote/ubuntu-test-host.sh` is the same in both; `workflow/elf-orca-remote` runs the
+- The elf-team-tools copy differs in `vercel-base-snapshot.sh` (the skillshare pin, the tag passed on, and a
+  snapshot only with this run's completion marker) and `remote/base-install.sh`: the base image fetches
+  elf-team-tools at `refs/tags/<tag>` with the same Git token, installs and checks git-guard from there, and writes
+  the marker as its last step. `remote/ubuntu-test-host.sh` is the same in both; `workflow/elf-orca-remote` runs the
   remote host's clone copy when that clone passes the same test (v0.4.0 or newer), else the frozen copy here.
 
 ### No application code lives here

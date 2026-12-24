@@ -7,7 +7,7 @@
 # one copy can be suspended, resumed and destroyed with the other.
 # stdin, stdout, stderr and the exit code pass through.
 set -euo pipefail
-tools_min=0.5.0 # TO FILL IN: the elf-team-tools release that switches orca-vm
+tools_min=0.4.11 # the elf-team-tools release that switches orca-vm
 case "${1:-}" in
   vercel-create.sh | vercel-suspend.sh | vercel-resume.sh | vercel-destroy.sh | ssh-create.sh) ;;
   *) echo "orca-vm-run: unknown script: ${1:-}" >&2; exit 2 ;;

@@ -56,6 +56,8 @@ picks "R08 clone with v$min and zzz on HEAD: the frozen copy runs" "v$min+zzz" y
 picks "R09 clone without a tag: the frozen copy runs" untagged y y frozen
 picks "R10 clone folder that is not a Git repo: the frozen copy runs" plain y y frozen
 picks "R11 clone on v$min without the script: the frozen copy runs" "v$min" n y frozen
+picks "R11b clone on v$ma.$mi.$((pa + 1)) (one patch above): its copy runs" "v$ma.$mi.$((pa + 1))" y y tools
+[ "$pa" -gt 0 ] && picks "R11c clone on v$ma.$mi.$((pa - 1)) (one patch below): the frozen copy runs" "v$ma.$mi.$((pa - 1))" y y frozen
 setup - n n; run vercel-destroy.sh
 check "R12 no clone, no frozen copy: exit 1 with a message" "$([ "$rc" = 1 ] && grep -q 'update .*elf-team-tools' "$box/err"; echo $?)"
 setup "v$min" y y; run ../../etc/passwd
