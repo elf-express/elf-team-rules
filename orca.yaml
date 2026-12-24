@@ -1,5 +1,7 @@
 # Orca project defaults for this repo.
 # Operating notes, prerequisites and what is still unverified: scripts/orca-vm/README.md
+# The recipes run through scripts/orca-vm-run.sh, which uses the elf-team-tools
+# install clone when it is new enough, else the frozen copy in scripts/orca-vm/.
 
 scripts:
   # Runs in every new worktree. It only checks tools and writes a per-worktree
@@ -10,10 +12,10 @@ scripts:
 environmentRecipes:
   - id: vercel-sandbox
     name: Vercel Sandbox
-    create: ./scripts/orca-vm/vercel-create.sh
-    suspend: ./scripts/orca-vm/vercel-suspend.sh
-    resume: ./scripts/orca-vm/vercel-resume.sh
-    destroy: ./scripts/orca-vm/vercel-destroy.sh
+    create: ./scripts/orca-vm-run.sh vercel-create.sh
+    suspend: ./scripts/orca-vm-run.sh vercel-suspend.sh
+    resume: ./scripts/orca-vm-run.sh vercel-resume.sh
+    destroy: ./scripts/orca-vm-run.sh vercel-destroy.sh
     timeoutSeconds:
       create: 900
       suspend: 120
@@ -29,7 +31,7 @@ environmentRecipes:
   # there is no suspend / resume and destroy is none.
   - id: ssh-host
     name: SSH Host
-    create: ./scripts/orca-vm/ssh-create.sh
+    create: ./scripts/orca-vm-run.sh ssh-create.sh
     destroy: none
     timeoutSeconds:
       create: 300

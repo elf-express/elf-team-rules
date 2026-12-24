@@ -261,7 +261,8 @@ elf-team-rules/
 ├── scripts/git-guard/               擋推錯 release／main／dev 的 git hook（說明見該目錄的 README.md）；凍結副本，正本在 elf-team-tools
 ├── orca.yaml                        Orca 專案預設：worktree 設定腳本與各工作區的環境設定（Vercel Sandbox、SSH 主機）
 ├── scripts/orca-setup.sh            Orca worktree 設定：檢查工具，並在 git 目錄寫入該 worktree 專用的 skillshare 設定
-├── scripts/orca-vm/                 上述環境設定的生命週期腳本，由 Orca 在使用者電腦執行（說明見該目錄的 README.md）
+├── scripts/orca-vm-run.sh           orca.yaml 經它執行生命週期腳本：elf-team-tools 安裝用 clone 夠新就用它的，否則用凍結副本
+├── scripts/orca-vm/                 上述環境設定的生命週期腳本，由 Orca 在使用者電腦執行（說明見該目錄的 README.md）；凍結副本，正本在 elf-team-tools
 ├── evals/                           各 skill 的壓力情境與 RED／GREEN 紀錄，不是 skill
 ├── extras/agents-md/                全域規範摘要，由 skillshare extras 同步（安裝見第 7-2 步）
 ├── extras/orca-bots/              ★ Orca 插件：團隊機器人範本（安裝見 extras/orca-bots/README.md）
