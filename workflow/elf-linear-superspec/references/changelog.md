@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+3.34.0（Eddie 2026-12-24：「那三句規範先補上去，不用等試跑」；Linear《流程步驟 3》「完成」第 2 點與《流程步驟 5》「5-1 兩段審查」第 7、9 點已先改；配合 elf-team-rule 1.30.0）：計畫指定試車環境或網路限制時，送審前由 `Test driver` 在指定主機用空服務實際連一次，連不通先改計畫、不送審，寫在 `references/step-3-writing-plans.md` 第 5 項，`references/pre-submit-check.md` 與 `references/orca-roles.md` 試車員列 ③ 指過去。必要 CI 失敗由原實作者在原 PR 查，這個 PR 造成的就修，不是或查不出原因的附失敗紀錄交 Eddie 決定，沒全綠不合併，寫在 `references/step-5-code-review.md`「必要 CI 失敗」，並寫明「本來就有的 bug 不分級、不退回」只管審查發現；`references/orca-handoff-pr.md` 與 elf-team-rule 規則 17「疊加分支」(6) 指過去。第 7 點「退回後有新提交，先由 `Test driver` 用新 SHA 重新試車，通過後沿用原 PR 複審」原本就是規則 17「疊加分支」(6) 與 `references/orca-handoff-pr.md`「退回後改好」，這一版沒改。
+
 3.33.0（Eddie 2026-12-24：「docs 請放在運帷中他也不參與開發，技術文件應該由前端實作者寫跟後端實作者自己寫在合理」）：`orca-roles.md` 前端、後端實作者列加上技術文件由他們各自寫自己做的部分（API 的由後端實作者寫）；文件維護列加上不參與開發、不代寫技術文件，維持比對合併的程式與文件、列出不符的地方。機器人範本面板的分類，規範裡沒有描述，這一版不寫；文件維護在面板的分類在 elf-team-tools 改。
 
 3.32.0（Eddie 2026-12-24：「依照你建議執行」，應用層逐步搬到 elf-team-tools）：試車報告的上傳工具改用 elf-team-tools 的 `~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs`；這台電腦沒有那份 clone 時暫用本 skill 的 `scripts/linear-upload.cjs`。本 skill 的那份凍結為退回用副本、內容與 elf-team-tools v0.2.0 相同，只在 elf-team-tools 修改，下一版拿掉（`SKILL.md` 步驟 6、`references/step-6-verification.md`）。同版（Eddie 2026-12-24：「另外不需要的角色請一並移除掉」）：停用的七個角色的範本從 `extras/orca-bots/templates/` 拿掉，`references/orca-roles.md` 的範本數改為 10 份、`references/open-items.md` 第 4 項註明已拿掉；停用角色的對照表不變。
