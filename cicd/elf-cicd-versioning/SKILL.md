@@ -7,7 +7,7 @@ description: |
   「為什麼 tag 推了 release 沒跑」、「為什麼沒發版 / 多發了一版」、release.yml 的觸發條件，
   或舊專案還留著 version.yml 自動 bump 時觸發。
 metadata:
-  version: 2.3.0
+  version: 2.3.1
   owner: Elf Express
 ---
 
@@ -280,6 +280,6 @@ jobs:
 - 3.2 的 `verify` job 以 `package.json` 為版號來源。純 .NET 專案（沒有根 `package.json`，例如 ELF.Modules 用 `Directory.Build.props`）的對應寫法尚未統一；ELF.Modules 目前在 CI 的 tag 步驟以 `sed` 讀 `<Version>` 比對。
 - 發版審查機器人推 tag（規則 12，2026-12-20 起）之後 `release.yml` 有沒有跑，還沒實測；目前的證據只有人推的 ELF.Modules v0.8.0。它跑在 per-workspace 環境（Vercel Sandbox、SSH 主機）時用哪一種憑證也沒確認。第一次由它推 tag 後，發版審查 MUST 確認 workflow 真的啟動，沒有就停下告訴 Eddie，並把結果寫回這裡。
 - 是否用 ruleset 限制「只有維護者能建立 `v*` tag」，尚未實測。`verify` 只檢查「在 `release` 上、版號相符」，有 write 權限的人都能發版，建議優先處理。
-- 3.2 的 `ci` 檢查步驟只在本機用 `gh api`（使用者的權杖）對 nginxWebUI 跑過：`dbb71a92`（ci 成功）通過、`9bd031cc`（ci 失敗）停下（2026-12-24）；在 Actions 裡用 `GITHUB_TOKEN` 加 `checks: read` 的權限是否足夠、私有 repo 是否也行，尚未實測，第一個採用的專案要回報結果。「只從 `refs/tags/` 解析」與 pipefail 只在本機測過：只有同名分支、沒有 tag 會被拒；同名分支與 tag 在不同提交時只用 tag 的提交；`gh` 印出成功列後 exit 1，`shell: bash` 下 step 失敗、預設 `bash -e` 下照樣通過（2026-12-24）。`actions/checkout` 在 `workflow_dispatch` 從分支觸發、不寫 `ref:` 時，`git fetch` tag 的寫法還沒在真實 Actions 跑過。
-- 3.2 的 `verify` job 只在本機 repo 驗證過判斷邏輯（在 release 上／不在 release 上／版號不符三種結果），尚未在真實 GitHub Actions 跑過 push tag 與 `workflow_dispatch` 兩條路徑，包括 checkout 後 `origin/release` 是否存在。第一個採用的專案要回報結果。
+- 3.2 的 `ci` 檢查步驟已在真實 Actions 跑過一次（2026-12-25，nginxWebUI Release run [51679424449](https://github.com/elf-express/nginxWebUI/actions/runs/51679424449)，公開 repo，`workflow_dispatch`，tag v5.10.8，4 個 job 全部 success；結果記在 E-741 的合併後驗收留言）：`GITHUB_TOKEN` 只有 `contents: read`、`checks: read` 就查得到 `ci`，日誌印出 `ci on dbb71a92…: completed/success`。這次跑的是 nginxWebUI 依 3.2 改寫的版本，不是範本原文：它在翻頁時先驗證每一頁再篩選。先前在本機用 `gh api`（使用者的權杖）跑過：`dbb71a92`（ci 成功）通過、`9bd031cc`（ci 失敗）停下（2026-12-24）。私有 repo 是否也行，尚未實測。「只從 `refs/tags/` 解析」與 pipefail 的擋下情形只在本機測過：只有同名分支、沒有 tag 會被拒；同名分支與 tag 在不同提交時只用 tag 的提交；`gh` 印出成功列後 exit 1，`shell: bash` 下 step 失敗、預設 `bash -e` 下照樣通過（2026-12-24）。ci 失敗與某一頁失敗在 Actions 上會不會擋下，也還沒實跑過。私有 repo 第一個採用的專案要回報結果。
+- 3.2 的 `verify` job 的 `workflow_dispatch` 路徑已在真實 Actions 跑過一次（同上 run [51679424449](https://github.com/elf-express/nginxWebUI/actions/runs/51679424449)，2026-12-25，公開 repo）：從 `dev` 觸發（run 在 `bc787436`），checkout 只設 `fetch-depth: 0`、不寫 `ref:`，`git fetch --no-tags origin "+refs/tags/v5.10.8:refs/tags/v5.10.8"` 成功並解析到 `dbb71a92`；checkout 後 `origin/release` 已存在（日誌 `[new branch] release -> origin/release`），祖先檢查通過，版號相符。與範本 3.2 的差別：nginxWebUI 從 `pom.xml` 讀版號，不是 `package.json`；祖先檢查前另外明確 fetch `release`。還沒實測：push tag 觸發的路徑（等 nginxWebUI 下一次正式發版）、私有 repo，以及擋下的情形在 Actions 上的結果（tag 不在 release 上、版號不符、同名分支），這些只在本機 repo 驗證過判斷邏輯（在 release 上／不在 release 上／版號不符三種結果）。push tag 路徑第一次跑完要回報結果。
 - `verify` 是否加「tag 必須是 annotated」的檢查（`git cat-file -t "$TAG"` 應為 `tag`）：`actions/checkout` 取回 tag 時是否保留 annotated 物件未實測，貿然加上可能誤擋。
