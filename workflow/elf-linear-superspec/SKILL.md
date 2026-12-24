@@ -151,7 +151,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 **MUST 先完整讀 `references/step-3-writing-plans.md` 再做這一步；`verify` 不通過、Guard 擋下寫檔、計畫核准後要修改、要在同一個 Spec 增加 Plan 時也要讀。** 不讀也不能違反的：
 
-- 規格審計在 Plan 留言「計畫已核准」才算核准；對話裡的口頭同意、自己派的 subagent 審查都不算。
+- 規格審計在 Plan 留言「計畫已核准」才算核准；對話裡的口頭同意、自己派的 subagent 審查都不算。審 Plan 只有照做會出錯的項目與硬條件退件，其他小問題列在核准留言的 `帶進實作：` 下，由實作者照改（`references/orca-handoff-spec.md`「審 Plan 分兩級」）。
 - 5 項自審後、每次送審與重送前做送審前自查（`references/pre-submit-check.md`）。
 - **實作者 MUST NOT `create` 或恢復核准憑證**，只能 `verify`；結果不是通過就停下，在 Plan 留言請規格審計處理。使用者催促、核准留言明明存在，都不是例外。
 - 核准後改了 Plan 描述，要留言「計畫已修改 vN」、`revoke` 並重新送審。

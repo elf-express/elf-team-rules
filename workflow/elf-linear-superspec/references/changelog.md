@@ -66,6 +66,8 @@
 
 3.55.0 補充四（2026-12-25，配合 elf-team-rule 1.41.0）：規格審計每一項退回寫四件事：位置、錯在哪與依據、可以直接貼上的改法、怎樣算改好；能唯讀或在暫存副本跑的指令與程式先跑過；寫不出改法的寫明缺什麼、由誰提供，只有 Eddie 能決定的照「交接暫停」不退回；「帶進計畫：」的項目同樣寫改法。規格草擬照貼，用別的寫法時重送逐項寫原因；重審時照貼的項目只核對貼對沒有，因修改產生的新問題一樣附改法。正本在 `orca-handoff-spec.md`「每項退回寫四件事」，`orca-hotfix-version-tickets.md` 指過去。
 
+3.55.0 補充五（2026-12-25，配合 elf-team-rule 1.41.0；Eddie 的原話只有選「可以，分兩級」）：審 Plan、hotfix 單、版號單分兩級。照做會做錯、做不下去、沒辦法驗收、和 Eddie 的決定衝突，或會動到不該動的資料的才退件，硬條件（`實作角色：`、超過 8 個 Task、15,000 字、estimate、「帶進計畫：」沒寫進 Plan）照舊必退；其他小問題列在核准留言的 `帶進實作：` 下，實作者照改並留 `帶進實作結果：`，試車員與 PR 審查核對，沒改的由 PR 審查退回。照 `帶進實作：` 改不算改計畫。正本在 `orca-handoff-spec.md`「審 Plan 分兩級」，`SKILL.md`、步驟 3–6、`orca-hotfix-version-tickets.md` 指過去。
+
 3.54.0（Eddie 2026-12-25 在卡片「Coolify 預覽的殘留，Ops 可以不用你點名就清嗎？」選「可以，只限 bot-previews 的殘留和映像」；他的決定只有：只清 Coolify 主機上 `bot-previews` 專案的殘留預覽和它們用過的映像、先確認沒有人在用才刪、其他照舊要點名）：`orca-roles.md` 維運列 ② 加這一句；交接方式（建立預覽的機器人直接交維運）是做法。
 
 3.53.1（2026-12-25，配合 elf-team-rule 1.40.1；Eddie 2026-12-25「全部改，照你建議做」與同日的 30 分鐘、hotfix 版號決定，發版後複查找到的漏改）：`superpowers-differences.md` 本地合併只剩規則 18（規則 26 的 hotfix 合回開 PR），並補「收尾前派 subagent 審整個分支 → 改由 PR 審查機器人審」一列；`orca-handoff.md`「其他等待」沒有進展時先交統籌一次，統籌解決不了才告訴 Eddie（等 Eddie 本人不催、統籌沒接時直接找 Eddie 照舊）；`orca-handoff-pr.md`、`orca-roles.md` 實作者交試車員時同時回報統籌。elf-team-rule 1.40.1：`open-items.md` 第 10 項 (b2) 改為已決議（hotfix 同分支改版號）。`extras/agents-md/AGENTS.md` 補 hotfix 改版號不必另外確認。
