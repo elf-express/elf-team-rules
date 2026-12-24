@@ -30,7 +30,7 @@
 
     **依序合併與整組發版**：
     - (1) 實際疊加的 PR 由 PR review 按疊加順序處理；沒有相依或只等工作完成（blocked by，PR 不依賴上游變更）、對 `dev` 的 PR，初審通過後只核本張 diff、head 與必要 CI，不等上游合入，可先轉正式；轉正式後仍要獨立複審，必要 CI 通過且沒有阻塞問題（沒有未解決的 Critical 或 Important），才出合併卡（Linear《流程步驟 2》「先後順序」與《流程步驟 5》第 8、9 點合讀）。直接上游合入 `dev` 後，核實遠端合併提交與交付 SHA，將下游 PR 的 base 改為 `dev`。MUST NOT 把下游合入上游分支，保留仍被引用的分支。各張依規則 11 吸收最新 `origin/dev`，確認差異只有預期變更。依新 base 與最新 head 核對試車、重新審查並重跑必要 CI，提交變更即重測並依上段 (6) 處理下游。通過後由 PR review 轉正式並安排獨立複審（成功不叫回實作者，要修正才退回），最終複審通過才請 Eddie 以 merge commit 合併至 `dev`（規則 37），AI 不自行合併。
-    - (2) 每張合併後核實遠端提交，回填 Linear 證據，Plan 維持「驗證中」，Spec 維持「進行中」。PR review 確認合併後只通知 Test driver，不通知 Release review（Linear《流程步驟 5》「Eddie 選 1 之後」第 2 點）。必要 PR 未全部合入或整體驗收未過，不出發版卡、不發版、不結單。
+    - (2) 每張合併後核實遠端提交，回填 Linear 證據，Plan 維持「驗證中」，Spec 維持「進行中」。PR review 確認合併後通知 Test driver，不通知 Release review；只有別張單在等這張合進 `dev` 時，才多通知 Dispatcher 一次，同一份 Spec 內的相依不因此通知（Linear《流程步驟 5》「Eddie 選 1 之後」第 2 點；條件見 `elf-linear-superspec` 的 `references/orca-handoff-pr.md`「別張單在等這次合併」）。必要 PR 未全部合入或整體驗收未過，不出發版卡、不發版、不結單。
     - (3) 全部合入後，Test driver 對候選 `dev` SHA 驗收整個 Spec，列出環境、指令、退出碼、通過與失敗數及證據。失敗直接交原負責人，以關聯修正 PR 重走試車、審查、CI 與合併，再驗整體。通過後直接交 Release review。
     - (4) Release review 核對 `release` 到候選提交的全部變更與檢查。夾帶其他未完成或未通過整體驗收的 Spec 時整批暫緩。候選 SHA 改變須重新核對範圍、整體驗收與檢查。全部符合才出發版卡，由 Eddie 另行核准發版（規則 39）。
     - (5) 上線後由 Release review 直接通知 Security check，檢查結果只私報 Eddie。核實部署或派發生效，補齊必要驗收證據，依規則 10 的三個條件核對各張合併提交，逐張手動改為「已完成」並留言證據。Spec 沒有自動關閉時手動設定並留言。
