@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.33.0
+  version: 1.34.0
   owner: Elf Express
 ---
 
@@ -377,6 +377,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 | 合併狀態一直 pending | 安裝的 GitHub App 建了 check suite 卻從不回報 | 回報使用者，由管理員決定移除 App 或調整必要檢查 |
 | `release` 快轉後 `main` 推不上去 | 有 bot 或人直接在 `main` 提交（例如舊的 `version.yml` 自動 bump 版號） | 停下來回報；舊專案依 `elf-cicd-versioning` 3.4 遷移 |
 | 開發中的 worktree 與本機分支不見了，`orca workspace cleanup report` 有一筆 `removed` | Orca 的自動清理對這個 repo 開著（「使用全域」，或機器人頁的 Delete finished bot workspaces），它不看 Linear 與發版 | 依規則 19 把這個 repo 的工作區清理設為「關閉」；遠端分支還在就從遠端重建 worktree，提交沒推送過就停下回報 |
+| Plan 已留完成 SHA、還沒發版，GitHub 上卻沒有那條分支或分支不含那個 SHA（巡檢 R16） | 遠端分支在發版前被刪（2026-12-20 E-556、E-633、E-634、E-635） | 交統籌處理，由維運（`Ops`）用原本的完整 SHA 推回原名分支、不強推，推完留言「只是備份，未復工，不開 PR」；見 `references/07-cleanup.md` 規則 19「還沒發版的遠端分支不見了」 |
 | 合進 `dev` 後 Plan 被自動標成已完成 | Linear 的 PR 自動化設定被改動，或沒有套用到這個 repo（正常是合進 `dev` → 驗證中） | 依規則 10：Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」 |
 
 ## 7. 待確認
