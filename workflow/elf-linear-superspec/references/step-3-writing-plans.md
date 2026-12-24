@@ -18,6 +18,7 @@
 3. 不寫沒有決定任何事的句子（例如「加上驗證」「處理邊界情況」），也不把簽名與測試已經決定的程式整段抄進來。
 4. 全域限制一律包含 Plan 範本的四條：**資料庫腳本必須冪等、可重複執行，不存在就建立、存在就更新，不可 DROP 既有資料表或資料**；PowerShell 腳本（.ps1）存成 UTF-8 with BOM；不在計畫範圍內的檔案不修改，不刪測試、不放寬斷言、不降低 coverage 門檻，行涵蓋率及格線 55%，還沒到的舊專案不能比修改前低（Linear《流程步驟 3》「全域限制一律包含」；`references/test-evidence.md`）；發版由誰執行（規則 39）。本單沒有資料庫變更或 .ps1 時，照範本寫「本單無…」，不刪掉該條。
 5. 照 writing-plans 做 5 項自審：規格涵蓋、逐步檢查、型別一致、檢查重點、比例（計畫比規格長好幾倍，就是在抄程式）。接著做 `references/pre-submit-check.md` 的送審前自查，每次重送前再做一次；`送審：計畫`／`重送：計畫` 的留言附一行 `送審前自查：…`。
+   - **字數上限**：照 `references/step-1-brainstorming.md` 第 6 項「字數上限」（Eddie 2026-12-24）。
    - **試車環境或網路限制先連一次**（Eddie 2026-12-24，Linear《流程步驟 3》「完成」第 2 點）：計畫指定試車環境或網路限制時，送審前由 `Test driver` 在指定主機用空服務實際連一次，附上指令與結果；連不通就先改計畫，不送審。由 `Spec drafting` 通知 `Test driver`，結果附在送審留言。「空服務」是只回一個固定頁面的臨時服務，不含專案程式，連完就關掉。為什麼：E-729 的計畫（步驟 4.3）指定了網路限制，到程式寫完才發現在那個限制下試車跑不起來（[E-729 的試車報告](https://linear.app/elf-express/issue/E-729#comment-6d98063f-81e1-4a06-97ed-cb4bdaa6aca4)）。
 6. 依 Task 數量與複雜度設定 Plan 的 **estimate**；與 Spec 初估差距大時同步更新 Spec 的 estimate。
 7. 自審並確認 `實作角色：` 一行後 Plan 改為 **待辦**（只建空白子單不算送審），照步驟 1 第 6 項的交接方式（設計群照 `references/orca-handoff.md`「Task Design Team 專用交接」）送規格審計（Orca 機器人）審，附上建議的執行方式與一句理由：**Subagent-driven**（4-2：每個 Task 有全新實作者與審查者，最徹底）或 **Native**（4-1：在本 session 自己做，沒有逐 Task 審查，做完由 PR 審查在草稿 PR 上審，最省）。執行方式由規格審計核准時選定並在 Plan 留言「執行方式：Subagent-driven」或「執行方式：Native」，Eddie 可推翻，不請 Eddie 選；步驟 4 照這則留言執行。
