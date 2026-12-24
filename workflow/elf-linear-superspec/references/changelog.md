@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+3.57.0（Eddie 2026-12-25：「先清理已经搬过去的规则库：逐条与搬过去后的内容对照清楚，确认无误后再删除。」；配合 elf-team-rule 1.42.0）：elf-team-rules 裡已搬到 elf-team-tools 的凍結副本逐檔對照 elf-team-tools v0.4.38 後刪除（含本 skill 的 `scripts/linear-upload.cjs`），v1.54.2 是最後一個還有這些檔案的版本，退回用 git（`git show v1.54.2:<路徑>`）。`SKILL.md`、`step-6-verification.md` 的 linear-upload 與 `step-2-worktree.md` 的 orca-cleanup-check 在沒有 elf-team-tools 安裝用 clone 時，改成先照它的 README 安裝或更新，做不到就停下來告訴 Eddie，不再暫用本 repo 的副本；`orca-roles.md` 寫明舊的 `extras/orca-bots/` 已刪除。其他規則沒有改。
+
 3.56.1（2026-12-25；只改實測紀錄，不改規則）：有回覆的留言轉成憑證輸入已實測：E-725 v3、E-726 v3（父 Spec E-664，prose-v2）各用兩種分頁大小讀兩次，轉換結果相同，在暫存資料夾 `create`、`verify` 都 exit 0，回覆改成「計畫已修改 v4」、「核准撤回」或另一則核准時 `verify` exit 1。`open-items.md`「Linear MCP 憑證輸入」、步驟 3 第 9 項與步驟 4「開工」把「有回覆的留言」從未驗證拿掉；仍未驗證的其他富文字與舊版憑證照舊停下回報。同時「共用群組 `elf-team`」改寫：群組裡的交接 2026-12-25 已實際做過（例如 PR #270）。
 
 3.56.0（Eddie 2026-12-25，在 `elf-team` 群組：「修改每一個個人群組規則以後用新的群組elf-team這個群組，其他的我會解善」；先改 Linear《隊友規範》「Orca 群組與交接」與《Task Design Team v2》，本 skill 跟著改；只改地點，不改分工、subject、等待時間與審查規則）：Orca 上只用一個群組 `elf-team`，成員是全部機器人；設計階段在 `elf-team` 的一個原串進行；`Main imlemeter Track`、`Task Design Team`、`Main Development Track`、`Test Team`、`Fix Term` 不再使用，由 Eddie 解散。`orca-handoff.md`「群組對話只能交給同群組的成員」改寫群組那一段，拿掉分組群組只用來宣布、分組群組裡回「請到共用群組」、Ops 與 Database gatekeeper 不用加進群組、名單待 Eddie 決定這幾句；「Task Design Team 專用交接」寫明「原群」「群內」「本群」指 `elf-team` 的設計原串。交給試車員的兩種方式（共用群組 `elf-team` 不加 `--chat`，或自己的對話 `--chat new`，同一個 SHA 只用一種）不變。`open-items.md` 第 3 項的群組部分改為已決議，共用群組那一項改寫；`orca-roles.md`、`orca-handoff-spec.md`、步驟 1、步驟 3 的「設計群」「群外」改成設計階段與設計原串。

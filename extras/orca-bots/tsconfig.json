@@ -1,5 +1,0 @@
-{
-  "extends": "./.orca/types/tsconfig.json",
-  "include": ["src"],
-  "exclude": ["src/*.test.tsx"]
-}
