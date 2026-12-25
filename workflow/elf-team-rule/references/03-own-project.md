@@ -58,7 +58,7 @@ git switch -c feat/e-<編號>-<短名> origin/dev
 git fetch origin
 git merge origin/dev
 # 跑整套測試；通過後這個 SHA 固定
-git fetch origin && git merge-tree --write-tree HEAD origin/dev   # 之後 dev 前進時：0 沒有衝突，1 有衝突（停下回報）
+git fetch origin && git merge-tree --write-tree HEAD origin/dev   # 之後 dev 前進時（git 2.38 起）：只有 0 算沒有衝突；1 是衝突，其他值是出錯，都停下回報
 git push -u origin feat/e-<編號>-<短名>
 gh pr create --repo elf-express/<repo> --base dev --head feat/e-<編號>-<短名>
 ```
