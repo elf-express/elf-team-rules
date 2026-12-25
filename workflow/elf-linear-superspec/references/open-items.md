@@ -22,7 +22,7 @@
 - **統籌當總負責**：還沒實際走過。要確認：統籌正在派工時收到「交接無回應」會不會來不及在 5 分鐘內回「收到」、hotfix 與版號單核准的通知量會不會太多、代為再通知時對方會不會當成重複而不做。實測後更新本項。
 - **共用群組 `elf-team`**：Eddie 2026-12-25 決定只用這一個群組，成員是全部機器人，其他群組不再使用（`references/orca-handoff.md`「群組對話只能交給同群組的成員」）。這個群組裡的交接 2026-12-25 已實際做過（例如 Docs upkeep 交統籌審 PR #270）；Orca 官方文件沒有寫群組人數上限（2026-12-20 查 `orca.dev/docs/bots`）。交接失敗時停下告訴 Eddie。
 - **決定 3（小修正單改走主線）與之後兩次決定留下的待確認**（這些地方兩種寫法都說得通、會改變流程，規則先照括號裡的寫法，等 Eddie 確認）：
-  1. **已決議**：走哪條路照 Linear《流程總覽》「先判斷走哪條路」；不再新開小修正單；hotfix 單與版號單由統籌派工、派工前出派工模型卡（`references/orca-hotfix-version-tickets.md`「派工與開工」）。
+  1. **已決議**：走哪條路照 Linear《流程總覽》「先判斷走哪條路」；不再新開小修正單；hotfix 單與版號單由統籌派工，模型和主線一樣照難度套固定組合、必要時才出派工模型卡（`references/orca-hotfix-version-tickets.md`「派工與開工」）。
   2. **已結案**：hotfix 由主線角色處理，先試車再審（elf-team-rule `references/08-hotfix.md`、`references/orca-handoff-pr.md`「hotfix」）。開草稿 PR 的時點見第 9 項。
   3. **群組已決議**：Orca 上只用 `elf-team`，其他群組由 Eddie 解散（Eddie 2026-12-25，`references/orca-handoff.md`）。仍待決：已建立的停用角色要不要刪（先不刪機器人）。
   4. `extras/orca-bots/templates/`（現在在 elf-team-tools）裡規格草擬、規格審計、統籌、PR 審查、發版審查等範本，還寫著試車組、修復組的送審對象與分工，要另外更新。elf-team-rules 與 elf-team-tools 的例外（elf-team-rule 規則 39）也還沒寫進範本：`dispatcher/SOUL.md` 第 41 行寫統籌不合併、不發版；`release-review/SOUL.md` 第 23–24、53 行與 `template.json` 沒寫這兩個 repo 不由它發版、elf-team-rules 的版號改由統籌定。

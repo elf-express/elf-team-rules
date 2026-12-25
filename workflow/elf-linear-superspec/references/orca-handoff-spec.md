@@ -73,7 +73,7 @@ Spec drafting 彙整版本與位置，Frontend implementer 同版核對，Spec a
 | Plan 核准（群組每一張都通過，見表下） | 規格審計 → 統籌（不在 `orca bot list` 時先請文件維護出卡建立） | 每一張留 `計畫已核准（…）` 與執行方式；逐張建好核准憑證；交接卡內容照 v2 §1 第 6 項、§5（送出、收到、確認接手分記） | `E-<Plan 編號，群組全列> 可以開工`（整組只送一次） |
 | hotfix 單、版號單送審（每一張都送） | 規格草擬（hotfix 單與版號單都由它開）→ 規格審計 | `送審：小修正`（字樣沿用，`references/orca-hotfix-version-tickets.md`），附 `送審前自查：` 一行 | `E-<n> 送審：小修正` |
 | hotfix 單、版號單核准（`references/orca-hotfix-version-tickets.md`「派工與開工」） | 規格審計 → 統籌 | `計畫已核准（…）`，單改「待辦」；沒有核准憑證 | `E-<n> 小修正已核准，請派工`（hotfix：`E-<n> hotfix 已核准，請派工`），照一般交接四步 |
-| hotfix 單、版號單派工 | 統籌 → 單上 `實作角色：` 指定的主線實作者 | `已派工`，含「實作模型：」「審查模型：」兩行；派工前 Eddie 先在派工模型卡上選（`references/orca-dispatch-model.md`） | `E-<n> 可以開工` |
+| hotfix 單、版號單派工 | 統籌 → 單上 `實作角色：` 指定的主線實作者 | `已派工`，含「實作模型：」「審查模型：」兩行；派工前統籌照難度套固定組合，必要時出派工模型卡給 Eddie 選（`references/orca-dispatch-model.md`） | `E-<n> 可以開工` |
 | 統籌排順序 | 統籌 → 還沒輪到的那張單的實作者 | 兩張單各留 `順序：E-<先> → E-<後>（都會改 <檔案>）` | `E-<後> 順序：等 E-<先>` |
 | E-<先> 合進 `dev`、統籌放行 | 統籌 → 在等順序的那張單的實作者 | — | `E-<後> 已處理：可以繼續`；統籌收到 PR 審查的「E-<先> 已合併，E-<後> 在等」、自己核對 `origin/dev` 已含那個合併提交後才送（`references/orca-handoff-pr.md`「別張單在等這次合併」） |
 | 交接卡住或說法不一致，與統籌的回覆 | 交出的一方 → 統籌 → 交出的一方 | 見 `references/orca-handoff.md`「交接卡住先找統籌」 | `E-<n> 交接無回應：<對方>`、`交接失敗`、`交接逾時`、`說法不一致`；回覆 `E-<n> 已處理：<結果>` |
@@ -101,7 +101,7 @@ Spec drafting 彙整版本與位置，Frontend implementer 同版核對，Spec a
 - 重審只看上一輪的項目與這次改了什麼（Plan 另看改動牽動的 Plan 或介面）；先前漏看、後來才發現的同樣分類。
 - 退回次數每張單分開算：Spec 一個次數，每張 Plan 各一個。次數看單上最近一則 `規格已定案（`／`計畫已核准` 之後以 `規格退回（`、`計畫退回（` 開頭的留言數，不靠記憶；所以 Plan 退回 MUST 以 `計畫退回（must-fix：…）` 開頭。Eddie 留言要求的修改不留 `規格退回（`、`計畫退回（` 留言，所以不算（見本節最後一段「Eddie」）。
 - Plan 群組一起審、一起核准（`SKILL.md` 步驟 3「群組」）：有一張不通過，這一輪整組不核准、不建憑證、不送「可以開工」；只在有 must-fix 的那幾張留退回（只有它們算一次），任務設計組在同一則最終回覆列出退回的 Plan 並分題點名責任人及草擬者，不另送 handoff；其他對話一則 handoff 送回規格草擬，subject 列出退回的那幾張。全部通過才逐張核准、建憑證，交統籌「可以開工」。群外重送時 subject 只列被退回的幾張，內容送新版整組（v2 §4），照上面的重審範圍審；上一輪通過、這次有 must-fix 的 Plan 照樣記一次退回。
-- hotfix 單與版號單也在這個循環裡（`references/orca-hotfix-version-tickets.md`）：每一張都送規格審計，送審、退回、重送照 `references/orca-handoff.md` 的四步與上面的次數規則，留言與 subject 見表中「hotfix 單、版號單」開頭的各列。規格審計審 `實作角色：` 一行、規格部分與計畫部分；核准後交統籌，由統籌出派工模型卡、Eddie 選好後派給單上指定的主線實作者（`references/orca-hotfix-version-tickets.md`「派工與開工」）。
+- hotfix 單與版號單也在這個循環裡（`references/orca-hotfix-version-tickets.md`）：每一張都送規格審計，送審、退回、重送照 `references/orca-handoff.md` 的四步與上面的次數規則，留言與 subject 見表中「hotfix 單、版號單」開頭的各列。規格審計審 `實作角色：` 一行、規格部分與計畫部分；核准後交統籌，由統籌照難度套固定組合定模型（必要時才出派工模型卡、Eddie 選好）後派給單上指定的主線實作者（`references/orca-hotfix-version-tickets.md`「派工與開工」）。
 - 規格草擬開的 hotfix 單與版號單都送規格審計；退回交回規格草擬（表中「退回」與「退回後改好」兩列）。hotfix 單的重現步驟與根因由試車員交來。試車員確認真的有風險（寫得出誰會受影響）的其他 bug 寫進原單後續清單，Eddie 挑了才交規格草擬開 Spec／Plan（Linear《流程總覽》鐵則 6）。試車審計員與修復審計員已停用，錯誤調查併入試車員，不再送它們，也不請文件維護建立。
 - **實作者不直接找規格審計**：實作者不送 handoff 給規格審計。主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。主線要改計畫時的路線是實作者、統籌、規格審計、規格草擬：`SKILL.md` 步驟 3、步驟 4 與規則摘要裡要規格審計處理的情況（`verify` 沒通過、「計畫已修改 vN」後重新送審、`recreate`／`stop`、舊格式核准檔、Guard 擋下、沒有「執行方式：」留言），實作者照原規定停下、在 Plan 留言原因，交回統籌；統籌不修，交回規格審計；要改規格或計畫內容時規格審計交回規格草擬。統籌不在 `orca bot list` 時，實作者先請文件維護（`Docs upkeep`）出卡建立，建好再交回統籌，不改成直接回報規格審計（沒有替代路線）。hotfix 單與版號單也由統籌派工（`references/orca-hotfix-version-tickets.md`「派工與開工」），實作者同樣交回統籌，統籌交規格審計。實作者仍 MUST NOT 自己 `create` 或恢復憑證，選執行方式的仍是規格審計。
 

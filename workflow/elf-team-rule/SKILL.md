@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.42.0
+  version: 1.44.0
   owner: Elf Express
 ---
 
@@ -168,11 +168,11 @@ metadata:
 
 **多 AI 並行**
 
-31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者先在自己那台只驗並回報，派工後自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立）。hotfix 單與版號單也由統籌在審計核准後派工、照這條建樹，一次一張；派工前由 Eddie 在派工模型卡上選模型（`elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`「派工與開工」）。不再新開小修正單。
+31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者先在自己那台只驗並回報，派工後自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立）。hotfix 單與版號單也由統籌在審計核准後派工、照這條建樹，一次一張；派工前照難度套固定的寫／審模型，只有模型相同、不能用或 Eddie 只指定一半時才出派工模型卡給 Eddie 選（`elf-linear-superspec` 的 `references/orca-dispatch-model.md`、`references/orca-hotfix-version-tickets.md`「派工與開工」）。不再新開小修正單。
     建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱。worktree 的位置由 Orca 的專案設定「工作樹位置」決定，本規範不指定路徑（團隊專案設 `.orca/worktrees`，用「ELF 機器人範本」面板的「檢查設定」或 `orca project setups` 核對；要用路徑時看指令回傳的 `worktree.path` 或 `git worktree list`，不自己拼）。MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增，那樣建出的分支名稱不符合規則 10。沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
     為什麼（確認工作目錄）：E-302 停在 Orca 建的中文分支目錄，後來另開 worktree，舊的那個因為正是當下的工作目錄而刪不掉。為什麼（不指定路徑）：每個人的 Orca 設定不同，規則寫死路徑，設定一改就要跟著改規則與腳本。為什麼（用 `orca worktree create`）：worktree 放在兩種地方時，要找、要清都得看兩個地方，完整理由見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。
     本條的 worktree 要求從 `elf-linear-superspec` 步驟 2 起適用：Spec 討論（步驟 1）與寫計畫（步驟 3）階段還沒有 worktree，MUST 在主目錄唯讀探索，MUST NOT 為了符合本條提前建 worktree 或分支，因為 worktree、分支與狀態檔要等 Plan 取得「計畫已核准」之後才建。
-    **接回既有分支**：Plan 已核准並指定沿用某條本機分支，而那條分支沒有工作樹時，由統籌接回，其他前提照舊；只是不從最新的 `origin/dev` 開，仍 MUST 用 `orca worktree create`。(1) 接回前確認：憑證 `verify` 通過；分支最新提交等於 Plan 指定的完整 SHA；`git worktree list` 與 `orca worktree list` 都沒有佔用；Orca 自動清理已關閉。(2) 用 `orca worktree create`，`--branch` 填原分支，`--base-branch` 填該完整 SHA，並連上原 Plan；setup 照該 Plan「測試環境」的限制，不准在宿主機跑就跳過。(3) 接回後確認：分支名稱與 SHA 都和原本相同、連到原 Plan、`git status` 乾淨、狀態檔對得到原 Plan，實作者再跑一次 `verify`。(4) 任一項不符就停下回報，不改用別的指令、不重試、不自己刪多出來的分支或工作樹，也不改寫原分支歷史；只有遠端有這條分支時不適用，也停下回報。指令與實測見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項「接回既有分支」。前後都要核對，因為給錯 `--base-branch`、分支已被掛上或只有遠端有這條分支時，Orca 仍回報成功，卻另開一條加數字後綴的新分支（Orca 1.4.321 在本機 macOS 實測；之後的版本可能改，遠端主機與 Windows 未測）。
+    **接回既有分支**：Plan 已核准並指定沿用某條既有分支（本機有，或只有遠端有），而那條分支沒有工作樹時，由統籌接回，其他前提照舊；只是不從最新的 `origin/dev` 開，仍 MUST 用 `orca worktree create`。(1) 接回前確認：憑證 `verify` 通過；分支最新提交等於 Plan 指定的完整 SHA；`git worktree list` 與 `orca worktree list` 都沒有佔用；Orca 自動清理已關閉；只有遠端有、本機沒有同名分支時（Eddie 2026-12-25，統籌的 item 1258），先 `git fetch origin`，核對 `origin/<分支>` 等於該完整 SHA，再 `git branch --track <分支> origin/<分支>` 建同名本機分支，核對它也停在同一個 SHA，Plan 沒寫完整 SHA 時照不符處理。(2) 用 `orca worktree create`，`--branch` 填原分支，`--base-branch` 填該完整 SHA，並連上原 Plan；setup 照該 Plan「測試環境」的限制，不准在宿主機跑就跳過。(3) 接回後確認：分支名稱與 SHA 都和原本相同、連到原 Plan、`git status` 乾淨、狀態檔對得到原 Plan，實作者再跑一次 `verify`。(4) 任一項不符就停下回報，不改用別的指令、不重試、不自己刪多出來的分支或工作樹，也不改寫原分支歷史、不推送。指令與實測見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項「接回既有分支」。前後都要核對，因為給錯 `--base-branch`、分支已被掛上或只有遠端有這條分支時，Orca 仍回報成功，卻另開一條加數字後綴的新分支（Orca 1.4.321 在本機 macOS 實測；之後的版本可能改，遠端主機與 Windows 未測）。所以只有遠端有時先建同名本機分支：2026-12-25 統籌在本機 macOS 用 E-633 做過一次，分支名稱、SHA、連單與 `git status` 都正確，Orca 沒有另開加後綴的分支；遠端主機未測。
 32. 會改到同一批檔案的單 MUST 用 blocked by 排序（例：E-308 blocked by E-307）。
     **並行標註**：同一專案有兩組以上未完成的單時（同巡檢 W6 的範圍），Spec 定案前 MUST 在「## 並行」寫一行，格式固定（巡檢 W6 逐字比對，與 Spec 模板的欄位文字完全一致）：
     - `並行：可（與 E-xxx）`（多張用 `、` 分隔，例 `並行：可（與 E-308、E-315）`）
