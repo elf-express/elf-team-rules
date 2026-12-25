@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.59.0
+  version: 3.60.0
   owner: Elf Express
 ---
 
@@ -162,7 +162,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 **MUST 先完整讀 `references/step-2-worktree.md` 再做這一步。** 不讀也不能違反的：
 
 - Spec／Plan 的 Plan 要三項齊備、派工模型定好才建 worktree、分支與狀態檔：有效的「計畫已核准」留言、憑證 `verify` 通過、相依的單已到達需要的狀態，再加派工模型已定（照難度套固定組合；只有模型相同、不能用或 Eddie 只指定一半時，那一張才出派工模型卡等 Eddie 選，`references/orca-dispatch-model.md`）；統籌不在 `orca bot list` 時不建，先請文件維護出卡建立。hotfix 單與版號單不需要憑證，但要規格審計留「計畫已核准」並由統籌派工。
-- worktree：有 Orca 的電腦用 `orca worktree create` 建，位置照 Orca 的專案設定（團隊專案設 `.orca/worktrees`，不自己拼路徑），沒有 Orca 才用 `git worktree add` 建在 repo 外同層（步驟 2 第 4 項）；分支 `<類型>/e-<編號>-<英文短名>`，從最新的 `origin/dev` 開（Plan 指定沿用沒有工作樹的本機分支時照步驟 2 第 4 項「接回既有分支」；hotfix 從 `origin/release`；要用到上游程式的 Plan 等直接上游依規則 17 通過試車、獨立審查與 CI，由統籌派工後從實作者交付的完整已審 SHA 開；沒有相依的可同時派）。
+- worktree：有 Orca 的電腦用 `orca worktree create` 建，位置照 Orca 的專案設定（團隊專案設 `.orca/worktrees`，不自己拼路徑），沒有 Orca 才用 `git worktree add` 建在 repo 外同層（步驟 2 第 4 項）；分支 `<類型>/e-<編號>-<英文短名>`，從最新的 `origin/dev` 開（Plan 指定沿用沒有工作樹的既有分支時照步驟 2 第 4 項「接回既有分支」，只有遠端有的先建同名本機分支；hotfix 從 `origin/release`；要用到上游程式的 Plan 等直接上游依規則 17 通過試車、獨立審查與 CI，由統籌派工後從實作者交付的完整已審 SHA 開；沒有相依的可同時派）。
 - 基線測試不乾淨就停下來問使用者。
 
 ### 4. 執行 → Plan
