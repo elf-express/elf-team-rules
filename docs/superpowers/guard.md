@@ -103,7 +103,7 @@ id 比對只能排除其他帳號與其他 agent。Linear MCP 以 Eddie 的帳�
 
 AI 取 Plan 描述與全部留言，寫成 repo 外的暫存 JSON（例 `%TEMP%/E-<N>-approval.json`）。兩種來源擇一，留言陣列也可混用兩種形狀，建立器會先把每則留言統一成 Linear 形狀再判斷。描述不能混用：同一張 Plan 的 `create` 與之後每一次 `verify`，`description` MUST 取自同一個來源，否則雜湊可能不同（E-622，2026-12-18）。`workflow/elf-linear-superspec` 步驟 3 第 9 項規定用 Linear MCP；Multica 那一種只在整張 Plan 的建立與驗證都在 Multica 上做時使用，Multica 與 Linear MCP 的描述原文是否相同沒有比對過：
 
-Linear：用 Linear MCP 讀 issue 描述與留言。不要用 `orca linear issue` 的描述：兩個來源對 issue 提及的寫法不同，雜湊也不同（E-622，2026-12-18：同一份描述兩個來源算出 `1737391f…` 與 `7d7efba5…`）。建立器只把 Markdown 的 Linear issue 連結正規化成純文字 `E-<n>`，`<issue>` 標籤則只留 `id` 屬性、標籤保留；E-622 的留言記載 Linear MCP 回的是 `<issue id="…" label="…" href="…" />`、`orca linear issue --json` 回的是 Markdown 連結（該單的 `orca` 描述實測有 0 個 `<issue` 標籤），Linear MCP 那一邊的原文尚未逐字比對：
+Linear：用 Linear MCP 讀 issue 描述與留言。不要用 `orca linear issue` 的描述：兩個來源對 issue 提及的寫法不同，雜湊也不同（E-622，2026-12-18：同一份描述兩個來源算出 `1737391f…` 與 `7d7efba5…`）。建立器只把 Markdown 的 Linear issue 連結正規化成純文字 `E-<n>`，`<issue>` 標籤則只留 `id` 屬性、標籤保留；E-622 的留言記載 Linear MCP 回的是 `<issue id="…" label="…" href="…" />`、`orca linear issue --json` 回的是 Markdown 連結（該單的 `orca` 描述實測有 0 個 `<issue` 標籤）。差異的原因：同一張單的 issue 提及，Linear MCP 回成 `<issue id="…" label="E-<n>" href="…" />`，`orca linear issue --json` 回成 Markdown 連結 `[E-<n>](https://linear.app/…)`（2026-12-25 逐行比對 E-763：81 行只差這一行的兩個提及；E-556 也只差 4 個提及，其他富文字型態沒有比對）。所以仍然只用 Linear MCP，`create` 與每一次 `verify` 用同一個來源：
 
 ```json
 { "plan": "E-<N>", "spec": "E-<Spec>", "description": "<Linear 上的 Plan 描述原文>", "comments": [ { "id": "…", "body": "…", "createdAt": "…", "author": { "id": "…" } } ] }
@@ -136,7 +136,7 @@ node "$HOME/.claude/hooks/skillshare/elf-guard/elf-approval.cjs" revoke --plan E
 | 模式 | 做什麼 |
 |---|---|
 | `create` | 檢查輸入、找出有效核准留言、算 `plan_hash`，在同一目錄寫暫存檔後 rename 成 `E-<N>.yaml`；只寫這一張 Plan 的憑證 |
-| `verify` | 只讀不刪。結果不通過時附建議動作：`revoke`（核准留言已撤回或不在 Plan 上）、`recreate`（已有更新版號的核准留言）、`stop`（雜湊不符、沒有憑證或憑證損壞） |
+| `verify` | 只讀不刪。`prose-v2` 憑證在七步雜湊不符時，另比「提及換回單號」的雜湊（見「雜湊與失效」）。結果不通過時附建議動作：`revoke`（核准留言已撤回或不在 Plan 上）、`recreate`（已有更新版號的核准留言）、`stop`（雜湊不符、沒有憑證或憑證損壞） |
 | `revoke` | 刪除這張 Plan 的憑證；本來就沒有時也回 exit 0 |
 
 exit code：0＝成功、1＝驗證不通過、2＝參數錯誤。stdout 印稽核摘要（模式、Plan、Spec、`linear_comment_id`、核准者 id、留言時間、審計員、`plan_hash`、結果），AI 把它留言到 Plan；失敗時另印原因與建議動作。
@@ -158,6 +158,17 @@ exit code：0＝成功、1＝驗證不通過、2＝參數錯誤。stdout 印稽�
 核准後 Plan 描述照這七步正規化，雜湊改變就失效，要重新核准。勾選狀態、換行格式、結尾換行數、`<issue>` 連結的 `href` 寫法、Markdown 散文中的 Linear issue 自動連結與純文字 `E-<n>` 的寫法差異（含 angle 網址、網址 percent-encoding 與 slug）、Markdown 散文一般連結網址的 percent-encoding 寫法不算修改；checkbox 的新增、刪除或文字修改、`<issue>` 連結的 `id` 或內文改變、Linear issue 連結的單號或連結文字改變、Markdown 散文連結換了網址（含 slug）或文字，以及 fenced／indented／inline code、blockquote 內 code 或 HTML 字面上下文內把 `E-<n>` 換成 Linear 連結或插入殼層字元等非換行差異都算修改（第 4、5 步不改 code；第 2、3 步的 checkbox 與 `<issue>` 標籤仍照原規則全文處理）。
 
 第 4 步是 2026-12-14（E-567）加的，第 5 步是 2026-12-09（E-522）加的；E-568（2026-12-14）起兩步都只套用在 Markdown 散文，code 與 HTML 字面上下文不做第 4、5 步（第 1 步換行正規化與第 2、3 步原規則不變）。`create` 一律寫新雜湊，並在憑證寫入 `plan_hash_version: prose-v2`；`verify` 對有版本的憑證只接受依這七步算出的新雜湊，不再試舊演算法，避免新憑證被舊演算法在 code 內網址編碼的差異吸收。沒有 `plan_hash_version` 的舊九欄位憑證仍相容：`verify` 另外接受上一版（沒有第 4 步、第 5 步仍套用全文）與 2026-12-09 前 legacy（同時沒有第 4、5 步）的舊雜湊。舊憑證建立時是純文字 `E-<n>`、後來 Linear 把該行轉成連結，新雜湊會等於當時以純文字算出的舊雜湊，仍會通過；舊憑證建立時描述已含 Linear issue 連結、之後未再改動，目前描述用舊規則也算出原雜湊，同樣通過。舊雜湊不把純文字 `E-<n>` 與自動連結視為相同，legacy 還多看連結網址編碼，所以把 code 內的 `E-<n>` 改成 Linear 連結在舊雜湊下也無法吸收；若核准後 Linear 對一份原本已含 Linear issue 連結的描述再改動另一個純文字 `E-<n>`，新舊雜湊都無法吸收，`verify` 仍會失敗，須由審計員依原核准留言重建憑證。E-567 版本（全文正規化 Linear 連結）的雜湊因為會吸收 code 內的連結改動，不列為相容雜湊。舊九欄位憑證仍帶有舊演算法本身的相容風險；要改用嚴格的散文正規化，由審計員依原核准留言重新 `create` 新版憑證。
+
+#### 「提及換回單號」的第二種雜湊（2026-12-25）
+
+Linear 存檔時，會把被改寫的那一段清單裡散文中的純文字 `E-<n>` 轉成 issue 提及。實作者用 Linear MCP 勾選時，`patch` 以行為單位重寫，Linear 再重新解析，結果 Linear MCP 讀回 `<issue id="…" label="E-<n>" href="…" />`。第 3 步會把它變成只留 `id` 的標籤，和原本的純文字不同，於是 `verify` 失敗。E-556、E-763 各發生一次，用這兩張單的描述把提及換回單號，算出的雜湊等於原憑證。把提及寫回純文字也會再被轉回去（E-556）。Eddie 2026-12-25 在 item 1272 選「兩件都改」：工具多認一種雜湊；寫計畫時，有方框的清單裡的單號寫成 inline code，Linear 就不會轉（`workflow/elf-linear-superspec` 步驟 3）。
+
+- **只有 `plan_hash_version: prose-v2` 的憑證適用**：`verify` 先比上面七步算出的雜湊，不同時才比第二種：先把 Markdown 散文中符合條件的提及換回純文字 `E-<n>`，再照七步算。用第二種通過時，輸出寫「驗證通過（提及換回單號後相符）」。`create` 照舊只寫七步的雜湊與 `prose-v2`，憑證格式不變。沒有 `plan_hash_version` 的舊憑證只用上一段的舊算法，不比第二種。
+- **換回的條件**：標籤是 `<issue …/>` 或 `<issue …>E-<n></issue>`；屬性只有 `id`、`label`、`href`，各一次、用雙引號；`id` 不是空的；單號（`label`，或標籤內文）是 `E-<n>`，兩者都有時要相同；`href` 一定要有，而且用第 4 步同一個網址檢查，確認指向 `https://linear.app/elf-express/issue/<同一個單號>`（可帶單一 slug，不得有 query／fragment）。不符合任一條就不換，照第 3 步只留 `id`。fenced／indented／inline code、HTML 字面區塊與 HTML 註解裡的標籤不動。
+- **還抓得到的修改**：換成別張單（`label` 與 `href` 跟著變）、`label` 與 `href` 單號不一致、沒有 `href`、改文字、增刪步驟，第二種雜湊照樣不同。
+- **已知放寬**（Eddie 在 item 1272 看過這個代價）：只改提及背後的 `id`、畫面上的單號與 `href` 都不變時，第二種雜湊看不出來。Linear MCP 讀回的 `label` 與 `href` 由 Linear 依 `id` 產生，所以只有手改輸入 JSON 才會出現這種情況；上面已寫明建立器不是防惡意 AI 的安全邊界。
+- **仍要重建的情況**：核准當下描述裡已經有提及的憑證，之後 Linear 又轉了另一個純文字單號時，兩種雜湊都對不上（第一種多了新標籤，第二種把核准當下的那些標籤也換掉了），`verify` 仍會失敗，要照步驟 4 交審計員核對後重建。
+- **新行為只在裝了這版 hooks 的電腦上有**（`skillshare hooks edit elf-guard … --sync -g`，見「安裝與回滾」）。還沒更新的電腦照舊算雜湊，會驗失敗並停下，不會誤放行。Guard 只檢查憑證格式，不算雜湊，所以 Guard 的判斷不變。
 
 ### 驗證時點與撤回
 

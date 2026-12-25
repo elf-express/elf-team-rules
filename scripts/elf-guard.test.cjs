@@ -1182,6 +1182,158 @@ const cases = [
     assert.strictEqual(r.action, 'stop');
     assert.match(r.reason, /雜湊不符/);
   }],
+  ['6.5n 提及換回單號：label／內文是 E-<n> 且 href 指向同一張 elf-express 的單才換；其他情況照 v2', () => {
+    const href = (n, slug = 'plan-範例') => `https://linear.app/elf-express/issue/${n}/${slug}`;
+    const plain = '見 E-1 說明\n';
+    const h = approval.hashDescription(plain);
+    const m = approval.mentionHashDescription;
+    // 沒有可換的提及時，等於原 v2 雜湊。
+    for (const text of [plain, PLAN_DESC, '見 [E-1](https://linear.app/elf-express/issue/E-1/x) 說明\n']) {
+      assert.strictEqual(m(text), approval.hashDescription(text), text);
+    }
+    // 會換成單號：Linear MCP 的自閉合形狀、開關標籤形、href 為 percent-encoding、沒有 slug、CRLF。
+    for (const text of [
+      `見 <issue id="u-1" label="E-1" href="${href('E-1')}" /> 說明\n`,
+      `見 <issue id="u-1" href="${href('E-1')}">E-1</issue> 說明\n`,
+      `見 <issue id="u-1" label="E-1" href="${href('E-1')}">E-1</issue> 說明\n`,
+      '見 <issue id="u-1" label="E-1" href="https://linear.app/elf-express/issue/E-1/plan-%E7%AF%84%E4%BE%8B" /> 說明\n',
+      '見 <issue id="u-1" label="E-1" href="https://linear.app/elf-express/issue/E-1" /> 說明\n',
+      `見 <issue id="u-1" label="E-1" href="${href('E-1')}" /> 說明\r\n`,
+    ]) {
+      assert.strictEqual(m(text), h, text);
+      assert.notStrictEqual(approval.hashDescription(text), h, text);
+    }
+    // 不換（照 v2，與純文字不同）。
+    for (const [name, text] of [
+      ['沒有 href', '見 <issue id="u-1" label="E-1" /> 說明\n'],
+      ['開關標籤沒有 href', '見 <issue id="u-1">E-1</issue> 說明\n'],
+      ['label 與 href 單號不一致', `見 <issue id="u-1" label="E-1" href="${href('E-2')}" /> 說明\n`],
+      ['label 與內文不一致', `見 <issue id="u-1" label="E-1" href="${href('E-1')}">E-2</issue> 說明\n`],
+      ['label 不是單號（帶標題）', `見 <issue id="u-1" label="E-1 標題" href="${href('E-1')}" /> 說明\n`],
+      ['別的 team', '見 <issue id="u-1" label="E-1" href="https://linear.app/other/issue/E-1/x" /> 說明\n'],
+      ['不是 https', '見 <issue id="u-1" label="E-1" href="http://linear.app/elf-express/issue/E-1/x" /> 說明\n'],
+      ['href 帶 query', `見 <issue id="u-1" label="E-1" href="${href('E-1')}?x=1" /> 說明\n`],
+      ['未知屬性', `見 <issue id="u-1" label="E-1" href="${href('E-1')}" foo="x" /> 說明\n`],
+      ['重複屬性', `見 <issue id="u-1" label="E-1" label="E-1" href="${href('E-1')}" /> 說明\n`],
+      ['沒有 id', `見 <issue label="E-1" href="${href('E-1')}" /> 說明\n`],
+      ['壞掉的標籤', `見 <issue id="u-1" label="E-1" href="${href('E-1')}" 說明\n`],
+    ]) {
+      assert.notStrictEqual(m(text), h, name);
+      assert.strictEqual(m(text), approval.hashDescription(text), name);
+    }
+    // 巢狀：外層開標籤的內文不是單號，外層不換，整段不等於純文字。
+    assert.notStrictEqual(m(`見 <issue id="u-0" href="${href('E-1')}"><issue id="u-1" label="E-1" href="${href('E-1')}" /></issue> 說明\n`), h);
+    // code、HTML 區塊與註解裡的標籤不動。
+    const tag = `<issue id="u-1" label="E-1" href="${href('E-1')}" />`;
+    for (const [name, text] of [
+      ['inline code', `見 \`${tag}\` 說明\n`],
+      ['fenced code', `\`\`\`\n${tag}\n\`\`\`\n`],
+      ['indented code', `段落\n\n    ${tag}\n`],
+      ['HTML 區塊', `<div>\n${tag}\n</div>\n`],
+      ['HTML 註解', `前文 <!-- ${tag} --> 完\n`],
+    ]) {
+      assert.strictEqual(m(text), approval.hashDescription(text), name);
+    }
+  }],
+  ['6.5o 驗證（prose-v2）：勾選後 Linear 把純文字單號轉成提及 -> 用「提及換回單號」通過；真的修改仍 stop', () => {
+    const href = (n) => `https://linear.app/elf-express/issue/${n}/plan-範例`;
+    const tag = (n, id = `id-${n}`) => `<issue id="${id}" label="${n}" href="${href(n)}" />`;
+    const before = PLAN_DESC + '\n## 完成檢查\n\n- [ ] 本單不寫規格差異（差異在 E-101，歸檔在 E-102）。\n- [ ] 結果已留言。\n';
+    const after = before.replace('- [ ] 本單', '- [X] 本單').replace('E-101', tag('E-101')).replace('E-102', tag('E-102'));
+    const dir = mkApprovalsDir();
+    const created = approval.createCredential(planInput({ description: before }), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(created.ok, true, created.reason);
+    assert.strictEqual(created.credential.plan_hash, approval.hashDescription(before));
+    assert.strictEqual(created.credential.plan_hash_version, 'prose-v2');
+    const check = (description) => approval.verifyCredential(planInput({ description }), { plan: 'E-399', approvalsDir: dir });
+    const ok1 = check(before);
+    assert.strictEqual(ok1.ok, true);
+    assert.strictEqual(ok1.via, undefined);
+    assert.notStrictEqual(approval.hashDescription(after), approval.hashDescription(before));
+    const ok2 = check(after);
+    assert.strictEqual(ok2.ok, true, ok2.reason);
+    assert.strictEqual(ok2.via, 'mention');
+    for (const [name, description] of [
+      ['換單號', after.replace(tag('E-101'), tag('E-103'))],
+      ['label 與 href 不一致', after.replace('label="E-101"', 'label="E-103"')],
+      ['沒有 href', after.replace(tag('E-101'), '<issue id="id-E-101" label="E-101" />')],
+      ['改字', after.replace('不寫規格差異', '不寫規格差別')],
+      ['刪一個步驟', after.replace('- [ ] 步驟 1.2：跑測試\n', '')],
+      ['加一個步驟', after.replace('- [ ] 步驟 1.2：跑測試\n', '- [ ] 步驟 1.2：跑測試\n- [ ] 步驟 1.3：再跑一次\n')],
+    ]) {
+      const r = check(description);
+      assert.strictEqual(r.ok, false, name);
+      assert.strictEqual(r.action, 'stop', name);
+      assert.match(r.reason, /雜湊不符/, name);
+    }
+    // 已知放寬（Eddie 2026-12-25 item 1272 同意的代價）：只換提及背後的 id、畫面上的單號與 href 不變，看不出來。
+    assert.strictEqual(check(after.replace('id="id-E-101"', 'id="id-other"')).ok, true);
+    // 沒有版本欄的舊憑證只用原算法：遇到提及仍 stop。
+    const legacyDir = mkApprovalsDir();
+    writeFile(path.join(legacyDir, 'E-399.yaml'), credentialText('E-399', 'E-397', {
+      linear_comment_id: 'c1',
+      plan_hash: approval.previousHashDescription(before),
+    }));
+    assert.strictEqual(approval.verifyCredential(planInput({ description: before }), { plan: 'E-399', approvalsDir: legacyDir }).ok, true);
+    const legacy = approval.verifyCredential(planInput({ description: after }), { plan: 'E-399', approvalsDir: legacyDir });
+    assert.strictEqual(legacy.ok, false);
+    assert.strictEqual(legacy.action, 'stop');
+    // 核准當下已有提及的憑證：之後再被轉一個純文字單號，兩種雜湊都對不上，仍要重建。
+    const taggedDir = mkApprovalsDir();
+    const tagged = before.replace('E-101', tag('E-101'));
+    assert.strictEqual(approval.createCredential(planInput({ description: tagged }), { plan: 'E-399', approvalsDir: taggedDir }).ok, true);
+    const again = approval.verifyCredential(planInput({ description: tagged.replace('E-102', tag('E-102')) }), { plan: 'E-399', approvalsDir: taggedDir });
+    assert.strictEqual(again.ok, false);
+    assert.strictEqual(again.action, 'stop');
+  }],
+  ['6.5p CLI：verify 勾選加轉提及前後都 exit 0（輸出寫明用第二種雜湊）；換單號、不一致、沒有 href、改字、增刪步驟、無版本憑證遇到提及都 exit 1', () => {
+    const href = (n) => `https://linear.app/elf-express/issue/${n}/plan-範例`;
+    const tag = (n, id = `id-${n}`) => `<issue id="${id}" label="${n}" href="${href(n)}" />`;
+    const before = PLAN_DESC + '\n## 完成檢查\n\n- [ ] 本單不寫規格差異（差異在 E-101，歸檔在 E-102）。\n';
+    const after = before.replace('- [ ] 本單', '- [X] 本單').replace('E-101', tag('E-101')).replace('E-102', tag('E-102'));
+    const dir = mkApprovalsDir();
+    const root = path.dirname(dir);
+    const script = path.join(__dirname, 'elf-approval.cjs');
+    let n = 0;
+    const verify = (description, approvalsDir = dir) => {
+      const file = path.join(root, `in-${n += 1}.json`);
+      writeFile(file, JSON.stringify(planInput({ description })));
+      return childProcess.spawnSync(process.execPath, [script, 'verify', '--plan', 'E-399', '--input', file, '--approvals-dir', approvalsDir], { encoding: 'utf8' });
+    };
+    const input = path.join(root, 'create.json');
+    writeFile(input, JSON.stringify(planInput({ description: before })));
+    const created = childProcess.spawnSync(process.execPath, [script, 'create', '--plan', 'E-399', '--input', input, '--approvals-dir', dir], { encoding: 'utf8' });
+    assert.strictEqual(created.status, 0, created.stdout + created.stderr);
+    assert.match(fs.readFileSync(path.join(dir, 'E-399.yaml'), 'utf8'), /^plan_hash_version: prose-v2$/m);
+    const r1 = verify(before);
+    assert.strictEqual(r1.status, 0, r1.stdout);
+    assert.doesNotMatch(r1.stdout, /提及換回單號/);
+    const r2 = verify(after);
+    assert.strictEqual(r2.status, 0, r2.stdout);
+    assert.match(r2.stdout, /驗證通過（提及換回單號後相符）/);
+    for (const [name, description] of [
+      ['換單號', after.replace(tag('E-101'), tag('E-103'))],
+      ['label 與 href 不一致', after.replace('label="E-101"', 'label="E-103"')],
+      ['沒有 href', after.replace(tag('E-101'), '<issue id="id-E-101" label="E-101" />')],
+      ['改字', after.replace('不寫規格差異', '不寫規格差別')],
+      ['刪一個步驟', after.replace('- [ ] 步驟 1.2：跑測試\n', '')],
+      ['加一個步驟', after.replace('- [ ] 步驟 1.2：跑測試\n', '- [ ] 步驟 1.2：跑測試\n- [ ] 步驟 1.3：再跑一次\n')],
+    ]) {
+      const r = verify(description);
+      assert.strictEqual(r.status, 1, `${name}\n${r.stdout}`);
+      assert.match(r.stdout, /雜湊不符/, name);
+    }
+    // 已知放寬：只換 id -> exit 0。
+    assert.strictEqual(verify(after.replace('id="id-E-101"', 'id="id-other"')).status, 0);
+    const legacyDir = mkApprovalsDir();
+    writeFile(path.join(legacyDir, 'E-399.yaml'), credentialText('E-399', 'E-397', {
+      linear_comment_id: 'c1',
+      plan_hash: approval.hashDescription(before),
+    }));
+    assert.strictEqual(verify(before, legacyDir).status, 0);
+    const legacy = verify(after, legacyDir);
+    assert.strictEqual(legacy.status, 1, legacy.stdout);
+  }],
   ['6.6 驗證：撤回、留言消失 -> revoke；有 v2 核准 -> recreate', () => {
     const dir = mkApprovalsDir();
     approval.createCredential(planInput(), { plan: 'E-399', approvalsDir: dir });
