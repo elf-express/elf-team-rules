@@ -328,7 +328,8 @@ function inlineHtmlTagEnd(text, start) {
 
 // 在散文片段中切出 inline code span、HTML 註解與 inline raw HTML 標籤，其他部分交給 transform；
 // 沒有成對結尾的反引號照 CommonMark 只是一般文字，不形成 code span。
-function transformInlineLiteral(text, transform) {
+// tagHook（選填）可把一個 inline HTML 標籤換成別的文字：回傳 { out, end } 或 null（照原樣保留）。
+function transformInlineLiteral(text, transform, tagHook) {
   let out = '';
   let proseStart = 0;
   let i = 0;
@@ -345,8 +346,9 @@ function transformInlineLiteral(text, transform) {
       const tagEnd = inlineHtmlTagEnd(text, i);
       if (tagEnd !== -1) {
         flush(i);
-        out += text.slice(i, tagEnd);
-        i = tagEnd;
+        const hooked = tagHook ? tagHook(text, i, tagEnd) : null;
+        out += hooked ? hooked.out : text.slice(i, tagEnd);
+        i = hooked ? hooked.end : tagEnd;
         proseStart = i;
         continue;
       }
@@ -652,6 +654,60 @@ function legacyHashDescription(text) {
   return sha256(legacyNormalizeDescription(text));
 }
 
+// Linear 存檔時會把被改寫的清單裡散文中的純文字 E-<n> 轉成 issue 提及，Linear MCP 讀回
+// `<issue id="…" label="E-<n>" href="…" />`（E-556、E-763，2026-12-25）。verify 對 prose-v2 憑證另外比對
+// 「提及換回單號」後的雜湊（Eddie 2026-12-25 item 1272 選「兩件都改」）。只換屬性只有 id、label、href
+// （各一次、雙引號）、單號（label 或內文）是 E-<n>、而且 href 必須有並指向同一張 elf-express 單的提及；
+// code、HTML 字面區塊與註解不動。已知放寬：只換 id、label 與 href 不變時看不出來。
+const MENTION_TICKET_RE = /^E-\d+$/;
+const ISSUE_OPEN_TAG_RE = /^<issue((?:\s+[A-Za-z_:][A-Za-z0-9_.:-]*="[^"]*")*)\s*(\/?)>$/;
+const TAG_ATTR_RE = /([A-Za-z_:][A-Za-z0-9_.:-]*)="([^"]*)"/g;
+const MENTION_CLOSE_RE = /^(E-\d+)<\/issue\s*>/;
+
+function parseIssueTag(tag) {
+  const m = ISSUE_OPEN_TAG_RE.exec(tag);
+  if (!m) return null;
+  const attrs = {};
+  for (const a of m[1].matchAll(TAG_ATTR_RE)) {
+    if (!['id', 'label', 'href'].includes(a[1]) || Object.prototype.hasOwnProperty.call(attrs, a[1])) return null;
+    attrs[a[1]] = a[2];
+  }
+  if (!attrs.id || attrs.href === undefined) return null;
+  return { attrs, selfClosing: m[2] === '/' };
+}
+
+function mentionTicket(attrs, inner) {
+  const ticket = attrs.label !== undefined ? attrs.label : inner;
+  if (typeof ticket !== 'string' || !MENTION_TICKET_RE.test(ticket)) return null;
+  if (inner !== undefined && attrs.label !== undefined && inner !== attrs.label) return null;
+  return isLinearIssueUrl(attrs.href, ticket) ? ticket : null;
+}
+
+function issueMentionHook(text, start, tagEnd) {
+  const parsed = parseIssueTag(text.slice(start, tagEnd));
+  if (!parsed) return null;
+  if (parsed.selfClosing) {
+    const ticket = mentionTicket(parsed.attrs, undefined);
+    return ticket ? { out: ticket, end: tagEnd } : null;
+  }
+  const close = MENTION_CLOSE_RE.exec(text.slice(tagEnd));
+  if (!close) return null;
+  const ticket = mentionTicket(parsed.attrs, close[1]);
+  return ticket ? { out: ticket, end: tagEnd + close[0].length } : null;
+}
+
+// 只把 Markdown 散文中符合條件的 issue 提及換回 E-<n>，其他位元組不動；沒有可換的提及時回傳換行正規化後的原文。
+function replaceIssueMentions(text) {
+  return splitProse(String(text).replace(/\r\n?/g, '\n')).map((seg) => (
+    seg.literal ? seg.text : transformInlineLiteral(seg.text, (prose) => prose, issueMentionHook)
+  )).join('');
+}
+
+// 「提及換回單號」後再照 prose-v2 算的雜湊；verify 只在 v2 雜湊不符時用它比對 prose-v2 憑證。
+function mentionHashDescription(text) {
+  return hashDescription(replaceIssueMentions(text));
+}
+
 // 把一則留言統一成 Linear 形狀 { id, body, createdAt, author: { id } }：
 // 有 Linear 欄位就用 Linear 欄位，否則取 Multica CLI 的 content／created_at／author_id；不是物件回 null。
 function normalizeComment(c) {
@@ -797,10 +853,12 @@ function verifyCredential(input, { plan, approvalsDir = defaultApprovalsDir() } 
   const legacyHashes = credential.plan_hash_version === PLAN_HASH_VERSION
     ? []
     : [previousHashDescription(input.description), legacyHashDescription(input.description)];
-  if (hash !== credential.plan_hash && !legacyHashes.includes(credential.plan_hash)) {
-    return { ok: false, reason: `Plan 描述雜湊不符（憑證 ${credential.plan_hash}，目前 ${hash}）`, action: 'stop' };
+  if (hash === credential.plan_hash || legacyHashes.includes(credential.plan_hash)) return { ok: true, credential };
+  // prose-v2 憑證：v2 雜湊不符時，再比對「提及換回單號」後的雜湊（只有這種憑證，沒有版本欄的舊憑證不用）。
+  if (credential.plan_hash_version === PLAN_HASH_VERSION && mentionHashDescription(input.description) === credential.plan_hash) {
+    return { ok: true, credential, via: 'mention' };
   }
-  return { ok: true, credential };
+  return { ok: false, reason: `Plan 描述雜湊不符（憑證 ${credential.plan_hash}，目前 ${hash}）`, action: 'stop' };
 }
 
 // 刪除單一 Plan 的核准憑證；檔案本來就不存在時 removed 為 false。
@@ -868,7 +926,7 @@ function main(argv) {
   }
   const result = args.mode === 'create' ? createCredential(input, opts) : verifyCredential(input, opts);
   if (result.ok) {
-    printSummary(args.mode, args.plan, input.spec, result.credential, args.mode === 'create' ? '已建立核准憑證' : '驗證通過');
+    printSummary(args.mode, args.plan, input.spec, result.credential, args.mode === 'create' ? '已建立核准憑證' : (result.via === 'mention' ? '驗證通過（提及換回單號後相符）' : '驗證通過'));
     return 0;
   }
   printSummary(args.mode, args.plan, input && input.spec, null, '失敗');
@@ -881,6 +939,7 @@ module.exports = {
   hashDescription,
   previousHashDescription,
   legacyHashDescription,
+  mentionHashDescription,
   normalizeComment,
   findApproval,
   createCredential,
