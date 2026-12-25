@@ -67,20 +67,20 @@ Spec drafting 彙整版本與位置，Frontend implementer 同版核對，Spec a
 交出的一方在這一棒的最後 MUST 依序做完四步，對方回了「收到」才算交出（hotfix 單與版號單核准後交統籌派工也是一般交接，照四步做）：
 
 1. 在單上留下表中的留言（`orca-handoff-spec.md`、`orca-handoff-pr.md` 的表）（紀錄）。
-2. 叫醒對方：`orca orchestration send --to "bot:<對方的英文名稱>" --type handoff --chat new --subject "<subject，見 orca-handoff-spec.md 或 orca-handoff-pr.md 的表>" --body "<單的連結，以及要對方做什麼>"`。對方名稱以 `orca bot list` 列出的為準（例：`bot:Spec auditor`、`bot:Spec drafting`）。每次交接 MUST 用 `--chat new`，在對方開一個以 subject 為標題的新對話：不送進對方的 Home Chat，因為 Home Chat 可能正在做別的單，交接會插進進行中的對話。（名稱照 `references/orca-roles.md`「Orca 上的名稱」，大小寫與空格照抄）
+2. 叫醒對方：`orca orchestration send --to "bot:<對方的英文名稱>" --type handoff --chat new --subject "<subject，見 orca-handoff-spec.md 或 orca-handoff-pr.md 的表>" --body "<單的連結，以及要對方做什麼>。回『收到』後，先把這件事的 item 設成進行中，再開始做。"`。對方名稱以 `orca bot list` 列出的為準（例：`bot:Spec auditor`、`bot:Spec drafting`）。每次交接 MUST 用 `--chat new`，在對方開一個以 subject 為標題的新對話：不送進對方的 Home Chat，因為 Home Chat 可能正在做別的單，交接會插進進行中的對話。（名稱照 `references/orca-roles.md`「Orca 上的名稱」，大小寫與空格照抄）**交接訊息結尾固定帶一句**（Eddie 2026-12-25）：交出的一方用 `orca orchestration send --type handoff` 送的每一則交接，body 的最後固定加一句：「回『收到』後，先把這件事的 item 設成進行中，再開始做。」自己的對話用 `--chat new` 送的、在群組裡不加 `--chat` 送的、第 2 與第 3 次補發的，都要帶。還不能開工時仍照下面「接手後把 item 設成進行中」第 4 步用 `waiting` 或 `needs-you`，這一句不蓋過它。subject、`--chat`、等待與補發的規則都不變。為什麼：接手的機器人不一定讀到規則那一段，但一定會讀到交接訊息。
 3. 確認指令回傳了 message ID。
 4. 等對方回應：`orca orchestration check --wait --timeout-ms 300000`，等對方對這則訊息的回覆。5 分鐘內沒有回覆，就再送一次同樣的 handoff（同一個 subject，body 開頭加「第 2 次通知」），送進第 1 次開出的那個對話：用 `orca bot chats --bot <對方名稱>` 找標題等於這個 subject 的對話，以 `--chat <它的 id>` 送；找不到才再用 `--chat new`，再等 5 分鐘；仍沒有就送第 3 次。連續通知 3 次、第 3 次之後 5 分鐘仍沒有回覆，就不再送，以「交接無回應」交給統籌並停下（hotfix 送 PR 審查例外，直接告訴 Eddie，步驟 5-1；見「交接卡住先找統籌」）。
 
 被叫醒的一方 MUST 先回應，再做事：第一個動作是 `orca orchestration reply --id <收到的 message ID> --body "收到：<subject>"`，之後才讀單、開始這一棒。同一張單收到第 2、3 次通知時，已經在做就只回「收到，處理中」，不重做。
 
-**接手後把 item 設成進行中**（Eddie 2026-12-25）：被 handoff 叫醒並回「收到」後，接手的機器人 MUST 在同一輪、開始做事之前，把這件事的 item 設成進行中：
+**接手後把 item 設成進行中**（Eddie 2026-12-25）：被 handoff 叫醒並回「收到」後，接手的機器人 MUST 在同一輪、開始做事之前，把這件事的 item 設成進行中；交出的一方維持等待中，只有接手的一方改成進行中。
 
-1. 先用 `orca bot item list --here` 查這個對話有沒有這件事的 item，不重複建。
-2. 沒有：`orca bot item add --title "<E-編號 要做的事>" --done-means "<完成條件>" --status in-progress`。
-3. 已有但不是進行中：`orca bot item set <號> --status in-progress`。
+1. 先查自己所有對話裡有沒有這張單、這件事還沒關的 item（`orca bot item list`，不只 `--here`；不加 `--chat`、`--here` 時列出自己所有對話裡還沒關的 item，一頁 50 筆，用 `--limit 100`，最後印出 `More: --cursor <c>` 時加上 `--cursor <c>` 再查，直到沒有下一頁），不重複建。同一張單但不同件事（例如另一張 PR 的審查）不算同一件。
+2. 有，但不是進行中：`orca bot item set <號> --status in-progress`。
+3. 都沒有才新建：`orca bot item add --title "<E-編號 要做的事>" --done-means "<完成條件>" --status in-progress`。
 4. 現在還不能開工時不設進行中：在等別人或等檢查用 `waiting`，照既有規定寫 `--note` 並綁好叫醒（下面「等待中一定要有叫醒」）；要 Eddie 決定用 `needs-you`。
 
-適用所有會接 handoff 的機器人，不只 Test driver。為什麼：Eddie 看 item 的狀態判斷有沒有人在做；已開工卻掛在待辦，會被當成沒有動，也可能因此重複交接。
+適用所有會接 handoff 的機器人，不只 Test driver。為什麼：Eddie 看 item 的狀態判斷有沒有人在做；已開工卻掛在待辦，會被當成沒有動，也可能因此重複交接。工作退回時常開新對話，只查這個對話會重複建，舊的一直停在等待中。
 
 **subject 的次數**：同一張單會退回、重送不只一次，所以退回與重送的 subject MUST 帶「（第 N 次）」，N 是單上這一種留言（`規格退回（`、`計畫退回（`、`重送：規格`、`重送：計畫`）的則數，含剛留的這一則；Plan 群組列出多張時取其中最大的 N。其他 subject 在同一張單上要再用一次時（例：計畫改成 v2 後再送審、再核准），一樣在後面加「（第 N 次）」，N 從 2 起。同一次交接補發的第 2、3 次通知 subject 不變，只在 body 寫「第 2 次通知」。N 只用來分辨是哪一次交接，不是退回次數的上限；Eddie 要求的修改再送時 N 照樣加 1，但不算退回。為什麼：防重複啟動與補發時找對話都看 subject；兩輪的 subject 相同時，第二輪會被當成已處理而沒有人做，補發也會送進上一輪的對話。
 
