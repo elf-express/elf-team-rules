@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.44.0
+  version: 1.45.0
   owner: Elf Express
 ---
 
@@ -72,7 +72,14 @@ metadata:
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
 
     為什麼：Linear 的 PR 自動化靠分支名稱裡的 `e-<編號>` 對應工作單（合進 `release` 不動，其他分支合併是已完成；讀自 Linear 團隊設定頁，2026-12-16）；`release` 是快轉推送、沒有 PR，自動化不會觸發，所以「已完成」要手動設定。分支名稱 MUST NOT 含中文或全形符號，Linear 自動產生的 `gitBranchName` 常帶中文標題，不要直接用。
-11. 開發分支 MUST 從 `origin/dev` 開出，合回 `dev` 前先在開發分支上 `git merge origin/dev` 並跑完測試。例外有兩種：`hotfix/` 從 `origin/release` 開出、hotfix 分支不對 `dev` 開 PR，發版後經 `merge/release-*` 的 PR 合回 `dev`（規則 25、26）；Plan 群組裡要用到上游程式的 Plan，從直接上游交付的完整已審 SHA 開出，Draft PR 暫以上游分支為 base，上游合進 `dev` 後改以 `dev` 為 base 並重審才合併；沒有相依的照常從 `origin/dev` 開、可同時派，只等工作完成的 blocked by 等上游完成後也從 `origin/dev` 開（規則 17）。
+11. 開發分支 MUST 從 `origin/dev` 開出，最後一次完整自測前先在開發分支上 `git merge origin/dev` 一次並跑完測試，之後 `dev` 前進照下面「`dev` 前進時」。例外有兩種：`hotfix/` 從 `origin/release` 開出、hotfix 分支不對 `dev` 開 PR，發版後經 `merge/release-*` 的 PR 合回 `dev`（規則 25、26）；Plan 群組裡要用到上游程式的 Plan，從直接上游交付的完整已審 SHA 開出，Draft PR 暫以上游分支為 base，上游合進 `dev` 後改以 `dev` 為 base 並重審才合併；沒有相依的照常從 `origin/dev` 開、可同時派，只等工作完成的 blocked by 等上游完成後也從 `origin/dev` 開（規則 17）。
+    **`dev` 前進時**（Eddie 2026-12-25：「可以，有衝突才重跑」；Linear《分支規範》「`dev` 前進時」）：
+    - (1) 最後一次完整自測前把最新的 `origin/dev` 合進來一次，在那個提交上跑整套測試；整套已在跑時 `dev` 才前進，讓它跑完。
+    - (2) 通過後那個 SHA 就固定。之後 `dev` 前進 MUST NOT 當成合併或重跑的理由，改到同一批檔案也一樣；合併後的結果由 PR 的必要檢查驗（跑在 PR 最後一次更新時與 `dev` 的合併上）。
+    - (3) 交試車前，以及 PR 開著時 `dev` 每次前進，只做不動分支的試合併：`git fetch origin` 後 `git merge-tree --write-tree HEAD origin/dev`（退出碼 0 沒有衝突，1 有衝突）。沒有衝突就繼續；有衝突照規則 13 停下回報，之後合併、重跑整套，新的 SHA 照規則 17 重新試車。
+    - (4) 照舊：SHA 變了就重新試車、重新審查；PR 的必要檢查要通過；實際疊加的 Plan 照規則 17；同一個 Spec 最後一張試車的 Plan 先吸收其他各張（在 (1) 的完整自測之前）；Eddie 或統籌在單上留的 `順序：` 要求的合併照做。
+    - (5) PR 沒有在合併結果上跑測試的必要檢查（`dev` 沒設必要檢查，或必要檢查不跑測試）的 repo，(2) 沒有把關：照舊合進最新 `dev` 再測。
+    為什麼：2026-12-25 E-746 每次 `dev` 前進就合併並重跑約 1 小時的整套，5 小時後還沒交到試車；規格審計得逐張裁決（E-746、E-633）。
 12. 第 1 種送原作者的 PR MUST 用 `pr/<英文短名>`，從 `main` 開出，只放 cherry-pick 的提交，一個分支一個主題。
 
 **一定要停下來回報**
@@ -333,7 +340,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 已確認 repo 類型（`BRANCHING.md` 或使用者確認）
 - [ ] 工作目錄乾淨、已 `git fetch --all --prune`
 - [ ] 提交在開發分支上，分支名稱符合 `<類型>/e-<編號>-<短名>`
-- [ ] 合回 `dev` 前已吸收最新 `origin/dev` 並跑過測試
+- [ ] 最後一次完整自測前已吸收最新 `origin/dev` 一次並跑過整套；之後 `dev` 前進只做試合併，有衝突才合併重跑（規則 11「`dev` 前進時」）
 - [ ] 開發分支的 PR 用 merge commit 合進 `dev`，沒有 squash 或 rebase（規則 37）
 - [ ] 快轉 `release`／`main` 前已列出會帶進去的提交，使用者看過
 - [ ] `release` 要快轉的提交 check runs 全部通過（或沒有 CI 而使用者已明確同意例外，規則 28）
@@ -351,7 +358,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 每張正式 Plan 已先自測及試車，Test driver 核對遠端 head 後開 Draft PR 並附報告，沒有疊加的對 `dev`，實際疊加的暫對直接上游分支（規則 17）
 - [ ] 每棒試車、獨立異模型審查、必要 CI 全過，遠端 head 等於受審 SHA；實作者已直接交付完整 SHA 與證據並回報統籌，統籌已正式派工（「已派工」），接手者已驗憑證、遠端與新樹 HEAD（續用既有樹查祖先與差異）。上游有變動已停下游並逐張重驗（規則 17、31）
 - [ ] 各張依序確認上游已合入、base 為 `dev`，重核差異與試車、重審並重跑 CI，提交變更已重測；由 PR review 轉正式並通過最終複審後由 Eddie 逐張合併，遠端與 Linear 證據已核實，發版前維持「驗證中」（規則 17）
-- [ ] 最後一張試車的 Plan 等其他各張合入（或疊在同一條線上）並吸收最新 `origin/dev` 後，連整份 Spec 的驗收條件一起試車，報告逐條列出（規則 17）
+- [ ] 最後一張試車的 Plan 等其他各張合入（或疊在同一條線上）並在最後一次完整自測前吸收最新 `origin/dev` 後，連整份 Spec 的驗收條件一起試車，報告逐條列出（規則 17）
 - [ ] 全部必要 PR 已合入，最後一張有整份 Spec 的試車報告與 PR review 結論，Release review 已核對整批範圍與檢查才出卡。候選變動已重核變更與檢查（不重做試車），發版另獲 Eddie 授權（規則 17、39）
 - [ ] 上線後已通知 Security check，必要驗收證據已補齊，Release review 依規則 10 逐張結單、留言並確認 Spec 已關閉（規則 17）
 - [ ] 同一專案有兩組以上未完成的單時，Spec 定案前已寫好「## 並行」，`理由：` 不列檔案（規則 32）
