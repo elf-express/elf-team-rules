@@ -73,7 +73,7 @@ Spec drafting 彙整版本與位置，Frontend implementer 同版核對，Spec a
 
 被叫醒的一方 MUST 先回應，再做事：第一個動作是 `orca orchestration reply --id <收到的 message ID> --body "收到：<subject>"`，之後才讀單、開始這一棒。同一張單收到第 2、3 次通知時，已經在做就只回「收到，處理中」，不重做。
 
-**接手後把 item 設成進行中**（Eddie 2026-12-25）：被 handoff 叫醒並回「收到」後，接手的機器人 MUST 在同一輪、開始做事之前，把這件事的 item 設成進行中；交出的一方維持等待中，只有接手的一方改成進行中。
+**接手後把 item 設成進行中**（Eddie 2026-12-25）：被 handoff 叫醒並回「收到」後，接手的機器人 MUST 在同一輪、開始做事之前，把這件事的 item 設成進行中；只有接手的一方改成進行中；交出的一方還在等結果時維持等待中，收到『收到』就結束的交接照原規定處理。
 
 1. 先查自己所有對話裡有沒有這張單、這件事還沒關的 item（`orca bot item list`，不只 `--here`；不加 `--chat`、`--here` 時列出自己所有對話裡還沒關的 item，一頁 50 筆，用 `--limit 100`，最後印出 `More: --cursor <c>` 時加上 `--cursor <c>` 再查，直到沒有下一頁），不重複建。同一張單但不同件事（例如另一張 PR 的審查）不算同一件。
 2. 有，但不是進行中：`orca bot item set <號> --status in-progress`。
