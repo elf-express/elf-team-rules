@@ -73,6 +73,15 @@ Spec drafting 彙整版本與位置，Frontend implementer 同版核對，Spec a
 
 被叫醒的一方 MUST 先回應，再做事：第一個動作是 `orca orchestration reply --id <收到的 message ID> --body "收到：<subject>"`，之後才讀單、開始這一棒。同一張單收到第 2、3 次通知時，已經在做就只回「收到，處理中」，不重做。
 
+**接手後把 item 設成進行中**（Eddie 2026-12-25）：被 handoff 叫醒並回「收到」後，接手的機器人 MUST 在同一輪、開始做事之前，把這件事的 item 設成進行中：
+
+1. 先用 `orca bot item list --here` 查這個對話有沒有這件事的 item，不重複建。
+2. 沒有：`orca bot item add --title "<E-編號 要做的事>" --done-means "<完成條件>" --status in-progress`。
+3. 已有但不是進行中：`orca bot item set <號> --status in-progress`。
+4. 現在還不能開工時不設進行中：在等別人或等檢查用 `waiting`，照既有規定寫 `--note` 並綁好叫醒（下面「等待中一定要有叫醒」）；要 Eddie 決定用 `needs-you`。
+
+適用所有會接 handoff 的機器人，不只 Test driver。為什麼：Eddie 看 item 的狀態判斷有沒有人在做；已開工卻掛在待辦，會被當成沒有動，也可能因此重複交接。
+
 **subject 的次數**：同一張單會退回、重送不只一次，所以退回與重送的 subject MUST 帶「（第 N 次）」，N 是單上這一種留言（`規格退回（`、`計畫退回（`、`重送：規格`、`重送：計畫`）的則數，含剛留的這一則；Plan 群組列出多張時取其中最大的 N。其他 subject 在同一張單上要再用一次時（例：計畫改成 v2 後再送審、再核准），一樣在後面加「（第 N 次）」，N 從 2 起。同一次交接補發的第 2、3 次通知 subject 不變，只在 body 寫「第 2 次通知」。N 只用來分辨是哪一次交接，不是退回次數的上限；Eddie 要求的修改再送時 N 照樣加 1，但不算退回。為什麼：防重複啟動與補發時找對話都看 subject；兩輪的 subject 相同時，第二輪會被當成已處理而沒有人做，補發也會送進上一輪的對話。
 
 **防重複啟動**：對方可能剛好在補發通知時才啟動，第 1 次和第 2 次通知會各叫起一次。所以：
