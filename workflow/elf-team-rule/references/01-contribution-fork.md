@@ -88,13 +88,13 @@ git fetch origin
 git switch -c feat/e-<編號>-<短名> origin/dev
 ```
 
-開發、提交、測試。最後一次完整自測前吸收最新 `dev` 一次，之後 `dev` 前進只做試合併、有衝突才合併重跑（規則 11「`dev` 前進時」）：
+開發、提交、測試。最後一次完整自測前吸收最新 `dev` 一次，之後 `dev` 前進不合併、不重跑，交試車前試合併一次（規則 11「`dev` 前進時」）：
 
 ```
 git fetch origin
 git merge origin/dev        # 在開發分支上先吸收最新 dev，衝突在這裡處理（有衝突先回報）
 # 跑整套測試；通過後這個 SHA 固定
-git fetch origin && git merge-tree --write-tree HEAD origin/dev   # 之後 dev 前進時（git 2.38 起）：只有 0 算沒有衝突；1 是衝突，其他值是出錯，都停下回報
+git fetch origin && git merge-tree --write-tree HEAD origin/dev   # 交試車前一次（git 2.38 起）：只有 0 算沒有衝突；1 是衝突，其他值是出錯，都停下回報
 git push -u origin feat/e-<編號>-<短名>
 ```
 
