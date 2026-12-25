@@ -119,8 +119,8 @@ worker 開好後跑 `orca orchestration worker-show --dispatch <id> --json`，�
 - 在遠端主機用 `--environment` 查模型、讀工具設定，只由文件維護在兩台遠端主機查過 claude，其他工具與統籌實際出卡還沒走過。
 - `settings.runtime.model` 是 Orca 啟動時採用的值；供應商端實際回應的模型是否相同，沒有獨立驗證過。
 
-- 派工模型卡本身還沒出過；只回答一部分時收到的內容也還沒看過。
-- 固定組合（2026-12-25 起）還沒有實際派過一張；Claude 的預設換成不是 Opus 時會不會被統籌認出來，還沒遇過。
+- 派工模型卡已出過，Eddie 在卡上選過（例：E-631 的「已派工」留言 525232f7 寫「Eddie 選，2026-12-24 18:01」）；只回答一部分時收到的內容還沒看過。
+- 固定組合（2026-12-25 起）只派過 E-633 一張（本機 macOS，2026-12-25 08:12，Claude `claude-opus-5-6` 寫、DeepSeek `deepseek-flash` 審，統籌的 item 1258），簡單那一組還沒派過；Claude 的預設換成不是 Opus 時會不會被統籌認出來，還沒遇過。
 - 由 PR 審查開審查 worker（含建唯讀 worktree）還沒實際跑過。
 - 難度表的門檻還沒用實際結果校正。
 - zcode 當審查 worker 還沒跑過；依 `worker-start --help` 它用自己的設定決定模型。
