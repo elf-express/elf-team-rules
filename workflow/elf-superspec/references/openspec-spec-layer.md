@@ -11,7 +11,7 @@
 | 3 | Task 加 `Covers:`，安排固定「寫規格差異」Task，最後一張 Plan 加歸檔步驟 | 「步驟 3：寫 Linear Plan」 |
 | 4 | 核准且 `verify` 通過後，由固定 Task 把定案驗收條件轉錄成規格差異並跑 strict | 「步驟 4：執行固定規格差異 Task」 |
 | 6 | 另核對差異、現況規格與未受影響的行為，附 strict 輸出 | 「步驟 6、5-1 與 5-2：驗證和審查」 |
-| 歸檔（步驟 6 內，試車與 5-1 之前） | 先確認本單已有步驟 6 的驗證留言（測試、change strict 驗證、逐條對照）；再在同一分支歸檔本 Spec 的 change，之後才交試車員試車、開草稿 PR（步驟 5-1；Linear《流程步驟 6》） | 「步驟 6、5-1 與 5-2：驗證和審查」、「步驟 6 驗證通過後、試車與步驟 5-1 開草稿 PR 之前：歸檔」 |
+| 歸檔（步驟 6 內，試車與 5-1 之前） | 先確認本單已有步驟 6 的驗證留言（測試、change strict 驗證、逐條對照）；再在同一分支歸檔本 Spec 的 change，之後才開草稿 PR（步驟 5-1；單張先交試車員試車；Linear《流程步驟 6》） | 「步驟 6、5-1 與 5-2：驗證和審查」、「步驟 6 驗證通過後、試車與步驟 5-1 開草稿 PR 之前：歸檔」 |
 | 5-1 | 審查時另對照規格差異與 Spec | 「步驟 6、5-1 與 5-2：驗證和審查」 |
 
 ## 安裝 OpenSpec CLI
@@ -173,4 +173,4 @@ openspec validate "$change_id" --type change --strict --json
    ```
 
    只含 Linear 連結的 proposal 在預設 schema 下會出現缺 `## Why`、`## What Changes` 的非阻擋警告，沒有 `tasks.md` 時會回報 `Task status: No tasks`。保存輸出，依實際退出碼及下列檔案核對判斷是否成功。不補 proposal 說明或 tasks，也不使用 `--no-validate` 或 `--skip-specs`。
-3. 檢查活躍 change 已移出，`openspec/changes/archive/` 保留原 proposal 及差異，`openspec/specs/` 合併了定案的新增、修改、移除或更名，其他未改需求及情境仍完整。把命令、退出碼、歸檔路徑與合併對照寫到 Plan，提交歸檔並記錄 commit SHA。歸檔證據齊全，才把含歸檔提交的完整 SHA 交試車員試車，試車通過後循既有步驟 5-1 開草稿 PR（Linear《流程步驟 6》：歸檔在試車之前，試車後才歸檔會讓受測 SHA 對不上）。
+3. 檢查活躍 change 已移出，`openspec/changes/archive/` 保留原 proposal 及差異，`openspec/specs/` 合併了定案的新增、修改、移除或更名，其他未改需求及情境仍完整。把命令、退出碼、歸檔路徑與合併對照寫到 Plan，提交歸檔並記錄 commit SHA。歸檔證據齊全，才用含歸檔提交的完整 SHA 循步驟 5-1 開草稿 PR（單張先交試車員試車、通過後才開；Plan 群組在全組合入後整組試車，elf-team-rule 規則 17）（Linear《流程步驟 6》：歸檔在試車之前，試車後才歸檔會讓受測 SHA 對不上）。

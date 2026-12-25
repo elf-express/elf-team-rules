@@ -20,10 +20,10 @@
 - **誰開**：規格草擬（`Spec drafting`）。試車員（`Test driver`）查出根因後出卡請 Eddie 選緊急或不急（Linear《流程總覽》「先判斷走哪條路」），他選緊急才把重現步驟與根因交規格草擬，規格草擬照上面「證據」寫的內容開單；沒有這些內容不開。審計是規格審計，派工是統籌，派工前照難度套固定組合定模型、必要時才出派工模型卡（見上面「派工與開工」），實作是單上 `實作角色：` 的主線實作者，試車是試車員（`Test driver`），審 PR 是 PR 審查（`PR review`），卡住找統籌（緊急修正由主線角色處理）。
 - **分支與基線**：從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；送審前自查的基線是 `origin/release`。hotfix 一律先做，由別張單等它。
 - **版號**：有產品版號檔的 repo，計畫部分（「修正方式」）MUST 有「改版號」這一步，在同一個分支和修正一起試車、審查，不另開版號單；發版審查發現沒改就退回實作者補改（elf-team-rule 規則 25「版號」）。
-- **先試車再審**：實作者推送後照 elf-team-rule 規則 25 對 `release` 開草稿 PR，把完整 SHA、測試方式與驗收條件交試車員；試車員在唯讀 worktree 試車，通過後核實遠端 head 等於試車 SHA，在 PR 留試車報告，再用交接叫醒 PR 審查；試車失敗退原實作者，不送審。DB 類 hotfix 單，試車員先在臨時測試資料庫實際跑過腳本與回復腳本，通過才交 PR 審查（`references/step-6-verification.md`「DB 腳本由試車員實際跑過才開 PR」）。修正換了 SHA 要重新試車，沿用原 PR。草稿審查通過後由 PR 審查轉正式並獨立複審（Linear《流程步驟 5》第 8 點；兩種 repo 的順序見 elf-team-rule `references/08-hotfix.md`「發佈順序」）；沒有合併卡，複審通過後 PR 審查通知發版審查出發版卡（`references/orca-handoff-pr.md`「hotfix」、elf-team-rule 規則 25）。
+- **先試車再審**：實作者推送後照 elf-team-rule 規則 25 對 `release` 開草稿 PR，把完整 SHA、測試方式與驗收條件交試車員；試車員在唯讀 worktree 試車，通過後核實遠端 head 等於試車 SHA，在 PR 留試車報告，再用交接叫醒 PR 審查；試車失敗退原實作者，不送審。DB 類 hotfix 單，試車員先在臨時測試資料庫實際跑過腳本與回復腳本，通過才交 PR 審查（`references/step-6-verification.md`「DB 腳本」）。修正換了 SHA 要重新試車，沿用原 PR。草稿審查通過後由 PR 審查轉正式並獨立複審（Linear《流程步驟 5》第 8 點；兩種 repo 的順序見 elf-team-rule `references/08-hotfix.md`「發佈順序」）；沒有合併卡，複審通過後 PR 審查通知發版審查出發版卡（`references/orca-handoff-pr.md`「hotfix」、elf-team-rule 規則 25）。
 
 ## 版號單
 
 - **誰開**：Eddie 在發版審查的版號卡選「開版號單 vX.Y.Z」後，發版審查交接給規格草擬 `<repo> 需要版號 vX.Y.Z`，由規格草擬開單（elf-team-rule 規則 39 的版號核對、elf-cicd-versioning 規則 7）；Eddie 指定併入別張單時不另開。
 - **內容**：做版號 PR，提交訊息與 PR 標題 `chore(release): vX.Y.Z`，經 PR 合進 `dev` 後發版審查再照常出發版卡。
-- **流程**：送審、派工照上面「共通的格式」；開發、試車、草稿 PR、PR 審查轉正式與最終複審、合併卡都照主線（`references/orca-handoff-pr.md`），base 為 `dev`。合併後不自動發版。版號單沒有父 Spec，試車照「只有一張時就是那一張」連單上全部驗收條件一起試；合進 `dev` 後由 PR 審查直接通知發版審查，發版卡照舊由 Eddie 選（`references/open-items.md` 第 16 項，已結案）。
+- **流程**：送審、派工照上面「共通的格式」；開發、試車、草稿 PR、PR 審查轉正式與最終複審、合併卡都照主線的單張（`references/orca-handoff-pr.md`），base 為 `dev`。合併後不自動發版。版號單沒有父 Spec，試車照「只有一張時就是那一張」連單上全部驗收條件一起試；合進 `dev` 後由 PR 審查直接通知發版審查，發版卡照舊由 Eddie 選（`references/open-items.md` 第 16 項，已結案）。
