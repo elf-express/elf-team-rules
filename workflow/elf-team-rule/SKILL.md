@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.42.0
+  version: 1.43.0
   owner: Elf Express
 ---
 
@@ -168,7 +168,7 @@ metadata:
 
 **多 AI 並行**
 
-31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者先在自己那台只驗並回報，派工後自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立）。hotfix 單與版號單也由統籌在審計核准後派工、照這條建樹，一次一張；派工前由 Eddie 在派工模型卡上選模型（`elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`「派工與開工」）。不再新開小修正單。
+31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者先在自己那台只驗並回報，派工後自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立）。hotfix 單與版號單也由統籌在審計核准後派工、照這條建樹，一次一張；派工前照難度套固定的寫／審模型，只有模型相同、不能用或 Eddie 只指定一半時才出派工模型卡給 Eddie 選（`elf-linear-superspec` 的 `references/orca-dispatch-model.md`、`references/orca-hotfix-version-tickets.md`「派工與開工」）。不再新開小修正單。
     建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱。worktree 的位置由 Orca 的專案設定「工作樹位置」決定，本規範不指定路徑（團隊專案設 `.orca/worktrees`，用「ELF 機器人範本」面板的「檢查設定」或 `orca project setups` 核對；要用路徑時看指令回傳的 `worktree.path` 或 `git worktree list`，不自己拼）。MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增，那樣建出的分支名稱不符合規則 10。沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
     為什麼（確認工作目錄）：E-302 停在 Orca 建的中文分支目錄，後來另開 worktree，舊的那個因為正是當下的工作目錄而刪不掉。為什麼（不指定路徑）：每個人的 Orca 設定不同，規則寫死路徑，設定一改就要跟著改規則與腳本。為什麼（用 `orca worktree create`）：worktree 放在兩種地方時，要找、要清都得看兩個地方，完整理由見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。
     本條的 worktree 要求從 `elf-linear-superspec` 步驟 2 起適用：Spec 討論（步驟 1）與寫計畫（步驟 3）階段還沒有 worktree，MUST 在主目錄唯讀探索，MUST NOT 為了符合本條提前建 worktree 或分支，因為 worktree、分支與狀態檔要等 Plan 取得「計畫已核准」之後才建。
