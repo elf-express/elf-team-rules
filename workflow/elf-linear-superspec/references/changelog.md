@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+3.63.0（Eddie 2026-12-25，item 1312：問「dev 又前進、但和這張單沒有衝突時，可以不重跑整套測試嗎？」答「可以，有衝突才重跑」；先改 Linear《分支規範》新增「`dev` 前進時」，《隊友規範》「並行」、《流程步驟 6》最後一張 Plan 改成指向它；配合 elf-team-rule 1.45.0，全文在它的規則 11「`dev` 前進時」）：最後一次完整自測前吸收最新 `origin/dev` 一次，通過後 SHA 固定；`dev` 再前進不合併、不重跑：實作者交試車前做一次不動分支的試合併（`git merge-tree --write-tree`），PR 開著時由 PR 審查在轉正式前、出合併卡前看 PR 的衝突狀態；有衝突才照規則 13 停下、合併、重跑並重新試車。之後的 `dev` 由推送 `dev` 的檢查與發版前的檢查（規則 28）把關。PR 沒有在合併結果上跑測試的必要檢查時照舊。`references/step-6-verification.md`、`spec-verification.md`、`orca-handoff-pr.md` 各加一句指向。原因：E-746 每次 `dev` 前進就重跑約 1 小時的整套，規格審計得逐張裁決。
+
 3.62.0（Eddie 2026-12-25，item 1272 選「兩件都改」。卡上寫「工具：驗憑證時，單號變成連結不算修改，但連結要確實指向同一個單號。改文字、換單號、增刪步驟照樣抓得到。已核准的憑證不用重建」與「寫法：計畫的勾選清單裡，單號一律寫成程式碼格式，Linear 就不會轉」，代價也寫明了：「只改連結背後的內部編號、畫面上的單號不變時，工具看不出來」；先改 Linear《流程步驟 3》「Task 的規則」與《流程步驟 4》「做法」第 3 項第 1 點）：兩件。(1) 寫法：步驟 3 第 2 項規定，有方框的清單（Task 步驟、完成檢查）裡的單號寫成 inline code；第 5 項的送審前自查加上搜尋這些清單。只要求新寫或正在改的計畫，已核准的不為改寫法而改描述。步驟 4 勾選那一點補上原因。(2) 工具：`scripts/elf-approval.cjs` 的 `verify` 對 `prose-v2` 憑證多比一種「提及換回單號」的雜湊，條件與已知放寬見 `docs/superpowers/guard.md`「雜湊與失效」。`create` 與憑證格式不變，Guard 不變。以下是做法，不是 Eddie 的選擇：只在 v2 雜湊不符時才比第二種；`href` 一定要有，也要指向同一張 elf-express 單；沒有版本欄的舊憑證不比第二種；用第二種通過時輸出會寫明。`references/open-items.md` 改寫「Linear MCP 與 orca 的描述原文差在哪裡」（E-763、E-556 逐行比對，只差 issue 提及的寫法），並新增「勾選時 Linear 把純文字單號轉成提及」一項，列出還沒查證的部分。
 
 3.61.1（2026-12-25，落實 PR #277；AI 審查建議，統籌認為該做）：規則不變。其他檔案照著送 `--type handoff` 的地方各加一句指回 `references/orca-handoff.md`「交接訊息結尾固定帶一句」：`references/orca-handoff-pr.md` 的共同做法與「別張單在等這次合併」、`references/step-1-brainstorming.md` 第 6 項、`references/step-5-code-review.md` 交試車員與叫醒 PR 審查兩處。worker 的 `--type question`、設計階段原串的 @ 交接、changelog、evals 與測試紀錄沒有改。
