@@ -8,9 +8,9 @@
 
 ## 5-1. requesting-code-review（保險①：查品質）
 
-步驟 6 的證據已留言後（先 6 再 5-1），實作者推送分支，把完整 SHA、測試方式、驗收條件、單上的「審查模型：」與每張 Plan 實際寫過程式的全部模型交給試車員（`Test driver`；從自己的對話用 `--chat new` 或在共用群組交，同一個 SHA 只用一種，`references/orca-handoff.md`「群組對話只能交給同群組的成員」）。主線每張 Plan（含 Plan 群組的每一張與版號單），有沒有畫面變更都 MUST 先試車；試車未完成或失敗不開 PR，失敗直接退原實作者（elf-team-rule 規則 17「疊加分支」(3)）。
+步驟 6 的證據已留言後（先 6 再 5-1），實作者推送分支，把完整 SHA、測試方式、驗收條件、單上的「審查模型：」與每張 Plan 實際寫過程式的全部模型交給試車員（`Test driver`；從自己的對話用 `--chat new` 或在共用群組交，同一個 SHA 只用一種，`references/orca-handoff.md`「群組對話只能交給同群組的成員」；訊息結尾固定帶的那一句見 `references/orca-handoff.md`「交接訊息結尾固定帶一句」）。主線每張 Plan（含 Plan 群組的每一張與版號單），有沒有畫面變更都 MUST 先試車；試車未完成或失敗不開 PR，失敗直接退原實作者（elf-team-rule 規則 17「疊加分支」(3)）。
 
-試車通過後由試車員核實遠端 head 等於試車 SHA，開**草稿 PR**（PR 描述只寫本張 Plan 編號；沒有疊加的 base 為 `dev`，實際疊加的暫以直接上游分支為 base，上游合入後改為 `dev`；草稿通過前不轉正式，轉正式由 PR 審查做，任何 AI 都不合併），把試車報告留在 PR、在 Plan 留言 PR 連結，再用 `orca orchestration send --type handoff --chat new` 叫醒 PR 審查機器人審這個 PR（群組對話裡不加 `--chat`，見 `references/orca-handoff.md`「群組對話只能交給同群組的成員」），照抄實作者交來的「審查模型：」與寫過程式的全部模型。Plan 群組每張各開一份 PR、各自審查（規則 17）。hotfix 由實作者對 `release` 開草稿 PR（elf-team-rule 規則 25），一樣先交試車員試車，通過後由試車員叫醒 PR 審查（先試車再審）。
+試車通過後由試車員核實遠端 head 等於試車 SHA，開**草稿 PR**（PR 描述只寫本張 Plan 編號；沒有疊加的 base 為 `dev`，實際疊加的暫以直接上游分支為 base，上游合入後改為 `dev`；草稿通過前不轉正式，轉正式由 PR 審查做，任何 AI 都不合併），把試車報告留在 PR、在 Plan 留言 PR 連結，再用 `orca orchestration send --type handoff --chat new` 叫醒 PR 審查機器人審這個 PR（群組對話裡不加 `--chat`，見 `references/orca-handoff.md`「群組對話只能交給同群組的成員」；訊息結尾固定帶的那一句見 `references/orca-handoff.md`「交接訊息結尾固定帶一句」），照抄實作者交來的「審查模型：」與寫過程式的全部模型。Plan 群組每張各開一份 PR、各自審查（規則 17）。hotfix 由實作者對 `release` 開草稿 PR（elf-team-rule 規則 25），一樣先交試車員試車，通過後由試車員叫醒 PR 審查（先試車再審）。
 
 PR 審查照「審查模型：」審（不是它自己時開只審不改的 worker），開始前核對和寫的不同，相同就不審、告訴 Eddie（`references/orca-dispatch-model.md`；做法、等待與補發同規格草擬與規格審計，見 `references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）：審查留在 PR 上，依嚴重度（Critical／Important／Minor）、寫明模型，並有一段「驗收條件逐條對照」（Spec 的每條驗收條件標示有做到或沒做到）；核准留言有 `帶進實作：` 時，另逐項核對 `帶進實作結果：`，沒改的退回原實作者（`references/orca-handoff-spec.md`「審 Plan 分兩級」）。PR 審查用與實作者不同的模型（Plan 模板引言：「審查者用與實作者不同的模型」）；審查留言寫的模型與實作者相同時，實作者在 Plan 留言指出，請 Eddie 換模型再審。為什麼：合併前的審查只剩這一道，同一個模型審不出自己共有的盲點。
 
