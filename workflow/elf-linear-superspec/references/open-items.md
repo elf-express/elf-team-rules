@@ -27,9 +27,9 @@
   2. **已結案**：hotfix 由主線角色處理，先試車再審（elf-team-rule `references/08-hotfix.md`、`references/orca-handoff-pr.md`「hotfix」）。開草稿 PR 的時點見第 9 項。
   3. **群組已決議**：Orca 上只用 `elf-team`，其他群組由 Eddie 解散（Eddie 2026-12-25，`references/orca-handoff.md`）。仍待決：已建立的停用角色要不要刪（先不刪機器人）。
   4. `extras/orca-bots/templates/`（現在在 elf-team-tools）裡規格草擬、規格審計、統籌、PR 審查、發版審查等範本，還寫著試車組、修復組的送審對象與分工，要另外更新。elf-team-rules 與 elf-team-tools 的例外（elf-team-rule 規則 39）也還沒寫進範本：`dispatcher/SOUL.md` 第 41 行寫統籌不合併、不發版；`release-review/SOUL.md` 第 23–24、53 行與 `template.json` 沒寫這兩個 repo 不由它發版、elf-team-rules 的版號改由統籌定。
-  5. **已結案**：全組合入後試車員對候選 `dev` SHA 的整體驗收拿掉，改由同一個 Spec 最後一張試車的 Plan 連整份 Spec 的驗收條件一起試車（elf-team-rule 規則 17「依序合併與整組發版」(3)）；疊加順序最後一張交試車前的整份 Spec 自驗保留（`references/spec-verification.md` 第三節）。
+  5. **已結案**：2026-12-25 起改成全組合入後由試車員在含全組的 `dev` SHA 上連整份 Spec 的驗收條件試一次（Eddie，item 1322；elf-team-rule 規則 17「依序合併與整組發版」(3)），不再由最後一張試車的 Plan 代替；疊加順序最後一張開 PR 前的整份 Spec 自驗保留（`references/spec-verification.md` 第三節）。
   6. **已結案**：Linear 團隊文件已改版，衝突時以 Linear 正本為準。
-  7. 草稿審查通過後怎麼通知實作者：草稿 PR 由試車員送審，PR 審查的 reply 只到試車員。規則寫成：沒有下一張 Plan 時不通知；還有下一張時，PR 審查另送上手實作者一則 handoff 請他交下一棒（`references/orca-handoff-pr.md` 交接表）。只在有下一棒時通知，依據是規則 17「疊加分支」(4)；通知方式與 subject 的寫法是推定，待 Eddie 確認。
+  7. **已結案**：草稿審查通過後不通知實作者。2026-12-25 起實際疊加的下一棒不等上游審查，上手開 PR 時就直接交下手（elf-team-rule 規則 17「疊加分支」(4)），原本「PR 審查通知上手交下一棒」的推定拿掉。
   8. **已決議**：hotfix 單與版號單是 Linear《流程總覽》「先判斷走哪條路」的兩列，不是小修正單（`references/orca-hotfix-version-tickets.md`）；標題、標籤與字樣見第 15 項。
   9. **部分已決議**：草稿 PR 的開稿人與時點已決議，依據是 Eddie 2026-12-25 定案的流程圖第四段：單上那一位實作者在試車前開草稿 PR。hotfix 轉正式已有依據：Linear《流程步驟 5》第 8 點由 PR 審查轉正式並獨立複審；不能審草稿的 repo 照分支規範由負責 session 為啟動審查轉 ready（elf-team-rule `references/08-hotfix.md`「發佈順序」）；規則 25 是推送後對 `release` 開草稿 PR、先試車再審。**待 Eddie 決定**的只剩：要不要另訂 hotfix 特例。
   10. 實作者交「請確認 bug」的時點：實作者成功時不會被叫回，所以改成交試車時一併送出（`references/orca-no-new-tickets.md` 第 4 點）。這是配合改動的寫法，不是 Eddie 的決定，待確認。
