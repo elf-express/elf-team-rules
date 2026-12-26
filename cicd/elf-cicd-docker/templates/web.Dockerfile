@@ -1,7 +1,7 @@
 # docker/web.Dockerfile
 # Build context is the repo root: docker compose -f docker/docker-compose.yml build
 # Placeholders: <web-dir> (the web workspace, e.g. apps), <app> (config file name)
-FROM node:24.24.0-alpine AS build
+FROM node:26.15.1-alpine AS build
 WORKDIR /repo
 
 # Must match "packageManager": "pnpm@<PNPM_VERSION>" in the root package.json.
