@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+3.68.0（Eddie 2026-12-26：「那請你修復這一個部分」，核准修復發版與結單的斷鏈；先改 Linear《Linear 巡檢規則》W10 與《流程步驟 7》「發版選項卡」第 1 點，配合 elf-team-rule 1.47.0）：發版實際完成後（發版審查依卡快轉、`release-ff` 或 tag push 觸發 release workflow）MUST 由 Orca 發版後自動化「發版後已上線未結單檢查（W10）」喚醒發版審查跑「已上線未結單」找法，有單就出補結卡由 Eddie 選「1 補結這 N 張」才依規則 10 補結，不自動改狀態、不等下一張發版卡；《Linear 巡檢規則》新增 W10 可檢查規則；`references/step-7-finishing.md` 與 `references/orca-roles.md` 同步；10(a) 並以可拋棄測試單 E-784（測完即刪）實測發版審查的 Linear 連線可改狀態（orca CLI 與 MCP 都成功，actor 都是 `eddie`），仍須手動且留「補結：…」證據留言。原因：v5.10.12 由 Eddie 手動推 tag 發版，繞過發版卡，15 張已上線的單留在「驗證中」沒有人抓，也沒有補結卡；依規則 39 只有「允許發版」授權發版，但沒有發版後自動喚醒時，手動 tag push 或 `release-ff` 發版會讓漏結的單永遠不會出現在下一張發版卡上。三條發版路徑的實際接線狀態與日期見 elf-team-rule `references/open-items.md` 第 10 項。
+
 3.67.0（Eddie 2026-12-26 指示「依照你建議實作」，同意 Docs upkeep 的試車員 token 精簡建議；先改 Linear《流程步驟 6》「誰做」與《隊友規範》「Orca 群組與交接」）：步驟 6 新增「試車對話要短、工具輸出要截短」：大試車拆成幾個新對話，不在同一個對話連跑數百步；`cat`、`grep`、`orca ... list`、`orca linear issue` 的輸出用 `head`、`jq` 或行範圍截短，截圖只讀需要判斷的幾張（每步照樣截圖、上傳）。`references/orca-handoff-pr.md` 新增「交試車前先核對」：送請試車、請重新試車、請整組試車之前先用 `orca bot chats --bot "Test driver"` 核對同一張單、同一個 SHA 是否已有試車對話，已有就不另開。原因：試車員 88 個 session 的用量裡，最長的對話連跑三百多步，壓縮後多次重算整段前文；同一個 SHA 重複開試車對話，每場多付約 28 萬基本 token。
 
 3.66.0（Eddie 2026-12-26 在維運對話：「這規則改成6小時，因為對話窗口太多會佔用記憶體」「好，排成每4小時自動關一次」；先改 Linear《隊友規範》維運列 ②）：`references/orca-roles.md` 維運列 ② 主機運維加上關閒置對話：所有機器人的對話閒置超過 6 小時就關、每 4 小時自動關一次，Home 對話與群組不關，關掉的可以再打開，這個同意只涵蓋關對話；同一列「Eddie 叫才出場」的例外也加上每 4 小時關閒置對話。`references/orca-cleanup.md` 註明這個每 4 小時的關閉也不算 Eddie 要它清 worktree 與分支。
