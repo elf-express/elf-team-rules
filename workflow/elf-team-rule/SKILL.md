@@ -234,7 +234,7 @@ metadata:
     - 有產品版號檔的 repo，候選提交裡的版號 MUST 等於卡上的版號才出發版卡；不等就先做版號 PR（hotfix 不出版號卡，退回實作者在同一個分支補改，規則 25「版號」）。
     - 任何 AI MUST NOT 推 `dev`，只有一個例外：規則 18 的上游同步；規則 26 的 hotfix 合回經 PR。
     - 發版階段 MUST NOT 修改程式；發版後出問題不回退 `release`，告訴 Eddie 並走 hotfix。
-    - 發版卡 MUST 另列「已上線未結單」（合併提交已在 `origin/release`、單還在驗證中），Eddie 選了才補結；卡上沒列的單不結。
+    - 發版卡 MUST 另列「已上線未結單」（合併提交已在 `origin/release`、單還在驗證中），Eddie 選了才補結；卡上沒列的單不結。發版實際完成後（依卡快轉、`release-ff` 或 tag push 觸發 release workflow）由 Orca 發版後自動化（Linear《Linear 巡檢規則》W10）喚醒發版審查執行同一檢查，有單就出補結卡，不等下一張發版卡、不自動改狀態。
 40. 沒有產品版號檔的 repo（elf-team-rules、mcp-library）的發版與 tag 做法在 `references/09-release.md`。elf-team-rules 每次發版 MUST 打 annotated tag `vX.Y.Z`，版號由統籌依上一個版號定、做完告訴 Eddie（規則 39 例外）；已推送的 tag MUST NOT 移動或刪除。mcp-library 目前不打 tag。
 
 ## 3. 標準範本
