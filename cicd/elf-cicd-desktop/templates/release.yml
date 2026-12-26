@@ -140,7 +140,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
-          # Single source of the Node version (24.24.0) — see elf-cicd-frontend.
+          # Single source of the Node version (26.15.1) — see elf-cicd-frontend.
           node-version-file: .nvmrc
           cache: pnpm
 

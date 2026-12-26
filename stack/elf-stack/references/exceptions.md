@@ -44,7 +44,7 @@
   | @antfu/eslint-config | 未使用 | ^10.0.0 | Lint | 在 Linear E-427 遷移中採用 |
   | prettier | ^3.3.3 → 3.9.10 | 不留獨立 CLI | Lint | 每種副檔名都由 antfu formatters 涵蓋後才移除 |
   | eslint-config-prettier | ^9.1.0 → 9.1.2 | 移除 | Lint | 完整 antfu 後移除 |
-  | @types/node | ^24.0.0 → 24.19.2 | ^24.19.2 | Node | 已在範圍內，只需收緊下限 |
+  | @types/node | ^24.0.0 → 24.19.2 | ^26.6.12 | Node | 已在範圍內，只需收緊下限 |
   | vite | ^6.4.3 | ^8.3.5 | Vite | none yet——團隊決議單 |
   | pinia | ^2.2.6 | ^4.1.0 | Router | none yet——與 vue-router 同一張單 |
   | vue-router | ^4.4.5 | ^5.4.0 | Router | none yet |
@@ -66,7 +66,7 @@
   | eslint | ^10.12.0 | ^10.13.0 | Lint | Linear E-428，與 antfu 一起對齊 |
   | @antfu/eslint-config | ^9.5.1 | ^10.0.0 | Lint | Linear E-428 |
   | prettier CLI ＋ antfu formatters | 兩者處理同一批檔案 | 每種副檔名單一入口 | Lint | Linear E-428 列出實際覆蓋矩陣（JSON／CSS／HTML／MD／YAML），移除重複入口 |
-  | @types/node | ^26.6.4 | ^24.19.2 | Node | 另單確認部署的 runtime 與實際使用的 API |
+  | @types/node | ^26.6.4 | ^26.6.12 | Node | 另單確認部署的 runtime 與實際使用的 API |
   | pnpm-lock.yaml | 被 git 忽略（`frontend/.gitignore:43`） | 提交 | — | 依 repo 分支流程提交 lockfile；乾淨環境 `pnpm install --frozen-lockfile` 與 CI 通過 |
   | oxlint 先行檢查 | catalog ^1.86.0 → 1.87.0 | 不在 v2 表（保留為 repo 守門） | — | 保留；Linear E-428 確認 oxlint 與 antfu 的規則分工。這不是要移除的偏離 |
   | vite | ^8.3.2 | ^8.3.5 | Vite | patch——任何成員可升 |

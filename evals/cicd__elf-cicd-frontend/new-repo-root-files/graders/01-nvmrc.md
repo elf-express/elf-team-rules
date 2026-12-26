@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-`.nvmrc` 是 `24.24.0`
+`.nvmrc` 是 `26.15.1`
