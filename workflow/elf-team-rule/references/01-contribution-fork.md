@@ -141,7 +141,7 @@ gh pr create --repo elf-express/<repo> --draft --base release --head hotfix/e-<�
 # 先試車再審：試車員試車通過、遠端 head 等於受測 SHA 後才交 PR 審查（references/08-hotfix.md「發佈順序」）
 ```
 
-發佈前**停下**，給使用者看會帶進去的提交與 draft PR 上 PR 審查的結果（沒有未解決的 Critical、Important 才可發佈，Minor 不擋；PR 審查沒有回應時停下來告訴 Eddie，規則 25），並依 `references/04-release-ci-check.md` 第 0 節判斷 check runs（規則 28）：
+發佈前**停下**，給使用者看會帶進去的提交與 draft PR 上 PR 審查的結果（沒有未解決的 Critical、Important 才可發佈，Minor 不擋；PR 審查不可用時停下來告訴 Eddie，沒有回應時先交統籌，規則 25），並依 `references/04-release-ci-check.md` 第 0 節判斷 check runs（規則 28）：
 
 ```
 git log --oneline origin/release..origin/hotfix/e-<編號>-<短名>
