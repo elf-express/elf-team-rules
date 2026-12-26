@@ -1,5 +1,5 @@
 # ---- build stage ----
-# Node major: team standard is 24.18 (elf-stack). docs-mcp-server currently uses node:26-alpine — see 待確認.
+# Node: team standard is 26.15.1 (elf-stack), image tag node:26.15.1-alpine. docs-mcp-server currently uses node:26-alpine — see 待確認.
 FROM node:<NODE_IMAGE_TAG> AS build
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
