@@ -34,7 +34,7 @@
   9. **部分已決議**：草稿 PR 的開稿人與時點已決議：只有一張 Plan 時由試車員試車通過、受測 SHA 等於遠端 HEAD 後開，Plan 群組由實作者推送後開（`references/orca-handoff-pr.md`、Linear《流程總覽》步驟 4、6）。hotfix 轉正式已有依據：Linear《流程步驟 5》第 8 點由 PR 審查轉正式並獨立複審；不能審草稿的 repo 照分支規範由負責 session 為啟動審查轉 ready（elf-team-rule `references/08-hotfix.md`「發佈順序」）；規則 25 是推送後對 `release` 開草稿 PR、先試車再審。**待 Eddie 決定**的只剩：要不要另訂 hotfix 特例。
   10. 實作者交「請確認 bug」的時點：實作者成功時不會被叫回，所以改成交試車時一併送出（`references/orca-no-new-tickets.md` 第 4 點）。這是配合改動的寫法，不是 Eddie 的決定，待確認。
   11. **已結案**：範本已不再開小修正單，只保留 hotfix 單與版號單沿用的 subject 字樣（`送審：小修正`、`E-<n> 小修正已核准，請派工`），與規則庫一致。
-  12. **已決議**：統籌的監看追到整組 Plan 都真的開工為止（`references/orca-handoff-spec.md`「任務設計組的交棒順序」第 2 項、Linear《設計階段 v2》§1 第 5 項）。
+  12. **已決議**：統籌的監看追到整組 Plan 都真的開工為止（`references/orca-handoff-spec.md`「設計階段的交棒順序」第 2 項、Linear《設計階段 v2》§1 第 5 項）。
   13. **待 Eddie 決定**：群組裡已有 Plan 派工、之後才補核准的 Plan，寫與審的模型怎麼選。
   14. **已釐清**（規格審計 2026-12-23 裁定，不是 Eddie 的決定）：沒有相依的 Plan 可以同時派、從 `origin/dev` 開；群內只等工作完成、PR 不依賴上游變更的 blocked by 也從 `origin/dev` 開、對 `dev`，轉正式不等上游合入；只有依賴上游變更的才等上游合進 `dev`、按需改 base 重核。這是《流程步驟 2》「先後順序」與《流程步驟 5》第 8 點的合讀（elf-team-rule `references/06-plan-groups.md`）。
   15. hotfix 的開單條件已決議（Linear《流程總覽》「先判斷走哪條路」第 4 列）。**待 Eddie 決定**：`[修正]`／`Spec+Plan` 仍會被巡檢 R3 認成小修正，hotfix 單與版號單的標籤、送審名稱怎麼處理？（`references/orca-hotfix-version-tickets.md`）
