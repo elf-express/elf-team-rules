@@ -371,3 +371,48 @@ pnpm --dir E:/tmp/e353-verification/candidate list --depth=0 --json
 全庫驗證：`XDG_CONFIG_HOME=E:/tmp/e353-verification/config` 的 skillshare config 僅設 `sources.skills: E:/source/skillshare-source-e353-esbuild`、`mode: merge`、`targets: {}`；`bash scripts/validate.sh` 與 `skillshare sync --dry-run` 均 exit0（`results/repo-validate.log`、`sync-dry-run.log`、`repo-checks.json`），預覽 60 skills／0 targets，未執行實際派發。`git diff --check` exit0，`.metadata.json` 未變。發版由 Eddie 等 E-354、E-361 都合進 dev 後以 `scripts/release-ff.*` 一起執行，本單未發版。
 
 全新唯讀最終審查 `E-353-最終審查`：Critical 0／Important 0／Minor 0；逐項核對四檔 diff、materializer、lock／YAML 雜湊、31 測試 JSON 與 coverage 原始輸出，無阻擋。此為程式與證據審查；正式開工審計的核准來源仍為上述 Eddie 回報。
+
+## Node 26.15.1 重新實測（2026-12-27）
+
+**結果：通過**。團隊 Node 自 `elf-stack` 2.6.0 起是 26.15.1（PR #288，`df5aa7c6b758b2bcd529569031d136be8173ff83`）；Eddie 2026-12-27 決定兩份 MCP skill 跟著改，但範本要先在測試主機重新實測。本節是那次實測；上面 Node 24.18 的各節保留為歷史，不改寫。
+
+- 地點：遠端測試主機（x86_64）上自建的 Docker Sandbox `elf-mcp-node26-173106`（`sbx create --name elf-mcp-node26-173106 -m 8g shell <暫存資料夾>`，sbx v0.57.0），量測完已刪除。時間 2026-12-27 01:31–01:34（台北）。
+- 放進沙盒的只有本 skill 的 `templates/` 與 `elf-mcp-gateway` 的 `templates/`（來源是本 PR 的工作樹，`engines` 與 `@types/node` 已改成新值），沒有 token、沒有 `.env`。佔位符以固定值替換（`<server-name>`→`demo-mcp`、`<domain>`→`demo`、`<ENV_DATA_DIR>`→`DEMO_DATA_DIR`、`<data-dir>`→`data`、`<PORT>`→`5699`、`<PNPM_VERSION>`→`12.16.1`、`<NODE_IMAGE_TAG>`→`26.15.1-alpine` 等），另建 `data/alpha.md` fixture。
+- Node 在沙盒內自己裝：`https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.gz`，以同目錄 `SHASUMS256.txt` 核對（`node-v26.15.1-linux-x64.tar.gz: OK`）。沙盒映像（Docker Hardened Images Debian）缺 `libatomic.so.1`，Node 26 官方二進位要它；apt 的 http 來源被沙盒網路政策擋（403），改用 https 取 trixie 的 `InRelease`（`gpgv` 以 debian-archive-keyring 驗證：`Good signature from "Debian Stable Release Key (13/trixie)"`）、核對 `Packages.gz` 與 `libatomic1_14.2.0-19_amd64.deb` 的 SHA256 後 `dpkg -i`。dpkg 因沙盒的 `gcc-14-base` 版本字串是 `14.2.0-19+deb13u0+dhi9` 而把套件留在未設定狀態，檔案已解開；以乾淨環境 `env -i node -v` 確認可執行。第一次量測曾改用 `LD_LIBRARY_PATH` 指向解開的庫，`protocol.test.ts` 的 2 個 stdio 測試因 SDK 以精簡環境啟動子行程（不帶 `LD_LIBRARY_PATH`）而失敗（`ENOENT ... exit.json`）；那是量測環境的問題，不是範本或 Node 26 的問題，改成系統路徑後以全新副本與全新 store 重跑，下表是重跑結果。
+- pnpm 用 `npm install -g --prefix ~/pnpm-global pnpm@12.16.1`（`elf-stack` 3.1 的值）；`XDG_CONFIG_HOME` 指向只有空 mapping 的 `pnpm/config.yaml`，`NPM_CONFIG_USERCONFIG` 為空檔，未設 `CI`。
+
+```bash
+node -v                                  # v26.15.1
+node -p 'process.versions.node+" "+process.arch+" "+process.platform'   # 26.15.1 x64 linux
+npm -v                                   # 11.21.3
+pnpm -v                                  # 12.16.1
+pnpm install --store-dir ~/store
+pnpm install --store-dir ~/store --frozen-lockfile
+PNPM_CONFIG_STORE_DIR=~/store pnpm run build
+pnpm exec vitest run src/knowledge.test.ts
+pnpm exec vitest run src/schema.test.ts src/protocol.test.ts src/http.test.ts
+pnpm test
+pnpm run test:coverage
+docker build -t elf-mcp-node26-demo:test .   # 沙盒內的 Docker Engine 29.10.2
+```
+
+| 驗證 | exit | 原文 |
+|---|---|---|
+| install | 0 | `.../esbuild@0.28.2/node_modules/esbuild postinstall: Done`、`Done in 1.2s using pnpm v12.16.1` |
+| frozen install | 0 | `Lockfile is up to date, resolution step is skipped`、`Done in 20ms using pnpm v12.16.1` |
+| build | 0 | `$ tsc`（無其他輸出） |
+| `knowledge.test.ts` | 0 | `Tests  12 passed (12)` |
+| 新增三檔 | 0 | `Test Files  3 passed (3)`、`Tests  22 passed (22)`（含 `protocol.test.ts` 的 2 個真實 stdio 測試） |
+| 全部 | 0 | `Test Files  4 passed (4)`、`Tests  34 passed (34)` |
+| coverage | 0 | `All files     \|    86.3 \|    82.51 \|   90.69 \|   86.59 \|`（lines 86.59% ≥ 55%；`http.ts` 82.14、`knowledge.ts` 90.21、`schemas.ts` 100） |
+| Docker 映像 | 0 | `FROM docker.io/library/node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33`，兩階段 `npm install -g pnpm@12.16.1 && pnpm install ... --frozen-lockfile` 與 `pnpm run build` 通過 |
+| 映像內 Node | 0 | `docker run --rm elf-mcp-node26-demo:test node -v` → `v26.15.1` |
+| 映像 `/health` | 0 | 容器不發佈 port，`docker exec` 內 `fetch('http://localhost:5699/health')` → `200 {"status":"ok","docs":1}`；`docker port` 無輸出 |
+
+`knowledge.test.ts` 現有 12 個測試（歷史各節量測時是 9 個），所以全部是 12＋22＝34，不是上面歷史各節的 9＋22＝31；本次沒有改任何測試或門檻。
+
+實際解析（`pnpm list --depth=0`）：SDK `1.32.3`、express `5.3.0`、express-rate-limit `8.7.6`、zod `4.6.7`、@types/express `5.0.6`、**@types/node `26.6.12`**、@vitest/coverage-v8 `4.1.12`、tsx `4.23.16`、typescript `5.9.3`、vitest `4.1.12`；esbuild `0.28.2`。`pnpm-lock.yaml` SHA256 `36293af8ef114fd042e5edc0206e9c49692c20a23d46ccb1b09fe0315dd8b5a4`（量測副本產生，範本不附 lockfile）。這些是既有 range 的此次解析，除 `@types/node` 跟 Node 改到 `^26.6.12`（`elf-stack` 3.6）外沒有改依賴宣告。
+
+`elf-mcp-gateway` 的範本：同一沙盒內以 Node v26.15.1 `JSON.parse` 五份 `registry/*.json`／`registry/groups/group.json`，exit 0（欄位 `name,transport,description,url[,bearer_token]`、`name,transport,description,command,args[,env]`、`name,description,included_servers,excluded_tools`）。gateway 範本本身不建置映像；`docker-publish.matrix-entry.yml` 描述的 server 映像建置就是上表的 Docker 一列。matrix 片段的 YAML 解析沒有跑（沙盒的 Python 沒有 PyYAML），它不含 Node 版本值。
+
+清理：沙盒內 `docker rmi`、`docker builder prune -af` 後 `docker images` 為空；`sbx --no-input rm --force elf-mcp-node26-173106` → `Removed sandbox elf-mcp-node26-173106`；主機暫存資料夾已刪，`sbx --no-input ls -q | grep -c elf-mcp` → `0`，`ls -d /tmp/elf-mcp*` → `No such file or directory`。結束時間 2026-12-27 01:34:02 CST。

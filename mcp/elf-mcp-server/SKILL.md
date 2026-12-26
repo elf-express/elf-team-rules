@@ -6,7 +6,7 @@ description: |
   /health、stderr 日誌、測試、Dockerfile，以及「禁止簡化」清單。當任務涉及新建 MCP server、修改 src/index.ts 的 registerTool、
   tool description / inputSchema、http.ts transport、MCP 相關測試或 Dockerfile，或重構 / 精簡既有 MCP server 程式碼時觸發。
 metadata:
-  version: 1.4.3
+  version: 1.4.4
   owner: Elf Express
 ---
 
@@ -15,7 +15,7 @@ metadata:
 > 參考實作：`elf-express/mcp-library` 的 `mcpjungle/docs-mcp-server/`（核心、多語料，`origin/release` @ `73b8206`）是**結構**參考；
 > 工具**描述寫法**的範例是已刪除的 legacy server（`0a37607` 刪除，E-126），用 `git show 0a37607^:mcp/legacy/sqlsugar-mcp/sqlsugar-mcp-server/src/index.ts`
 > 與 `git show 0a37607^:mcp/legacy/fc-designer-mcp/src/index.ts` 讀；docs-mcp 的描述還沒有「範例:」行（證據 E6）。
-> 完整範本在 `templates/`，Node 24.18 下已實測 `tsc`、原有 9＋新增 22 個測試與 stdio 通過；實際解析值及基線／候選逐檔 coverage 見證據 E17 與「E-322 遷移驗證結果」。pnpm 11 安裝缺陷已由 E-353 解決：範本只核准 esbuild；全新副本 install／frozen-install、build、31 測試通過，coverage 86.28%，見 evidence「E-353 安裝核准驗證結果」。
+> 完整範本在 `templates/`，Node 26.15.1 下已於 2026-12-27 在遠端測試主機的沙盒重新實測：全新副本 install／frozen-install、`tsc`、34 個測試（`knowledge.test.ts` 12＋新增 22，含 stdio）、coverage 86.59% 與 `node:26.15.1-alpine` 映像建置後 `/health` 通過，見 evidence「Node 26.15.1 重新實測（2026-12-27）」。Node 24.18 下的 `tsc`、原有 9＋新增 22 個測試與 stdio 通過，及實際解析值、基線／候選逐檔 coverage，見證據 E17 與「E-322 遷移驗證結果」（歷史）。pnpm 11 安裝缺陷已由 E-353 解決：範本只核准 esbuild；全新副本 install／frozen-install、build、31 測試通過，coverage 86.28%，見 evidence「E-353 安裝核准驗證結果」。
 
 相關 skill：
 - **`elf-mcp-book`** — 來源是「一本書」時的素材與上架規範（`mcpjungle/books/<書名>/source/`）
@@ -42,7 +42,7 @@ metadata:
    WHY：`docs-mcp-server` 的 `corpus.ts` 可以不起 server 直接單元測試；設計文件 `bc6760c` §8 明定此邊界。
 2. **MUST** 純邏輯函式一律回傳 `string`（Markdown），handler 一行 `textResult(doX(...))`。
    WHY：邏輯可測、工具殼不長邏輯；現有 8 個工具全是這個形狀。
-3. **MUST** 新專案依團隊標準：Node 24.18、pnpm 11.x、TypeScript、`*.test.ts` 與原始碼同目錄、vitest 行覆蓋率 ≥ 55%（範本 `vitest.config.ts`）。
+3. **MUST** 新專案依團隊標準：Node 26.15.1（`elf-stack`）、pnpm 11.x、TypeScript、`*.test.ts` 與原始碼同目錄、vitest 行覆蓋率 ≥ 55%（範本 `vitest.config.ts`）。
    現況落差（**不要順手「統一」，列在待確認**；`origin/release` @ `73b8206` 實測）：`mcpjungle/docs-mcp-server` 用 npm＋`package-lock.json`、`tests/` 目錄（15 個測試檔）、
    無覆蓋率門檻（沒有 `vitest.config.*`，`test` script 是 `vitest run`，沒有 `--coverage`，`package.json:23`）、Docker `node:26-alpine`（`Dockerfile:5,14`）、
    CI `node-version: 24`（`ci.yml:165` 的 `build-test` matrix；`ci.yml:116` 的 `node-version: 20` 是 gateway dashboard 建置，不是 docs-mcp-server）、`engines >=18`（`package.json:27`）。
@@ -107,7 +107,7 @@ metadata:
 
 | 檔案 | 說明 |
 |---|---|
-| `package.json` | ESM、`bin`、scripts（build/test/test:coverage）、engines ≥24.18、`packageManager` |
+| `package.json` | ESM、`bin`、scripts（build/test/test:coverage）、engines ≥26.15.1、`packageManager` |
 | `pnpm-workspace.yaml` | `allowBuilds.esbuild: true`，只核准工具鏈所需 esbuild 的建置腳本；Docker 兩階段安裝前一併複製 |
 | `tsconfig.json` | 與 docs-mcp-server 相同（ES2022 / Node16 / strict），排除 `*.test.ts` |
 | `vitest.config.ts` | colocated 測試、v8 覆蓋率 lines 55 |
@@ -207,7 +207,7 @@ cat tests/*.ts | grep -cE '^\s*it\('          # 128（2+4+25+7+7+7+10+4+12+5+19+
 
 ## 7. 待確認
 
-1. Node 版本統一：團隊標準 24.18；現況（`origin/release` @ `73b8206`）docs-mcp-server Docker `node:26-alpine`（`mcpjungle/docs-mcp-server/Dockerfile:5,14`）、
+1. Node 版本統一：團隊標準 26.15.1（`elf-stack`）；現況（`origin/release` @ `73b8206`）docs-mcp-server Docker `node:26-alpine`（`mcpjungle/docs-mcp-server/Dockerfile:5,14`）、
    CI `node-version: 24`（`ci.yml:165`；gateway dashboard 建置仍是 `node-version: 20`，`ci.yml:116`）、`engines: >=18`（`package.json:27`）、
    gateway runtime Node 22（`mcpjungle/gateway/Dockerfile.fullbuild:49` 的 `setup_22.x`）。以哪個為準、何時遷移。
 2. 套件管理：團隊 pnpm 11.x（確切版號待 `elf-stack` 定案）；docs-mcp-server 是 npm＋`package-lock.json`（`73b8206`；legacy 兩個 server 已於 `0a37607` 刪除）。既有 server 是否遷移。
