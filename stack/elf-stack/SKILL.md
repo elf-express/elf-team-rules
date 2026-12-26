@@ -7,7 +7,7 @@ description: |
   與 crate／Tauri plugin 版本、MSRV 或版本升級要誰核准、CI 的 setup-* 或任何 `uses:` 行、審查 Dependabot PR、
   審查 PR 時比對既有專案與團隊版本的差距、使用者要求「用最新版」、例外登記，或需要回答「團隊用哪一版」時觸發。
 metadata:
-  version: 2.6.0
+  version: 2.6.1
   owner: Elf Express
 ---
 
@@ -210,7 +210,7 @@ ELF.Studio、ELF.BasicApp 的過渡例外與收斂條件登記在 `references/ex
 | Lint | 3.6 的全部套件 |
 | docker actions | `docker/build-push-action`、`docker/login-action`、`docker/setup-buildx-action` |
 
-批次規範的是專案的升級單。本表自己在同一 major 線內的更新（例如 Node 24.18→24.22.2、24.22.2→24.24.0）不要求同批的 action 一起動；`actions/setup-node` 的 major 依 3.5 另開單。
+批次規範的是專案的升級單。本表自己在同一 major 線內的更新（例如 Node 24.18→24.22.2、24.22.2→24.24.0）不要求同批的 action 一起動；`actions/setup-node` 的 major 依 3.5 另開單。本表的 Node 跨 major（例如 24.24.0→26.15.1）時，先確認目前釘的 `actions/setup-node` 裝得到新版 Node，裝得到就不動（這次 v5.0.0 從 actions/node-versions 的 manifest 取得 26.15.1）；裝不到，它的 major 依 3.5 另開單。
 
 ## 4. 標準範本
 
