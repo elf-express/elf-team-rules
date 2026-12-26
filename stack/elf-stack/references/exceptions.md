@@ -44,7 +44,7 @@
   | @antfu/eslint-config | 未使用 | ^10.0.0 | Lint | 在 Linear E-427 遷移中採用 |
   | prettier | ^3.3.3 → 3.9.10 | 不留獨立 CLI | Lint | 每種副檔名都由 antfu formatters 涵蓋後才移除 |
   | eslint-config-prettier | ^9.1.0 → 9.1.2 | 移除 | Lint | 完整 antfu 後移除 |
-  | @types/node | ^24.0.0 → 24.19.2 | ^26.6.12 | Node | 已在範圍內，只需收緊下限 |
+  | @types/node | ^24.0.0 → 24.19.2 | ^26.6.12 | Node | 跨 major（24→26），與 Node 升級同一張單 |
   | vite | ^6.4.3 | ^8.3.5 | Vite | none yet——團隊決議單 |
   | pinia | ^2.2.6 | ^4.1.0 | Router | none yet——與 vue-router 同一張單 |
   | vue-router | ^4.4.5 | ^5.4.0 | Router | none yet |
