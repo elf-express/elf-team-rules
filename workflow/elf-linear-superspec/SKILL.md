@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.68.0
+  version: 3.69.0
   owner: Elf Express
 ---
 
@@ -26,7 +26,7 @@ metadata:
 > | 隊友規範：角色、命名與回報 | 實作負責人與 subagent 的角色、命名、回報 |
 > | 分支規範：三種 repo 類型 | 分支用途、命名、發佈、hotfix、git-guard |
 > | 流程：維運單 | 不改 repo 的維運工作 |
-> | Linear 巡檢規則 | 可自動檢查的規則 R1–R17、W1–W9（R10、R11、W9 已停用） |
+> | Linear 巡檢規則 | 可自動檢查的規則 R1–R17、W1–W10（R10、R11、W9 已停用） |
 >
 > 版本紀錄在 `references/changelog.md`。
 
@@ -53,7 +53,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 | 不 commit 到 repo（備份、AG 複寫、網路、主機、憑證、帳號、稽核佐證） | **維運單**（見文末「維運單」） |
 | 不確定要不要設計 | 先開 Spec，用 brainstorming 談。brainstorming 判斷為快速小事或小變更時，照樣寫 Spec＋Plan，不取消 Spec（Linear《流程總覽》） |
 
-同一件事兩者都有時拆兩張：先開維運單把事情做掉，工具化另開 Spec／Plan。
+同一件事兩者都有時拆兩張：先開維運單把事情做掉，工具化記進後續清單，由 Eddie 挑了再交規格草擬開 Spec／Plan。
 
 單一開發工作單（hotfix 單、版號單）依序用這些上游 skill：
 

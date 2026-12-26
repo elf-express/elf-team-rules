@@ -25,7 +25,7 @@ PR 審查同時對照單上的「影響範圍」留言（步驟 6 第 3 項）�
 - 沒有這類修改，只是沒寫那一句：只提醒，不算發現，不退回。
 - 審查者和實作者都先用 codegraph 再用文字補查，各自依 `elf-codegraph` 判斷自己那台能不能用；只用文字搜尋時，實作者寫在單上的留言，審查者寫在審查留言。
 
-PR 審查不可用時（已確認被停用或額度用完）：停下來，在 Plan 留言說明，立即直接告訴 Eddie，不等 30 分鐘（Linear《流程步驟 5》第 11 點）。收件前：hotfix 已送達、PR 審查沒有回應，直接告訴 Eddie（分支規範）；一般主線已送達、三次沒回「收到」交統籌（Linear《流程總覽》「何時停下來」）；沒送達照傳送失敗；缺角色照 `references/orca-roles.md` 開頭的缺角色流程。已回「收到」之後照 `references/orca-handoff-pr.md`「等審查結果」。草稿 PR 留著。MUST NOT 由實作者自審，MUST NOT 另派隊友或其他審查者代審，也不因此轉正式或請 Eddie 直接合併（同 Linear《流程步驟 5》）。為什麼：代審的審查者由實作者的 session 自己派出，等於繞過 Eddie 指定的審查者。
+PR 審查不可用時（已確認被停用或額度用完）：停下來，在 Plan 留言說明，立即直接告訴 Eddie，不等 30 分鐘（Linear《流程步驟 5》第 11 點）。收件前：主線與 hotfix 已送達、三次沒回「收到」都交統籌（Linear《流程總覽》「何時停下來」、《分支規範》4a）；沒送達照傳送失敗；缺角色照 `references/orca-roles.md` 開頭的缺角色流程。已回「收到」之後照 `references/orca-handoff-pr.md`「等審查結果」。草稿 PR 留著。MUST NOT 由實作者自審，MUST NOT 另派隊友或其他審查者代審，也不因此轉正式或請 Eddie 直接合併（同 Linear《流程步驟 5》）。為什麼：代審的審查者由實作者的 session 自己派出，等於繞過 Eddie 指定的審查者。
 
 PR 審查每一輪都在 PR 上回覆有沒有通過。有問題時（PR 審查退回）依執行方式照上游處理，**修到通過**：每次修完交接回 PR 審查重審（單張有新提交時先交試車員重做試車，規則 17「疊加分支」(6)、`references/orca-handoff-pr.md`「退回後改好」）；同一份 PR 最多退回 5 次，第 6 次仍不通過就停下問 Eddie（見 `references/orca-handoff.md` 與 `references/orca-handoff-pr.md`）。Critical 與 Important 不能延後：只能修好，或附理由反駁、審查者接受。**Minor 不退回、不擋合併**：審查者照樣列出，Eddie 合併後由 PR 審查交給試車員確認，見下面「Minor 的去處」。
 
