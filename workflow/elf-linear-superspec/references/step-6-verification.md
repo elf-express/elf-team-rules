@@ -23,6 +23,11 @@
 
 Sandbox 試車使用裡面的 Chromium，錄影與截圖照樣上傳。「查清單」查的是 Vercel 的 Sandbox 清單：確認這次建立的 Sandbox 已經不在。「立即」是指存好錄影與截圖之後，不等上傳。下面「瀏覽器」與「錄影與截圖」兩項的 Orca 指令，只用在照計畫指定的主機做的項目；「上傳」以下各項兩種都適用。在 Sandbox 裡可以用 Playwright 這類工具操作 Chromium，但要照計畫的試車步驟做、錄影並逐步截圖；專案的自動測試（單元、E2E）只能當補充證據，不能取代試車（Linear《開發流程規範》「Playwright 不能取代試車」講的是實作者的自動測試）。照計畫指定的主機做的項目維持原規定：用 Orca 內建瀏覽器，Playwright 或 agent-browser 腳本不能取代它。兩種都一樣，App 在試車的地方（Sandbox 或計畫指定的主機）跑不起來的畫面，試車報告寫「未測」與原因，不寫通過。即時畫面送到 Eddie 的 Mac 也不靠公開 Sandbox 的埠，「不公開任何埠」照舊。「登入時不錄影、不傳畫面」管錄影與即時畫面：登入那一段兩者都停，登入完成後才錄、才送；上面「錄影並逐步截圖」與「打不開就照樣錄影試車」的錄影都不含登入那一段。要登入的畫面，「操作前」確認即時畫面看得到，是在登入完成之後、第一個受測步驟之前。在 Sandbox 裡怎麼操作 Chromium、怎麼把錄影與截圖存到本機、怎麼送即時畫面，實際的指令由 Test driver 寫在它自己的 skill，不寫進規範。還沒確認的只剩一項（`references/open-items.md` 第 17 項）：Orca 內建瀏覽器能不能直接連到沒有公開埠的 Sandbox。
 
+**試車對話要短、工具輸出要截短**（Linear《流程步驟 6》「誰做」；Eddie 2026-12-26 同意 Docs upkeep 的 token 精簡建議）：目標是單次請求的中位 context 從約 47 萬 token 降到約 20 萬。
+
+- 大試車（整組試車、許多畫面或許多驗收條件）拆成幾個新對話做，不在同一個對話連跑數百步：一段做完，把已完成的結果與下一段要做的寫進這件事的 item 或報告草稿，再開新對話接著做。為什麼：同一個對話越長，每一步都要重送整段前文；壓縮（compaction）之後前綴快取失效，又要整段重算。試車規則不因拆段而變：受測 SHA、錄影截圖、一份試車報告、刪除 Sandbox 都照上面。
+- `cat`、`grep`、`orca ... list`、`orca linear issue` 這類輸出一律用 `head`、`jq` 或行範圍截短，只讀判斷要用的部分；截圖只讀需要判斷的那幾張（每步仍要截圖、上傳，只是不每張都讀進對話）。
+
 **試車的錄影與上傳**（只由試車員做；PR 審查的合併卡只附「試車報告」留言的連結，Eddie 在合併前點開看）：
 
 - 瀏覽器（照計畫指定的主機做的項目）：照 Orca 官方說明（`orca skills get orca-cli --reference browser`，第一步前讀）用 Orca 內建瀏覽器，它蓋過 skill 指定的其他瀏覽器工具（含 `agent-browser`）。開可見分頁 `orca tab create --url <本機網址> --worktree path:<工作樹> --focus --json`，不用 `--headless`；之後每個指令都帶輸出裡的 `--page <browserPageId>`，沒帶會打到當下的分頁，使用者點別的分頁後就變成他選的那個。用 `orca snapshot` 取 ref，`orca click`、`orca type`（真按鍵；按鍵不重要的欄位才用 `fill`）、`orca select`、`orca keypress` 操作，密碼只用 `--value-stdin`。
