@@ -115,7 +115,7 @@ metadata:
 | `src/schemas.ts` | 三個共用模組層級 strict schema，保留每個欄位的上下限、default 與 describe |
 | `src/http.ts` | Streamable HTTP（createHttpApp／runHttp、session map、/mcp 與 /mcp/:scope 六路由、401/404/400/413/500、`/mcp*` 驗證前限流（只計驗證失敗、回 429）、/health、JSON-RPC 錯誤包裝） |
 | `src/knowledge.ts` | 純邏輯：資料根解析、列舉、mtime 快取、去 BOM、模糊比對、AND 搜尋、截斷 |
-| `src/knowledge.test.ts` | 9 個測試：排序、AND、未命中提示、空查詢、讀檔、巢狀、路徑穿越、過濾、截斷 |
+| `src/knowledge.test.ts` | 12 個測試：排序、AND、未命中提示、空查詢、讀檔、巢狀、路徑穿越、過濾、截斷、改檔免重啟並去除 BOM、mtime 未變用快取、列出後被刪回空字串 |
 | `src/schema.test.ts` | 新增 8 個 schema 回歸，涵蓋 Zod 4 issues 格式、strict、邊界、預設值與描述 |
 | `src/protocol.test.ts` | 新增 2 個真實 stdio 回歸，涵蓋三工具與錯誤輸入後session仍可用 |
 | `src/http.test.ts` | 新增 12 個 HTTP 回歸，涵蓋六路由、session、驗證／限流及 Express 5 錯誤處理 |
