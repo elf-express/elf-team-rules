@@ -6,7 +6,7 @@ description: |
   /health、stderr 日誌、測試、Dockerfile，以及「禁止簡化」清單。當任務涉及新建 MCP server、修改 src/index.ts 的 registerTool、
   tool description / inputSchema、http.ts transport、MCP 相關測試或 Dockerfile，或重構 / 精簡既有 MCP server 程式碼時觸發。
 metadata:
-  version: 1.4.4
+  version: 1.4.5
   owner: Elf Express
 ---
 
@@ -42,7 +42,7 @@ metadata:
    WHY：`docs-mcp-server` 的 `corpus.ts` 可以不起 server 直接單元測試；設計文件 `bc6760c` §8 明定此邊界。
 2. **MUST** 純邏輯函式一律回傳 `string`（Markdown），handler 一行 `textResult(doX(...))`。
    WHY：邏輯可測、工具殼不長邏輯；現有 8 個工具全是這個形狀。
-3. **MUST** 新專案依團隊標準：Node 26.15.1（`elf-stack`）、pnpm 11.x、TypeScript、`*.test.ts` 與原始碼同目錄、vitest 行覆蓋率 ≥ 55%（範本 `vitest.config.ts`）。
+3. **MUST** 新專案依團隊標準：Node 26.15.1（`elf-stack`）、pnpm 12.16.1（`elf-stack`）、TypeScript、`*.test.ts` 與原始碼同目錄、vitest 行覆蓋率 ≥ 55%（範本 `vitest.config.ts`）。
    現況落差（**不要順手「統一」，列在待確認**；`origin/release` @ `73b8206` 實測）：`mcpjungle/docs-mcp-server` 用 npm＋`package-lock.json`、`tests/` 目錄（15 個測試檔）、
    無覆蓋率門檻（沒有 `vitest.config.*`，`test` script 是 `vitest run`，沒有 `--coverage`，`package.json:23`）、Docker `node:26-alpine`（`Dockerfile:5,14`）、
    CI `node-version: 24`（`ci.yml:165` 的 `build-test` matrix；`ci.yml:116` 的 `node-version: 20` 是 gateway dashboard 建置，不是 docs-mcp-server）、`engines >=18`（`package.json:27`）。
@@ -115,7 +115,7 @@ metadata:
 | `src/schemas.ts` | 三個共用模組層級 strict schema，保留每個欄位的上下限、default 與 describe |
 | `src/http.ts` | Streamable HTTP（createHttpApp／runHttp、session map、/mcp 與 /mcp/:scope 六路由、401/404/400/413/500、`/mcp*` 驗證前限流（只計驗證失敗、回 429）、/health、JSON-RPC 錯誤包裝） |
 | `src/knowledge.ts` | 純邏輯：資料根解析、列舉、mtime 快取、去 BOM、模糊比對、AND 搜尋、截斷 |
-| `src/knowledge.test.ts` | 9 個測試：排序、AND、未命中提示、空查詢、讀檔、巢狀、路徑穿越、過濾、截斷 |
+| `src/knowledge.test.ts` | 12 個測試：排序、AND、未命中提示、空查詢、讀檔、巢狀、路徑穿越、過濾、截斷、改檔免重啟並去除 BOM、mtime 未變用快取、列出後被刪回空字串 |
 | `src/schema.test.ts` | 新增 8 個 schema 回歸，涵蓋 Zod 4 issues 格式、strict、邊界、預設值與描述 |
 | `src/protocol.test.ts` | 新增 2 個真實 stdio 回歸，涵蓋三工具與錯誤輸入後session仍可用 |
 | `src/http.test.ts` | 新增 12 個 HTTP 回歸，涵蓋六路由、session、驗證／限流及 Express 5 錯誤處理 |
@@ -210,7 +210,7 @@ cat tests/*.ts | grep -cE '^\s*it\('          # 128（2+4+25+7+7+7+10+4+12+5+19+
 1. Node 版本統一：團隊標準 26.15.1（`elf-stack`）；現況（`origin/release` @ `73b8206`）docs-mcp-server Docker `node:26-alpine`（`mcpjungle/docs-mcp-server/Dockerfile:5,14`）、
    CI `node-version: 24`（`ci.yml:165`；gateway dashboard 建置仍是 `node-version: 20`，`ci.yml:116`）、`engines: >=18`（`package.json:27`）、
    gateway runtime Node 22（`mcpjungle/gateway/Dockerfile.fullbuild:49` 的 `setup_22.x`）。以哪個為準、何時遷移。
-2. 套件管理：團隊 pnpm 11.x（確切版號待 `elf-stack` 定案）；docs-mcp-server 是 npm＋`package-lock.json`（`73b8206`；legacy 兩個 server 已於 `0a37607` 刪除）。既有 server 是否遷移。
+2. 套件管理：團隊 pnpm 12.16.1（`elf-stack`）；docs-mcp-server 是 npm＋`package-lock.json`（`73b8206`；legacy 兩個 server 已於 `0a37607` 刪除）。既有 server 是否遷移。
 3. 測試放置：團隊標準 colocated `*.test.ts` + 55%；`docs-mcp-server` 用 `tests/` 且無覆蓋率門檻（`73b8206` 仍是如此：15 個測試檔、沒有 `vitest.config.*`）。是否搬移並加門檻。
 4. .NET 10 MCP server：repo 內**沒有**任何 C# MCP server（`.cs` 檔都是 SqlSugar 範例 / 效能測試資料），本 skill 不提供 .NET 範本；若要用官方 C# SDK，需另立規範。
 5. （已解決，2026-10-17）zod 3 vs 4、express 4 vs 5 在 repo 內分岔（證據 E3）——統一到哪一版。
