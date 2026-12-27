@@ -5,7 +5,7 @@
 1. 以 Spec 最新內容為輸入（取代 superpowers 預設的設計文件路徑），並探索程式結構。這一步還沒有本 Plan 的 worktree（步驟 2 在核准之後），在主目錄唯讀探索即可，不開分支、不寫 repo 內的檔（步驟 1 的 Spec 暫存檔與第 9 項的暫存 JSON 都放 repo 外）；elf-team-rule 規則 31 的 worktree 要求從步驟 2 起適用。
 2. 照 writing-plans 寫，填進 Plan 描述，保留模板結構：
    - 每張 Plan、hotfix 單與版號單只屬於一類（前端、後端、DB）、只指定一位實作者，規則見 `references/orca-roles.md`「主線」。送審前自查類別、`實作角色：`（巡檢 R15）與 Task 一致，逐張標明驗收歸屬與相依。Task 超過 5 個必拆，拆成同一個 Spec 底下的另一張 Plan，實作角色可以相同（elf-team-rule 規則 16）。
-   - 標頭：目標、Spec（父 issue 編號）、實作角色（上一行）、架構、技術棧
+   - 標頭：目標、Spec（父 issue 編號）、實作角色（上一行）、架構、技術棧。填好 `實作角色：` 後，照這個角色把 Plan 標題改成 `[Plan][前端] 主題`／`[Plan][後端] 主題`／`[Plan][DB] 主題`（`Frontend implementer` 寫 `[前端]`、`Backend implementer` 寫 `[後端]`、`Database gatekeeper` 寫 `[DB]`），標籤只寫在標題，不寫進描述
    - 全域限制（上游的 Global Constraints）：規格中全專案適用的要求，一條一行，數值照抄規格
    - 檢查重點（上游的 Review Focus）：規格沒寫、但最可能讓使用者出問題的輸入或情況，最多五種；每一條都在負責那段程式的 Task 加一個測試；沒有就寫「已檢查，沒有」
    - 檔案結構：新增／修改／測試，精確路徑，共改的寫 `與其他單共改：`
@@ -38,7 +38,7 @@
 
 **同一個 Spec 底下增加 Plan**（elf-team-rule 規則 17）：寫計畫時發現工作量要拆，或執行中依規則 17 受控拆分時：
 
-- 套模板 `Plan 實作計畫` 建子 issue：parent 為該 Spec、label `Plan`、狀態 待規劃、負責人與專案同 Spec，標題 `[Plan] 主題`。
+- 套模板 `Plan 實作計畫` 建子 issue：parent 為該 Spec、label `Plan`、狀態 待規劃、負責人與專案同 Spec，標題 `[Plan][前端] 主題`、`[Plan][後端] 主題` 或 `[Plan][DB] 主題`（標籤在寫 Plan、填 `實作角色：` 時設定，照 Plan 的 `實作角色：`：`Frontend implementer` 寫 `[前端]`、`Backend implementer` 寫 `[後端]`、`Database gatekeeper` 寫 `[DB]`；只寫在標題，不寫進描述）。
 - 設新 Plan 的 estimate，把 Spec 的 estimate 改成各 Plan 加總；Plan 之間有先後就用 blocked by。不寫「## 並行」。
 - Spec 的驗收條件逐條在結尾標明由哪張 Plan 勾，例 `（E-387）`。
 - 新 Plan 只寫計畫；碰到 Spec 沒涵蓋的設計，回步驟 1 和使用者談，不在 Plan 裡自己決定。

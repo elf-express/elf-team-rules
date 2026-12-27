@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 3.72.0
+  version: 3.73.0
   owner: Elf Express
 ---
 
@@ -70,7 +70,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 | 項目 | 值 |
 |---|---|
 | Spec 模板 | `Spec 設計規格`（建立時自動帶出子 issue `[Plan]`） |
-| 標題 | `[Spec] 主題`、`[Plan] 主題`，兩張同主題；維運單 `[維運] 主題` |
+| 標題 | `[Spec] 主題`、`[Plan][前端] 主題`／`[Plan][後端] 主題`／`[Plan][DB] 主題`，兩張同主題（開單時先用 `[Plan] 主題`，寫 Plan、填 `實作角色：` 時才補標籤；標籤照 Plan 的 `實作角色：`：`Frontend implementer` 寫 `[前端]`、`Backend implementer` 寫 `[後端]`、`Database gatekeeper` 寫 `[DB]`；只寫在標題，不寫進描述）；維運單 `[維運] 主題` |
 | 階段 label（單選） | `Spec`、`Plan`、`Spec+Plan`（用在 hotfix 單與版號單，`references/orca-hotfix-version-tickets.md`） |
 | 工作類型 label（單選） | `新功能`、`改善`、`錯誤`、`維運`；加在 Spec 或單一工作單，Plan 不加；`稽核` 可另加 |
 | 已退役 label | `業務需求`、`自主規劃`，不再使用 |
@@ -128,7 +128,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
   Plan 從開草稿 PR 到發版完成，狀態一直是「驗證中」：開草稿 PR、轉正式、PR 審查、合進 `dev` 都不會改變它，仍照留言紀錄判斷在步驟 5 或 7，不要回步驟 4；狀態與這裡寫的不符時，改回「驗證中」並留言觀察到的變化。
 
-- **新需求**：還沒載入 `elf-superspec` 就先載入，依它分流（新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`）。分流後要開單時，用 Linear 工具在團隊 `ELF EXPRESS` 套用模板 `Spec 設計規格` 建立 `[Spec] 主題`。確認底下有 `[Plan]` 子 issue（沒有就手動建：套用模板 `Plan 實作計畫`、parent 為此 Spec、label `Plan`、狀態 待規劃），並把子 issue 標題改成 `[Plan] 主題`。
+- **新需求**：還沒載入 `elf-superspec` 就先載入，依它分流（新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`）。分流後要開單時，用 Linear 工具在團隊 `ELF EXPRESS` 套用模板 `Spec 設計規格` 建立 `[Spec] 主題`。確認底下有 `[Plan]` 子 issue（沒有就手動建：套用模板 `Plan 實作計畫`、parent 為此 Spec、label `Plan`、狀態 待規劃），並把子 issue 標題改成 `[Plan] 主題`；標籤 `[前端]`、`[後端]`、`[DB]` 在寫 Plan、填 `實作角色：` 時才補進標題（`references/step-3-writing-plans.md`）。
 - 建立後立即設定 Spec 的 **estimate**，依目前對需求規模的初估。
 - **兩張單都要設負責人（Eddie）與專案**；找不到適合的專案就問使用者，不自行開專案、不留空。
 - Spec 加一個**工作類型** label；Plan 只加 `Plan`。
@@ -248,7 +248,7 @@ Linear 是規格與計畫的唯一來源（single source of truth）。superpowe
 
 - **不需要設計的小型程式修正**（明確錯誤修正）：不再走單一工作單（不再開小修正單）；要 commit 的走 Spec／Plan，hotfix 照 `references/orca-hotfix-version-tickets.md`（Linear《流程總覽》「先判斷走哪條路」）。
 - **不改 repo 的維運工作**：改走維運單，標題改為 `[維運] 主題`。
-- **需要設計與實作、尚未動工的舊單**：舊單改名為 `[Spec] 主題`、加 label `Spec`，原描述整理進 Spec 模板章節（原文保留在「背景與限制」）。再建立子 issue `[Plan] 主題`（label `Plan`、parent 為此 Spec）；狀態依規格是否定案設定。
+- **需要設計與實作、尚未動工的舊單**：舊單改名為 `[Spec] 主題`、加 label `Spec`，原描述整理進 Spec 模板章節（原文保留在「背景與限制」）。再建立子 issue `[Plan] 主題`（label `Plan`、parent 為此 Spec；標籤 `[前端]`、`[後端]`、`[DB]` 在寫 Plan、填 `實作角色：` 時才補進標題（`references/step-3-writing-plans.md`））；狀態依規格是否定案設定。
 - **已在實作中的舊單**：同上，並把已完成的工作寫進 Plan 且勾選，Plan 狀態照實際進度設定，Spec 維持進行中。
 - 不刪除舊單、不改編號；轉換時在舊單留言「已轉為新流程」並附日期。
 
