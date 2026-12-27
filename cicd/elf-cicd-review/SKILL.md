@@ -6,7 +6,7 @@ description: |
   ANTHROPIC_API_KEY、調整審查 prompt、Dependabot 或 bot PR 審查失敗、AI 審查 job 報
   is_error 卻看不到原因、AI 列出必須處理的問題 `review` 卻是綠燈、`review` 紅燈但 PR 上沒有 AI 留言，或設定 branch protection 要求 AI 審查通過時觸發。
 metadata:
-  version: 1.4.2
+  version: 1.5.0
   owner: Elf Express
 ---
 
@@ -31,7 +31,7 @@ metadata:
 **檔案與觸發**
 
 1. MUST 放在 `.github/workflows/claude-review.yml`，與 `ci.yml` 分開。為什麼：審查失敗（額度、token 過期）不該讓 CI 結果看不清楚，兩者要各自是一個 check。
-2. MUST 觸發 `pull_request: types: [opened, synchronize, reopened, ready_for_review]`。每次 push 到 PR、重新開啟、draft 轉為 ready 都重審。
+2. MUST 觸發 `pull_request: types: [opened, synchronize, reopened]`（GitHub 預設的三種），job `if` MUST NOT 跳過草稿；MUST NOT 加 `ready_for_review`。草稿每次 push 都審，修到綠燈再轉正式；轉正式不換提交，不再審一次，之後再推的提交照常審。為什麼：作者在草稿時就要拿到審查結論；轉正式時再審同一個提交只是重複花額度。跳過草稿的 job 會在同一個提交上留下一筆 skipped 的 `review`，合併時 checks 不是全綠；GitHub 文件「About status checks」（`docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/about-status-checks`）寫「A job that is skipped will report its status as "Success". It will not prevent a pull request from merging, even if it is a required check.」，所以那一筆對 required check 算通過。實例：elf-team-tools PR #102 的 head 上有 run 52053659659（skipped）和 52053660279（success）。草稿建立的 PR 在新觸發下 head 上只有一筆 `review`，是依 GitHub 文件（預設只有 `opened`、`synchronize`、`reopened` 會觸發）推論，合併後第一個草稿建立的 PR 實測確認。
 3. MUST 使用 `anthropics/claude-code-action` v1（SHA 見 elf-stack 3.5）。MUST NOT 改用 `@main`、`@beta` 等浮動分支。為什麼：浮動分支的行為會在沒有 PR 的情況下改變，審查突然壞掉時無從比對。
 4. MUST 維持 job id 與 `name: review`。為什麼：branch protection 以這個名稱設 required check。
 
@@ -105,9 +105,9 @@ metadata:
     MUST NOT 設 bypass 名單；沒有 Eddie 的同意 MUST NOT 停用；其他紅燈的 PR 不適用這個做法，MUST 修到變綠。其他 repo 採用前由各自的負責人決定放行方式。
     為什麼：v1.0.252 `src/github/token.ts` 在 workflow 檔與預設分支不同時丟出 `WorkflowValidationSkipError`，`src/entrypoints/run.ts` 收到後只設內部的 `skipped_due_to_workflow_validation_mismatch` 就結束；實例是 elf-team-rules PR #228（run 51467569155）。跳過算通過的話，改審查設定的 PR 正好是唯一不受審查的 PR。
 
-**草稿與 fork**
+**轉正式與 fork**
 
-24. job `if` 跳過草稿的 repo（例如 elf-team-rules）MUST 維持草稿時略過（草稿檢查要全綠才轉正式，其他流程依賴這一點）。所有 PR 轉為 ready 之後，MUST 先等 `ready_for_review` 觸發的那次 `review` 跑完：普通 PR 必須是綠燈才合併；改到 `.github/workflows/claude-review.yml` 的 PR 一定是紅燈，照規則 23 處理。MUST NOT 把草稿時留在同一個提交上的 skipped `review` 當成通過。為什麼：轉 ready 不會換提交，新的 check run 要等 job 排進佇列才建立；在那之前，同一個提交上唯一的 `review` 是草稿時的 skipped，對 required check 視同通過。
+24. 草稿轉正式前 MUST 等目前 head 提交的 `review` 跑完：普通 PR 必須是綠燈；改到 `.github/workflows/claude-review.yml` 的 PR 一定是紅燈，照規則 23 處理。轉正式不會再跑 `review`（規則 2），所以合併時看的就是這一次。
     job `if` 跳過 fork PR 的 repo，fork PR 同樣是被 skip 而算通過，MUST 照規則 5 由人看過 diff 再合併。`head.repo` 是空的（fork 已刪）時條件為 false，也是跳過。
 
 **留言查核**
@@ -150,7 +150,7 @@ Known pitfalls in this repo — check every PR against them:
 
 ## 4. 檢查清單
 
-- [ ] 檔名 `.github/workflows/claude-review.yml`，觸發 `opened, synchronize, reopened, ready_for_review`
+- [ ] 檔名 `.github/workflows/claude-review.yml`，觸發 `opened, synchronize, reopened`，job `if` 沒有跳過草稿（規則 2）
 - [ ] `actions/checkout` v5（SHA 見 elf-stack 3.5）
 - [ ] `anthropics/claude-code-action` v1（SHA 見 elf-stack 3.5）
 - [ ] job `if` 依 PR 作者（`github.event.pull_request.user`）跳過 bot 開的 PR，沒有用 `github.actor`（規則 5；bot PR 由人工看 diff）
@@ -181,7 +181,8 @@ Known pitfalls in this repo — check every PR against them:
 | log 的 step 標頭列出 `REVIEW_JSON` 之類的 env，裡面有問題的標題 | 把 `steps.claude.outputs.structured_output` 放進 step 的 `env` | 改由關卡程式讀結果檔（規則 20、21） |
 | 每個 Dependabot PR 審查都紅 | bot PR 讀不到 secrets，token 為空 | 照範本的 job `if` 依 PR 作者跳過 bot 開的 PR（已決定：bot PR 跳過，規則 5） |
 | 人開的 PR 被 bot 或 App 推了一個提交，`review` 被略過 | job `if` 用 `github.actor` 判斷 | 改依 `github.event.pull_request.user`（規則 5）；這種事件 action 會拒絕非人類 actor 而紅燈，由人再推一次或由人審 |
-| draft PR 轉 ready、或重新開啟的 PR 沒有被審查 | `types` 只有 `opened, synchronize` | 補上 `reopened`、`ready_for_review`（規則 2） |
+| 重新開啟的 PR 沒有被審查 | `types` 只有 `opened, synchronize` | 補上 `reopened`（規則 2） |
+| 草稿轉正式後同一個提交又審一次，或合併時 checks 多一筆 skipped 的 `review` | `types` 有 `ready_for_review`，或 job `if` 跳過草稿 | 照規則 2 拿掉 |
 | log 出現某個 secret 不存在的 warning | 同時傳了 `claude_code_oauth_token` 與 `anthropic_api_key` | 只留一個 |
 | 審查跑完但 PR 上沒有任何留言 | 缺 `pull-requests: write`，或 `--allowedTools` 少了 `gh pr comment` / inline comment 工具 | 補權限與白名單 |
 | 審查跑完、`診斷：` 那一行 `permission_denials` 大於 0，PR 上沒有總評；結果行寫「審查沒有留下留言」 | 總評本文有以 `#` 開頭的行，被 Claude Code 以「Newline followed by # inside a quoted argument」拒絕，審查者沒有再試；或第一次審查就用 `--edit-last` 而失敗 | 確認 prompt 有規則 15 的「Posting the review」那一段，重跑審查；MUST NOT 為此放寬 `--allowedTools` |
@@ -193,13 +194,12 @@ Known pitfalls in this repo — check every PR against them:
 | `review` 紅燈：沒有產出結構化結論 | `claude_args` 少了 `--json-schema`，或 action step 沒有 `id: claude` | 照範本補上（規則 20） |
 | `review` 紅燈：結論不是針對目前的 head 提交 | 審查途中又推了新提交，或審查者沒有先讀 `headRefOid`，或 `gh pr view` 沒帶 PR 編號而讀到別的 PR | 等新提交的那次審查；prompt 保留帶 PR 編號與 `--repo` 讀 `headRefOid` 那一句（規則 15、22） |
 | `review` 紅燈：結果檔不是這次執行的 | 結果檔的 `session_id` 與 action 回報的不同 | 重跑那次審查；不要改關卡跳過這項比對（規則 21） |
-| 草稿轉正式後馬上合併，審查還沒跑 | 把草稿時同一個提交上 skipped 的 `review` 當成通過 | 等 `ready_for_review` 那次 `review` 跑完：普通 PR 要綠燈，改到 `claude-review.yml` 的 PR 照規則 23（規則 24） |
+| 草稿還沒審完就轉正式、合併 | 沒等目前 head 的 `review` 跑完 | 等那一次跑完：普通 PR 要綠燈，改到 `claude-review.yml` 的 PR 照規則 23（規則 24） |
 | 判定 step 在 base 沒取回時照樣跑，或 job 在那時變綠 | 判定 step 只寫 `!cancelled()`，沒有看 `steps.gate-src.outcome`，或少了最後那個失敗 step | 照範本補 `id: gate-src`、判定 step 的條件與最後的失敗 step（規則 21） |
 
 ## 6. 待確認
 
 - 團隊統一用訂閱 `CLAUDE_CODE_OAUTH_TOKEN` 還是 API `ANTHROPIC_API_KEY` 計費，待確認（範本預設 OAuth token，與參考專案相同）。
-- 範本（`templates/claude-review.yml`）是否也要跳過草稿（`if` 加 `!github.event.pull_request.draft`），待確認：範本目前草稿也會審。elf-team-rules 自己的 workflow 已經跳過草稿，轉正式後照規則 24 處理。
 - 是否要指定審查使用的模型（`claude_args` 加 `--model`），待確認；目前使用 action 預設。
 - 組織層級的 Claude GitHub App 已安裝且涵蓋所有 repo（2026-12-24 以 `gh api orgs/elf-express/installations` 查得 `claude`、`repository_selection: all`）；`CLAUDE_CODE_OAUTH_TOKEN` 已是 organization secret、所有 repo 可用（Eddie，2026-12-24）。3.1 第 2、3 步因此是否改寫成「確認」而非「建立／安裝」，待確認。
 - 「逐條回應 AI 留言」是否要用 branch protection 的 "Require conversation resolution before merging" 強制，待確認。
@@ -212,4 +212,3 @@ Known pitfalls in this repo — check every PR against them:
 - 規則 5：人開、bot 推送更新的 PR 由 action 的 `checkHumanActor` 拒絕而紅燈，依 v1.0.252 原始碼判斷，尚未實測。
 - 規則 23 的放行方式是 elf-team-rules 的決定（Eddie，2026-12-24）；其他 repo 是否照用，待確認。
 - `dev` 設了 required status check 之後，直接推到 `dev` 的提交（例如 elf-team-rule 規則 18 的上游同步；規則 26 的 hotfix 合回 2026-12-24 起改經 PR）會不會因為沒有 `review` 結果而被拒，尚未實測；依 GitHub 文件，required status checks 要求提交先在別的分支通過檢查。`main`、`release` 不在這個 ruleset 範圍。
-- 規則 24 所說「轉 ready 後到新的 check run 建立前，草稿時的 skipped `review` 視同通過」，依 GitHub 對 skipped job 與 required check 的既有行為推論，尚未實測；在實測前，規則 24 的「等新的一次 review 跑完」照樣適用。

@@ -405,7 +405,7 @@ organization secret `CLAUDE_CODE_OAUTH_TOKEN`. Keep the workflow filename and jo
 `actionlint .github/workflows/claude-review.yml` after workflow edits, and update the prompt in that
 file when changing what the reviewer should check. What this repo adds to the template:
 
-- Drafts wait until ready; bot PRs and PRs from forks are skipped and need manual review. One review
+- Drafts are reviewed on every push and marking one ready starts no new review; bot PRs and PRs from forks are skipped and need manual review. One review
   per PR at a time (`concurrency` by PR number, `cancel-in-progress`) and a re-review that edits the
   earlier summary comment are in the template too since elf-cicd-review 1.4.0: the comment check of
   rule 25 relies on the first.

@@ -2,7 +2,7 @@ name: Claude Code Review
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened]
 
 # One review per PR at a time. A new push cancels the review still running on
 # the previous commit, which would otherwise spend quota commenting on text
@@ -26,15 +26,13 @@ jobs:
     # (pull_request.user), never by who triggered this event (github.actor):
     # a human's PR that a bot or app pushed to still runs, and the action then
     # refuses the non-human actor (checkHumanActor), so the check is red.
-    # This repo also keeps two conditions it had before: drafts wait until
-    # `ready_for_review` (after that, wait for the new run to finish: an
-    # ordinary PR must be green, a PR that edits this file follows
-    # elf-cicd-review rule 23; the skipped draft check is not a pass), and PRs
-    # from forks (which cannot read secrets either) are reviewed by hand.
+    # Drafts are reviewed like any other PR, on every push (elf-cicd-review
+    # rule 2); marking a draft ready starts no run, because that commit was
+    # already reviewed. This repo also skips PRs from forks (which cannot
+    # read secrets either); they are reviewed by hand.
     if: >-
       ${{ !endsWith(github.event.pull_request.user.login, '[bot]') &&
           github.event.pull_request.user.type != 'Bot' &&
-          !github.event.pull_request.draft &&
           github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     # A stuck review is cancelled after 30 minutes instead of running to
