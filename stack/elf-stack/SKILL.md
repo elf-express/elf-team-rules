@@ -160,7 +160,9 @@ dotnet test server/<App>.slnx -c Release \
 | `docker/build-push-action` | v7.4.0 | `c3c9e263c25d99ce0380d002d59b67737d91b0dc` | v7.4.0 | docker 批次（Multica E-143 升到 Node 24 版） |
 | `docker/login-action` | v4.8.0 | `8aa5831fb8d48d8f76594c7ddde61ae58019f550` | v4.7.0 | docker 批次（Multica E-143 升到 Node 24 版） |
 | `docker/setup-buildx-action` | v4.4.1 | `f87e5991a6d7451dcb8d9637bfbc97413f497069` | v4.4.1 | docker 批次（Multica E-143 升到 Node 24 版） |
+| `expo/expo-github-action` | 9.0.3 | `fff17c9d151baaa36bea7a3c408ba2345fd38b7e` | — | E-806 的 workflow 使用（2026-12-27 加入） |
 | `pnpm/action-setup` | v4.4.0 | `fc06bc1257f339d1d5d8b3a19a8cae5388b55320` | v6.1.0 | major → 開單 |
+| `reactivecircus/android-emulator-runner` | v2.38.0 | `a421e43855164a8197daf9d8d40fe71c6996bb0d` | — | E-806 的 workflow 使用（2026-12-27 加入） |
 | `Swatinem/rust-cache` | v2.9.2 | `6323deb102c322ba6fcbdcafc7e3dddab59af2b6` | v2.9.3 | patch：先更新本列，再接受 Dependabot PR |
 | `tauri-apps/tauri-action` | v0.6.2 | `84b9d35b5fc46c1e45415bdb6144030364f7ebc5` | action-v1.0.0 | major → 開單；重跑 elf-cicd-desktop 三平台矩陣 |
 | `dtolnay/rust-toolchain` | master@2026-10-16 | `683b588c487a69d01f6c6ddf40f036ff682cc2c8` | master HEAD | 需人工更新：釘的是分支 commit，Dependabot 可能只把 SHA 升到最新 commit 而不更新 `master@<日期>` 註解（證據 E4），日期與 SHA 要人工核對 |
