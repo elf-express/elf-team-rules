@@ -38,7 +38,7 @@
 
 **同一個 Spec 底下增加 Plan**（elf-team-rule 規則 17）：寫計畫時發現工作量要拆，或執行中依規則 17 受控拆分時：
 
-- 套模板 `Plan 實作計畫` 建子 issue：parent 為該 Spec、label `Plan`、狀態 待規劃、負責人與專案同 Spec，標題 `[Plan][前端] 主題`、`[Plan][後端] 主題` 或 `[Plan][DB] 主題`（標籤照 Plan 的 `實作角色：`：`Frontend implementer` 寫 `[前端]`、`Backend implementer` 寫 `[後端]`、`Database gatekeeper` 寫 `[DB]`；只寫在標題，不寫進描述）。
+- 套模板 `Plan 實作計畫` 建子 issue：parent 為該 Spec、label `Plan`、狀態 待規劃、負責人與專案同 Spec，標題 `[Plan][前端] 主題`、`[Plan][後端] 主題` 或 `[Plan][DB] 主題`（標籤在寫 Plan、填 `實作角色：` 時設定，照 Plan 的 `實作角色：`：`Frontend implementer` 寫 `[前端]`、`Backend implementer` 寫 `[後端]`、`Database gatekeeper` 寫 `[DB]`；只寫在標題，不寫進描述）。
 - 設新 Plan 的 estimate，把 Spec 的 estimate 改成各 Plan 加總；Plan 之間有先後就用 blocked by。不寫「## 並行」。
 - Spec 的驗收條件逐條在結尾標明由哪張 Plan 勾，例 `（E-387）`。
 - 新 Plan 只寫計畫；碰到 Spec 沒涵蓋的設計，回步驟 1 和使用者談，不在 Plan 裡自己決定。
