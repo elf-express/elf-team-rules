@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+3.72.0（Eddie 2026-12-27，item 1844「core 一律 --setup skip」寫進規則，item 1845 第 2 句「寫進去」、第 3 句「只限 core 這次檢查：停下，交統籌還原」；先改 Linear《流程步驟 2》做法第 3 項）：步驟 2 第 4 項的 `--setup` 小點加上 `elf-express/core` 的規定：不論誰建、哪一種（含接回既有分支與試車員的唯讀 worktree）都用 `--setup skip`，依賴自己用 `CI=1 pnpm install --frozen-lockfile` 安裝，建好後跑一次 `install.sh --check .`，不是 exit 0 就停下交統籌還原。原因：統籌回報 core 的 setup 不帶 `CI=1` 時，lefthook 把 hook 寫進全機 git-guard 的 hook 目錄，`install.sh --check` 失敗（2026-12-26 E-712、2026-12-27 E-716 試車各一次，都由統籌重跑 `install.sh` 還原）。elf-team-rule 第 3 節「每次操作前」不變。
+
 3.71.0（Eddie 2026-12-26 item 1616「不寫，把三條發版路徑接完」與 item 1653「Eddie 在 #88 發版後用面板「套用範本…」套用，完成當天填生效日期」；配合 elf-team-rule 1.49.0）：移除上一版的人工備援句，改為把三條發版路徑接上 Orca 自動化「發版後已上線未結單檢查（W10）」（ID `7f97c064-2e8f-4f9b-8706-b0d24b1bf362`）：① 發版審查依卡快轉與 ② `release-ff` 已在 elf-team-tools PR #88 接好，① 的生效日期是新範本套到現役 Release review 完成那天（不是 #88 發版那天）；③ tag push 觸發 release workflow 未接，需 Eddie 開產品 repo 單。`open-items.md` 第 10 項、`SKILL.md` 規則 39、`references/09-release.md`、`step-7-finishing.md`、`orca-roles.md` 同步；Linear《Linear 巡檢規則》W10 與《流程步驟 7》不改。已合入 #286 的 3.70.0 盤點對齊內容。
 
 3.70.0（Eddie 2026-12-26：「Task Design Team 已經沒有這個組了，懂意思嗎？現在我把所有的bot全部放在elf-team 這組」；先改 Linear《流程總覽》《隊友規範》《流程步驟 2、3》的舊名稱）：`references/orca-handoff.md` 與 `references/orca-handoff-spec.md` 的標題「Task Design Team 專用交接」「Task Design Team｜…」「Task Design Team 產品文案交稿與驗收」「任務設計組的交棒順序」改成「設計階段專用交接」「設計階段｜…」「設計階段產品文案交稿與驗收」「設計階段的交棒順序」；內文的「原群／群內／本群／群外」改成「設計原串／原串內／原串外」，「任務設計組」改成「設計階段」，說明舊用字的那一句刪掉；引用這些標題的 `orca-handoff.md`、`open-items.md`、`step-1-brainstorming.md`、`step-3-writing-plans.md` 一起改。只改名稱，規則沒變；停用群組清單裡的 `Task Design Team` 保留。
