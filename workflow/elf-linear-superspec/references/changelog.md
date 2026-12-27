@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+3.73.0（Eddie 2026-12-27，item 1882：「Plan 標題要把 [前端|後端|DB] 標籤寫進規則嗎？」→「要，照 [Plan][前端|後端|DB] 主題 改規則和 Linear」；「orca-handoff.md 的次數清單要補上「重送：小修正」嗎？」→「要補」；先改 Linear《開發流程規範》「Linear 設定」標題列與《流程步驟 0》開單步驟第 3 項）：Plan 標題由 `[Plan] 主題` 改成 `[Plan][前端] 主題`、`[Plan][後端] 主題` 或 `[Plan][DB] 主題`，標籤照 Plan 的 `實作角色：`（`Frontend implementer` 前端、`Backend implementer` 後端、`Database gatekeeper` DB），只寫在標題、不寫進描述（核准憑證算的是描述）；`SKILL.md` 標題列、新需求開單、舊單整理三處與 `step-3-writing-plans.md` 建子 issue 一處同步。`[Spec] 主題`、`[維運] 主題`、`[修正] 主題` 不變，既有單不改名。`orca-handoff.md`「subject 的次數」計數的種類加上 `重送：小修正`（hotfix 單與版號單重送用，`orca-handoff-spec.md` 的 `E-<n> 重送：小修正（第 N 次）`）；Linear 沒有這份清單，不改。
+
 3.72.0（Eddie 2026-12-27，item 1844「core 一律 --setup skip」寫進規則，item 1845 第 2 句「寫進去」、第 3 句「只限 core 這次檢查：停下，交統籌還原」；先改 Linear《流程步驟 2》做法第 3 項）：步驟 2 第 4 項的 `--setup` 小點加上 `elf-express/core` 的規定：不論誰建、哪一種（含接回既有分支與試車員的唯讀 worktree）都用 `--setup skip`，依賴自己用 `CI=1 pnpm install --frozen-lockfile` 安裝，建好後跑一次 `install.sh --check .`，不是 exit 0 就停下交統籌還原。原因：統籌回報 core 的 setup 不帶 `CI=1` 時，lefthook 把 hook 寫進全機 git-guard 的 hook 目錄，`install.sh --check` 失敗（2026-12-26 E-712、2026-12-27 E-716 試車各一次，都由統籌重跑 `install.sh` 還原）。elf-team-rule 第 3 節「每次操作前」不變。
 
 3.71.0（Eddie 2026-12-26 item 1616「不寫，把三條發版路徑接完」與 item 1653「Eddie 在 #88 發版後用面板「套用範本…」套用，完成當天填生效日期」；配合 elf-team-rule 1.49.0）：移除上一版的人工備援句，改為把三條發版路徑接上 Orca 自動化「發版後已上線未結單檢查（W10）」（ID `7f97c064-2e8f-4f9b-8706-b0d24b1bf362`）：① 發版審查依卡快轉與 ② `release-ff` 已在 elf-team-tools PR #88 接好，① 的生效日期是新範本套到現役 Release review 完成那天（不是 #88 發版那天）；③ tag push 觸發 release workflow 未接，需 Eddie 開產品 repo 單。`open-items.md` 第 10 項、`SKILL.md` 規則 39、`references/09-release.md`、`step-7-finishing.md`、`orca-roles.md` 同步；Linear《Linear 巡檢規則》W10 與《流程步驟 7》不改。已合入 #286 的 3.70.0 盤點對齊內容。
