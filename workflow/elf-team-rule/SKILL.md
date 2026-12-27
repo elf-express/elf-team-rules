@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.49.0
+  version: 1.49.1
   owner: Elf Express
 ---
 
@@ -153,7 +153,7 @@ metadata:
 
 25. 符合 Linear《流程總覽》「先判斷走哪條路」第 4 列時 MUST 走 hotfix（第 1、2、3 種皆同），**MUST 先完整讀 `references/08-hotfix.md`**（規則 25、26）。不讀也不能違反的：
     - 從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；先開單、由規格審計審過才修，由主線角色處理（`references/08-hotfix.md`）。
-    - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；先交試車員（`Test driver`）試車，通過後才送 PR 審查（elf-team-rules 與 elf-team-tools 例外：由統籌在 draft PR 上審核，不送試車員與 PR 審查，見 `references/08-hotfix.md`；自動審查不審草稿，統籌審過後先轉正式、等 `review` 通過才快轉）；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
+    - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；先交試車員（`Test driver`）試車，通過後才送 PR 審查（elf-team-rules 與 elf-team-tools 例外：由統籌在 draft PR 上審核，不送試車員與 PR 審查，見 `references/08-hotfix.md`；自動審查在草稿時就跑，統籌審過、等 `review` 通過才快轉）；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
     - 該提交 MUST 有 CI 結果；發佈照規則 28、39。
     - PR 審查不可用時，停下來告訴 Eddie；沒有回應時和其他交接一樣先交統籌；兩種都不自審、不派人代審、不當成通過；快轉失敗依規則 13 停下回報。
 26. hotfix 發佈後 MUST 立刻經 PR 把 `release` 合回 `dev`（做法在 `references/08-hotfix.md`）：發版審計員在「允許發版」後從 `origin/release` 開 `merge/release-<YYYYMMDD>`、對 `dev` 開 PR，MUST NOT 拿 `release` 本身當 head；這個 PR 不再經 PR 審查，必要檢查全部通過後由 Eddie 用 merge commit 合併（elf-team-rules 與 elf-team-tools 照舊要 `review` 通過、由統籌合併）；PR 有衝突就依規則 13 停下回報。

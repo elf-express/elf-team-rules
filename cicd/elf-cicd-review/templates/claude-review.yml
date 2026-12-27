@@ -2,7 +2,7 @@ name: Claude Code Review
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened]
 
 # One review per PR at a time (elf-cicd-review rule 25). The group is the PR
 # number, so a new push cancels the review still running on the previous

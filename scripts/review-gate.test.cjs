@@ -257,7 +257,7 @@ test('cli: blocking, missing result and failed action never print model text', (
 
 // ---- the workflows around the gate
 const WORKFLOWS = [
-  { file: '.github/workflows/claude-review.yml', gate: 'cicd/elf-cicd-review/templates/review-gate.cjs', draftSkip: true, forkSkip: true },
+  { file: '.github/workflows/claude-review.yml', gate: 'cicd/elf-cicd-review/templates/review-gate.cjs', draftSkip: false, forkSkip: true },
   { file: 'cicd/elf-cicd-review/templates/claude-review.yml', gate: 'scripts/review-gate.cjs', draftSkip: false, forkSkip: false },
 ]
 
@@ -295,10 +295,12 @@ for (const w of WORKFLOWS) {
     assert.equal(runs(event({ actor: 'dependabot[bot]', author: 'dependabot[bot]', type: 'Bot' })), false)
     assert.equal(runs(event({ actor: 'alice', author: 'renovate[bot]', type: 'Bot' })), false)
     assert.equal(runs(event({ actor: 'alice', author: 'x[bot]' })), false)
-    // Drafts and forks: skipped in this repo, reviewed / left to the action in the template.
+    // Drafts run in both; forks are skipped in this repo and left to the action in the template.
     assert.equal(runs(event({ actor: 'alice', author: 'alice', draft: true })), !w.draftSkip)
     assert.equal(runs(event({ actor: 'alice', author: 'alice', head: 'someone/x' })), !w.forkSkip)
     assert.doesNotMatch(code, /github\.actor/)
+    // The three default types only: no ready_for_review (elf-cicd-review rule 2).
+    assert.match(text, /\n    types: \[opened, synchronize, reopened\]\n/)
   })
 
   test(`${w.file}: matches the gate and keeps model text out of env and run`, () => {
