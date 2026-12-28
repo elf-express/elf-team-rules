@@ -1,0 +1,6 @@
+# Read by code scanning default setup through the github-codeql-config-file repository property.
+# frontend/vue/shadcn-vue/ is a third-party skill tracked from noartem/skills by skillshare (not ours to edit).
+# Its scripts/ download Markdown and write it to files; js/http-to-file-access fires on any
+# network-to-file write and has no sanitizer, so no code change can clear alert #1116.
+paths-ignore:
+  - frontend/vue/shadcn-vue/scripts
