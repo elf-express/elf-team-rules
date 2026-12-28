@@ -10,6 +10,8 @@
 
 順序（Eddie 2026-12-28）：實作者自己跑測試 → 開草稿 PR → 追蹤草稿 PR 的自動 code review、修到通過（minor 也修）→ 試車員試車 → PR 審查審查（兼檢查密碼外洩等安全問題）→ PR 審查轉成正式 PR → 合併卡 → Eddie 合併。
 
+**nginxWebUI 例外**（Eddie 2026-12-29：「不跑，只靠 PR review 審」）：`elf-express/nginxWebUI` 的草稿 PR 不跑自動 code review，該 repo 的設定不改。這一步記為「本專案不跑」，不擋交試車員；試車員與 PR 審查照常。本 skill 與 elf-team-rule 其他寫到「自動審查通過」才交試車員的地方（含 hotfix），在 nginxWebUI 都照本段；其他 repo 不變。
+
 **開草稿 PR**：步驟 6 的證據已留言後（先 6 再 5-1），實作者推送分支，自己開**草稿 PR**（描述只寫本張 Plan 編號；沒有相依的 base 為 `dev`，有相依的暫以上一家的分支為 base，上一家合入後改為 `dev`；hotfix 對 `release`，elf-team-rule 規則 25），在 Plan 留言 PR 連結。草稿 PR 的自動 code review（CI 上的 `elf-cicd-review`，見 5-2）每一則都處理到通過，minor 也修。任何 AI 都不合併。
 
 **沒有相依**：自動審查通過後，實作者把完整 SHA、測試方式、驗收條件、單上的「審查模型：」與實際寫過程式的全部模型交給試車員（`Test driver`；從自己的對話用 `--chat new` 或在共用群組交，同一個 SHA 只用一種，`references/orca-handoff.md`「群組對話只能交給同群組的成員」；訊息結尾固定帶的那一句見 `references/orca-handoff.md`「交接訊息結尾固定帶一句」）。有沒有畫面變更都 MUST 先試車。
@@ -53,4 +55,4 @@ PR 審查與修正完成後，在 Plan 留言一則「Rulings I made」總表（
 
 草稿 PR 上自動審查（`elf-cicd-review`）的每一則留言都要逐條回覆：修好附提交，或附理由反駁（`elf-pre-submit-review` 規則 13）；minor 也修。PR 改到 `.github/workflows/claude-review.yml` 時自動審查會跳過、`review` 紅燈，由人審查，放行前每次先問 Eddie（`elf-cicd-review` 規則 23、Linear《流程步驟 5》第 12 點）。
 
-讀完再回應、對照程式碼核對、有誤據理反駁；先修 Critical 再逐項修正並測試（4-2 由修正隊友修，實作負責人不自己修）；逐項留言處理方式（已修／反駁，附理由）。自動審查修到通過才交試車員；試車員或 PR 審查退回後，修完重新交試車員試車，再交 PR 審查重審；兩邊的退回各自最多 5 次，不無限回到 5-1。
+讀完再回應、對照程式碼核對、有誤據理反駁；先修 Critical 再逐項修正並測試（4-2 由修正隊友修，實作負責人不自己修）；逐項留言處理方式（已修／反駁，附理由）。自動審查修到通過才交試車員（nginxWebUI 見 5-1「nginxWebUI 例外」）；試車員或 PR 審查退回後，修完重新交試車員試車，再交 PR 審查重審；兩邊的退回各自最多 5 次，不無限回到 5-1。

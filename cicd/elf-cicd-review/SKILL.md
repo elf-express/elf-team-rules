@@ -14,6 +14,7 @@ metadata:
 
 > 每一個由人開的 PR 都由 Claude 自動審查並在 PR 上留言。`review` 的紅綠燈就是審查結論：有「必須處理」的問題、或審查沒有對目前的 head 提交產出結論，就是紅燈（規則 18、20–23）。
 > **已決定的例外**：bot（PR 作者是 `[bot]` 或 `Bot` 帳號，例如 Dependabot）**開的** PR 一律跳過 AI 審查——Dependabot 讀不到 repository secrets，審查不可能執行（見規則 5）。人開、由 bot 推送更新的 PR 不在例外內。
+> **nginxWebUI 例外**（Eddie 2026-12-29：「不跑，只靠 PR review 審」）：`elf-express/nginxWebUI` 的草稿 PR 不跑自動審查，該 repo 的設定不改（它的 `.github/workflows/claude-code-review.yml` 只在加上 `claude-review` label 時跑，並跳過草稿；2026-12-29 讀該 repo `dev` 分支的這個檔核對：`types: [labeled]`、`if:` 含 `github.event.pull_request.draft == false`），規則 2、24 在那裡不適用；流程上這一步記為「本專案不跑」，見 `elf-linear-superspec` 的 `references/step-5-code-review.md`「nginxWebUI 例外」。
 > CI 本體見 **elf-cicd-frontend** / **elf-cicd-backend**；版號見 **elf-cicd-versioning**。
 
 ## 1. 何時使用
@@ -37,7 +38,7 @@ metadata:
 
 **Bot PR**
 
-5. MUST 保留 job 條件 `if: ${{ !endsWith(github.event.pull_request.user.login, '[bot]') && github.event.pull_request.user.type != 'Bot' }}`（照範本）。這是團隊**已決定**的明確例外：bot **開的** PR 不做 AI 審查，是「每個 PR 都 AI 審查」規則唯一的豁免。
+5. MUST 保留 job 條件 `if: ${{ !endsWith(github.event.pull_request.user.login, '[bot]') && github.event.pull_request.user.type != 'Bot' }}`（照範本）。這是團隊**已決定**的明確例外：bot **開的** PR 不做 AI 審查，是「每個 PR 都 AI 審查」規則的豁免；此外只有開頭的 nginxWebUI 草稿 PR 例外。
    為什麼：Dependabot 的 PR 依設計讀不到 repository secrets，token 永遠是空的；不跳過的話每個依賴升級 PR 都掛一顆不可能變綠的紅燈。被 skip 的 job 對 required check 而言視同通過，因此 bot PR 合併前 MUST 由人工看過 diff。
    MUST 依 PR 作者（`github.event.pull_request.user`）判斷，MUST NOT 改回 `github.actor`。為什麼：`github.actor` 是觸發這次事件的人；人開的 PR 由 GitHub App 或 bot 推送更新時 actor 是 bot，整個 job 會被略過而算通過，等於讓推送者替自己放行。依作者判斷時這種 PR 照樣執行，而 claude-code-action v1.0.252 的 `checkHumanActor`（`src/github/validation/actor.ts`，agent mode 必跑）對非人類 actor 丟錯，action 失敗、關卡紅燈；範本不設 `allowed_bots`，MUST NOT 為了讓它變綠而加。
 
