@@ -14,7 +14,7 @@ metadata:
 
 > 每一個由人開的 PR 都由 Claude 自動審查並在 PR 上留言。`review` 的紅綠燈就是審查結論：有「必須處理」的問題、或審查沒有對目前的 head 提交產出結論，就是紅燈（規則 18、20–23）。
 > **已決定的例外**：bot（PR 作者是 `[bot]` 或 `Bot` 帳號，例如 Dependabot）**開的** PR 一律跳過 AI 審查——Dependabot 讀不到 repository secrets，審查不可能執行（見規則 5）。人開、由 bot 推送更新的 PR 不在例外內。
-> **nginxWebUI 例外**（Eddie 2026-12-29：「不跑，只靠 PR review 審」）：`elf-express/nginxWebUI` 的草稿 PR 不跑自動審查，該 repo 的設定不改（它的 `.github/workflows/claude-code-review.yml` 只在加上 `claude-review` label 時跑，並跳過草稿），規則 2、24 在那裡不適用；流程上這一步記為「本專案不跑」，見 `elf-linear-superspec` 的 `references/step-5-code-review.md`「nginxWebUI 例外」。
+> **nginxWebUI 例外**（Eddie 2026-12-29：「不跑，只靠 PR review 審」）：`elf-express/nginxWebUI` 的草稿 PR 不跑自動審查，該 repo 的設定不改（它的 `.github/workflows/claude-code-review.yml` 只在加上 `claude-review` label 時跑，並跳過草稿；2026-12-29 讀該 repo `dev` 分支的這個檔核對：`types: [labeled]`、`if:` 含 `github.event.pull_request.draft == false`），規則 2、24 在那裡不適用；流程上這一步記為「本專案不跑」，見 `elf-linear-superspec` 的 `references/step-5-code-review.md`「nginxWebUI 例外」。
 > CI 本體見 **elf-cicd-frontend** / **elf-cicd-backend**；版號見 **elf-cicd-versioning**。
 
 ## 1. 何時使用
