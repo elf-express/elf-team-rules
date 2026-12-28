@@ -9,16 +9,16 @@
 | 團隊文件的稱呼 | Orca 上的名稱 | 團隊文件的稱呼 | Orca 上的名稱 |
 |---|---|---|---|
 | 規格草擬 | `Spec drafting` | 試車員（含原「錯誤調查」） | `Test driver` |
-| 規格審計 | `Spec auditor` | 試車審計員（停用） | `Test auditor` |
-| UIUX 設計師 | `UIUX designer` | 試車實作者（停用） | `Test implementer` |
-| 統籌 | `Dispatcher` | 試車 PR 審查（停用） | `Test PR review` |
-| 前端實作者 | `Frontend implementer` | 安全性檢查（停用，併入 PR 審查） | `Security check` |
-| 後端實作者（含 API） | `Backend implementer` | 資料庫守門員 | `Database gatekeeper` |
-| PR 審查 | `PR review` | 錯誤調查（停用，併入試車員） | `Bug investigation` |
-| 發版審查 | `Release review` | API 實作者（停用，併入後端實作者） | `API implementer` |
-| 文件維護 | `Docs upkeep` | 修復審計員（停用） | `Fix auditor` |
-| 維運（含原「工作區清理」） | `Ops` | 修復實作者（停用） | `Fix implementer` |
-|  |  | 修復 PR 審查（停用） | `Fix PR review` |
+| 規格審計 | `Spec auditor` | 資料庫守門員 | `Database gatekeeper` |
+| UIUX 設計師 | `UIUX designer` | 試車審計員（停用） | `Test auditor` |
+| 統籌 | `Dispatcher` | 試車實作者（停用） | `Test implementer` |
+| 前端實作者 | `Frontend implementer` | 試車 PR 審查（停用） | `Test PR review` |
+| 後端實作者（含 API） | `Backend implementer` | 錯誤調查（停用，併入試車員） | `Bug investigation` |
+| PR 審查 | `PR review` | API 實作者（停用，併入後端實作者） | `API implementer` |
+| 發版審查 | `Release review` | 修復審計員（停用） | `Fix auditor` |
+| 文件維護 | `Docs upkeep` | 修復實作者（停用） | `Fix implementer` |
+| 維運（含原「工作區清理」） | `Ops` | 修復 PR 審查（停用） | `Fix PR review` |
+|  |  | 安全性檢查（停用，併入 PR 審查） | `Security check` |
 
 ## 先看這裡：只讀自己用得到的
 
@@ -38,7 +38,7 @@
 
 ## 機器人分工
 
-機器人的團隊範本在 elf-team-tools 的 `extras/orca-bots/templates/`（13 份，含前端、後端實作者與文件維護；elf-team-rules 原本的舊副本 `extras/orca-bots/` 在 v1.54.2 之後已刪除），用該 repo 的 `extras/orca-bots/` 插件套用；在 Orca 是否已建立以 `orca bot list` 為準。
+機器人的團隊範本在 elf-team-tools 的 `extras/orca-bots/templates/`（12 份，含前端、後端實作者與文件維護；elf-team-rules 原本的舊副本 `extras/orca-bots/` 在 v1.54.2 之後已刪除），用該 repo 的 `extras/orca-bots/` 插件套用；在 Orca 是否已建立以 `orca bot list` 為準。
 
 **角色一定要先補齊**（Linear《流程總覽》）：不走替代路線。要交接的角色不在 `orca bot list`，就通知文件維護（`Docs upkeep`）`缺角色 <角色的英文名稱> E-<單號>`、停在原地等。建角色的卡一律由文件維護出：插件有範本的，請 Eddie 在 ELF Bot Templates 面板建；沒有範本的，用 `orca bot create --offer` 出建立卡。建好後它回 `<角色的英文名稱> 已建立`，再照原路線交接。
 
