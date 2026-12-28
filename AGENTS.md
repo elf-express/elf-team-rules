@@ -701,7 +701,9 @@ A clone made before the rename still has a local `master`: `git branch -m master
   (tested 2026-11-07, E-99). Prefix the install with
   `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false`. Use the same prefix for
   `skillshare update` on a committed entry (it clones the same way; not tested).
-- CodeQL runs here as code scanning default setup, with no workflow or config file. A template file that keeps a
+- CodeQL runs here as code scanning default setup, with no workflow. Its only config file,
+  `.github/codeql/codeql-config.yml` (`paths-ignore` for the third-party `frontend/vue/shadcn-vue/scripts`, alert
+  #1116), takes effect only while the `github-codeql-config-file` repository property points at it. A template file that keeps a
   `<PLACEHOLDER>` in code position is not valid code, so CodeQL reports a parse error for it on the tool
   status page (seen 2026-12-16 on two `mcp/elf-mcp-*` templates). Put the placeholder inside a string so the file
   parses and stays scanned: `process.env["<ENV_DATA_DIR>"]`, or `Number("<DOC_COUNT>")` for a number (left
