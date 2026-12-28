@@ -8,7 +8,7 @@
 - **派發參數覆蓋 `model: inherit`**：依 Claude Code 文件，Agent 工具的 `model` 參數優先於 agent 檔的 `model`。確認前，派出後看隊友回報的模型名稱，不符就停下來回報使用者。還沒在 Claude Code 原生 Agent 上實測。
 - **`EnterWorktree` 的 `path` 參數**：Eddie 的 Claude Code 版本是否已有。依 Claude Code 文件，從啟動目錄第一次切換時才能切到 repo 外的 worktree；session 已經在別的 worktree 裡時，只能切到 `.claude/worktrees/` 底下，這時改開新 session。沒有 `path` 參數時改用 `cd`，但 session 的專案設定（CLAUDE.md、記憶）不會跟著切換。還沒實測。
 - **未導入 dev／release 的 repo 的收尾**（已決議，見 elf-team-rule 規則 19「沒有 `release` 的 repo」）：worktree 與分支一律保留、列在收尾留言，等該 repo 導入 dev／release、這些提交進了 `origin/release` 之後，由維運（`Ops`）機器人在 Eddie 要它清時照規則 19 清理；使用者在對話裡說「刪吧」不算授權。還沒決定的：要核對哪一份證據（elf-team-rule 待確認 8），決定之前先停下來問 Eddie。
-- **延後項目要不要抄進 PR 描述**：未定，等 Eddie 決定。上游 v7.1.0 起，finishing-a-development-branch 把執行者最後訊息裡延後的 Minor 與擱置的發現抄進 PR 描述的「Deferred items」。本團隊這些內容留在 Plan 的「Rulings I made」總表與後續清單（步驟 5-1），PR 描述只寫 Plan 編號；審查的 Minor 合併後交試車員確認，不抄進 PR 描述，這裡只剩擱置的發現與裁決。決定前照「與上游 superpowers 的分工」表那一列，PR 描述不加這一段。
+- **延後項目要不要抄進 PR 描述**：未定，等 Eddie 決定。上游 v7.1.0 起，finishing-a-development-branch 把執行者最後訊息裡延後的 Minor 與擱置的發現抄進 PR 描述的「Deferred items」。本團隊這些內容留在 Plan 的「Rulings I made」總表與後續清單（步驟 5-1），PR 描述只寫 Plan 編號；審查的 minor 在本單修好，不抄進 PR 描述，這裡只剩擱置的發現與裁決。決定前照「與上游 superpowers 的分工」表那一列，PR 描述不加這一段。
 - **hotfix 的保險①**（已決議，elf-team-rule 規則 25）：每個 hotfix 都對 `release` 開草稿 PR，PR 審查在它上面做，不用 GitHub 合併，仍用快轉發版。PR 審查在 base 為 `release` 的草稿 PR 上能不能運作還沒實測（elf-team-rule 待確認 7）。
 - **規格草擬與規格審計的 handoff 交接**（只做過初步測試）：從另開的 Orca 終端機送測試訊息時，送出方收到帶原 message ID 的回覆，但機器人端只看得到 `Bash` 與 `NO_REPLY`，喚醒與回覆的時間沒有直接證據（`references/orca-test-records.md`）。還沒測機器人對機器人送出，也還沒用真的 Spec／Plan 跑完整個循環。對方沒回應時的做法照 `references/orca-handoff.md`（現行交統籌，Linear《流程總覽》「何時停下來」）；Eddie 中斷機器人或要求修改不算退回次數。實測後更新本項。
 - **規格審計與實作者不在同一台機器時如何建立核准憑證**（已決議，步驟 3 第 9 項：由規格審計在實作者的執行環境建立）：規格審計（Orca 機器人）實際要怎麼進到實作者的遠端環境執行建立器，還沒有走過；可跨環境驗證的簽章憑證是之後才評估的方向，現在沒有。`docs/superpowers/guard.md` 其餘的建立者說明尚未對齊本 skill，另外處理。
@@ -40,4 +40,5 @@
   15. hotfix 的開單條件已決議（Linear《流程總覽》「先判斷走哪條路」第 4 列）。**待 Eddie 決定**：`[修正]`／`Spec+Plan` 仍會被巡檢 R3 認成小修正，hotfix 單與版號單的標籤、送審名稱怎麼處理？（`references/orca-hotfix-version-tickets.md`）
   16. **已結案**（2026-12-25 定案的流程圖：版號單走「同第三段（從第 4 步開始）」）：版號單沒有父 Spec，試車照「只有一張時就是那一張」連單上全部驗收條件一起試；合進 `dev` 後由 PR 審查直接通知發版審查，發版卡照舊由 Eddie 選（`references/orca-hotfix-version-tickets.md`）。
   17. **待確認**：Orca 內建瀏覽器能不能直接連到沒有公開埠的 Sandbox，還沒有實測，只是從現有連線方式推論連不到。Vercel Sandbox 試車的其他做法已寫進 `references/step-6-verification.md`「試車在哪裡做」；在 Sandbox 裡操作 Chromium、存檔與送即時畫面的指令由試車員寫在它自己的 skill，規範裡不寫指令、尺寸、幀率或時限。
+  18. **待 Eddie 決定**：試車員或 PR 審查回了「收到」，之後卻一直沒有結果時，由誰發現、多久算沒有進展。統籌照點數追進度只追到交試車員為止（`references/orca-dispatch-model.md`「照點數追進度」），原本「收到後 30 分鐘交接逾時」已拿掉（Eddie 2026-12-28），現在沒有規則；決定前照 `references/orca-handoff-pr.md`「等審查結果」，收到之後不另外計時升級。
 - **沒有 Spec 的 Plan 怎麼建核准憑證**（2026-12-28，已結案）：建立器 `scripts/elf-approval.cjs` 已支援。暫存 JSON 不放 `spec` 鍵就是沒有 Spec，憑證寫 `spec: none`；有放就必須是 `E-<數字>`，Guard 也只接受這兩種。做法見步驟 3 第 9 項與 `docs/superpowers/guard.md`「建立器用法」。

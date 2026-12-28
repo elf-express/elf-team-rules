@@ -38,7 +38,7 @@ Task 子 agent 寫檔同樣會觸發 PreToolUse，適用上表所有規則。已
 
 ## 狀態檔
 
-路徑：`docs/superpowers/state/E-<Spec>.yaml`，檔名用 Spec 編號。同一個 Spec 底下第二張以後的 Plan（elf-team-rule 規則 17）各建一份 `docs/superpowers/state/E-<Plan>.yaml`，檔名用該 Plan 的編號，`ticket` 仍填 Spec 編號；第一張 Plan 用的 `E-<Spec>.yaml` 不改。
+路徑：`docs/superpowers/state/E-<Spec>.yaml`，檔名用 Spec 編號。同一個 Spec 底下第二張以後的 Plan（elf-team-rule 規則 17）各建一份 `docs/superpowers/state/E-<Plan>.yaml`，檔名用該 Plan 的編號，`ticket` 仍填 Spec 編號；第一張 Plan 用的 `E-<Spec>.yaml` 不改。沒有 Spec 的 Plan（不到 8 個 Task，Eddie 2026-12-28）建 `docs/superpowers/state/E-<Plan>.yaml`，`ticket` 與 `plan` 都填該 Plan 的編號，核准憑證的 `spec` 是 `none`；不建時 Guard 依規則 6 放行，這張 Plan 沒有保護。
 
 ```yaml
 ticket: E-367
@@ -46,7 +46,7 @@ phase: plan
 plan: E-377
 ```
 
-- `ticket`：Spec 編號。
+- `ticket`：Spec 編號；沒有 Spec 的 Plan 填 Plan 編號。
 - `phase`：目前階段，SessionStart 摘要原樣顯示。
 - `plan`：Plan 編號。建狀態檔時計畫已核准，所以一開始就填；核准憑證以此欄位的值命名。
 

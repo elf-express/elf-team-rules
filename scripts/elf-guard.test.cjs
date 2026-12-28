@@ -1397,7 +1397,7 @@ const cases = [
     assert.strictEqual(spawn(['revoke', '--plan', 'E-399']).status, 0);
     assert.strictEqual(fs.existsSync(path.join(dir, 'E-399.yaml')), false);
   }],
-  ['6.11 沒有 Spec 的 Plan：輸入不帶 spec 可 create，憑證寫 spec: none，verify 通過、revoke 刪除', () => {
+  ['6.20 沒有 Spec 的 Plan：輸入不帶 spec 可 create，憑證寫 spec: none，verify 通過、revoke 刪除', () => {
     const dir = mkApprovalsDir();
     const input = planInput();
     delete input.spec;
@@ -1410,7 +1410,7 @@ const cases = [
     assert.strictEqual(approval.revokeCredential({ plan: 'E-399', approvalsDir: dir }).removed, true);
     assert.strictEqual(fs.existsSync(path.join(dir, 'E-399.yaml')), false);
   }],
-  ['6.12 沒有 Spec 的 Plan：描述被改後 verify 失敗（stop）', () => {
+  ['6.21 沒有 Spec 的 Plan：描述被改後 verify 失敗（stop）', () => {
     const dir = mkApprovalsDir();
     const input = planInput();
     delete input.spec;
@@ -1419,7 +1419,7 @@ const cases = [
     assert.strictEqual(v.ok, false);
     assert.strictEqual(v.action, 'stop');
   }],
-  ['6.13 有無 Spec 不能互相頂替：none 憑證配帶 spec 的輸入、帶 spec 的憑證配不帶 spec 的輸入都 stop', () => {
+  ['6.22 有無 Spec 不能互相頂替：none 憑證配帶 spec 的輸入、帶 spec 的憑證配不帶 spec 的輸入都 stop', () => {
     const dir = mkApprovalsDir();
     const noSpec = planInput();
     delete noSpec.spec;
@@ -1432,7 +1432,7 @@ const cases = [
     assert.strictEqual(b.ok, false);
     assert.strictEqual(b.action, 'stop');
   }],
-  ['6.14 spec 欄位只收 E-<數字> 或不填：字串 none、空字串、null、其他格式都拒絕', () => {
+  ['6.23 spec 欄位只收 E-<數字> 或不填：字串 none、空字串、null、其他格式都拒絕', () => {
     const dir = mkApprovalsDir();
     for (const spec of ['none', '', null, 'E-', 'X-1', 3]) {
       const r = approval.createCredential(planInput({ spec }), { plan: 'E-399', approvalsDir: dir });
@@ -1440,7 +1440,7 @@ const cases = [
     }
     assert.strictEqual(fs.existsSync(path.join(dir, 'E-399.yaml')), false);
   }],
-  ['6.15 Guard：spec: none 的憑證 allow；缺 spec 欄或 spec 是其他值仍 deny', () => {
+  ['6.24 Guard：spec: none 的憑證 allow；缺 spec 欄或 spec 是其他值仍 deny', () => {
     const { repo, approvalsDir } = mkRepo({ state: STATE_E377 });
     const target = write(repo, 'scripts', 'x.cjs');
     const file = path.join(approvalsDir, 'E-377.yaml');
@@ -1451,7 +1451,7 @@ const cases = [
       assert.strictEqual(run(target, approvalsDir).decision, 'deny', String(spec));
     }
   }],
-  ['6.16 CLI：沒有 Spec 的 Plan create exit 0、摘要不寫 Spec、verify exit 0', () => {
+  ['6.25 CLI：沒有 Spec 的 Plan create exit 0、摘要不寫 Spec、verify exit 0', () => {
     const dir = mkApprovalsDir();
     const script = path.join(__dirname, 'elf-approval.cjs');
     const spawn = (args) => childProcess.spawnSync(process.execPath, [script, ...args, '--approvals-dir', dir], { encoding: 'utf8' });
@@ -1464,6 +1464,16 @@ const cases = [
     assert.ok(!created.stdout.includes('Spec '), created.stdout);
     const verified = spawn(['verify', '--plan', 'E-399', '--input', file]);
     assert.strictEqual(verified.status, 0, verified.stdout + verified.stderr);
+  }],
+  ['6.26 沒有 Spec 的 Plan 的狀態檔 E-<Plan>.yaml（ticket 與 plan 都是 Plan 編號）：spec: none 憑證 allow，沒有憑證 deny', () => {
+    const { repo, approvalsDir } = mkRepo({ branch: 'feat/e-399-db-schema', stateFile: 'E-399.yaml', state: 'ticket: E-399\nphase: plan\nplan: E-399\n' });
+    const target = write(repo, 'server', 'x.cs');
+    const denied = run(target, approvalsDir);
+    assert.strictEqual(denied.decision, 'deny');
+    assert.ok(denied.reason.includes('E-399'), denied.reason);
+    assert.strictEqual(run(write(repo, 'docs', 'superpowers', 'note.md'), approvalsDir).decision, 'allow');
+    writeFile(path.join(approvalsDir, 'E-399.yaml'), credentialText('E-399', 'none'));
+    assert.strictEqual(run(target, approvalsDir).decision, 'allow');
   }],
   ['7.1 同一個 Spec 的第二張 Plan 用自己的 E-<Plan>.yaml 狀態檔', () => {
     const state398 = 'ticket: E-397\nphase: plan\nplan: E-398\n';

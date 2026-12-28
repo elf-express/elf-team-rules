@@ -6,7 +6,7 @@ description: |
   ANTHROPIC_API_KEY、調整審查 prompt、Dependabot 或 bot PR 審查失敗、AI 審查 job 報
   is_error 卻看不到原因、AI 列出必須處理的問題 `review` 卻是綠燈、`review` 紅燈但 PR 上沒有 AI 留言，或設定 branch protection 要求 AI 審查通過時觸發。
 metadata:
-  version: 1.5.0
+  version: 1.5.1
   owner: Elf Express
 ---
 
@@ -79,7 +79,7 @@ metadata:
 
 17. MUST 在 `dev` 的 repo 層 ruleset（或 branch protection）把 `review` 設為 required check。CI 的 `web` / `e2e` / `server` 不再逐一設定：組織 ruleset `elf-require-ci` 統一要求彙總 job `ci`（elf-team-rule E-244）。
     為什麼：開發分支一律經 PR 進 `dev`（elf-team-rule）；`main`、`release` 只快轉、不經 PR，設在那裡永遠用不到。
-18. MUST 理解：`review` 綠燈代表「審查者對這個 PR **目前的 head 提交**產出了合格的結論，而且裡面沒有必須處理的問題」；紅燈代表有必須處理的問題，或審查被跳過、沒有產出結論、結論格式不對、結論不是針對目前的 head 提交（規則 21）。綠燈**不代表沒有建議**：PR 作者 MUST 逐條回應 AI 留言（含建議；修正或說明不修的理由）後才合併。這條只管自動審查的留言；PR review 提的 Minor 不擋合併、合併後交 Test driver 確認（Linear《流程步驟 5》「Minor 的去處」），兩條不衝突。MUST NOT 在紅燈時以「審查有跑完」為由合併。
+18. MUST 理解：`review` 綠燈代表「審查者對這個 PR **目前的 head 提交**產出了合格的結論，而且裡面沒有必須處理的問題」；紅燈代表有必須處理的問題，或審查被跳過、沒有產出結論、結論格式不對、結論不是針對目前的 head 提交（規則 21）。綠燈**不代表沒有建議**：PR 作者 MUST 逐條回應 AI 留言（含建議；修正或說明不修的理由）後才合併。這條只管自動審查的留言；PR review 提的 minor 也在原 PR 修好（Eddie 2026-12-28），兩條不衝突。MUST NOT 在紅燈時以「審查有跑完」為由合併。
     為什麼：在規則 20–23 之前，job 成功只代表審查跑完，AI 列出必須修的問題時照樣綠燈（Eddie，2026-12-24：「沒有審查通過就不能合併，這是最後一關」）。被 skip 的 job（規則 5 的 bot PR、fork PR）對 required check 仍視同通過，所以那些 PR 照舊 MUST 由人看過 diff。
 19. MUST `uses:` 一律釘 40 碼 commit SHA 並在行尾註解版本，SHA 與版本逐字取自 `stack/elf-stack` 3.5 節對照表；MUST NOT 改回 `@vN`、`@stable` 或分支名。為什麼：見 elf-stack 規則 9 與 `stack/elf-stack/references/simplification-evidence.md`。
 

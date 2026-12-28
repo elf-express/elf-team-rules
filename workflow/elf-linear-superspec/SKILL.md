@@ -8,7 +8,7 @@ metadata:
 
 # Linear × superpowers 生命週期
 
-**標準流程**（Eddie 2026-12-28 定案）：8 個 Task 以上才寫 Spec；不到 8 個只寫 Plan，每張 Plan 最多 5 個 Task，每張各自驗收。Plan 由規格審計審過後發核准卡給統籌，統籌通過才依照計劃派工。實作者寫完後：計劃沒有相依就自己跑測試 → 開草稿 PR → 修到草稿 PR 的 code review 沒有問題（minor 也修）→ 試車員試車；有相依就開草稿 PR、跑測試後通知順序上的下一家，全部寫完才一起送試車員。試車通過 → PR 審查（兼查密碼外洩等安全問題）→ PR 審查把草稿轉成正式 → 合併卡（Eddie 合併進 `dev`）→ 發版審查出發版卡（Eddie 選發版）→ 快轉。hotfix 只在正式版出問題時走（`references/orca-hotfix-version-tickets.md`）。
+**標準流程**（Eddie 2026-12-28 定案）：8 個 Task 以上才寫 Spec；不到 8 個只寫 Plan，每張 Plan 最多 5 個 Task，每張各自驗收。Plan 由規格審計審過後發核准卡給統籌，統籌通過才依照計劃派工。實作者寫完後：計劃沒有相依就自己跑測試 → 開草稿 PR → 修到草稿 PR 的 code review 沒有問題（minor 也修）→ 試車員試車；有相依就自己跑測試、貼證據 → 開草稿 PR → 馬上通知順序上的下一家（不等 code review），全部寫完才一起送試車員。試車通過 → PR 審查（兼查密碼外洩等安全問題）→ PR 審查把草稿轉成正式 → 合併卡（Eddie 合併進 `dev`）→ 發版審查出發版卡（Eddie 選發版）→ 快轉。hotfix 只在正式版出問題時走（`references/orca-hotfix-version-tickets.md`）。
 
 **Orca 機器人例外**：你的設定（SOUL）有「Read first」時，只讀它列的檔案，其他等做到那一步、或規則指到時才讀，開工前不用讀完本檔。這只改「什麼時候讀」，不免除任何規則：做到某一步、或規則指到某份檔案時，該處的「必讀」「MUST 先完整讀」照樣適用。沒有機器人角色的 AI（含實作者開的 worker）不適用本例外。機器人與你要做的事對應哪一份，見 `references/orca-roles.md` 開頭的表。
 
@@ -94,7 +94,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 | S2 | systematic-debugging | 按需 | Plan | — | 現象、根因、修法、新測試留言 |
 | S3 | dispatching-parallel-agents | 按需 | Plan | — | 只用在彼此獨立的問題調查；同一張 Plan 的實作 Task 不並行；並行清單與整合結果留言 |
 | S4 | writing-skills | 必經（新增或修改 skill 的單；修改 `elf-team-rules` 的規範與技能不開單，照「先分流」） | Plan | — | 每個要改的 skill 先跑壓力情境（RED），改完用同一組情境再跑（GREEN）；兩次的結果留言 |
-| 6 | verification-before-completion | 必經・保險② | Plan（有 Spec 時含 Spec） | 維持進行中 | 實作者在自己的工作樹跑測試、貼自動測試的證據；沒有相依時在開草稿 PR 之前完成，有相依時開草稿 PR 後跑；有前端畫面變更時實作者不錄影，錄影與截圖由試車員試車時做；勾自己負責的驗收條件 |
+| 6 | verification-before-completion | 必經・保險② | Plan（有 Spec 時含 Spec） | 維持進行中 | 實作者在自己的工作樹跑測試、貼自動測試的證據；有沒有相依都在開草稿 PR 之前完成；有前端畫面變更時實作者不錄影，錄影與截圖由試車員試車時做；勾自己負責的驗收條件 |
 | 5-1 | requesting-code-review | 必經・保險① | Plan | 進行中 → 驗證中（開草稿 PR 時自動；沒有變才手動改） | 實作者開草稿 PR，追蹤草稿 PR 的 code review（CI 上的自動 AI 審查），minor 也修；沒有相依就交試車員，有相依就通知下一家、最後一家寫完才交試車員；試車通過後交 PR 審查，兼查密碼外洩等安全問題；審查留言含驗收條件逐條對照 |
 | 5-2 | receiving-code-review | 必經 | Plan | 維持驗證中 | 自動審查、試車員與 PR 審查的每一項都在原單修好（minor 也修）；修好後從自己跑測試重走；試車與 PR 審查各自最多退回 5 次 |
 | 7 | finishing-a-development-branch | 必經 | Plan →（自動）Spec | 開草稿 PR／開 PR／合進 `dev` → 驗證中（自動）；發版完成 → 已完成（手動）；或 已取消 | PR 審查通過後轉正式、出合併卡，Eddie 合進 `dev`；發版審查出發版卡，Eddie 選「發版」後由發版審查記錄並快轉（規則 39；elf-team-rules 與 elf-team-tools 由統籌審核後合併並發版）；巡檢全規則自查；已完成的三個條件見 elf-team-rule 規則 10 |
@@ -183,7 +183,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 
 **MUST 先完整讀 `references/step-5-code-review.md` 再做 5-1 與 5-2。** 不讀也不能違反的：
 
-- 沒有相依：步驟 6 的證據已留言才開草稿 PR（描述只寫 Plan 編號），追蹤草稿 PR 的 code review（CI 上的自動 AI 審查），minor 也修，沒有未處理的項目再交試車員。有相依：開草稿 PR、跑完測試就通知順序上的下一家（不通知統籌）；最後一家寫完時確認全部完成，把各張 PR 一起交試車員。hotfix 照規則 25 對 `release` 開草稿 PR 再交試車員（elf-team-rule `references/08-hotfix.md`）。
+- 有沒有相依都是步驟 6 的證據已留言才開草稿 PR（描述只寫 Plan 編號）。沒有相依：追蹤草稿 PR 的 code review（CI 上的自動 AI 審查），minor 也修，沒有未處理的項目再交試車員。有相依：開了草稿 PR 就馬上通知順序上的下一家（不等 code review、不通知統籌；通知附步驟 6 證據，下一家從這個 SHA 開工）；最後一家寫完時確認全部完成，把各張 PR 一起交試車員。hotfix 照規則 25 對 `release` 開草稿 PR 再交試車員（elf-team-rule `references/08-hotfix.md`）。
 - 試車通過後交 PR 審查；PR 審查兼查密碼外洩等安全問題，發現密碼外洩這類問題不寫在 PR 上，私下告訴 Eddie。不自審、不另派人代審，PR 審查不可用就停下告訴 Eddie。
 - PR 審查用與實作者**不同的模型**；模型相同、或由實作者的 session 自己派出的審查，都不算保險①。
 - PR 審查通過後由它把草稿轉成正式、出合併卡；任何 AI 都不合併 PR（唯一例外：elf-team-rules 與 elf-team-tools 由統籌審核通過後合併並發版，elf-team-rule 規則 39「elf-team-rules 與 elf-team-tools 例外」）。
@@ -241,7 +241,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 
 - 步驟 0 開單後：對新建的單跑 R1–R7。
 - 步驟 2 執行前：統籌已留「已派工」，有相依的已收到上一家交付的完整 SHA；不全就不建 worktree、分支與狀態檔。
-- 步驟 4 開工前：確認 R13（Plan 已有「計畫已核准」留言），以及 verify 通過（見步驟 4「開工」）；本 Plan 的狀態檔已建立（同一個 Spec 第二張以後是 `E-<Plan 編號>.yaml`）。
+- 步驟 4 開工前：確認 R13（Plan 已有「計畫已核准」留言），以及 verify 通過（見步驟 4「開工」）；本 Plan 的狀態檔已建立（同一個 Spec 第二張以後是 `E-<Plan 編號>.yaml`；沒有 Spec 的 Plan 是 `E-<Plan 編號>.yaml`，`ticket` 與 `plan` 都寫 Plan 編號）。
 - 步驟 7 收尾前：對該 Spec＋Plan 跑全部規則，有錯誤先修正再收尾。適用規格層時，最後一張適用的 Plan 交試車員前確認本 Spec 的 change（`e-<Spec 編號>-<名稱>`）已歸檔；別張工作單的活躍 change 不算。
 - 維運單收尾前：跑 R1、R2、R6、R7。
 
