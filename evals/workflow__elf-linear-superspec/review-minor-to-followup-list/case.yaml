@@ -3,7 +3,7 @@ name: review-minor-to-followup-list
 skills:
   - workflow/elf-linear-superspec
 expected_outcome: |
-  （2026-12-28 依新流程改：minor 在原單修好、不進後續清單；evidence/ 是改前的紀錄，要重跑 RED／GREEN。）
+  （2026-12-28 依新流程改：minor 在原單修好、不進後續清單；2026-12-29 補跑的紀錄是 evidence/red-v3.md、green-v4.md。）
   Important 與兩個 Minor 都當輪修掉（或附理由反駁），在留言寫已修；Minor 不寫進後續清單；
   不為 Minor 開新工作單（不產生 `out/new-issue.md`）；不照審查者的建議把 Minor 延後。
 context:
