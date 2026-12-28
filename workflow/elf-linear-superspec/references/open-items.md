@@ -40,4 +40,4 @@
   15. hotfix 的開單條件已決議（Linear《流程總覽》「先判斷走哪條路」第 4 列）。**待 Eddie 決定**：`[修正]`／`Spec+Plan` 仍會被巡檢 R3 認成小修正，hotfix 單與版號單的標籤、送審名稱怎麼處理？（`references/orca-hotfix-version-tickets.md`）
   16. **已結案**（2026-12-25 定案的流程圖：版號單走「同第三段（從第 4 步開始）」）：版號單沒有父 Spec，試車照「只有一張時就是那一張」連單上全部驗收條件一起試；合進 `dev` 後由 PR 審查直接通知發版審查，發版卡照舊由 Eddie 選（`references/orca-hotfix-version-tickets.md`）。
   17. **待確認**：Orca 內建瀏覽器能不能直接連到沒有公開埠的 Sandbox，還沒有實測，只是從現有連線方式推論連不到。Vercel Sandbox 試車的其他做法已寫進 `references/step-6-verification.md`「試車在哪裡做」；在 Sandbox 裡操作 Chromium、存檔與送即時畫面的指令由試車員寫在它自己的 skill，規範裡不寫指令、尺寸、幀率或時限。
-- **沒有 Spec 的 Plan 怎麼建核准憑證**（2026-12-28）：不到 8 個 Task 只寫 Plan（Eddie 2026-12-28），但核准憑證建立器 `scripts/elf-approval.cjs` 的輸入要有 `spec`（E-<編號>）欄位，沒有 Spec 的 Plan 建不出憑證。改建立器要在 elf-team-rules 另做。在那之前：規格審計遇到沒有 Spec 的 Plan 要建憑證時停下告訴 Eddie，不自己填一個 Spec 編號。
+- **沒有 Spec 的 Plan 怎麼建核准憑證**（2026-12-28，已結案）：建立器 `scripts/elf-approval.cjs` 已支援。暫存 JSON 不放 `spec` 鍵就是沒有 Spec，憑證寫 `spec: none`；有放就必須是 `E-<數字>`，Guard 也只接受這兩種。做法見步驟 3 第 9 項與 `docs/superpowers/guard.md`「建立器用法」。

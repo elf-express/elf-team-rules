@@ -29,6 +29,8 @@ bindings:
         // E-568：新憑證加寫 plan_hash_version，verify 只認新的散文正規化；舊的九欄位憑證沒有此欄，仍可讀並沿用舊雜湊相容。
         const PLAN_HASH_VERSION = 'prose-v2';
         const CREDENTIAL_OPTIONAL_FIELDS = ['plan_hash_version'];
+        // 沒有 Spec 的 Plan（不到 8 個 Task，Eddie 2026-12-28）：憑證的 spec 欄明寫這個值，不留空、不借別的單號。
+        const NO_SPEC = 'none';
         // 核准留言認可的核准者 id：Linear user（Eddie）、Multica 的 Gatekeeper agent 與 Eddie 的 Multica 帳號。
         const APPROVER_IDS = [
           'f7c5792e-6252-49dd-8210-b15b30c5229d', // Linear user（Eddie）
@@ -139,7 +141,7 @@ bindings:
           return 'missing';
         }
 
-        // 讀核准憑證 <dir>/<plan>.yaml：九欄皆非空、ticket 與 plan 等於檔名、spec 為 E-<數字>、
+        // 讀核准憑證 <dir>/<plan>.yaml：九欄皆非空、ticket 與 plan 等於檔名、spec 為 E-<數字> 或 none（沒有 Spec 的 Plan）、
         // approver_id 在核准者名單內、plan_hash 為 sha256 格式才回傳欄位物件；其餘回 null。
         function readCredential(dir, plan) {
           if (typeof plan !== 'string' || !TICKET_RE.test(plan)) return null;
@@ -156,7 +158,7 @@ bindings:
               if (value !== '') cred[key] = value;
             }
             if (cred.ticket !== plan || cred.plan !== plan) return null;
-            if (!TICKET_RE.test(cred.spec) || !APPROVER_IDS.includes(cred.approver_id) || !PLAN_HASH_RE.test(cred.plan_hash)) return null;
+            if (!(TICKET_RE.test(cred.spec) || cred.spec === NO_SPEC) || !APPROVER_IDS.includes(cred.approver_id) || !PLAN_HASH_RE.test(cred.plan_hash)) return null;
             if (cred.plan_hash_version !== undefined && cred.plan_hash_version !== PLAN_HASH_VERSION) return null;
             return cred;
           } catch {
@@ -271,6 +273,7 @@ bindings:
           HUMAN_APPROVER_IDS,
           CREDENTIAL_FIELDS,
           CREDENTIAL_OPTIONAL_FIELDS,
+          NO_SPEC,
           PLAN_HASH_VERSION,
         };
 
@@ -368,6 +371,7 @@ bindings:
           HUMAN_APPROVER_IDS,
           CREDENTIAL_FIELDS,
           CREDENTIAL_OPTIONAL_FIELDS,
+          NO_SPEC,
           PLAN_HASH_VERSION,
           readCredential,
         } = require('./elf-guard.cjs');
@@ -1121,12 +1125,19 @@ bindings:
           return path.join(os.homedir(), '.claude', 'superpowers', 'approvals');
         }
 
+        // 輸入的 spec：沒有這個鍵就是沒有 Spec 的 Plan，憑證寫 none；有這個鍵就必須是 E-<數字>（checkInput 已擋其他值）。
+        function specOf(input) {
+          return Object.hasOwn(input, 'spec') ? input.spec : NO_SPEC;
+        }
+
         // 檢查 --plan 與輸入 JSON；不通過回 reason 字串，通過回 null。
         function checkInput(input, plan) {
           if (typeof plan !== 'string' || !TICKET_RE.test(plan)) return `Plan 編號格式不符：${plan}`;
           if (!input || typeof input !== 'object') return '輸入不是 JSON 物件';
           if (input.plan !== plan) return `輸入的 plan（${input.plan}）與 --plan（${plan}）不同`;
-          if (typeof input.spec !== 'string' || !TICKET_RE.test(input.spec)) return `輸入的 spec 格式不符：${input.spec}`;
+          if (Object.hasOwn(input, 'spec') && (typeof input.spec !== 'string' || !TICKET_RE.test(input.spec))) {
+            return `輸入的 spec 格式不符：${input.spec}（沒有 Spec 的 Plan 不要放 spec 這個鍵）`;
+          }
           if (typeof input.description !== 'string' || input.description === '') return '輸入缺少 Plan 描述';
           if (!Array.isArray(input.comments)) return '輸入缺少留言陣列';
           for (const raw of input.comments) {
@@ -1159,7 +1170,7 @@ bindings:
           const credential = {
             ticket: plan,
             plan,
-            spec: input.spec,
+            spec: specOf(input),
             approver_id: found.comment.author.id,
             linear_comment_id: String(found.comment.id),
             comment_created_at: String(found.comment.createdAt),
@@ -1188,7 +1199,7 @@ bindings:
           if (bad) return { ok: false, reason: bad, action: 'stop' };
           const credential = readCredential(approvalsDir, plan);
           if (!credential) return { ok: false, reason: '沒有有效的核准憑證（不存在、損壞或欄位不符）', action: 'stop' };
-          if (credential.spec !== input.spec) return { ok: false, reason: `憑證的 spec（${credential.spec}）與輸入不同`, action: 'stop' };
+          if (credential.spec !== specOf(input)) return { ok: false, reason: `憑證的 spec（${credential.spec}）與輸入（${specOf(input)}）不同`, action: 'stop' };
           const found = findApproval(input.comments);
           if (!found.ok) return { ok: false, reason: found.reason, action: 'revoke' };
           if (!input.comments.some((c) => c && String(c.id) === credential.linear_comment_id)) {

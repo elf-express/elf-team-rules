@@ -23,6 +23,8 @@ const CREDENTIAL_FIELDS = [
 // E-568：新憑證加寫 plan_hash_version，verify 只認新的散文正規化；舊的九欄位憑證沒有此欄，仍可讀並沿用舊雜湊相容。
 const PLAN_HASH_VERSION = 'prose-v2';
 const CREDENTIAL_OPTIONAL_FIELDS = ['plan_hash_version'];
+// 沒有 Spec 的 Plan（不到 8 個 Task，Eddie 2026-12-28）：憑證的 spec 欄明寫這個值，不留空、不借別的單號。
+const NO_SPEC = 'none';
 // 核准留言認可的核准者 id：Linear user（Eddie）、Multica 的 Gatekeeper agent 與 Eddie 的 Multica 帳號。
 const APPROVER_IDS = [
   'f7c5792e-6252-49dd-8210-b15b30c5229d', // Linear user（Eddie）
@@ -133,7 +135,7 @@ function findState(gitRoot, n) {
   return 'missing';
 }
 
-// 讀核准憑證 <dir>/<plan>.yaml：九欄皆非空、ticket 與 plan 等於檔名、spec 為 E-<數字>、
+// 讀核准憑證 <dir>/<plan>.yaml：九欄皆非空、ticket 與 plan 等於檔名、spec 為 E-<數字> 或 none（沒有 Spec 的 Plan）、
 // approver_id 在核准者名單內、plan_hash 為 sha256 格式才回傳欄位物件；其餘回 null。
 function readCredential(dir, plan) {
   if (typeof plan !== 'string' || !TICKET_RE.test(plan)) return null;
@@ -150,7 +152,7 @@ function readCredential(dir, plan) {
       if (value !== '') cred[key] = value;
     }
     if (cred.ticket !== plan || cred.plan !== plan) return null;
-    if (!TICKET_RE.test(cred.spec) || !APPROVER_IDS.includes(cred.approver_id) || !PLAN_HASH_RE.test(cred.plan_hash)) return null;
+    if (!(TICKET_RE.test(cred.spec) || cred.spec === NO_SPEC) || !APPROVER_IDS.includes(cred.approver_id) || !PLAN_HASH_RE.test(cred.plan_hash)) return null;
     if (cred.plan_hash_version !== undefined && cred.plan_hash_version !== PLAN_HASH_VERSION) return null;
     return cred;
   } catch {
@@ -265,6 +267,7 @@ module.exports = {
   HUMAN_APPROVER_IDS,
   CREDENTIAL_FIELDS,
   CREDENTIAL_OPTIONAL_FIELDS,
+  NO_SPEC,
   PLAN_HASH_VERSION,
 };
 

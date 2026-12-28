@@ -1397,6 +1397,74 @@ const cases = [
     assert.strictEqual(spawn(['revoke', '--plan', 'E-399']).status, 0);
     assert.strictEqual(fs.existsSync(path.join(dir, 'E-399.yaml')), false);
   }],
+  ['6.11 沒有 Spec 的 Plan：輸入不帶 spec 可 create，憑證寫 spec: none，verify 通過、revoke 刪除', () => {
+    const dir = mkApprovalsDir();
+    const input = planInput();
+    delete input.spec;
+    const r = approval.createCredential(input, { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(r.ok, true, r.reason);
+    assert.strictEqual(r.credential.spec, 'none');
+    assert.ok(fs.readFileSync(path.join(dir, 'E-399.yaml'), 'utf8').includes('spec: none\n'));
+    const v = approval.verifyCredential(input, { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(v.ok, true, v.reason);
+    assert.strictEqual(approval.revokeCredential({ plan: 'E-399', approvalsDir: dir }).removed, true);
+    assert.strictEqual(fs.existsSync(path.join(dir, 'E-399.yaml')), false);
+  }],
+  ['6.12 沒有 Spec 的 Plan：描述被改後 verify 失敗（stop）', () => {
+    const dir = mkApprovalsDir();
+    const input = planInput();
+    delete input.spec;
+    assert.strictEqual(approval.createCredential(input, { plan: 'E-399', approvalsDir: dir }).ok, true);
+    const v = approval.verifyCredential({ ...input, description: PLAN_DESC + '- [ ] 步驟 1.3：偷加\n' }, { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(v.ok, false);
+    assert.strictEqual(v.action, 'stop');
+  }],
+  ['6.13 有無 Spec 不能互相頂替：none 憑證配帶 spec 的輸入、帶 spec 的憑證配不帶 spec 的輸入都 stop', () => {
+    const dir = mkApprovalsDir();
+    const noSpec = planInput();
+    delete noSpec.spec;
+    assert.strictEqual(approval.createCredential(noSpec, { plan: 'E-399', approvalsDir: dir }).ok, true);
+    const a = approval.verifyCredential(planInput(), { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(a.ok, false);
+    assert.strictEqual(a.action, 'stop');
+    assert.strictEqual(approval.createCredential(planInput(), { plan: 'E-399', approvalsDir: dir }).ok, true);
+    const b = approval.verifyCredential(noSpec, { plan: 'E-399', approvalsDir: dir });
+    assert.strictEqual(b.ok, false);
+    assert.strictEqual(b.action, 'stop');
+  }],
+  ['6.14 spec 欄位只收 E-<數字> 或不填：字串 none、空字串、null、其他格式都拒絕', () => {
+    const dir = mkApprovalsDir();
+    for (const spec of ['none', '', null, 'E-', 'X-1', 3]) {
+      const r = approval.createCredential(planInput({ spec }), { plan: 'E-399', approvalsDir: dir });
+      assert.strictEqual(r.ok, false, JSON.stringify(spec));
+    }
+    assert.strictEqual(fs.existsSync(path.join(dir, 'E-399.yaml')), false);
+  }],
+  ['6.15 Guard：spec: none 的憑證 allow；缺 spec 欄或 spec 是其他值仍 deny', () => {
+    const { repo, approvalsDir } = mkRepo({ state: STATE_E377 });
+    const target = write(repo, 'scripts', 'x.cjs');
+    const file = path.join(approvalsDir, 'E-377.yaml');
+    writeFile(file, credentialText('E-377', 'none'));
+    assert.strictEqual(run(target, approvalsDir).decision, 'allow');
+    for (const spec of [null, 'None', 'NONE', 'n/a', '-']) {
+      writeFile(file, credentialText('E-377', spec));
+      assert.strictEqual(run(target, approvalsDir).decision, 'deny', String(spec));
+    }
+  }],
+  ['6.16 CLI：沒有 Spec 的 Plan create exit 0、摘要不寫 Spec、verify exit 0', () => {
+    const dir = mkApprovalsDir();
+    const script = path.join(__dirname, 'elf-approval.cjs');
+    const spawn = (args) => childProcess.spawnSync(process.execPath, [script, ...args, '--approvals-dir', dir], { encoding: 'utf8' });
+    const input = planInput();
+    delete input.spec;
+    const file = path.join(path.dirname(dir), 'nospec.json');
+    writeFile(file, JSON.stringify(input));
+    const created = spawn(['create', '--plan', 'E-399', '--input', file]);
+    assert.strictEqual(created.status, 0, created.stdout + created.stderr);
+    assert.ok(!created.stdout.includes('Spec '), created.stdout);
+    const verified = spawn(['verify', '--plan', 'E-399', '--input', file]);
+    assert.strictEqual(verified.status, 0, verified.stdout + verified.stderr);
+  }],
   ['7.1 同一個 Spec 的第二張 Plan 用自己的 E-<Plan>.yaml 狀態檔', () => {
     const state398 = 'ticket: E-397\nphase: plan\nplan: E-398\n';
     const state399 = 'ticket: E-397\nphase: plan\nplan: E-399\n';

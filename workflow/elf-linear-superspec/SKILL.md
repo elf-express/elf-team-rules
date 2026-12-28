@@ -268,4 +268,4 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 
 ## 待確認
 
-尚未實測或尚未決定的項目在 `references/open-items.md`：模型級別對應的名稱、`EnterWorktree` 的 `path` 參數、沒有 `release` 的 repo 怎麼收尾、延後項目要不要抄進 PR 描述、hotfix 的保險①、handoff 交接的實測狀況、跨機器建立核准憑證、沒有 Spec 的 Plan 怎麼建核准憑證。碰到這些情況先讀它；結果不同時以實測為準並更新該檔。
+尚未實測或尚未決定的項目在 `references/open-items.md`：模型級別對應的名稱、`EnterWorktree` 的 `path` 參數、沒有 `release` 的 repo 怎麼收尾、延後項目要不要抄進 PR 描述、hotfix 的保險①、handoff 交接的實測狀況、跨機器建立核准憑證。碰到這些情況先讀它；結果不同時以實測為準並更新該檔。
