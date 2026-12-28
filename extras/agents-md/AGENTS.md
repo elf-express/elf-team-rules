@@ -1,6 +1,6 @@
 # ELF EXPRESS 團隊規範摘要（全域）
 
-> 由 skillshare 同步到 Claude／Codex／Gemini。正本是 Linear 團隊文件與 `workflow/elf-team-rule` skill；
+> 由 skillshare 同步到 Claude／Codex／Gemini。規則以 elf-team-rules（含 `workflow/elf-team-rule` skill）與 elf-team-tools 為準，Linear 團隊文件只描述過程，兩邊不一致時以這兩個 repo 為準；
 > 各 repo 的 `AGENTS.md`、`BRANCHING.md` 比這份更具體，衝突時以 repo 內的規範為準。
 
 ## 溝通
@@ -32,7 +32,7 @@
 
 ## Plan 與驗證
 
-- 單一 Plan 建議 3–5 個 Task，超過 5 個必拆（同一類可以拆成多張 Plan）；估點 13 以上要拆；每張 Plan 只屬於前端、後端或 DB 一類、只有一位實作者。
+- 8 個 Task 以上才寫 Spec，不到 8 個只寫 Plan；單一 Plan 建議 3–5 個 Task，超過 5 個必拆（同一類可以拆成多張 Plan）；估點 13 以上要拆；每張 Plan 只屬於前端、後端或 DB 一類、只有一位實作者。
 - 兩道保險不省略：① 全新、不同模型的審查者；② 實際驗證證據（指令、exit code、通過／失敗數）留言到 Linear。沒有證據不說完成。
 - PR 合進 `dev` →「驗證中」；`release` 快轉且 checks 全綠、部署生效後才改「已完成」。
 

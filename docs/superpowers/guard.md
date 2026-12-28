@@ -38,7 +38,7 @@ Task 子 agent 寫檔同樣會觸發 PreToolUse，適用上表所有規則。已
 
 ## 狀態檔
 
-路徑：`docs/superpowers/state/E-<Spec>.yaml`，檔名用 Spec 編號。同一個 Spec 底下第二張以後的 Plan（elf-team-rule 規則 17）各建一份 `docs/superpowers/state/E-<Plan>.yaml`，檔名用該 Plan 的編號，`ticket` 仍填 Spec 編號；第一張 Plan 用的 `E-<Spec>.yaml` 不改。
+路徑：`docs/superpowers/state/E-<Spec>.yaml`，檔名用 Spec 編號。同一個 Spec 底下第二張以後的 Plan（elf-team-rule 規則 17）各建一份 `docs/superpowers/state/E-<Plan>.yaml`，檔名用該 Plan 的編號，`ticket` 仍填 Spec 編號；第一張 Plan 用的 `E-<Spec>.yaml` 不改。沒有 Spec 的 Plan（不到 8 個 Task，Eddie 2026-12-28）建 `docs/superpowers/state/E-<Plan>.yaml`，`ticket` 與 `plan` 都填該 Plan 的編號，核准憑證的 `spec` 是 `none`；不建時 Guard 依規則 6 放行，這張 Plan 沒有保護。
 
 ```yaml
 ticket: E-367
@@ -46,7 +46,7 @@ phase: plan
 plan: E-377
 ```
 
-- `ticket`：Spec 編號。
+- `ticket`：Spec 編號；沒有 Spec 的 Plan 填 Plan 編號。
 - `phase`：目前階段，SessionStart 摘要原樣顯示。
 - `plan`：Plan 編號。建狀態檔時計畫已核准，所以一開始就填；核准憑證以此欄位的值命名。
 
@@ -88,7 +88,7 @@ id 比對只能排除其他帳號與其他 agent。Linear MCP 以 Eddie 的帳�
 |---|---|
 | `ticket` | Plan 編號，與檔名 `E-<N>` 相同 |
 | `plan` | Plan 編號，與 `ticket` 相同 |
-| `spec` | Spec 編號 |
+| `spec` | Spec 編號 `E-<數字>`；沒有 Spec 的 Plan（不到 8 個 Task，Eddie 2026-12-28）寫 `none` |
 | `approver_id` | 核准留言作者的 id（Linear user ID 或 Multica Gatekeeper agent id），必須在核准者名單內 |
 | `linear_comment_id` | 那則「計畫已核准」留言的 id；Multica 來源也存在這欄（欄位名不改） |
 | `comment_created_at` | 該留言的 `createdAt`（Multica 為 `created_at`）原字串 |
@@ -97,13 +97,15 @@ id 比對只能排除其他帳號與其他 agent。Linear MCP 以 Eddie 的帳�
 | `plan_hash` | 核准時 Plan 描述正規化後的雜湊，`sha256:` 加 64 個小寫十六進位 |
 | `plan_hash_version` | 選填（E-568，2026-12-14）；新憑證寫 `prose-v2`，代表 `plan_hash` 用 Markdown 散文限定的正規化。舊的九欄位憑證沒有此欄，仍視為有效並沿用舊雜湊相容 |
 
-九個必要欄位缺任一欄、`ticket` 或 `plan` 與檔名不同、`approver_id` 不在核准者名單內、`plan_hash` 格式不對，或 `plan_hash_version` 不是 `prose-v2`，Guard 都視為未核准。E-377 的舊四欄位核准檔（`ticket`、`approved_at`、`auditor`、`linear_comment_id`）因此一律視為未核准，不做相容。
+九個必要欄位缺任一欄、`ticket` 或 `plan` 與檔名不同、`approver_id` 不在核准者名單內、`spec` 不是 `E-<數字>` 也不是全小寫的 `none`、`plan_hash` 格式不對，或 `plan_hash_version` 不是 `prose-v2`，Guard 都視為未核准；`spec` 那一行不寫也一樣未核准，沒有 Spec 要明寫 `none`。E-377 的舊四欄位核准檔（`ticket`、`approved_at`、`auditor`、`linear_comment_id`）因此一律視為未核准，不做相容。
 
 ### 建立器用法
 
 AI 取 Plan 描述與全部留言，寫成 repo 外的暫存 JSON（例 `%TEMP%/E-<N>-approval.json`）。兩種來源擇一，留言陣列也可混用兩種形狀，建立器會先把每則留言統一成 Linear 形狀再判斷。描述不能混用：同一張 Plan 的 `create` 與之後每一次 `verify`，`description` MUST 取自同一個來源，否則雜湊可能不同（E-622，2026-12-18）。`workflow/elf-linear-superspec` 步驟 3 第 9 項規定用 Linear MCP；Multica 那一種只在整張 Plan 的建立與驗證都在 Multica 上做時使用，Multica 與 Linear MCP 的描述原文是否相同沒有比對過：
 
-Linear：用 Linear MCP 讀 issue 描述與留言。不要用 `orca linear issue` 的描述：兩個來源對 issue 提及的寫法不同，雜湊也不同（E-622，2026-12-18：同一份描述兩個來源算出 `1737391f…` 與 `7d7efba5…`）。建立器只把 Markdown 的 Linear issue 連結正規化成純文字 `E-<n>`，`<issue>` 標籤則只留 `id` 屬性、標籤保留；E-622 的留言記載 Linear MCP 回的是 `<issue id="…" label="…" href="…" />`、`orca linear issue --json` 回的是 Markdown 連結（該單的 `orca` 描述實測有 0 個 `<issue` 標籤）。差異的原因：同一張單的 issue 提及，Linear MCP 回成 `<issue id="…" label="E-<n>" href="…" />`，`orca linear issue --json` 回成 Markdown 連結 `[E-<n>](https://linear.app/…)`（2026-12-25 逐行比對 E-763：81 行只差這一行的兩個提及；E-556 也只差 4 個提及，其他富文字型態沒有比對）。所以仍然只用 Linear MCP，`create` 與每一次 `verify` 用同一個來源：
+Linear：用 Linear MCP 讀 issue 描述與留言。不要用 `orca linear issue` 的描述：兩個來源對 issue 提及的寫法不同，雜湊也不同（E-622，2026-12-18：同一份描述兩個來源算出 `1737391f…` 與 `7d7efba5…`）。建立器只把 Markdown 的 Linear issue 連結正規化成純文字 `E-<n>`，`<issue>` 標籤則只留 `id` 屬性、標籤保留；E-622 的留言記載 Linear MCP 回的是 `<issue id="…" label="…" href="…" />`、`orca linear issue --json` 回的是 Markdown 連結（該單的 `orca` 描述實測有 0 個 `<issue` 標籤）。差異的原因：同一張單的 issue 提及，Linear MCP 回成 `<issue id="…" label="E-<n>" href="…" />`，`orca linear issue --json` 回成 Markdown 連結 `[E-<n>](https://linear.app/…)`（2026-12-25 逐行比對 E-763：81 行只差這一行的兩個提及；E-556 也只差 4 個提及，其他富文字型態沒有比對）。所以仍然只用 Linear MCP，`create` 與每一次 `verify` 用同一個來源。
+
+`spec` 鍵：有 Spec 的 Plan 填 `E-<Spec>`；沒有 Spec 的 Plan（不到 8 個 Task）整個不放這個鍵，建立器在憑證寫 `spec: none`。有放就必須是 `E-<數字>`：`"none"`、空字串、`null`、數字或其他寫法都被拒、不寫憑證，不要自己填一個 Spec 編號。`verify` 的輸入要和 `create` 一樣有或沒有這個鍵：沒有 Spec 的憑證配上有 `spec` 的輸入（或反過來）一律不通過，動作 `stop`。
 
 ```json
 { "plan": "E-<N>", "spec": "E-<Spec>", "description": "<Linear 上的 Plan 描述原文>", "comments": [ { "id": "…", "body": "…", "createdAt": "…", "author": { "id": "…" } } ] }
@@ -120,6 +122,8 @@ const i = JSON.parse(fs.readFileSync(issue, "utf8"));
 fs.writeFileSync(out, JSON.stringify({ plan: i.identifier, spec, description: i.description, comments: JSON.parse(fs.readFileSync(comments, "utf8")) }));
 ' "$TEMP/E-<N>-issue.json" "$TEMP/E-<N>-comments.json" E-<Spec> "$TEMP/E-<N>-approval.json"
 ```
+
+沒有 Spec 的 Plan 用這段時，把 `spec` 從 `JSON.stringify({ … })` 裡拿掉，不要傳空字串。
 
 ```json
 { "plan": "E-<N>", "spec": "E-<Spec>", "description": "<Multica 上的 Plan 描述原文>", "comments": [ { "id": "…", "content": "…", "created_at": "…", "author_id": "…" } ] }

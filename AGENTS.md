@@ -34,7 +34,8 @@ Eddie, Docs upkeep and the Dispatcher, and both repos take the exception below (
   going back to Eddie, then tells him the version, commit and result. The change is not sent to the other
   groups' reviewers (Spec auditor, Test driver, PR review or any other bot). Agreeing the change with Docs
   upkeep is Eddie's authorization: no merge card, no release card, no 「允許發版」. The Dispatcher picks the
-  version from the previous one. Change Linear first, then the skills to match it. For this repo the
+  version from the previous one. Change the skills first, then Linear to match them: the two repos win
+  where they and Linear differ (Eddie, 2026-12-28). For this repo the
   Dispatcher stands in for the release auditor (Release review) of elf-team-rule rule 39; this is the only
   exception (this repo and `elf-team-tools` only, the Dispatcher only), and every other repo keeps Release
   review. Neither repo gets a Linear ticket for such a change.

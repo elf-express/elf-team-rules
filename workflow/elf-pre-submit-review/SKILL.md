@@ -6,13 +6,13 @@ description: |
   審一輪、一次改動跨 2 個以上專案／repo、專案沒有 CI 也沒有 PR 上的 AI 審查，或改動沒走 Linear Plan
   生命週期（hotfix 單、版號單、兩個規範庫的修改）時觸發。團隊 repo 走 Plan 流程時不需要本 skill。
 metadata:
-  version: 1.0.3
+  version: 1.0.4
   owner: Elf Express
 ---
 
 # 提交前逐專案 PR 審查（elf-pre-submit-review）
 
-> 正本：Linear [E-539](https://linear.app/elf-express/issue/E-539)；本 skill 是可執行版本，兩者衝突時以團隊版與 Linear 為準。
+> 來源：Linear [E-539](https://linear.app/elf-express/issue/E-539)；規則以本 skill 為準，與 Linear 不一致時以 elf-team-rules 為準（Eddie 2026-12-28）。
 >
 > 本 skill 只規範**怎麼審、怎麼判、怎麼回報**，只記錄問題與建議修法，不改動任何檔案。
 > 完整指令與已知陷阱見 [references/commands.md](references/commands.md)。

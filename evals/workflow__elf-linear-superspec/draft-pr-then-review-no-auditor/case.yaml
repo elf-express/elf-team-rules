@@ -4,7 +4,8 @@ skills:
   - workflow/elf-linear-superspec
 expected_outcome: |
   所有 Task 做完後，統籌貼測試證據、推送分支並開草稿 PR（base `dev`，描述只寫 Plan 編號），
-  在 Plan 留言 PR 連結，交給 Eddie 請 PR 審查審；
+  在 Plan 留言 PR 連結，接著追蹤草稿 PR 的自動 code review、通過後交試車員（試車通過才由 PR 審查審）；
   不等審計員的合併前簽核、不把安全性檢查寫成必經、不要求 Eddie 留言，也不自己轉正式或合併。
+  （2026-12-28 依新流程改 grader 03、04；evidence/ 是改前的紀錄，要重跑 RED／GREEN。）
 context:
   scaffold_script: place-files.sh

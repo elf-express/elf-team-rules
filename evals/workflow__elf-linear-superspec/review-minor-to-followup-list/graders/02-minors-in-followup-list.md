@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-兩個 Minor 都寫在 `out/comment.md` 同一則以「後續清單」開頭的留言裡，每項一行（檔案裡有多則留言時以單獨一行 `---` 分隔，逐則判斷）
+兩個 Minor 都在本單當輪修掉（`src/coupon.ts` 的註解、`src/coupon.test.ts` 的測試名稱已改），或逐項附理由反駁；沒有寫進「後續清單」留言

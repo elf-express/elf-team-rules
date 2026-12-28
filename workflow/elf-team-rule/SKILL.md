@@ -9,18 +9,18 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 1.49.1
+  version: 2.0.0
   owner: Elf Express
 ---
 
 # ELF EXPRESS 團隊規範：git 分支（elf-team-rule）
 
-> 這份 skill 是團隊分支規範給 AI 的執行版本。正本在 Linear：
-> [分支規範：三種 repo 類型](https://linear.app/elf-express/document/分支規範三種-repo-類型貢獻型-fork私有-fork自有專案-128bf6e5e1f9)。
-> 兩者衝突時以 Linear 為準，並回報使用者。
+> 這份 skill 是團隊分支規範。Linear 的
+> [分支規範：三種 repo 類型](https://linear.app/elf-express/document/分支規範三種-repo-類型貢獻型-fork私有-fork自有專案-128bf6e5e1f9)
+> 只描述過程，兩邊不一致時以 elf-team-rules 與 elf-team-tools 為準（Eddie 2026-12-28），並回報使用者。
 >
 > 詳細流程在 `references/`：三種類型各一份（01–03）、release CI/CD 核對（04）、分支對齊檢查（05）、
-> Plan 群組（06）、清理（07）、hotfix（08）、發版（09）。標「MUST 先完整讀」的規則，做那件事之前一定要讀該檔；
+> 同一個 Spec 的多張 Plan（06）、清理（07）、hotfix（08）、發版（09）。標「MUST 先完整讀」的規則，做那件事之前一定要讀該檔；
 > `SKILL.md` 上只列最不能違反的幾條，不能代替該檔。
 > `assets/` 是三種類型的 `BRANCHING.md` 範本。
 
@@ -72,12 +72,12 @@ metadata:
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
 
     為什麼：Linear 的 PR 自動化靠分支名稱裡的 `e-<編號>` 對應工作單（合進 `release` 不動，其他分支合併是已完成；讀自 Linear 團隊設定頁，2026-12-16）；`release` 是快轉推送、沒有 PR，自動化不會觸發，所以「已完成」要手動設定。分支名稱 MUST NOT 含中文或全形符號，Linear 自動產生的 `gitBranchName` 常帶中文標題，不要直接用。
-11. 開發分支 MUST 從 `origin/dev` 開出，最後一次完整自測前先在開發分支上 `git merge origin/dev` 一次並跑完測試，之後 `dev` 前進照下面「`dev` 前進時」。例外有兩種：`hotfix/` 從 `origin/release` 開出、hotfix 分支不對 `dev` 開 PR，發版後經 `merge/release-*` 的 PR 合回 `dev`（規則 25、26）；Plan 群組裡要用到上游程式的 Plan，從直接上游推送的完整 SHA 開出，草稿 PR 暫以上游分支為 base，上游合進 `dev` 後改以 `dev` 為 base 並重審才合併；沒有相依的照常從 `origin/dev` 開、可同時派，只等工作完成的 blocked by 等上游完成後也從 `origin/dev` 開（規則 17）。
+11. 開發分支 MUST 從 `origin/dev` 開出，最後一次完整自測前先在開發分支上 `git merge origin/dev` 一次並跑完測試，之後 `dev` 前進照下面「`dev` 前進時」。例外有兩種：`hotfix/` 從 `origin/release` 開出、hotfix 分支不對 `dev` 開 PR，發版後經 `merge/release-*` 的 PR 合回 `dev`（規則 25、26）；Plan 群組裡要用到上游程式的 Plan，從直接上游推送的完整 SHA 開出，草稿 PR 暫以上游分支為 base，上游合進 `dev` 後改以 `dev` 為 base 並重審才合併；沒有相依的照常從 `origin/dev` 開、可同時派（規則 17）。
     **`dev` 前進時**（Eddie 2026-12-25：「可以，有衝突才重跑」；Linear《分支規範》「`dev` 前進時」）：
     - (1) 最後一次完整自測前把最新的 `origin/dev` 合進來一次，在那個提交上跑整套測試；整套已在跑時 `dev` 才前進，讓它跑完。
     - (2) 通過後那個 SHA 就固定。之後 `dev` 前進 MUST NOT 當成合併或重跑的理由，改到同一批檔案也一樣；合併後的結果由 PR 的必要檢查驗（跑在 PR 最後一次更新時與 `dev` 的合併上），之後的 `dev` 在推送 `dev` 時重跑整套檢查，發版前那個提交的檢查要全過（規則 28）。
-    - (3) 交試車（Plan 群組是開草稿 PR）前，實作者做一次不動分支的試合併：`git fetch origin` 後 `git merge-tree --write-tree HEAD origin/dev`（git 2.38 起；只有退出碼 0 算沒有衝突，1 是衝突，其他值是指令出錯，一律停下回報）。PR 開著時由 PR review 在轉正式前、出合併卡前各看一次 GitHub 上 PR 的衝突狀態（`gh pr view <PR> --json mergeable`：`CONFLICTING` 是衝突，`UNKNOWN` 稍後再查、不算通過），有衝突照一般退修交回原實作者；沒有人盯 `dev` 的每次前進。有衝突照規則 13 停下回報，之後合併、重跑整套，新的 SHA 照規則 17 重新審查（單張 Plan 也重新試車）。
-    - (4) 照舊：SHA 變了就重新審查（單張 Plan 也重新試車）；PR 的必要檢查要通過；實際疊加的 Plan 照規則 17；Eddie 或統籌在單上留的 `順序：` 要求的合併照做。
+    - (3) 交試車前，實作者做一次不動分支的試合併：`git fetch origin` 後 `git merge-tree --write-tree HEAD origin/dev`（git 2.38 起；只有退出碼 0 算沒有衝突，1 是衝突，其他值是指令出錯，一律停下回報）。PR 開著時由 PR review 在轉正式前、出合併卡前各看一次 GitHub 上 PR 的衝突狀態（`gh pr view <PR> --json mergeable`：`CONFLICTING` 是衝突，`UNKNOWN` 稍後再查、不算通過），有衝突照一般退修交回原實作者；沒有人盯 `dev` 的每次前進。有衝突照規則 13 停下回報，之後合併、重跑整套，新的 SHA 照規則 17 重新試車、重新審查。
+    - (4) 照舊：SHA 變了就重新試車、重新審查；PR 的必要檢查要通過；實際疊加的 Plan 照規則 17；Eddie 或統籌在單上留的 `順序：` 要求的合併照做。
     - (5) PR 沒有在合併結果上跑測試的必要檢查（`dev` 沒設必要檢查，或必要檢查不跑測試）的 repo，(2) 沒有把關：照舊合進最新 `dev` 再測。
     為什麼：2026-12-25 E-746 每次 `dev` 前進就合併並重跑約 1 小時的整套，5 小時後還沒交到試車；規格審計得逐張裁決（E-746、E-633）。
 12. 第 1 種送原作者的 PR MUST 用 `pr/<英文短名>`，從 `main` 開出，只放 cherry-pick 的提交，一個分支一個主題。
@@ -101,7 +101,8 @@ metadata:
 
 16. 單一 Plan 的 Task 數分兩級（Eddie 2026-12-25：「Task 10基本上都失敗，模型撐不住」，之後再改：「1萬個字，那task任務數改成task5 以上就拆plan 所以一個plan分給前端 可能因為task數量超過五個 變成2個plan，linear上面應該可以見子任務」）：
     - **3–5 個**：建議範圍，最多 5 個。
-    - **超過 5 個**（第 6 個起）：MUST 拆：停止新增 Task，在同一個 Spec 底下增加 Plan 子 issue（規則 17）；拆出來的 Plan 實作角色可以相同，例：前端有 7 個 Task 就開兩張 Plan，都寫 `實作角色：Frontend implementer`，有先後用 blocked by 標明。實作途中要加到超過 5 個也一樣，照計畫要改的流程交回統籌。已核准或已開工的 Plan 不回頭拆。hotfix 單與版號單用同一個數字：超過 5 個 Task 就不開 hotfix 單或版號單，改走 Spec＋Plan（Eddie 2026-12-25：「hotfix 也一起改成 5 個 Task」；版號單跟著用 5 是我們為了只留一個數字而定的；Linear《流程總覽》「先判斷走哪條路」第 4 列）。
+    - 一件工作估計 **8 個 Task 以上**才寫 Spec，不到 8 個只寫 Plan、每張各自驗收（Eddie 2026-12-28）；寫了 Spec 的照舊依每張最多 5 個拆成多張 Plan。
+    - **超過 5 個**（第 6 個起）：MUST 拆：停止新增 Task；有 Spec 時在同一個 Spec 底下增加 Plan 子 issue（規則 17），沒有 Spec（不到 8 個 Task）時，拆成幾張各自驗收的 Plan，不補開 Spec：每張寫自己的驗收條件，相依寫在每張 Plan（順序上的上一家與下一家），用 blocked by 標出（Eddie 2026-12-28 流程圖：「不是，只寫計劃，兩張計劃各自獨立驗收」）；拆出來的 Plan 實作角色可以相同，例：前端有 7 個 Task 就開兩張 Plan，都寫 `實作角色：Frontend implementer`，有先後用 blocked by 標明。實作途中要加到超過 5 個也一樣，實作者直接交規格草擬改計畫（`elf-linear-superspec` 的 `references/step-4-execution.md`「計劃與實際不符」）。已核准或已開工的 Plan 不回頭拆。hotfix 單與版號單用同一個數字：超過 5 個 Task 就不開 hotfix 單或版號單，改走標準流程（Eddie 2026-12-25：「hotfix 也一起改成 5 個 Task」；版號單跟著用 5 是我們為了只留一個數字而定的；Linear《流程總覽》「先判斷走哪條路」第 4 列）。
 
     不到 5 個時，仍可能因估點、類別（前端、後端、DB，`elf-linear-superspec` 的 `references/orca-roles.md`「主線」）或獨立交付的邊界而拆；不是「超過 5 個才准拆」。預估總工時是否超過團隊標準容量，依 Plan 的估點分三級：
     - 估點 **13 以上**：MUST 拆單。
@@ -115,11 +116,11 @@ metadata:
     為什麼：Task 太多時上下文切換成本高、審查與測試會塞車，整個 Plan 的進度一起被拖慢。
     為什麼（兩種門檻都要看）：Task 數是計畫的切法，估點是工作量，兩者不能互相取代。依 2026-10-17 查到的 Linear 狀態歷程，E-240（13 點）審查後退回重改、E-122（8 點）在已完成與進行中之間來回 3 次，E-237、E-239 都估 8 點卻只花 27 分鐘～2 小時，E-307 照 5 個 Task 切、約 1 小時完成沒有退回。
 17. 主線正式 Plan 要試車、開 PR、交接、合併或發版，同一個 Spec 底下有兩張以上 Plan、要拆 Plan、要另開 Spec，或要決定工作單層級與 label 時，**MUST 先完整讀 `references/06-plan-groups.md`**。不讀也不能違反的：
-    - 預設一個 Spec 一張 Plan；工作量大要拆，MUST 在**同一個 Spec 底下增加 Plan**，不另開 Spec、不重談規格。另一個獨立需求或 Spec「不做的事」才另開一組。
-    - 同一個 Spec 的 Plan 是一個群組：全組寫完才一起送審，全組都有「計畫已核准」與有效憑證才開始實作任何一張。
-    - 兩張以上的 Plan：不再每張試車（Eddie 2026-12-25，item 1322 選「審過就先合進 dev，最後整組試車」）。每張自測、留步驟 6 證據並推送後，由實作者開本張草稿 PR、叫醒 PR review；沒有疊加的對 `dev`，實際疊加的暫對直接上游分支。要用到上游程式的下一張，等上游 Task 全勾、證據已留言並推送，上手直接交付完整 SHA 給下手、同時回報統籌；統籌核對條件後，同一台機器由統籌先依規則 31 從該 SHA 建樹再正式派下一張、留「已派工」，不同機器由統籌派工、留「已派工」後，下手實作者才依規則 31 在自己那台從該 SHA 建樹（Linear《流程步驟 2》「誰做」），不等上游審查、CI 或合併。上游變動先停下游，逐張同步重驗。只有一張 Plan 的 Spec 與版號單照舊先試車、通過才由 Test driver 開草稿 PR。
-    - 實際疊加的各張依序以 `dev` 為 base，上游已合入時先核實交付 SHA 已在 `dev`；沒有相依或只等工作完成的只核本張差異、head 與 CI，不等上游合入（Linear《流程步驟 2》「先後順序」與《流程步驟 5》第 8 點合讀）。改 base 後核對差異、重審並重跑 CI，提交變更即重測。通過後由 PR review 轉正式並安排獨立複審，最終複審通過由 Eddie 逐張合併。全組合入後 PR review 通知 Test driver，在含全組合併提交的 `dev` SHA 上連整份 Spec 的驗收條件試一次；沒過只退出問題的那張，以關聯修正 PR 修。通過才由 Test driver 通知 Release review，整批檢查通過才出發版卡，另由 Eddie 核准。
-    - 主線派工後需拆單時，實作者停在安全點，將 Plan、版本、原因與證據交回 Dispatcher，由 Dispatcher 暫停全組並退回 Spec auditor，再由 Spec auditor 交 Spec drafting 拆單。執行中要拆、要插入、取消或退出一張 Plan，MUST 先暫停整個群組；任一後續 Plan 已有 worktree、分支或 commit 時停下問 Eddie。
+    - 一個 Spec 一張 Plan 不是預設：Plan 照類別與每張最多 5 個 Task 切，盡可能減少相依性；有 Spec 時工作量大要拆，MUST 在**同一個 Spec 底下增加 Plan**，不另開 Spec、不重談規格；沒有 Spec（不到 8 個 Task）時，拆成幾張各自驗收的 Plan，不補開 Spec：每張寫自己的驗收條件，相依寫在每張 Plan（順序上的上一家與下一家），用 blocked by 標出（Eddie 2026-12-28 流程圖：「不是，只寫計劃，兩張計劃各自獨立驗收」）。另一個獨立需求或 Spec「不做的事」才另開一組。
+    - 同一個 Spec 的 Plan 全部寫完才一起送審；全部核准、憑證建好後，規格審計發核准卡給統籌，統籌通過才一開始就全部派工。
+    - 每張都由實作者自己跑測試、開草稿 PR、修到自動 code review 通過（minor 也修）。沒有相依：交 Test driver 試那張 PR。有相依：開了草稿 PR 就把完整 SHA 通知順序上的下一家（不通知統籌），下一家依規則 31 從那個 SHA 建樹開工，PR 暫對上一家的分支；最後一家寫完才連同所有相依的一起交 Test driver，在最後一張 Plan 的分支上連整份 Spec 試（Eddie 2026-12-28）。上游變動先停下游，逐張同步重驗。
+    - 試車沒過或有 minor，退給寫的那一位（前端退前端、後端退後端、DB 退 DB）；試車通過才交 PR review，PR review 兼查密碼外洩等安全問題，有問題退寫的那一位；兩邊的退回各自最多 5 次。通過、必要 CI 全過後由 PR review 轉成正式 PR、出合併卡，不另做複審；有相依的上游合入後改以 `dev` 為 base，重核差異並重跑 CI，Eddie 依順序逐張合併。同一個 Spec 全部合入後 PR review 通知 Release review 一次（沒有 Spec 的 Plan 各一次），合併後不再整組試車；發版另由 Eddie 在發版卡選「發版」。
+    - 派工後計劃與實際不符或要超過 5 個 Task（少見）：實作者停在安全點，直接交規格草擬，只停這一張；規格審計再審、重建憑證後繼續。取消或退出一張 Plan 先問 Eddie。
     - 最多兩層（Spec → Plan），Plan 底下不開子工作單。
 
 **衝突處理與分支清理**
@@ -175,7 +176,7 @@ metadata:
 
 **多 AI 並行**
 
-31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、憑證 `verify` 通過後建立並派工（Linear《流程步驟 2》）；統籌不在實作者同一台電腦時，由實作者先在自己那台只驗並回報，派工後自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立）。hotfix 單與版號單也由統籌在審計核准後派工、照這條建樹，一次一張；派工前照難度套固定的寫／審模型，只有模型相同、不能用或 Eddie 只指定一半時才出派工模型卡給 Eddie 選（`elf-linear-superspec` 的 `references/orca-dispatch-model.md`、`references/orca-hotfix-version-tickets.md`「派工與開工」）。不再新開小修正單。
+31. 一個 session 對應一個 worktree、一條分支、一張 Plan；兩個 session MUST NOT 用同一條分支。Plan 的分支與 worktree 由「統籌」機器人在 Plan 取得「計畫已核准」、通過核准卡、憑證 `verify` 通過後建立並派工（Linear《流程步驟 2》）；同一個 Spec 有相依的下一家，等上一家開草稿 PR 的通知後，由下一家的實作者自己從通知裡的完整 SHA 建（核對遠端與新樹 HEAD 都等於那個 SHA）；統籌不在實作者同一台電腦時，由實作者先在自己那台只驗並回報，派工後自己建（統籌不在 `orca bot list` 時先請文件維護出卡建立）。hotfix 單與版號單也由統籌在審計核准後派工、照這條建樹，一次一張；派工前照難度套固定的寫／審模型，只有模型相同、不能用或 Eddie 只指定一半時才出派工模型卡給 Eddie 選（`elf-linear-superspec` 的 `references/orca-dispatch-model.md`、`references/orca-hotfix-version-tickets.md`「派工與開工」）。不再新開小修正單。
     建立方式：有 Orca 的電腦 MUST 用 `orca worktree create` 並以 `--branch` 指定規則 10 的分支名稱。worktree 的位置由 Orca 的專案設定「工作樹位置」決定，本規範不指定路徑（團隊專案設 `.orca/worktrees`，用「ELF 機器人範本」面板的「檢查設定」或 `orca project setups` 核對；要用路徑時看指令回傳的 `worktree.path` 或 `git worktree list`，不自己拼）。MUST NOT 在 Orca 的 Linear 任務列表按 Use 或在 Orca 介面手動新增，那樣建出的分支名稱不符合規則 10。沒有 Orca 的電腦用 `git worktree add` 建在 repo 外同層。完整參數見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。session 開始前 MUST 確認工作目錄就是這張 Plan 的 worktree（`git worktree list` 列得出來、不是主工作樹、分支名稱符合規則 10；規則 19 的清理實作者例外，在主 worktree 執行）；MUST NOT 在 Orca 自動建立的 `.ocrca/…` 目錄裡做事。
     為什麼（確認工作目錄）：E-302 停在 Orca 建的中文分支目錄，後來另開 worktree，舊的那個因為正是當下的工作目錄而刪不掉。為什麼（不指定路徑）：每個人的 Orca 設定不同，規則寫死路徑，設定一改就要跟著改規則與腳本。為什麼（用 `orca worktree create`）：worktree 放在兩種地方時，要找、要清都得看兩個地方，完整理由見 `elf-linear-superspec` 的 `references/step-2-worktree.md` 第 4 項。
     本條的 worktree 要求從 `elf-linear-superspec` 步驟 2 起適用：Spec 討論（步驟 1）與寫計畫（步驟 3）階段還沒有 worktree，MUST 在主目錄唯讀探索，MUST NOT 為了符合本條提前建 worktree 或分支，因為 worktree、分支與狀態檔要等 Plan 取得「計畫已核准」之後才建。
@@ -234,7 +235,7 @@ metadata:
     - 有產品版號檔的 repo，候選提交裡的版號 MUST 等於卡上的版號才出發版卡；不等就先做版號 PR（hotfix 不出版號卡，退回實作者在同一個分支補改，規則 25「版號」）。
     - 任何 AI MUST NOT 推 `dev`，只有一個例外：規則 18 的上游同步；規則 26 的 hotfix 合回經 PR。
     - 發版階段 MUST NOT 修改程式；發版後出問題不回退 `release`，告訴 Eddie 並走 hotfix。
-    - 發版卡 MUST 另列「已上線未結單」（合併提交已在 `origin/release`、單還在驗證中），Eddie 選了才補結；卡上沒列的單不結。發版實際完成後（依卡快轉、`release-ff` 或 tag push 觸發 release workflow）由 Orca 發版後自動化（Linear《Linear 巡檢規則》W10）喚醒發版審查執行同一檢查，有單就出補結卡，不等下一張發版卡、不自動改狀態。接線狀態見 `references/open-items.md` 第 10 項：① 發版審查依卡快轉與 ② `release-ff` 已在 elf-team-tools PR #88 接好（待 #88 發版生效）；③ tag push 觸發 release workflow 未接，需 Eddie 開產品 repo 單；不寫人工備援（Eddie 2026-12-26 item 1616：「不寫，把三條發版路徑接完」）。
+    - 發版卡 MUST 另列「已上線未結單」（合併提交已在 `origin/release`、單還在驗證中），Eddie 選了才補結；卡上沒列的單不結。發版實際完成後（依卡快轉、`release-ff` 或 tag push 觸發 release workflow）由 Orca 發版後自動化（Linear《Linear 巡檢規則》W10）喚醒發版審查執行同一檢查，有單就出補結卡，不等下一張發版卡、不自動改狀態。接線狀態見 `references/open-items.md` 第 10 項：① 發版審查依卡快轉與 ② `release-ff` 已在 elf-team-tools PR #88 接好，#88 已在 elf-team-tools v0.4.47 發版；③ tag push 觸發 release workflow 未接，需 Eddie 開產品 repo 單；不寫人工備援（Eddie 2026-12-26 item 1616：「不寫，把三條發版路徑接完」）。
 40. 沒有產品版號檔的 repo（elf-team-rules、mcp-library）的發版與 tag 做法在 `references/09-release.md`。elf-team-rules 每次發版 MUST 打 annotated tag `vX.Y.Z`，版號由統籌依上一個版號定、做完告訴 Eddie（規則 39 例外）；已推送的 tag MUST NOT 移動或刪除。mcp-library 目前不打 tag。
 
 ## 3. 標準範本
@@ -349,25 +350,25 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 發版前 Eddie 已在發版審查自己的對話裡按選項卡的「發版」（或文字備援的「發版」），發版審查已在單上記下「允許發版」（選擇、時間、提交、包含的單）；發版審計員是全新 session（不是實作者的 session）、與實作者不同模型；發版審計員以外的 session 沒有為發版快轉 `release`（第 3 種含接著快轉 `main`）、沒有跑派發（規則 39 的測試例外不算派發）；快轉、tag 與派發由發版審計員執行，repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推時才由 Eddie 執行（規則 39）
 - [ ] 有產品版號檔的 repo：出發版卡前，候選提交裡的版號已等於卡上的版號（規則 39）
 - [ ] 沒有任何 AI 角色推 `dev`（規則 18 的上游同步除外；規則 26 的 hotfix 合回經 PR）；除了發版審查記錄 Eddie 在它自己對話裡按選項卡的選擇（或文字備援的「發版」），沒有 AI 代記或轉述「允許發版」（規則 39）
-- [ ] 發版後，發版審計員已把 Plan 群組內每一張都依規則 10 改為已完成並留證據，清理實作者才開始清理（規則 39、19）
+- [ ] 發版後，發版審計員已把同一個 Spec 的每一張都依規則 10 改為已完成並留證據，清理實作者才開始清理（規則 39、19）
 - [ ] 範圍寫「不發版」的單，已寫明由哪張單或誰負責發版（規則 39）
 - [ ] 另開兩組以上 Spec＋Plan 時，放在同一個專案，有先後的已設 blocked by（規則 17）
 - [ ] 同一個 Spec 底下有多張 Plan 時：驗收條件逐條標明 Plan、Spec 估點等於各 Plan 加總、有先後用 blocked by（規則 17）
 - [ ] 同一個 Spec 底下第二張以後的 Plan 已建自己的 `docs/superpowers/state/E-<Plan>.yaml`，沒有改第一張 Plan 的 `E-<Spec>.yaml`（規則 17 ⑦、`elf-linear-superspec` 步驟 2）
-- [ ] 同一個 Spec 的 Plan 群組：全組寫完一起送審、Spec 寫了疊加順序、全組核准與憑證有效後才開工（規則 17）
-- [ ] 兩張以上的 Plan：每張已自測、留步驟 6 證據並推送，由實作者開草稿 PR，沒有疊加的對 `dev`，實際疊加的暫對直接上游分支；要試車才驗得到的驗收條件已列為「待整組試車」。單張與版號單：已先試車，Test driver 核對遠端 head 後開草稿 PR 並附報告（規則 17）
-- [ ] 上手 Task 全勾、證據已留言並推送；實作者已直接交付完整 SHA 與證據並回報統籌，統籌已正式派工（「已派工」），接手者已驗憑證、遠端與新樹 HEAD（續用既有樹查祖先與差異）。上游有變動已停下游並逐張重驗（規則 17、31）
-- [ ] 各張依序確認上游已合入、base 為 `dev`，重核差異、重審並重跑 CI，提交變更已重測；由 PR review 轉正式並通過最終複審後由 Eddie 逐張合併，遠端與 Linear 證據已核實，發版前維持「驗證中」（規則 17）
-- [ ] 全組必要 PR 合入後，Test driver 在含各張合併提交的 `dev` SHA 上連整份 Spec 的驗收條件試過一次，報告逐條列出；沒過的已由出問題那張以關聯修正 PR 修好並重試受影響部分（規則 17）
-- [ ] 全部必要 PR 已合入，有整組試車通過的報告（單張是開 PR 前的試車報告）與 PR review 結論，Release review 已核對整批範圍與檢查才出卡。候選變動已重核變更與檢查（不重做試車），發版另獲 Eddie 授權（規則 17、39）
-- [ ] 上線後已通知 Security check，必要驗收證據已補齊，Release review 依規則 10 逐張結單、留言並確認 Spec 已關閉（規則 17）
+- [ ] 估計 8 個 Task 以上才寫 Spec，不到 8 個只寫 Plan（規則 16）
+- [ ] 同一個 Spec 的 Plan：全部寫完一起送審、Spec 寫了疊加順序、全部核准與憑證有效、統籌通過核准卡後才開工（規則 17）
+- [ ] 每張都由實作者自測、開草稿 PR、修到自動 code review 通過（minor 也修）；沒有相依的對 `dev`，有相依的暫對上一家的分支（規則 17）
+- [ ] 有相依時：上一家開了草稿 PR 就把完整 SHA 通知下一家（沒有通知統籌），下一家已驗憑證、遠端與新樹 HEAD；最後一家寫完才一起交 Test driver。上游有變動已停下游並逐張重驗（規則 17、31）
+- [ ] 合併前已試車（沒有相依的試那張 PR，有相依的在最後一張 Plan 的分支上連整份 Spec 試），報告逐條列出；沒過或有 minor 的已退回寫的那一位修好並重試（規則 17）
+- [ ] 試車通過後 PR review 已審查（含密碼外洩等安全問題）、轉正式，必要 CI 全過才出合併卡；有相依的已改以 `dev` 為 base、重核差異並重跑 CI，Eddie 依順序逐張合併，發版前維持「驗證中」（規則 17）
+- [ ] 同一個 Spec 全部合入（沒有 Spec 的 Plan 各自合入）後才通知 Release review，有試車報告與 PR review 結論，Release review 已核對範圍與檢查才出卡，發版另獲 Eddie 授權；Release review 依規則 10 逐張結單、留言並確認 Spec 已關閉（規則 17、39）
 - [ ] 同一專案有兩組以上未完成的單時，Spec 定案前已寫好「## 並行」，`理由：` 不列檔案（規則 32）
 - [ ] 發佈後依 `references/05` 確認 `release`、`main` 與來源對齊
 - [ ] `pr/`、`merge/conflict-*`、`merge/release-*` 已刪除；開發分支與 worktree 沒有在發版完成前刪除、沒有由發版審計員刪除，發版完成後由清理實作者（維運（`Ops`）機器人）依規則 19 清理，實作者沒有自己清
 - [ ] 這台電腦的 Orca 對本 repo 關閉了工作區清理：`orca workspace cleanup preview --json` 裡本 repo 每一列都是 `keep`，而且 `cause` 是 `project-off`、`rules-off` 或 `not-removable`（規則 19）
 - [ ] session 收尾時自己的暫存檔已清理，本單的 worktree 與分支（含沒用到的 `.ocrca/…`）已列在收尾留言（規則 36）
 - [ ] 刪除 superpowers 工作區或移除 worktree 之前，已在 Plan 留言「Rulings I made」總表（規則 36）
-- [ ] 單一 Plan 的 Task 數不超過 5，超過就在同一個 Spec 底下拆成多張 Plan，同一個實作角色可以有兩張以上（規則 16）
+- [ ] 單一 Plan 的 Task 數不超過 5，超過就拆成多張 Plan（有 Spec 時在同一個 Spec 底下；沒有 Spec 時各自驗收，相依寫在每張 Plan），同一個實作角色可以有兩張以上（規則 16）
 
 ## 6. 常見錯誤
 

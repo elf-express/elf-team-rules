@@ -2,7 +2,7 @@
 name: elf-superspec
 description: 團隊開新需求、新功能，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。續做 Linear 工作單時，先用 elf-linear-superspec，若專案根目錄有 openspec/ 再載入本指引，單一開發工作單與 hotfix 也適用。
 metadata:
-  version: 1.4.1
+  version: 1.5.0
   owner: Elf Express
 ---
 
@@ -16,7 +16,7 @@ metadata:
 | --- | --- |
 | 進行中的舊工作單 | 照 `elf-linear-superspec` 原流程走完；有 OpenSpec 請求時仍依工作單階段分流，舊單不因載入 SuperSpec 取得新規格層寫入權限。 |
 | 新需求，根目錄有 `openspec/` | 從 `elf-linear-superspec` 步驟 1 的 brainstorming 開始，先用 `openspec list --specs` 和 `openspec show` 讀既有規格，再討論 Linear Spec。之後依核准關卡使用[規格層](references/openspec-spec-layer.md)。 |
-| 新需求，根目錄沒有 `openspec/` | 從 `elf-linear-superspec` 步驟 1 的 brainstorming 開始，沿用原 Spec 格式與規格歸檔欄。Spec、Plan 的正本都在 Linear。先「規格已定案」，再寫 Plan 並取得「計畫已核准」，核准憑證 `verify` 通過才開工。要導入 OpenSpec，另開工作單並取得該單核准。 |
+| 新需求，根目錄沒有 `openspec/` | 從 `elf-linear-superspec` 步驟 1 的 brainstorming 開始，沿用原 Spec 格式與規格歸檔欄。Spec、Plan 的正本都在 Linear。8 個 Task 以上先「規格已定案」，再寫 Plan；不到 8 個只寫 Plan（`elf-linear-superspec`「先分流」）；取得「計畫已核准」、統籌通過核准卡、核准憑證 `verify` 通過才開工。要導入 OpenSpec，另開工作單並取得該單核准。 |
 | E-xx 續做、單一開發單、維運、發版或清理 | 由 `elf-linear-superspec` 判斷規模、狀態和生命週期。已依 SuperSpec 規劃的工作單，在對應階段接續其規格層 Task 或驗證。 |
 
 Spec／Plan 用兩段式判定要不要走規格層：
@@ -25,7 +25,7 @@ Spec／Plan 用兩段式判定要不要走規格層：
 2. **Spec 已定案：** 看 Spec 有沒有「影響的規格」一節；沒有就是舊單，照原流程，不寫 `openspec/`。
 3. **有這一節但 Plan 缺「寫規格差異」Task：** 續做前先按第 4 點查整組。確認缺漏就停在下一個 Task 開始前，退回步驟 3 補計畫，不先寫測試或改程式，也不當成舊單。
 4. **同一個 Spec 有多張 Plan：** 接續任何 Task 前 MUST 逐張讀同組 Plan 內文，核對差異 Task 和歸檔步驟；只看本張分工摘要或檔名不足以確認整組無缺漏。整組合計要有一個「寫規格差異」Task，歸檔在疊加順序最後一張；不負責寫差異的那幾張不算缺漏。
-5. **只適用 Spec／Plan：** 單一開發工作單、hotfix、維運單、發版、清理不做這個判定。
+5. **只適用 Spec／Plan：** 單一開發工作單、hotfix、維運單、發版、清理不做這個判定。不到 8 個 Task、沒有 Spec 的 Plan 沒有「影響的規格」一節，也不做。
 
 已核准的 Plan 若須補差異 Task 或歸檔步驟，停下並在回覆中說清楚步驟 3 第 8 項的重審順序：「在 Plan 留『計畫已修改 vN（原因）』→ 撤銷舊憑證（`revoke`）→ 補計畫並重新送審 → 規格審計重新核准並重建憑證（`create`）→ 實作者 `verify` 通過後才繼續。」
 
