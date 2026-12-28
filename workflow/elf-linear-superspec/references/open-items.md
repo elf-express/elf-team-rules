@@ -22,21 +22,22 @@
 - **勾選時 Linear 把純文字單號轉成提及**（2026-12-25 查明一部分）：E-556、E-763 都是實作者勾選時，Linear 存檔把被改寫清單裡散文中的純文字 `E-<n>` 轉成提及，同時自動加上 related issue；寫回純文字也會再被轉回（E-556）。inline code 裡的單號沒有被轉。處理方式已定：`verify` 多比一種雜湊，寫計畫時清單裡的單號寫成 inline code（步驟 3）。**仍未查證**：(1) 實作者用的寫入工具（推定是 Linear MCP `UpdateIssue` 的 `patch`，留言沒寫）；(2) 轉換範圍是被改到的整個清單，還是 patch 碰到的那一段（E-556 只勾 5.1、5.2，沒勾的 5.4、5.5 也被轉）；(3) 用 Linear 畫面直接點方框、或用 `orca linear save-issue` 寫入，會不會也轉；(4) 被提及的單換 team 後，MCP 讀回的 `label` 會不會跟著變（會的話，`verify` 會失敗要停下，不會誤放行）。(5) PR 引用（E-618，2026-12-25）：純文字 `PR #322` 被轉成 `<pull-request …/>`，下一次存檔 `label` 又從 `elf-express/nginxWebUI#322` 換成 PR 標題，工具不處理（Eddie 2026-12-25 item 1425 選「只改寫法」）；inline code 裡的 PR 引用不會被轉，只有間接證據（E-618 第 711 行的 `` `elf-express/nginxWebUI#322` `` 所在清單後來勾過幾步，它沒有被轉），沒有直接測過。
 - **統籌當總負責**：還沒實際走過。要確認：統籌正在派工時收到「交接無回應」會不會來不及在 5 分鐘內回「收到」、hotfix 與版號單核准的通知量會不會太多、代為再通知時對方會不會當成重複而不做。實測後更新本項。
 - **共用群組 `elf-team`**：Eddie 2026-12-25 決定只用這一個群組，成員是全部機器人，其他群組不再使用（`references/orca-handoff.md`「群組對話只能交給同群組的成員」）。這個群組裡的交接 2026-12-25 已實際做過（例如 Docs upkeep 交統籌審 PR #270）；Orca 官方文件沒有寫群組人數上限（2026-12-20 查 `orca.dev/docs/bots`）。交接失敗時停下告訴 Eddie。
-- **決定 3（小修正單改走主線）與之後兩次決定留下的待確認**（這些地方兩種寫法都說得通、會改變流程，規則先照括號裡的寫法，等 Eddie 確認）：
+- **決定 3（小修正單改走主線）與之後幾次決定留下的待確認**（這些地方兩種寫法都說得通、會改變流程，規則先照括號裡的寫法，等 Eddie 確認）：
   1. **已決議**：走哪條路照 Linear《流程總覽》「先判斷走哪條路」；不再新開小修正單；hotfix 單與版號單由統籌派工，模型和主線一樣照難度套固定組合、必要時才出派工模型卡（`references/orca-hotfix-version-tickets.md`「派工與開工」）。
   2. **已結案**：hotfix 由主線角色處理，先試車再審（elf-team-rule `references/08-hotfix.md`、`references/orca-handoff-pr.md`「hotfix」）。開草稿 PR 的時點見第 9 項。
   3. **群組已決議**：Orca 上只用 `elf-team`，其他群組由 Eddie 解散（Eddie 2026-12-25，`references/orca-handoff.md`）。仍待決：已建立的停用角色要不要刪（先不刪機器人）。
   4. `extras/orca-bots/templates/`（現在在 elf-team-tools）裡規格草擬、規格審計、統籌、PR 審查、發版審查等範本，還寫著試車組、修復組的送審對象與分工，要另外更新。elf-team-rules 與 elf-team-tools 的例外（elf-team-rule 規則 39）已寫進範本（`dispatcher/SOUL.md` 統籌合併與發版的例外、`release-review/SOUL.md`「elf-team-rules and elf-team-tools: no release card」）。
-  5. **已結案**：2026-12-25 起改成全組合入後由試車員在含全組的 `dev` SHA 上連整份 Spec 的驗收條件試一次（Eddie，item 1322；elf-team-rule 規則 17「依序合併與整組發版」(3)），不再由最後一張試車的 Plan 代替；疊加順序最後一張開 PR 前的整份 Spec 自驗保留（`references/spec-verification.md` 第三節）。
-  6. **已結案**：Linear 團隊文件已改版，衝突時以 Linear 正本為準。
-  7. **已結案**：草稿審查通過後不通知實作者。2026-12-25 起實際疊加的下一棒不等上游審查，上手開 PR 時就直接交下手（elf-team-rule 規則 17「疊加分支」(4)），原本「PR 審查通知上手交下一棒」的推定拿掉。
+  5. **已結案**：試車改在合併前（Eddie 2026-12-28）：沒有相依的試那張草稿 PR，有相依的在最後一張 Plan 的分支上連整份 Spec 一起試；合併後不再整組試車（`references/spec-verification.md` 第三節）。
+  6. **已結案**：規則以 elf-team-rules 與 elf-team-tools 為準，Linear 只描述過程，兩邊不一致時以這兩個 repo 為準（Eddie 2026-12-28）。
+  7. **已結案**：自動審查通過後不通知 PR 審查，實作者交試車員；有相依的上一家開草稿 PR 時就直接通知下一家，不通知統籌（Eddie 2026-12-28，`references/orca-handoff-pr.md`）。
   8. **已決議**：hotfix 單與版號單是 Linear《流程總覽》「先判斷走哪條路」的兩列，不是小修正單（`references/orca-hotfix-version-tickets.md`）；標題、標籤與字樣見第 15 項。
-  9. **部分已決議**：草稿 PR 的開稿人與時點已決議：只有一張 Plan 時由試車員試車通過、受測 SHA 等於遠端 HEAD 後開，Plan 群組由實作者推送後開（`references/orca-handoff-pr.md`、Linear《流程總覽》步驟 4、6）。hotfix 轉正式已有依據：Linear《流程步驟 5》第 8 點由 PR 審查轉正式並獨立複審；不能審草稿的 repo 照分支規範由負責 session 為啟動審查轉 ready（elf-team-rule `references/08-hotfix.md`「發佈順序」）；規則 25 是推送後對 `release` 開草稿 PR、先試車再審。**待 Eddie 決定**的只剩：要不要另訂 hotfix 特例。
-  10. 實作者交「請確認 bug」的時點：實作者成功時不會被叫回，所以改成交試車時一併送出（`references/orca-no-new-tickets.md` 第 4 點）。這是配合改動的寫法，不是 Eddie 的決定，待確認。
+  9. **已決議**：草稿 PR 一律由實作者開（hotfix 對 `release`），開了之後追蹤自動 code review、再交試車員，試車通過後才交 PR 審查（Eddie 2026-12-28）。不能審草稿的 repo 照分支規範由負責 session 為啟動審查轉 ready（elf-team-rule `references/08-hotfix.md`「發佈順序」）。
+  10. 實作者交「請確認 bug」的時點：實作者成功時不會被叫回，所以在交試車時一併送出（`references/orca-no-new-tickets.md` 第 4 點）。這是配合改動的寫法，不是 Eddie 的決定，待確認。
   11. **已結案**：範本已不再開小修正單，只保留 hotfix 單與版號單沿用的 subject 字樣（`送審：小修正`、`E-<n> 小修正已核准，請派工`），與規則庫一致。
-  12. **已決議**：統籌的監看追到整組 Plan 都真的開工為止（`references/orca-handoff-spec.md`「設計階段的交棒順序」第 2 項、Linear《設計階段 v2》§1 第 5 項）。
+  12. **已結案**：設計階段統籌的監看卡拿掉（Eddie 2026-12-28）；統籌派工後照點數追進度（`references/orca-dispatch-model.md`「照點數追進度」）。
   13. **待 Eddie 決定**：群組裡已有 Plan 派工、之後才補核准的 Plan，寫與審的模型怎麼選。
-  14. **已釐清**（規格審計 2026-12-23 裁定，不是 Eddie 的決定）：沒有相依的 Plan 可以同時派、從 `origin/dev` 開；群內只等工作完成、PR 不依賴上游變更的 blocked by 也從 `origin/dev` 開、對 `dev`，轉正式不等上游合入；只有依賴上游變更的才等上游合進 `dev`、按需改 base 重核。這是《流程步驟 2》「先後順序」與《流程步驟 5》第 8 點的合讀（elf-team-rule `references/06-plan-groups.md`）。
+  14. **已結案**：統籌一開始就把同一個 Spec 的 Plan 全部派出去；沒有相依的從 `origin/dev` 開；有相依的等上一家開草稿 PR 的通知、從通知裡的完整 SHA 開，base 是上一家的分支，上一家合入後改成 `dev`（Eddie 2026-12-28；elf-team-rule `references/06-plan-groups.md`）。
   15. hotfix 的開單條件已決議（Linear《流程總覽》「先判斷走哪條路」第 4 列）。**待 Eddie 決定**：`[修正]`／`Spec+Plan` 仍會被巡檢 R3 認成小修正，hotfix 單與版號單的標籤、送審名稱怎麼處理？（`references/orca-hotfix-version-tickets.md`）
   16. **已結案**（2026-12-25 定案的流程圖：版號單走「同第三段（從第 4 步開始）」）：版號單沒有父 Spec，試車照「只有一張時就是那一張」連單上全部驗收條件一起試；合進 `dev` 後由 PR 審查直接通知發版審查，發版卡照舊由 Eddie 選（`references/orca-hotfix-version-tickets.md`）。
   17. **待確認**：Orca 內建瀏覽器能不能直接連到沒有公開埠的 Sandbox，還沒有實測，只是從現有連線方式推論連不到。Vercel Sandbox 試車的其他做法已寫進 `references/step-6-verification.md`「試車在哪裡做」；在 Sandbox 裡操作 Chromium、存檔與送即時畫面的指令由試車員寫在它自己的 skill，規範裡不寫指令、尺寸、幀率或時限。
+- **沒有 Spec 的 Plan 怎麼建核准憑證**（2026-12-28）：不到 8 個 Task 只寫 Plan（Eddie 2026-12-28），但核准憑證建立器 `scripts/elf-approval.cjs` 的輸入要有 `spec`（E-<編號>）欄位，沒有 Spec 的 Plan 建不出憑證。改建立器要在 elf-team-rules 另做。在那之前：規格審計遇到沒有 Spec 的 Plan 要建憑證時停下告訴 Eddie，不自己填一個 Spec 編號。

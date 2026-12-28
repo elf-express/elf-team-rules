@@ -1,6 +1,6 @@
 # 維運機器人的工作區清理
 
-（規則原文自 `orca-roles.md` 搬出，沒有改內容。正本是 Linear 文件，衝突時以 Linear 為準。）清理的規則全文在 elf-team-rule 的 `references/07-cleanup.md`（規則 19），兩份一起讀。
+（規則原文自 `orca-roles.md` 搬出。規則以 elf-team-rules 與 elf-team-tools 為準，Linear 只描述過程，兩邊不一致時以這兩個 repo 為準，Eddie 2026-12-28。）清理的規則全文在 elf-team-rule 的 `references/07-cleanup.md`（規則 19），兩份一起讀。
 
 **維運（`Ops`）機器人**：發版後的清理統一由它擔任清理實作者，實作者與其他 session 不自己清（原「工作區清理」機器人已併入維運）。Eddie 要它清時才清，它不自己判斷後主動清。Eddie 對 `elf-ops.cjs` 自動清理的同意只涵蓋測試容器、資料卷與沙箱，不是清理 worktree 與分支的授權；每 4 小時的自動執行、每 4 小時自動關閉閒置對話（Eddie 2026-12-26，只涵蓋關對話）、每週清單或報告寫「可以清理」也都不算 Eddie 要它清。Orca 內建清理範本自帶一套判斷，與 elf-team-rule 規則 19 不同，對有 Linear 單（分支名稱或目錄名稱含 `e-<編號>`）的 worktree 與分支，一律以規則 19 為準：
 
