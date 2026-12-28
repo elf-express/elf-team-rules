@@ -102,7 +102,7 @@ metadata:
 16. 單一 Plan 的 Task 數分兩級（Eddie 2026-12-25：「Task 10基本上都失敗，模型撐不住」，之後再改：「1萬個字，那task任務數改成task5 以上就拆plan 所以一個plan分給前端 可能因為task數量超過五個 變成2個plan，linear上面應該可以見子任務」）：
     - **3–5 個**：建議範圍，最多 5 個。
     - 一件工作估計 **8 個 Task 以上**才寫 Spec，不到 8 個只寫 Plan、每張各自驗收（Eddie 2026-12-28）；寫了 Spec 的照舊依每張最多 5 個拆成多張 Plan。
-    - **超過 5 個**（第 6 個起）：MUST 拆：停止新增 Task，在同一個 Spec 底下增加 Plan 子 issue（規則 17）；拆出來的 Plan 實作角色可以相同，例：前端有 7 個 Task 就開兩張 Plan，都寫 `實作角色：Frontend implementer`，有先後用 blocked by 標明。實作途中要加到超過 5 個也一樣，實作者直接交規格草擬改計畫（`elf-linear-superspec` 的 `references/step-4-execution.md`「計劃與實際不符」）。已核准或已開工的 Plan 不回頭拆。hotfix 單與版號單用同一個數字：超過 5 個 Task 就不開 hotfix 單或版號單，改走 Spec＋Plan（Eddie 2026-12-25：「hotfix 也一起改成 5 個 Task」；版號單跟著用 5 是我們為了只留一個數字而定的；Linear《流程總覽》「先判斷走哪條路」第 4 列）。
+    - **超過 5 個**（第 6 個起）：MUST 拆：停止新增 Task；有 Spec 時在同一個 Spec 底下增加 Plan 子 issue（規則 17），沒有 Spec（不到 8 個 Task）時，拆成幾張各自驗收的 Plan，不補開 Spec：每張寫自己的驗收條件，相依寫在每張 Plan（順序上的上一家與下一家），用 blocked by 標出（Eddie 2026-12-28 流程圖：「不是，只寫計劃，兩張計劃各自獨立驗收」）；拆出來的 Plan 實作角色可以相同，例：前端有 7 個 Task 就開兩張 Plan，都寫 `實作角色：Frontend implementer`，有先後用 blocked by 標明。實作途中要加到超過 5 個也一樣，實作者直接交規格草擬改計畫（`elf-linear-superspec` 的 `references/step-4-execution.md`「計劃與實際不符」）。已核准或已開工的 Plan 不回頭拆。hotfix 單與版號單用同一個數字：超過 5 個 Task 就不開 hotfix 單或版號單，改走 Spec＋Plan（Eddie 2026-12-25：「hotfix 也一起改成 5 個 Task」；版號單跟著用 5 是我們為了只留一個數字而定的；Linear《流程總覽》「先判斷走哪條路」第 4 列）。
 
     不到 5 個時，仍可能因估點、類別（前端、後端、DB，`elf-linear-superspec` 的 `references/orca-roles.md`「主線」）或獨立交付的邊界而拆；不是「超過 5 個才准拆」。預估總工時是否超過團隊標準容量，依 Plan 的估點分三級：
     - 估點 **13 以上**：MUST 拆單。
@@ -116,7 +116,7 @@ metadata:
     為什麼：Task 太多時上下文切換成本高、審查與測試會塞車，整個 Plan 的進度一起被拖慢。
     為什麼（兩種門檻都要看）：Task 數是計畫的切法，估點是工作量，兩者不能互相取代。依 2026-10-17 查到的 Linear 狀態歷程，E-240（13 點）審查後退回重改、E-122（8 點）在已完成與進行中之間來回 3 次，E-237、E-239 都估 8 點卻只花 27 分鐘～2 小時，E-307 照 5 個 Task 切、約 1 小時完成沒有退回。
 17. 主線正式 Plan 要試車、開 PR、交接、合併或發版，同一個 Spec 底下有兩張以上 Plan、要拆 Plan、要另開 Spec，或要決定工作單層級與 label 時，**MUST 先完整讀 `references/06-plan-groups.md`**。不讀也不能違反的：
-    - 一個 Spec 一張 Plan 不是預設：Plan 照類別與每張最多 5 個 Task 切，盡可能減少相依性；工作量大要拆，MUST 在**同一個 Spec 底下增加 Plan**，不另開 Spec、不重談規格。另一個獨立需求或 Spec「不做的事」才另開一組。
+    - 一個 Spec 一張 Plan 不是預設：Plan 照類別與每張最多 5 個 Task 切，盡可能減少相依性；有 Spec 時工作量大要拆，MUST 在**同一個 Spec 底下增加 Plan**，不另開 Spec、不重談規格；沒有 Spec（不到 8 個 Task）時，拆成幾張各自驗收的 Plan，不補開 Spec：每張寫自己的驗收條件，相依寫在每張 Plan（順序上的上一家與下一家），用 blocked by 標出（Eddie 2026-12-28 流程圖：「不是，只寫計劃，兩張計劃各自獨立驗收」）。另一個獨立需求或 Spec「不做的事」才另開一組。
     - 同一個 Spec 的 Plan 全部寫完才一起送審；全部核准、憑證建好後，規格審計發核准卡給統籌，統籌通過才一開始就全部派工。
     - 每張都由實作者自己跑測試、開草稿 PR、修到自動 code review 通過（minor 也修）。沒有相依：交 Test driver 試那張 PR。有相依：開了草稿 PR 就把完整 SHA 通知順序上的下一家（不通知統籌），下一家依規則 31 從那個 SHA 建樹開工，PR 暫對上一家的分支；最後一家寫完才連同所有相依的一起交 Test driver，在最後一張 Plan 的分支上連整份 Spec 試（Eddie 2026-12-28）。上游變動先停下游，逐張同步重驗。
     - 試車沒過或有 minor，退給寫的那一位（前端退前端、後端退後端、DB 退 DB）；試車通過才交 PR review，PR review 兼查密碼外洩等安全問題，有問題退寫的那一位；兩邊的退回各自最多 5 次。通過、必要 CI 全過後由 PR review 轉成正式 PR、出合併卡，不另做複審；有相依的上游合入後改以 `dev` 為 base，重核差異並重跑 CI，Eddie 依順序逐張合併。同一個 Spec 全部合入後 PR review 通知 Release review 一次（沒有 Spec 的 Plan 各一次），合併後不再整組試車；發版另由 Eddie 在發版卡選「發版」。
@@ -368,7 +368,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 這台電腦的 Orca 對本 repo 關閉了工作區清理：`orca workspace cleanup preview --json` 裡本 repo 每一列都是 `keep`，而且 `cause` 是 `project-off`、`rules-off` 或 `not-removable`（規則 19）
 - [ ] session 收尾時自己的暫存檔已清理，本單的 worktree 與分支（含沒用到的 `.ocrca/…`）已列在收尾留言（規則 36）
 - [ ] 刪除 superpowers 工作區或移除 worktree 之前，已在 Plan 留言「Rulings I made」總表（規則 36）
-- [ ] 單一 Plan 的 Task 數不超過 5，超過就在同一個 Spec 底下拆成多張 Plan，同一個實作角色可以有兩張以上（規則 16）
+- [ ] 單一 Plan 的 Task 數不超過 5，超過就拆成多張 Plan（有 Spec 時在同一個 Spec 底下；沒有 Spec 時各自驗收，相依寫在每張 Plan），同一個實作角色可以有兩張以上（規則 16）
 
 ## 6. 常見錯誤
 
