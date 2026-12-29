@@ -45,7 +45,7 @@
        4. 任一項不符就停下回報，不改用別的指令、不重試、不自己刪多出來的分支或工作樹，也不改寫原分支歷史、不推送。
 
        為什麼：實測（2026-12-24，Orca 1.4.321，本機 macOS、暫存 repo）：上面的指令掛上同一條分支、同一個 SHA，沒有新開分支、reflog 沒有新紀錄，`linkedLinearIssue` 已設好；`--setup skip` 時工作樹是乾淨的。`--base-branch` 給 `origin/dev`、較舊的 SHA 或不給時，Orca 回報成功，卻另開一條加數字後綴的新分支；分支已經被掛上、或只有遠端有這條分支時也一樣。同名的舊資料夾還在時，分支是對的，但資料夾名稱會多一個後綴，所以路徑要讀 `worktree.path`。`--setup inherit` 在那個 repo 被跳過並出警告，因為它的 `orca.yaml` setup 還沒被核准；`--setup run` 才會執行。Orca 的說明只寫了後綴、沒寫這種用法，之後的版本可能改；遠端主機與 Windows 未測。只有遠端有時先建同名本機分支再接回：2026-12-25 統籌在本機 macOS 用 E-633 做過一次，分支名稱、SHA、連單與 `git status` 都正確，Orca 沒有另開加後綴的分支；遠端主機未測。
-     - **試車員的唯讀 worktree**（只試車，不 commit）：不佔用開發分支，停在要試的提交上。試車時一定已有草稿 PR（沒有相依的是那張 PR；有相依的是最後一張 Plan 的 PR；hotfix 是對 `release` 的草稿 PR）：先 `git fetch origin pull/<PR>/head`，用 `git rev-parse FETCH_HEAD` 讀出提交 SHA，核對等於交接附的 SHA，再建：
+     - **試車員的唯讀 worktree**（只試車，不 commit）：不佔用開發分支，停在要試的提交上。試車時一定已有草稿 PR（沒有相依的是那張 PR；有相依的是最後一張 Plan 的 PR，要等上游合進 `dev` 的除外（elf-team-rule 規則 17 (6)）；hotfix 是對 `release` 的草稿 PR）：先 `git fetch origin pull/<PR>/head`，用 `git rev-parse FETCH_HEAD` 讀出提交 SHA，核對等於交接附的 SHA，再建：
        ```bash
        orca worktree create --repo path:<主倉庫路徑> --name e-<單號>-trial-pr<PR> \
          --branch test/e-<單號>-trial-pr<PR> --base-branch <PR 提交的 SHA> \
