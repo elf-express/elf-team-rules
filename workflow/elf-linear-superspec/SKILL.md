@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 4.7.0
+  version: 4.7.1
   owner: Elf Express
 ---
 
@@ -242,7 +242,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 - 步驟 0 開單後：對新建的單跑 R1–R7。
 - 步驟 2 執行前：統籌已留「已派工」，有相依的已收到上一家交付的完整 SHA；不全就不建 worktree、分支與狀態檔。
 - 步驟 4 開工前：確認 R13（Plan 已有「計畫已核准」留言），以及 verify 通過（見步驟 4「開工」）；本 Plan 的狀態檔已建立（同一個 Spec 第二張以後是 `E-<Plan 編號>.yaml`；沒有 Spec 的 Plan 是 `E-<Plan 編號>.yaml`，`ticket` 與 `plan` 都寫 Plan 編號）。
-- 步驟 7 收尾前：對該 Spec＋Plan 跑全部規則，有錯誤先修正再收尾。適用規格層時，最後一張適用的 Plan 交試車員前確認本 Spec 的 change（`e-<Spec 編號>-<名稱>`）已歸檔；別張工作單的活躍 change 不算。
+- 步驟 7 收尾前：對該 Spec＋Plan 跑全部規則，有錯誤先修正再收尾。適用規格層時，最後一張適用的 Plan 交試車員前確認本 Spec 的 change（`e-<Spec 編號>-<名稱>`；沒有 Spec 的現況校正是 `e-<Plan 編號>-<名稱>`，`elf-superspec` 固定規則 6）已歸檔；別張工作單的活躍 change 不算。
 - 維運單收尾前：跑 R1、R2、R6、R7。
 
 ## 舊單轉換規則
