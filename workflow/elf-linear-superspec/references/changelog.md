@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+4.3.0（Eddie 2026-12-29：「要：回「收到」時也送一份給統籌，起算點明確」「另送一則訊息給統籌，標題寫「收到副本：」加原標題，內文只寫幾點回的「收到」」「不回：這一份只用來起算 1 小時，不算交接」）：試車員與 PR 審查回「收到」時，另送一則訊息給統籌，標題「收到副本：<原 subject>」，內文只寫幾點回的「收到」，退回重送後的那次也一樣；統籌的 1 小時從它收到這一份起算，它不回「收到」，不算交接（`orca-handoff.md` 回應規則與「收到之後」、`orca-handoff-pr.md`「收到交接」列與「等審查結果」、`orca-dispatch-model.md`「照點數追進度」、`orca-roles.md` 統籌列）；`open-items.md` 第 25 項子項 21 結案。
+
 4.2.0（Eddie 2026-12-29 在卡上的三個決定）：① 實作中要改規格（`step-4-execution.md` S2、S4，`elf-superspec` 1.5.1「三種情境」第 1 項）仍由 Eddie 決定，決定改規格後交回規格草擬修改，不是實作者自己改 Spec（Eddie：「不管是改規格或是計劃都是回到規格草擬」）。② 統籌追試車員與 PR 審查的 1 小時，起算時間看統籌自己收到那封「收到」回信的時間；③ 被退回、重送之後重新起算，每次重送對方回「收到」後再算 1 小時（`orca-dispatch-model.md`「照點數追進度」，`orca-handoff-pr.md`、`orca-handoff.md`、`orca-roles.md` 同步）；`open-items.md` 第 25 項子項 19、20 結案。
 
 4.1.0（Eddie 2026-12-29：「由統籌一起追，試車員和 PR 審查各 1 小時」）：① 試車員或 PR 審查回了「收到」之後，由統籌追，各 1 小時，超過先問一次，再過同樣的時間告訴 Eddie（`orca-dispatch-model.md`「照點數追進度」；`orca-handoff-pr.md`「等審查結果」、`orca-handoff.md`「收到之後」、`orca-roles.md` 統籌列同步），時限 1 小時由 Eddie 在統籌的卡上確認（先前卡上的 2 小時作廢）；從對方回「收到」起算、超過先問一次、再過 1 小時告訴 Eddie，也是 Eddie 同日在卡上選的（「可以：從回「收到」起算，超過先問一次，再過同樣時間告訴我」）；`open-items.md` 第 25 項子項 18 結案，統籌怎麼得知回「收到」的時間、退回重送是否重新起算另列子項 19、20 待 Eddie 決定。② 引用 Linear《設計階段 v2》章節的地方，改成引用本 skill 裡對應的段落（`orca-handoff.md`、`orca-no-new-tickets.md`、`step-1-brainstorming.md`）；§1 的兩處（`orca-handoff-spec.md`、`orca-roles.md`）找不到對應段落，照舊。
