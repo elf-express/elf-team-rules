@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+4.7.1（Eddie 2026-12-29，規格審計 item 2616 選「交 Docs upkeep 補規則」：「限校正已合併行為，以核准 Plan 驗收為依據，規則生效後再審」）：`elf-superspec` 1.5.2 固定規則 6 加「現況校正例外」：不到 8 個 Task、沒有 Spec 的 Plan，只把過時的現況規格改成符合已合併的行為時，以核准 Plan 的驗收條件作為轉錄進 OpenSpec change 的依據，對應的說明文件可在同一張單一併改；新增或改變產品行為不適用。兩段式第 5 點、規則 6 後的回覆要求、產物表與檢查清單同步；`references/openspec-spec-layer.md` 加「沒有 Spec 的現況校正」（change 用 Plan 編號、proposal 只連 Plan）。憑證 `verify`、固定差異 Task、步驟 6 strict、逐條證據先於歸檔、不手改現況規格不變。本檔步驟 7 收尾前的 change 名稱同步。
+
 4.7.0（Eddie 2026-12-29 在卡上回「沒有 Spec 的幾張 Plan，下游寫明要等上游合進 dev 時，要不要也由 PR 審查通知統籌、統籌叫下游開工？」：「要，套用同一套」）：「別張單在等這次合併」不再限同一個 Spec，沒有 Spec 而 Plan 寫明要等上游合進 `dev` 的下一家也由 PR 審查確認合併後通知統籌、統籌叫它開工；記錄 (c) 拿掉「同一個 Spec 內」，訊息格式不變（`orca-handoff-pr.md` 交接表與「別張單在等這次合併」；elf-team-rule 2.3.0 `references/06-plan-groups.md`「依序合併與發版」(2)）。
 
 4.6.0（Eddie 2026-12-29 在卡上回「同一個 Spec 裡等上游合併的下游，上游合進 dev 後由誰通知它開工？」：「PR 審查確認合併後通知統籌，統籌叫下游開工」）：同一個 Spec 內 Plan 寫明要等上游合進 `dev` 的下一家，併入「別張單在等這次合併」：PR 審查確認合併後送統籌 `E-<先> 已合併，E-<後> 在等`，統籌核對 `origin/dev` 後送 `E-<後> 已處理：可以繼續`；「在等」多一個記錄 (c)，同一個 Spec 內不等合併的相依照舊直接通知下一家、不通知統籌（elf-team-rule 2.2.0 規則 17 摘要、檢查清單與 `references/06-plan-groups.md`「疊加分支」(2)、「依序合併與發版」(2)；`orca-handoff-pr.md` 交接表與「別張單在等這次合併」、`orca-handoff-spec.md` 統籌放行列、`orca-roles.md` 統籌列、`step-2-worktree.md` 第 ③ 項）。沒有 Spec 而 Plan 寫明要等合併的不在這次決定內，沒有改。

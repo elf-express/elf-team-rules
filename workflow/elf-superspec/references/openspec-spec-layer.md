@@ -6,13 +6,23 @@
 
 | 步驟 | 多做什麼 | 看哪一節 |
 | --- | --- | --- |
-| 0 | 用兩段式判定這張 Spec／Plan 走不走規格層：未定案看有無 `openspec/`；已定案看 Spec 有無「影響的規格」與 Plan 有無「寫規格差異」Task | [`../SKILL.md`](../SKILL.md) 的「何時使用」 |
+| 0 | 用兩段式判定這張 Spec／Plan 走不走規格層：未定案看有無 `openspec/`；已定案看 Spec 有無「影響的規格」與 Plan 有無「寫規格差異」Task；沒有 Spec 的現況校正見下節 | [`../SKILL.md`](../SKILL.md) 的「何時使用」 |
 | 1 | 先用 CLI 讀現況規格，Spec 加「影響的規格」，驗收條件用粗體需求名稱 | 「步驟 1：讀現況，寫 Linear Spec」 |
 | 3 | Task 加 `Covers:`，安排固定「寫規格差異」Task，最後一張 Plan 加歸檔步驟 | 「步驟 3：寫 Linear Plan」 |
 | 4 | 核准且 `verify` 通過後，由固定 Task 把定案驗收條件轉錄成規格差異並跑 strict | 「步驟 4：執行固定規格差異 Task」 |
 | 6 | 另核對差異、現況規格與未受影響的行為，附 strict 輸出 | 「步驟 6、5-1 與 5-2：驗證和審查」 |
 | 歸檔（步驟 6 內，5-1 開草稿 PR 之前） | 先確認本單已有步驟 6 的驗證留言（測試、change strict 驗證、逐條對照）；再在同一分支歸檔本 Spec 的 change，之後才開草稿 PR、交試車員（步驟 5-1） | 「步驟 6、5-1 與 5-2：驗證和審查」、「步驟 6 驗證通過後、步驟 5-1 開草稿 PR 之前：歸檔」 |
 | 5-1 | 審查時另對照規格差異與 Spec | 「步驟 6、5-1 與 5-2：驗證和審查」 |
+
+## 沒有 Spec 的現況校正
+
+[`../SKILL.md`](../SKILL.md) 固定規則 6 的現況校正例外（不到 8 個 Task、沒有 Spec，只把過時的現況規格改成符合已合併的行為）照本頁各步驟做，只換下列依據：
+
+- 不寫 Spec。「影響的規格」與粗體需求名稱的驗收條件寫在 Plan，隨 Plan 送審核准。
+- 步驟 3、4、6 讀「已定案的 Spec／驗收條件」之處，改讀核准 Plan 的驗收條件；`Covers:` 用 Plan 的粗體需求名稱。步驟 6 另逐條核對差異與已合併的行為相符。
+- change 名為 `e-<Plan 編號>-<英文短名>`，proposal 只連回該 Linear Plan；歸檔步驟寫在這張 Plan。
+- 有一條差異要新增或改變行為，就不適用本節：停在寫入前，交回規格草擬照一般流程處理。
+- 核准憑證 `verify`、固定「寫規格差異」Task、步驟 6 的 change strict 與逐條證據先於歸檔、不手改 `openspec/specs/`，都照舊。
 
 ## 安裝 OpenSpec CLI
 
@@ -81,7 +91,7 @@ openspec show session --type spec
 
 ## 步驟 4：執行固定規格差異 Task
 
-1. 從已定案的 Linear Spec 取驗收條件，確認對應的 Linear Plan 有有效的「計畫已核准」留言，且實作者已依 `elf-linear-superspec` 步驟 4 驗證憑證通過。欠缺任何一項就停在寫入前，指出缺哪一項，由既有關卡的負責人處理。Task 開始前及完成準備 commit 或勾選前，依原規則重讀 Plan 與留言並執行 `verify`。
+1. 從已定案的 Linear Spec 取驗收條件（沒有 Spec 的現況校正改取核准 Plan 的驗收條件，見「沒有 Spec 的現況校正」），確認對應的 Linear Plan 有有效的「計畫已核准」留言，且實作者已依 `elf-linear-superspec` 步驟 4 驗證憑證通過。欠缺任何一項就停在寫入前，指出缺哪一項，由既有關卡的負責人處理。Task 開始前及完成準備 commit 或勾選前，依原規則重讀 Plan 與留言並執行 `verify`。
 2. 每份 Spec 用一個 change，名為 `e-<Spec 編號>-<英文短名>`。只寫 `proposal.md` 與 `specs/<capability>/spec.md`。proposal 只用 Markdown 連結指回該 Linear Spec 與對應的 Linear Plan。保留現況 `openspec/specs/` 到歸檔時由 CLI 更新。
 
 ```markdown
