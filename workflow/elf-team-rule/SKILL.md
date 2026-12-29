@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 2.1.0
+  version: 2.2.0
   owner: Elf Express
 ---
 
@@ -118,7 +118,7 @@ metadata:
 17. 主線正式 Plan 要試車、開 PR、交接、合併或發版，同一個 Spec 底下有兩張以上 Plan、要拆 Plan、要另開 Spec，或要決定工作單層級與 label 時，**MUST 先完整讀 `references/06-plan-groups.md`**。不讀也不能違反的：
     - 一個 Spec 一張 Plan 不是預設：Plan 照類別與每張最多 5 個 Task 切，盡可能減少相依性；有 Spec 時工作量大要拆，MUST 在**同一個 Spec 底下增加 Plan**，不另開 Spec、不重談規格；沒有 Spec（不到 8 個 Task）時，拆成幾張各自驗收的 Plan，不補開 Spec：每張寫自己的驗收條件，相依寫在每張 Plan（順序上的上一家與下一家），用 blocked by 標出（Eddie 2026-12-28 流程圖：「不是，只寫計劃，兩張計劃各自獨立驗收」）。另一個獨立需求或 Spec「不做的事」才另開一組。
     - 同一個 Spec 的 Plan 全部寫完才一起送審；全部核准、憑證建好後，規格審計發核准卡給統籌，統籌通過才一開始就全部派工。
-    - 每張都由實作者自己跑測試、開草稿 PR、修到自動 code review 通過（minor 也修；nginxWebUI 例外見 `elf-linear-superspec` 的 `references/step-5-code-review.md`「nginxWebUI 例外」）。沒有相依：交 Test driver 試那張 PR。有相依：開了草稿 PR 就把完整 SHA 通知順序上的下一家（不通知統籌），下一家依規則 31 從那個 SHA 建樹開工，PR 暫對上一家的分支；最後一家寫完才連同所有相依的一起交 Test driver，在最後一張 Plan 的分支上連整份 Spec 試（Eddie 2026-12-28）；Plan 寫明要等上游合進 `dev` 的，上游單獨試車、審查、合併，下游在上游合併後照沒有相依單張試車（Eddie 2026-12-29）。上游變動先停下游，逐張同步重驗。
+    - 每張都由實作者自己跑測試、開草稿 PR、修到自動 code review 通過（minor 也修；nginxWebUI 例外見 `elf-linear-superspec` 的 `references/step-5-code-review.md`「nginxWebUI 例外」）。沒有相依：交 Test driver 試那張 PR。有相依：開了草稿 PR 就把完整 SHA 通知順序上的下一家（不通知統籌），下一家依規則 31 從那個 SHA 建樹開工，PR 暫對上一家的分支；最後一家寫完才連同所有相依的一起交 Test driver，在最後一張 Plan 的分支上連整份 Spec 試（Eddie 2026-12-28）；Plan 寫明要等上游合進 `dev` 的，上游單獨試車、審查、合併，下游在上游合併後照沒有相依單張試車（Eddie 2026-12-29）；上游合併後由 PR review 確認並通知 Dispatcher，Dispatcher 叫下游開工（Eddie 2026-12-29）。上游變動先停下游，逐張同步重驗。
     - 試車沒過或有 minor，退給寫的那一位（前端退前端、後端退後端、DB 退 DB）；試車通過才交 PR review，PR review 兼查密碼外洩等安全問題，有問題退寫的那一位；兩邊的退回各自最多 5 次。通過、必要 CI 全過後由 PR review 轉成正式 PR、出合併卡，不另做複審；有相依的上游合入後改以 `dev` 為 base，重核差異並重跑 CI，Eddie 依順序逐張合併。同一個 Spec 全部合入後 PR review 通知 Release review 一次（沒有 Spec 的 Plan 各一次），合併後不再整組試車；發版另由 Eddie 在發版卡選「發版」。
     - 派工後計劃與實際不符或要超過 5 個 Task（少見）：實作者停在安全點，直接交規格草擬，只停這一張；規格審計再審、重建憑證後繼續。取消或退出一張 Plan 先問 Eddie。
     - 最多兩層（Spec → Plan），Plan 底下不開子工作單。
@@ -361,7 +361,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 有相依時：上一家開了草稿 PR 就把完整 SHA 通知下一家（沒有通知統籌），下一家已驗憑證、遠端與新樹 HEAD；最後一家寫完才一起交 Test driver；要等上游合進 `dev` 的，上游與下游各照沒有相依單張試車。上游有變動已停下游並逐張重驗（規則 17、31）
 - [ ] 合併前已試車（沒有相依的試那張 PR，有相依的在最後一張 Plan 的分支上連整份 Spec 試，要等上游合進 `dev` 的照沒有相依），報告逐條列出；沒過或有 minor 的已退回寫的那一位修好並重試（規則 17）
 - [ ] 試車通過後 PR review 已審查（含密碼外洩等安全問題）、轉正式，必要 CI 全過才出合併卡；有相依的已改以 `dev` 為 base、重核差異並重跑 CI，Eddie 依順序逐張合併，發版前維持「驗證中」（規則 17）
-- [ ] 同一個 Spec 全部合入（沒有 Spec 的 Plan 各自合入）後才通知 Release review，有試車報告與 PR review 結論，Release review 已核對範圍與檢查才出卡，發版另獲 Eddie 授權；Release review 依規則 10 逐張結單、留言並確認 Spec 已關閉（規則 17、39）
+- [ ] 同一個 Spec 全部合入（沒有 Spec 的 Plan 各自合入）後才通知 Release review；有 Plan 寫明要等它合進 `dev` 的下一家時，PR review 確認合併後已通知 Dispatcher，有試車報告與 PR review 結論，Release review 已核對範圍與檢查才出卡，發版另獲 Eddie 授權；Release review 依規則 10 逐張結單、留言並確認 Spec 已關閉（規則 17、39）
 - [ ] 同一專案有兩組以上未完成的單時，Spec 定案前已寫好「## 並行」，`理由：` 不列檔案（規則 32）
 - [ ] 發佈後依 `references/05` 確認 `release`、`main` 與來源對齊
 - [ ] `pr/`、`merge/conflict-*`、`merge/release-*` 已刪除；開發分支與 worktree 沒有在發版完成前刪除、沒有由發版審計員刪除，發版完成後由清理實作者（維運（`Ops`）機器人）依規則 19 清理，實作者沒有自己清
