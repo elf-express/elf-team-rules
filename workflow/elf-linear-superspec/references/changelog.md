@@ -56,7 +56,11 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
-4.4.0（Eddie 2026-12-29 在卡上：「補，並寫明下游在上游合併後照沒有相依單張試車」）：Plan 寫明要等上游合進 `dev` 的，上游單獨試車、審查、合併，下游在上游合併後照沒有相依單張試車，不再等最後一家一起試（elf-team-rule 2.1.0 規則 17 (6) 與檢查清單；`orca-roles.md` 實作者列與試車員列、`orca-handoff-pr.md` 兩條路與交接表、`step-2-worktree.md` 試車員的唯讀 worktree、`spec-verification.md` 第三節、`step-5-code-review.md`、`step-6-verification.md`、`step-7-finishing.md` 與本 skill 步驟 5-1 同步）。起因：E-905 → E-920 兩張互等。
+4.5.0（Eddie 2026-12-29 在卡上：「補，並寫明下游在上游合併後照沒有相依單張試車」）：Plan 寫明要等上游合進 `dev` 的，上游單獨試車、審查、合併，下游在上游合併後照沒有相依單張試車，不再等最後一家一起試（elf-team-rule 2.1.0 規則 17 (6) 與檢查清單；`orca-roles.md` 實作者列與試車員列、`orca-handoff-pr.md` 兩條路與交接表、`step-2-worktree.md` 試車員的唯讀 worktree、`spec-verification.md` 第三節、`step-5-code-review.md`、`step-6-verification.md`、`step-7-finishing.md` 與本 skill 步驟 5-1 同步）。起因：E-905 → E-920 兩張互等。
+
+4.4.1（Eddie 2026-12-29：「同意改成「勾方框只打勾，描述不加文字或連結；試車報告連結寫在留言」嗎？ → 同意，照上面改」「試車報告連結要寫在哪一則留言？ → 試車報告那則留言就夠」）：試車員勾要試車才驗得到的驗收條件時，只把 `- [ ]` 改成 `- [x]`，描述不加文字或連結，試車報告的連結留在「試車報告」那則留言（`step-6-verification.md` 第 4 項）。起因：E-902 試車員把連結接在勾選行後面，核准憑證的 `verify` 只接受勾選字元的改變，結束碼 1。
+
+4.4.0（Eddie 2026-12-29：「用會叫醒統籌的交接訊息送，統籌收到只記時間、不回」「不送：不是新的一次交接，不重新起算」）：「收到副本」用 `orca orchestration send --type handoff` 送給統籌（不用 `status`），統籌只記時間、不回；送的一方不等回覆、不補發，body 不加交接結尾那句；重複通知回的「收到，處理中」「收到，已審過」不送副本、不重新起算（`orca-handoff.md` 回應規則、`orca-handoff-pr.md` PR 審查被叫醒那條、`orca-dispatch-model.md`「照點數追進度」）；`open-items.md` 第 25 項子項 21 補上。
 
 4.3.0（Eddie 2026-12-29：「要：回「收到」時也送一份給統籌，起算點明確」「另送一則訊息給統籌，標題寫「收到副本：」加原標題，內文只寫幾點回的「收到」」「不回：這一份只用來起算 1 小時，不算交接」）：試車員與 PR 審查回「收到」時，另送一則訊息給統籌，標題「收到副本：<原 subject>」，內文只寫幾點回的「收到」，退回重送後的那次也一樣；統籌的 1 小時從它收到這一份起算，它不回「收到」，不算交接（`orca-handoff.md` 回應規則與「收到之後」、`orca-handoff-pr.md`「收到交接」列與「等審查結果」、`orca-dispatch-model.md`「照點數追進度」、`orca-roles.md` 統籌列）；`open-items.md` 第 25 項子項 21 結案。
 
