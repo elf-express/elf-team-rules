@@ -56,6 +56,8 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
+4.7.0（Eddie 2026-12-29 在卡上回「沒有 Spec 的幾張 Plan，下游寫明要等上游合進 dev 時，要不要也由 PR 審查通知統籌、統籌叫下游開工？」：「要，套用同一套」）：「別張單在等這次合併」不再限同一個 Spec，沒有 Spec 而 Plan 寫明要等上游合進 `dev` 的下一家也由 PR 審查確認合併後通知統籌、統籌叫它開工；記錄 (c) 拿掉「同一個 Spec 內」，訊息格式不變（`orca-handoff-pr.md` 交接表與「別張單在等這次合併」；elf-team-rule 2.3.0 `references/06-plan-groups.md`「依序合併與發版」(2)）。
+
 4.6.0（Eddie 2026-12-29 在卡上回「同一個 Spec 裡等上游合併的下游，上游合進 dev 後由誰通知它開工？」：「PR 審查確認合併後通知統籌，統籌叫下游開工」）：同一個 Spec 內 Plan 寫明要等上游合進 `dev` 的下一家，併入「別張單在等這次合併」：PR 審查確認合併後送統籌 `E-<先> 已合併，E-<後> 在等`，統籌核對 `origin/dev` 後送 `E-<後> 已處理：可以繼續`；「在等」多一個記錄 (c)，同一個 Spec 內不等合併的相依照舊直接通知下一家、不通知統籌（elf-team-rule 2.2.0 規則 17 摘要、檢查清單與 `references/06-plan-groups.md`「疊加分支」(2)、「依序合併與發版」(2)；`orca-handoff-pr.md` 交接表與「別張單在等這次合併」、`orca-handoff-spec.md` 統籌放行列、`orca-roles.md` 統籌列、`step-2-worktree.md` 第 ③ 項）。沒有 Spec 而 Plan 寫明要等合併的不在這次決定內，沒有改。
 
 4.5.0（Eddie 2026-12-29 在卡上：「補，並寫明下游在上游合併後照沒有相依單張試車」）：Plan 寫明要等上游合進 `dev` 的，上游單獨試車、審查、合併，下游在上游合併後照沒有相依單張試車，不再等最後一家一起試（elf-team-rule 2.1.0 規則 17 (6) 與檢查清單；`orca-roles.md` 實作者列與試車員列、`orca-handoff-pr.md` 兩條路與交接表、`step-2-worktree.md` 試車員的唯讀 worktree、`spec-verification.md` 第三節、`step-5-code-review.md`、`step-6-verification.md`、`step-7-finishing.md` 與本 skill 步驟 5-1 同步）。起因：E-905 → E-920 兩張互等。
