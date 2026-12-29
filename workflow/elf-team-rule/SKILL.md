@@ -361,7 +361,8 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 - [ ] 有相依時：上一家開了草稿 PR 就把完整 SHA 通知下一家（沒有通知統籌），下一家已驗憑證、遠端與新樹 HEAD；最後一家寫完才一起交 Test driver；要等上游合進 `dev` 的，上游與下游各照沒有相依單張試車。上游有變動已停下游並逐張重驗（規則 17、31）
 - [ ] 合併前已試車（沒有相依的試那張 PR，有相依的在最後一張 Plan 的分支上連整份 Spec 試，要等上游合進 `dev` 的照沒有相依），報告逐條列出；沒過或有 minor 的已退回寫的那一位修好並重試（規則 17）
 - [ ] 試車通過後 PR review 已審查（含密碼外洩等安全問題）、轉正式，必要 CI 全過才出合併卡；有相依的已改以 `dev` 為 base、重核差異並重跑 CI，Eddie 依順序逐張合併，發版前維持「驗證中」（規則 17）
-- [ ] 同一個 Spec 全部合入（沒有 Spec 的 Plan 各自合入）後才通知 Release review；有 Plan 寫明要等它合進 `dev` 的下一家時，PR review 確認合併後已通知 Dispatcher，有試車報告與 PR review 結論，Release review 已核對範圍與檢查才出卡，發版另獲 Eddie 授權；Release review 依規則 10 逐張結單、留言並確認 Spec 已關閉（規則 17、39）
+- [ ] 同一個 Spec 全部合入（沒有 Spec 的 Plan 各自合入）後才通知 Release review，有試車報告與 PR review 結論，Release review 已核對範圍與檢查才出卡，發版另獲 Eddie 授權；Release review 依規則 10 逐張結單、留言並確認 Spec 已關閉（規則 17、39）
+- [ ] 有 Plan 寫明要等它合進 `dev` 的下一家時，PR review 確認合併後已通知 Dispatcher（規則 17）
 - [ ] 同一專案有兩組以上未完成的單時，Spec 定案前已寫好「## 並行」，`理由：` 不列檔案（規則 32）
 - [ ] 發佈後依 `references/05` 確認 `release`、`main` 與來源對齊
 - [ ] `pr/`、`merge/conflict-*`、`merge/release-*` 已刪除；開發分支與 worktree 沒有在發版完成前刪除、沒有由發版審計員刪除，發版完成後由清理實作者（維運（`Ops`）機器人）依規則 19 清理，實作者沒有自己清
