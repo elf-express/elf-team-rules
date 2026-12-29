@@ -30,7 +30,7 @@
 
     **依序合併與發版**：
     - (1) PR review MUST 用全新會話及不同於所有實作模型的模型審查，試車通過後才審，兼查密碼外洩等安全問題（機密不寫在 PR，私下告訴 Eddie）；退回同一份 PR 最多 5 次，和試車的退回分開算。有相依的 PR 按疊加順序處理。直接上游合入 `dev` 後，核實遠端合併提交與交付 SHA，將下游 PR 的 base 改為 `dev`。MUST NOT 把下游合入上游分支，保留仍被引用的分支。改 base 的各張照舊吸收最新 `origin/dev`（實際疊加不受規則 11「`dev` 前進時」(2) 限制），確認差異只有預期變更，依新 base 與最新 head 重新審查並重跑必要 CI。審查通過、必要 CI 全過、沒有阻塞問題後，由 PR review 轉成正式 PR（不另做複審），轉正式後才觸發的 CI 也通過才出合併卡，請 Eddie 以 merge commit 合併至 `dev`（規則 37），AI 不自行合併。
-    - (2) 每張合併後核實遠端提交，回填 Linear 證據，Plan 維持「驗證中」，Spec 維持「進行中」。同一個 Spec 全部 PR 都已合入後，由 PR review 通知 Release review 一次（附各張 PR 與合併提交）；還有別張沒合入就不通知。沒有 Spec 的 Plan 每張合入就各通知一次。只有別張單在等這張合進 `dev` 時（含同一份 Spec 內 Plan 寫明要等它合進 `dev` 的下一家），才多通知 Dispatcher 一次，由 Dispatcher 叫在等的單開工（Eddie 2026-12-29）；同一份 Spec 內不等合併的相依不因此通知（條件見 `elf-linear-superspec` 的 `references/orca-handoff-pr.md`「別張單在等這次合併」）。
+    - (2) 每張合併後核實遠端提交，回填 Linear 證據，Plan 維持「驗證中」，Spec 維持「進行中」。同一個 Spec 全部 PR 都已合入後，由 PR review 通知 Release review 一次（附各張 PR 與合併提交）；還有別張沒合入就不通知。沒有 Spec 的 Plan 每張合入就各通知一次。只有別張單在等這張合進 `dev` 時（含 Plan 寫明要等它合進 `dev` 的下一家，有沒有 Spec 都一樣），才多通知 Dispatcher 一次，由 Dispatcher 叫在等的單開工（Eddie 2026-12-29）；同一份 Spec 內不等合併的相依不因此通知（條件見 `elf-linear-superspec` 的 `references/orca-handoff-pr.md`「別張單在等這次合併」）。
     - (3) Release review 確認必要 PR 全部合入、有試車報告與 PR review 結論，再核對 `release` 到候選提交的全部變更與檢查。沒有試車報告不出發版卡。夾帶其他未完成的 Spec 時整批暫緩。候選 SHA 在試車後又改變時，重新核對變更範圍與檢查，不重做試車。全部符合才出發版卡（一個 Spec 一張），由 Eddie 另行核准發版（規則 39）。
     - (4) 上線後由 Release review 核實部署或派發生效，補齊必要驗收證據，依規則 10 的三個條件核對各張合併提交，逐張手動改為「已完成」並留言證據。Spec 沒有自動關閉時手動設定並留言。
 
