@@ -71,7 +71,7 @@ Spec drafting 彙整版本與位置，Frontend implementer 同版核對，Spec a
 3. 確認指令回傳了 message ID。
 4. 等對方回應：`orca orchestration check --wait --timeout-ms 300000`，等對方對這則訊息的回覆。5 分鐘內沒有回覆，就再送一次同樣的 handoff（同一個 subject，body 開頭加「第 2 次通知」），送進第 1 次開出的那個對話：用 `orca bot chats --bot <對方名稱>` 找標題等於這個 subject 的對話，以 `--chat <它的 id>` 送；找不到才再用 `--chat new`，再等 5 分鐘；仍沒有就送第 3 次。連續通知 3 次、第 3 次之後 5 分鐘仍沒有回覆，就不再送，以「交接無回應」交給統籌並停下（hotfix 送 PR 審查也一樣；見「交接卡住先找統籌」）。
 
-被叫醒的一方 MUST 先回應，再做事：第一個動作是 `orca orchestration reply --id <收到的 message ID> --body "收到：<subject>"`，之後才讀單、開始這一棒。同一張單收到第 2、3 次通知時，已經在做就只回「收到，處理中」，不重做。
+被叫醒的一方 MUST 先回應，再做事：第一個動作是 `orca orchestration reply --id <收到的 message ID> --body "收到：<subject>"`，之後才讀單、開始這一棒。試車員與 PR 審查回「收到」時，同時送一份給統籌，退回重送後的那次「收到」也一樣（Eddie 2026-12-29：「要：回「收到」時也送一份給統籌，起算點明確」）。同一張單收到第 2、3 次通知時，已經在做就只回「收到，處理中」，不重做。
 
 **接手後把 item 設成進行中**（Eddie 2026-12-25）：被 handoff 叫醒並回「收到」後，接手的機器人 MUST 在同一輪、開始做事之前，把這件事的 item 設成進行中；只有接手的一方改成進行中；交出的一方還在等結果時維持等待中，收到『收到』就結束的交接照原規定處理。
 
