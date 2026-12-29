@@ -56,7 +56,7 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
-4.4.0（Eddie 2026-12-29 在卡上：「補，並寫明下游在上游合併後照沒有相依單張試車」）：Plan 寫明要等上游合進 `dev` 的，上游單獨試車、審查、合併，下游在上游合併後照沒有相依單張試車，不再等最後一家一起試（elf-team-rule 2.1.0 規則 17 (6)；`orca-roles.md` 試車員列、`orca-handoff-pr.md`、`spec-verification.md` 第三節、`step-5-code-review.md`、`step-6-verification.md`、`step-7-finishing.md` 與本 skill 步驟 5-1 同步）。起因：E-905 → E-920 兩張互等。
+4.4.0（Eddie 2026-12-29 在卡上：「補，並寫明下游在上游合併後照沒有相依單張試車」）：Plan 寫明要等上游合進 `dev` 的，上游單獨試車、審查、合併，下游在上游合併後照沒有相依單張試車，不再等最後一家一起試（elf-team-rule 2.1.0 規則 17 (6) 與檢查清單；`orca-roles.md` 實作者列與試車員列、`orca-handoff-pr.md` 兩條路與交接表、`step-2-worktree.md` 試車員的唯讀 worktree、`spec-verification.md` 第三節、`step-5-code-review.md`、`step-6-verification.md`、`step-7-finishing.md` 與本 skill 步驟 5-1 同步）。起因：E-905 → E-920 兩張互等。
 
 4.3.0（Eddie 2026-12-29：「要：回「收到」時也送一份給統籌，起算點明確」「另送一則訊息給統籌，標題寫「收到副本：」加原標題，內文只寫幾點回的「收到」」「不回：這一份只用來起算 1 小時，不算交接」）：試車員與 PR 審查回「收到」時，另送一則訊息給統籌，標題「收到副本：<原 subject>」，內文只寫幾點回的「收到」，退回重送後的那次也一樣；統籌的 1 小時從它收到這一份起算，它不回「收到」，不算交接（`orca-handoff.md` 回應規則與「收到之後」、`orca-handoff-pr.md`「收到交接」列與「等審查結果」、`orca-dispatch-model.md`「照點數追進度」、`orca-roles.md` 統籌列）；`open-items.md` 第 25 項子項 21 結案。
 
