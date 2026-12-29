@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 4.3.0
+  version: 4.4.0
   owner: Elf Express
 ---
 
@@ -95,7 +95,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 | S3 | dispatching-parallel-agents | 按需 | Plan | — | 只用在彼此獨立的問題調查；同一張 Plan 的實作 Task 不並行；並行清單與整合結果留言 |
 | S4 | writing-skills | 必經（新增或修改 skill 的單；修改 `elf-team-rules` 的規範與技能不開單，照「先分流」） | Plan | — | 每個要改的 skill 先跑壓力情境（RED），改完用同一組情境再跑（GREEN）；兩次的結果留言 |
 | 6 | verification-before-completion | 必經・保險② | Plan（有 Spec 時含 Spec） | 維持進行中 | 實作者在自己的工作樹跑測試、貼自動測試的證據；有沒有相依都在開草稿 PR 之前完成；有前端畫面變更時實作者不錄影，錄影與截圖由試車員試車時做；勾自己負責的驗收條件 |
-| 5-1 | requesting-code-review | 必經・保險① | Plan | 進行中 → 驗證中（開草稿 PR 時自動；沒有變才手動改） | 實作者開草稿 PR，追蹤草稿 PR 的 code review（CI 上的自動 AI 審查），minor 也修；沒有相依就交試車員，有相依就通知下一家、最後一家寫完才交試車員；試車通過後交 PR 審查，兼查密碼外洩等安全問題；審查留言含驗收條件逐條對照 |
+| 5-1 | requesting-code-review | 必經・保險① | Plan | 進行中 → 驗證中（開草稿 PR 時自動；沒有變才手動改） | 實作者開草稿 PR，追蹤草稿 PR 的 code review（CI 上的自動 AI 審查），minor 也修；沒有相依就交試車員，有相依就通知下一家、最後一家寫完才交試車員（Plan 寫明要等上游合進 `dev` 的除外，見 elf-team-rule 規則 17 (6)）；試車通過後交 PR 審查，兼查密碼外洩等安全問題；審查留言含驗收條件逐條對照 |
 | 5-2 | receiving-code-review | 必經 | Plan | 維持驗證中 | 自動審查、試車員與 PR 審查的每一項都在原單修好（minor 也修）；修好後從自己跑測試重走；試車與 PR 審查各自最多退回 5 次 |
 | 7 | finishing-a-development-branch | 必經 | Plan →（自動）Spec | 開草稿 PR／開 PR／合進 `dev` → 驗證中（自動）；發版完成 → 已完成（手動）；或 已取消 | PR 審查通過後轉正式、出合併卡，Eddie 合進 `dev`；發版審查出發版卡，Eddie 選「發版」後由發版審查記錄並快轉（規則 39；elf-team-rules 與 elf-team-tools 由統籌審核後合併並發版）；巡檢全規則自查；已完成的三個條件見 elf-team-rule 規則 10 |
 
@@ -183,7 +183,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 
 **MUST 先完整讀 `references/step-5-code-review.md` 再做 5-1 與 5-2。** 不讀也不能違反的：
 
-- 有沒有相依都是步驟 6 的證據已留言才開草稿 PR（描述只寫 Plan 編號）。沒有相依：追蹤草稿 PR 的 code review（CI 上的自動 AI 審查），minor 也修，沒有未處理的項目再交試車員。有相依：開了草稿 PR 就馬上通知順序上的下一家（不等 code review、不通知統籌；通知附步驟 6 證據，下一家從這個 SHA 開工）；最後一家寫完時確認全部完成，把各張 PR 一起交試車員。hotfix 照規則 25 對 `release` 開草稿 PR 再交試車員（elf-team-rule `references/08-hotfix.md`）。
+- 有沒有相依都是步驟 6 的證據已留言才開草稿 PR（描述只寫 Plan 編號）。沒有相依：追蹤草稿 PR 的 code review（CI 上的自動 AI 審查），minor 也修，沒有未處理的項目再交試車員。有相依：開了草稿 PR 就馬上通知順序上的下一家（不等 code review、不通知統籌；通知附步驟 6 證據，下一家從這個 SHA 開工）；最後一家寫完時確認全部完成，把各張 PR 一起交試車員（Plan 寫明要等上游合進 `dev` 的除外，見 elf-team-rule 規則 17 (6)）。hotfix 照規則 25 對 `release` 開草稿 PR 再交試車員（elf-team-rule `references/08-hotfix.md`）。
 - 試車通過後交 PR 審查；PR 審查兼查密碼外洩等安全問題，發現密碼外洩這類問題不寫在 PR 上，私下告訴 Eddie。不自審、不另派人代審，PR 審查不可用就停下告訴 Eddie。
 - PR 審查用與實作者**不同的模型**；模型相同、或由實作者的 session 自己派出的審查，都不算保險①。
 - PR 審查通過後由它把草稿轉成正式、出合併卡；任何 AI 都不合併 PR（唯一例外：elf-team-rules 與 elf-team-tools 由統籌審核通過後合併並發版，elf-team-rule 規則 39「elf-team-rules 與 elf-team-tools 例外」）。
