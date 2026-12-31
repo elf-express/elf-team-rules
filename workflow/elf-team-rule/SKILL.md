@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 2.4.0
+  version: 2.5.0
   owner: Elf Express
 ---
 
@@ -135,7 +135,7 @@ metadata:
 19. 清理（刪開發分支、worktree、遠端分支）前，或有人要求「清一清」「刪掉」時，**MUST 先完整讀 `references/07-cleanup.md`**。不讀也不能違反的：
     - MUST 等發版完成、群組每一張 Plan 與 Spec 已完成、發版證據已留言（單一工作單：該單已完成、證據已留在該單）；合進 `dev` 不是清理的時點。
     - 只由維運（`Ops`）機器人在 Eddie 要它清時執行（維運的 `elf-ops.cjs` 自動清理只涵蓋測試容器、資料卷與沙箱，不算清理 worktree 與分支的授權）；實作者、發版審計員與其他 session MUST NOT 清理本單的開發分支與 worktree。
-    - 只用 `release-cleanup`，在主 worktree 執行，先 `--dry-run`、看過實跑清單再自己輸入 `yes`，MUST NOT 預先管線輸入、用 force 或手工刪除。
+    - 只用 `release-cleanup`，在主 worktree 執行，先 `--dry-run`、看過實跑清單再自己輸入 `yes`，MUST NOT 預先管線輸入、用 force 或手工刪除。顯式選用的 `--only-worktree <路徑>`（PowerShell `-OnlyWorktree <路徑>`，elf-team-tools v0.4.74 以上）只移除指定且通過規則 19 的本機 worktree，本機與遠端分支、其他主機的工作區都保留，上面的關卡全部沿用；確認後工具重算清單，變了就停止。不加時行為不變。
     - 這些關卡不適用規則 13 的「請使用者確認是否例外」：使用者要求跳過也 MUST NOT 照做。
     - 已取消的 Plan：AI MUST NOT 刪除，也 MUST NOT 給出刪除指令，由 Eddie 自己刪。沒有 `release` 的 repo 一律不清理，使用者說「刪吧」不算授權。
     - `pr/` 在原作者合併或拒絕後、`merge/conflict-*` 與 `merge/release-*` 合回 `dev` 後，連同 worktree 由負責的 session 刪除。

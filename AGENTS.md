@@ -218,7 +218,7 @@ generator). Run them from each computer's install clone `~/.local/share/elf-team
 | linear-upload | `node ~/.local/share/elf-team-tools/workflow/elf-linear-superspec/scripts/linear-upload.cjs` |
 | git-guard | `sh ~/.local/share/elf-team-tools/scripts/git-guard/install.sh` (`--check <repo>`, `--repo <repo>`) |
 | release-ff | `bash ~/.local/share/elf-team-tools/scripts/release-ff.sh` / `scripts/release-ff.ps1` in that clone |
-| release-cleanup | `bash ~/.local/share/elf-team-tools/scripts/release-cleanup.sh` / `scripts/release-cleanup.ps1` in that clone |
+| release-cleanup | `bash ~/.local/share/elf-team-tools/scripts/release-cleanup.sh` / `scripts/release-cleanup.ps1` in that clone; the opt-in `--only-worktree <path>` / `-OnlyWorktree <path>` mode (removes only the named local worktrees that pass rule 19, keeps every branch) needs v0.4.74 or newer |
 | orca-cleanup-check | `node ~/.local/share/elf-team-tools/scripts/orca-cleanup-check.cjs <repo>`; `scripts/orca-setup.sh` runs that copy only when the clone is v0.4.0 or newer and has it, else it warns that cleanup was not checked |
 | elf-search-guard | `skillshare hooks add\|edit elf-search-guard --file ~/.local/share/elf-team-tools/scripts/elf-search-guard.hooks.yaml --sync -g` |
 | search guard YAML generator | `node scripts/make-hooks-yaml.cjs [--check]` in an elf-team-tools development clone: writes only `elf-search-guard.hooks.yaml` |
