@@ -2,6 +2,8 @@
 
 （文中提到的其他規則對照 `SKILL.md` 同編號、同名標題，「待確認」對照 `references/open-items.md` 同編號。）
 
+> **適用範圍**：本檔是仍在 Linear 的舊單的做法。YouTrack 新單照 `elf-superspec` 的 `references/standard-flow.md` 第三至十二段（Eddie 2026-12-31 流程圖），與本檔不同處（下游開工的時點、通知統籌、個別與整合試車、上游合併後同步 `dev` 再確認）以該檔為準；該檔沒寫到的細節（疊加分支的建樹與核對、交付 SHA、退修上限、受控拆分、「## 並行」）新單照本檔，寫「Linear」的地方讀成同一個 YouTrack 專案。
+
 17. 估計 8 個 Task 以上才寫 Spec，不到 8 個只寫 Plan、每張各自驗收（規則 16，Eddie 2026-12-28）。沒有 Spec（不到 8 個 Task）時，拆成幾張各自驗收的 Plan，不補開 Spec：每張寫自己的驗收條件，相依寫在每張 Plan（順序上的上一家與下一家），用 blocked by 標出（Eddie 2026-12-28 流程圖：「不是，只寫計劃，兩張計劃各自獨立驗收」）；沒有 Spec 而有相依時，疊加分支、通知下一家、一起試車、依序合併照下面各節做，「整份 Spec 的驗收條件」改讀各張 Plan 的驗收條件；發版通知仍每張各一次。Spec 定案後，Plan 照類別與每張最多 5 個 Task 切（規則 16），MUST 都在**同一個 Spec 底下增加 Plan**，不另開 Spec；新增的 Plan 只寫計畫，MUST NOT 重談規格，碰到 Spec 沒涵蓋的設計就回 Spec 談。只有要做 Spec「不做的事」列出的範圍，或拆出來的是另一個獨立需求時，才另開一組。
     為什麼：拆 Plan 是為了讓 AI 每次處理的 Task 不要太多，不是另一件事；放在同一個 Spec 底下才看得出要一起做哪些。
     每張 Plan、hotfix 單與版號單只屬於一類（前端、後端、DB）、只指定一位實作者，規則見 `elf-linear-superspec` 的 `references/orca-roles.md`「主線」。各條驗收只歸一張勾驗。

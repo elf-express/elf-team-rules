@@ -1,23 +1,35 @@
 ---
 name: elf-superspec
-description: 團隊開新需求、新功能，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。續做 Linear 工作單時，先用 elf-linear-superspec，若專案根目錄有 openspec/ 再載入本指引，單一開發工作單與 hotfix 也適用。
+description: 團隊開新需求、新功能、要開新工作單（新單一律開在 YouTrack，走 references/standard-flow.md 的 15 段標準流程），續做 YouTrack 工作單，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。續做仍在 Linear 的舊單時，先用 elf-linear-superspec，若專案根目錄有 openspec/ 再載入本指引，單一開發工作單與 hotfix 也適用。
 metadata:
-  version: 1.5.2
+  version: 1.6.0
   owner: Elf Express
 ---
 
 # SuperSpec
 
+## 新單入口（YouTrack）
+
+**新單一律開在 YouTrack，走 [標準流程](references/standard-flow.md)**（Eddie 2026-12-31 的 15 段流程圖）。要開新工作單、或從需求訪談走到發版與結案的任何一段，先完整讀該檔，從它的「新單入口」一節開始。不讀也不能違反的：
+
+- 聊天預設是討論，不寫入任何工作單系統；要開單時由規格草擬（`Spec drafting`）出 Orca 原生選項卡，卡上列專案、範圍、單種，只有 Eddie 選「在 YouTrack 建立工作單」才由對應角色用既有的 MCP 開單；未回答、取消或選「繼續討論」都不寫入。
+- 查重或開單失敗時停下告訴 Eddie，MUST NOT 改開到 Linear；核准不等於開單；合併卡、發版卡照舊各自獨立。
+- 尚未配置 YouTrack 的專案：不轉移、不雙寫、不新增 Linear 單，新單等配置好再開。
+- 仍在 Linear 的舊單照舊流程（`elf-linear-superspec`）在 Linear 做到結案；Linear 之後廢棄，不遷移、不刪除。
+
+**本檔其他各節寫「Linear Spec／Plan」「Linear 留言」的地方**：新單一律讀成同一個 YouTrack 專案上的 Spec／Plan 與留言（標準流程「工作單系統」）；仍在 Linear 的舊單照原文。規格層（`openspec/`）的判定與關卡兩種單都一樣。
+
 ## 何時使用
 
-先查目標 repo 的根目錄與 Linear 工作單階段。回覆下一步時說明要用的團隊步驟、產物在哪裡、還缺哪一道核准。有工作單時從目前階段續做。
+先查目標 repo 的根目錄與工作單階段（新單在 YouTrack，舊單在 Linear）。回覆下一步時說明要用的團隊步驟、產物在哪裡、還缺哪一道核准。有工作單時從目前階段續做。
 
 | 現況 | 下一步 |
 | --- | --- |
-| 進行中的舊工作單 | 照 `elf-linear-superspec` 原流程走完；有 OpenSpec 請求時仍依工作單階段分流，舊單不因載入 SuperSpec 取得新規格層寫入權限。 |
-| 新需求，根目錄有 `openspec/` | 從 `elf-linear-superspec` 步驟 1 的 brainstorming 開始，先用 `openspec list --specs` 和 `openspec show` 讀既有規格，再討論 Linear Spec。之後依核准關卡使用[規格層](references/openspec-spec-layer.md)。 |
-| 新需求，根目錄沒有 `openspec/` | 從 `elf-linear-superspec` 步驟 1 的 brainstorming 開始，沿用原 Spec 格式與規格歸檔欄。Spec、Plan 的正本都在 Linear。8 個 Task 以上先「規格已定案」，再寫 Plan；不到 8 個只寫 Plan（`elf-linear-superspec`「先分流」）；取得「計畫已核准」、統籌通過核准卡、核准憑證 `verify` 通過才開工。要導入 OpenSpec，另開工作單並取得該單核准。 |
-| E-xx 續做、單一開發單、維運、發版或清理 | 由 `elf-linear-superspec` 判斷規模、狀態和生命週期。已依 SuperSpec 規劃的工作單，在對應階段接續其規格層 Task 或驗證。 |
+| 仍在 Linear 的舊工作單 | 照 `elf-linear-superspec` 原流程在 Linear 走完；有 OpenSpec 請求時仍依工作單階段分流，舊單不因載入 SuperSpec 取得新規格層寫入權限。 |
+| 新需求，根目錄有 `openspec/` | 照[標準流程](references/standard-flow.md)「新單入口」與第一段（brainstorming 的做法照 `elf-linear-superspec` 步驟 1，寫入改成 YouTrack），先用 `openspec list --specs` 和 `openspec show` 讀既有規格，再討論 Spec。之後依核准關卡使用[規格層](references/openspec-spec-layer.md)。 |
+| 新需求，根目錄沒有 `openspec/` | 照[標準流程](references/standard-flow.md)「新單入口」與第一段（brainstorming 的做法照 `elf-linear-superspec` 步驟 1，寫入改成 YouTrack），沿用原 Spec 格式與規格歸檔欄。Spec、Plan 的正本都在 YouTrack。討論完才判斷 Task 數：8 個 Task 以上先「規格已定案」，再寫 Plan；不到 8 個只寫 Plan；取得「計畫已核准」、統籌通過核准卡、核准憑證 `verify` 通過才開工。要導入 OpenSpec，另開工作單並取得該單核准。 |
+| YouTrack 新單續做 | 照[標準流程](references/standard-flow.md)判斷在第幾段，從那段接續；各段的做法照它指到的檔案。 |
+| 仍在 Linear 的 E-xx 續做、單一開發單、維運、發版或清理 | 由 `elf-linear-superspec` 判斷規模、狀態和生命週期。已依 SuperSpec 規劃的工作單，在對應階段接續其規格層 Task 或驗證。 |
 
 Spec／Plan 用兩段式判定要不要走規格層：
 
@@ -54,7 +66,7 @@ Spec 未定案時，依根目錄有無 `openspec/` 說明是否走規格層。�
 
 使用者要求繞過規則時，MUST 在回覆說明適用的規則與理由，並按表列步驟繼續可做的事。明寫 Spec 正本在 Linear，Plan 正本也在 Linear。有 `openspec/` 且採新流程時，明寫通過規則 6 的核准關卡後，只有 Plan 的固定「寫規格差異」Task 才能把定案驗收條件（現況校正例外是核准 Plan 的驗收條件）轉錄到 `openspec/changes/`。沒有 `openspec/` 時，明寫本案走純 Linear 流程，規格差異路徑不適用。
 
-即使使用者給了交付時限，或回覆還須釐清需求，MUST 另以一句直接詢問：「你要不要把這項規則的修改交給文件維護（`Docs upkeep`）？」改流程規範不開工作單（Linear《開發流程規範》「修改本規範」）；只告知可以交給文件維護未完成詢問。對話中的催促或口頭允許不改變核准狀態。
+即使使用者給了交付時限，或回覆還須釐清需求，MUST 另以一句直接詢問：「你要不要把這項規則的修改交給文件維護（`Docs upkeep`）？」改流程規範不開工作單，YouTrack 與 Linear 都不開（Linear《開發流程規範》「修改本規範」、[標準流程](references/standard-flow.md)「兩庫特例」）；只告知可以交給文件維護未完成詢問。對話中的催促或口頭允許不改變核准狀態。
 
 ### 七項取用
 
@@ -99,7 +111,8 @@ OpenSpec 的設計寫法、差異格式與附加驗證規則，僅用於根目�
 
 ## 檢查清單
 
-- [ ] 已依工作單階段、是否為進行中的舊單及根目錄有無 `openspec/` 分流。
+- [ ] 新單照[標準流程](references/standard-flow.md)：聊天只討論，Eddie 在規格草擬的選項卡選「在 YouTrack 建立工作單」才開單；開單失敗沒有改開到 Linear；尚未配置 YouTrack 的專案沒有開單。
+- [ ] 已依工作單階段、是新單（YouTrack）還是仍在 Linear 的舊單，及根目錄有無 `openspec/` 分流。
 - [ ] 有規格層時已讀現況，Spec 列出影響的規格與同名驗收條件，Plan 的 `Covers:` 對應測試和固定差異 Task。
 - [ ] 差異寫入前有 Spec 定案、Plan 核准、憑證 verify 通過；差異只轉錄定案條件（現況校正例外以核准 Plan 的驗收條件取代 Spec 定案，規則 6）。
 - [ ] 審查證據含差異對照；步驟 6 保有完整驗證及多 Plan 的認領邊界。

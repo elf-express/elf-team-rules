@@ -13,8 +13,8 @@ Elf Express **團隊共用**的 AI 開發規範（skills）與 AI 助手（agent
 
 ## 團隊開發流程
 
-新需求、新功能及 OpenSpec 請求從 [SuperSpec](workflow/elf-superspec/SKILL.md) 開始。Spec／Plan 以 Linear 為正本，目標 repo 根目錄已有 `openspec/` 時才走 OpenSpec 規格層。
-既有 Linear 工作單續做、維運、發版與清理沿用 [elf-linear-superspec](workflow/elf-linear-superspec/SKILL.md)。
+新需求、新功能及 OpenSpec 請求從 [SuperSpec](workflow/elf-superspec/SKILL.md) 開始，新單一律開在 YouTrack，照 [標準流程](workflow/elf-superspec/references/standard-flow.md)（2026-12-31，15 段，從「新單入口」進入），Spec／Plan 以 YouTrack 為正本；目標 repo 根目錄已有 `openspec/` 時才走 OpenSpec 規格層。
+仍在 Linear 的舊單續做、維運、發版與清理沿用 [elf-linear-superspec](workflow/elf-linear-superspec/SKILL.md)，在 Linear 做到結案，不遷移、不刪除。
 
 ## 新同事：第一次安裝
 
@@ -239,8 +239,8 @@ elf-team-rules/
 ├── workflow/
 │   ├── elf-orca-remote/           ★ Orca 遠端 Ubuntu 測試主機部署、KVM、Docker Sandboxes 驗證
 │   ├── elf-team-rule/             ★ git 分支規範（三種 repo 類型）、release CI/CD 核對、分支對齊、Plan 容量
-│   ├── elf-linear-superspec/      ★ Linear [Spec]/[Plan]/[維運] 生命週期與既有工作單續做
-│   ├── elf-superspec/             ★ 新需求入口，依目標 repo 分流至 Linear 與 OpenSpec 規格層
+│   ├── elf-linear-superspec/      ★ 仍在 Linear 的舊單：[Spec]/[Plan]/[維運] 生命週期與續做
+│   ├── elf-superspec/             ★ 新需求入口與 YouTrack 新單的 15 段標準流程，依目標 repo 分流至 OpenSpec 規格層
 │   └── elf-pre-submit-review/     ★ 提交前逐專案審查：七角度、三級嚴重度、可提交／先修
 ├── tools/
 │   ├── elf-file-search/           ★ 找檔案：es、專案內 Glob／Grep／rg、禁止掃整顆磁碟

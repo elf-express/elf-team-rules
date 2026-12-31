@@ -11,9 +11,10 @@
 ## 開工前
 
 - **Orca 機器人**（設定 SOUL 裡有「Read first」的）：開工前只讀那一行列的檔案，其他 skill 與文件等做到那一步、或規則指到時才讀（到時仍要完整讀）；只有下一條不適用，本檔其他條目（含先讀 `BRANCHING.md`、用 codegraph 讀程式碼）照樣適用。機器人開的 worker 不算機器人，照下一條。
-- 每一段開發或 git 任務開始時，先載入 superpowers 的 `using-superpowers`；接著依任務載入團隊流程入口：新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`；並依任務載入 `elf-team-rule` 與領域 skill。
+- 每一段開發或 git 任務開始時，先載入 superpowers 的 `using-superpowers`；接著依任務載入團隊流程入口：新需求、新功能、要開新工作單、續做 YouTrack 單與 OpenSpec 請求先載入 `elf-superspec`（新單從它的 `references/standard-flow.md`「新單入口」進入）；仍在 Linear 的 E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`；並依任務載入 `elf-team-rule` 與領域 skill。
 - 先讀 repo 根目錄的 `BRANCHING.md` 判斷 repo 類型（貢獻型 fork／私有 fork／自有專案）；沒有就推測並請使用者確認。
-- Linear（團隊 ELF EXPRESS，key `E`）是 Spec／Plan 的唯一來源，不寫到本地 plans／specs 檔。
+- **新單一律開在 YouTrack**（Eddie 2026-12-31）：聊天預設是討論，不寫入任何工作單系統；要開單時由規格草擬（`Spec drafting`）出 Orca 選項卡，列專案、範圍、單種，只有 Eddie 選「在 YouTrack 建立工作單」才由對應角色用既有的 MCP 開單。查重或開單失敗不回退到 Linear；核准不等於開單；合併卡、發版卡照舊。尚未配置 YouTrack 的專案不轉移、不雙寫、不新增 Linear 單，停下請示 Eddie。新單的 Spec／Plan、證據、勾選、狀態都在同一個 YouTrack 專案，不寫到本地 plans／specs 檔。
+- 仍在 Linear 的舊單（團隊 ELF EXPRESS，key `E`）照原流程在 Linear 做到結案；Linear 之後廢棄，不遷移、不刪除。
 - 讀程式碼：repo（或它的主工作樹）有 `.codegraph/` 時，看懂程式、找呼叫者、查修改影響範圍，先用 codegraph（MCP `codegraph_explore` 或命令列 `codegraph explore`）再用 Grep；新 worktree 沒有索引時先建一份。改簽名、重構或刪除程式前必查影響範圍。細節見 `elf-codegraph`。
 
 ## 分支
@@ -33,10 +34,10 @@
 ## Plan 與驗證
 
 - 8 個 Task 以上才寫 Spec，不到 8 個只寫 Plan；單一 Plan 建議 3–5 個 Task，超過 5 個必拆（同一類可以拆成多張 Plan）；估點 13 以上要拆；每張 Plan 只屬於前端、後端或 DB 一類、只有一位實作者。
-- 兩道保險不省略：① 全新、不同模型的審查者；② 實際驗證證據（指令、exit code、通過／失敗數）留言到 Linear。沒有證據不說完成。
+- 兩道保險不省略：① 全新、不同模型的審查者；② 實際驗證證據（指令、exit code、通過／失敗數）留言到工作單（新單 YouTrack，舊單 Linear）。沒有證據不說完成。
 - PR 合進 `dev` →「驗證中」；`release` 快轉且 checks 全綠、部署生效後才改「已完成」。
 
 ## Commit
 
-- Conventional Commits，主旨英文；有 Linear 單時 scope 用編號，例如 `fix(E-514): ...`。
+- Conventional Commits，主旨英文；有 Linear 單時 scope 用編號，例如 `fix(E-514): ...`（YouTrack 單號的寫法未定，見 `elf-superspec` 的 `references/standard-flow.md`「待確認」，確認前停下問 Eddie）。
 - 結尾附 AI 協作署名（`Co-Authored-By`）。

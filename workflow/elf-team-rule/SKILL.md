@@ -9,7 +9,7 @@ description: |
   建立／拆分一個 Task 很多的 Plan、發版後清理（刪分支、清理 worktree、release-cleanup）、
   或擔任／指派發版審計員時觸發。
 metadata:
-  version: 2.3.0
+  version: 2.4.0
   owner: Elf Express
 ---
 
@@ -18,6 +18,8 @@ metadata:
 > 這份 skill 是團隊分支規範。Linear 的
 > [分支規範：三種 repo 類型](https://linear.app/elf-express/document/分支規範三種-repo-類型貢獻型-fork私有-fork自有專案-128bf6e5e1f9)
 > 只描述過程，兩邊不一致時以 elf-team-rules 與 elf-team-tools 為準（Eddie 2026-12-28），並回報使用者。
+>
+> **新單一律開在 YouTrack**（Eddie 2026-12-31）：從需求到發版的 15 段標準流程在 `elf-superspec` 的 `references/standard-flow.md`，新單的開單、證據、勾選、「驗證中」與結案都記在同一個 YouTrack 專案。本檔寫「Linear」的地方，新單讀成那個 YouTrack 專案（實際狀態與權限照該專案的設定，未核實的照該檔「待確認」停下）；仍在 Linear 的舊單照原文做到結案。git 分支、合併、發版與清理的規則兩種單都一樣。
 >
 > 詳細流程在 `references/`：三種類型各一份（01–03）、release CI/CD 核對（04）、分支對齊檢查（05）、
 > 同一個 Spec 的多張 Plan（06）、清理（07）、hotfix（08）、發版（09）。標「MUST 先完整讀」的規則，做那件事之前一定要讀該檔；
@@ -40,7 +42,7 @@ metadata:
 
 **Skill 載入（Superpower 開發方式）**
 
-1. 每一段開發或 git 任務開始時，MUST 先載入 superpowers 的 `using-superpowers`；接著依任務載入團隊流程入口：新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`。
+1. 每一段開發或 git 任務開始時，MUST 先載入 superpowers 的 `using-superpowers`；接著依任務載入團隊流程入口：新需求、新功能、要開新工作單、續做 YouTrack 單與 OpenSpec 請求先載入 `elf-superspec`（新單照它的 `references/standard-flow.md`「新單入口」）；仍在 Linear 的 E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`。
    沒有安裝這些 skill 的 AI，照 Linear『開發流程規範』與『流程總覽（給所有 AI）』操作；『開發流程規範』是 Linear 團隊文件「開發流程規範：SuperSpec（superpowers＋OpenSpec）× Linear」。
    為什麼：沒先載入 superpowers，就會直接動手寫，跳過設計與兩道驗證。
 2. 之後 MUST 依任務再載入本 skill 與對應的領域 skill（例如 `elf-dotnet`、`elf-cicd-versioning`）。
@@ -70,6 +72,7 @@ metadata:
       放棄發佈而關閉這個 draft PR 時，自動化不會改狀態，由負責的 session 手動把單改回「進行中」（繼續修）或依 Eddie 決定改「已取消」，並留言原因。
     - 沒有 `release` 分支（還沒導入 dev／release）的 repo：維持 Linear 預設規則「merge → 已完成」，合進主線即發版。
     - 狀態與上列不符時（例如 `dev` 合併後被自動關單）：AI 手動把 Plan 改回「驗證中」、Spec 改回「進行中」，留言觀察到的狀態變化與「實際尚未發版」。
+    - **YouTrack 新單**：上列「工作單狀態」與 PR 自動化是 Linear 的設定，只適用仍在 Linear 的舊單。新單的階段一樣是 PR 合進 `dev` →「驗證中」、發版且三個條件都滿足 →「已完成」，但對應哪個 YouTrack 狀態、有沒有 PR 自動化、誰有權改，照該專案的實際設定；分支名稱裡的單號用 YouTrack 單號怎麼寫、Guard 認不認，都還沒核實（`elf-superspec` 的 `references/standard-flow.md`「待確認」）。核實前要建分支或改狀態時停下告訴 Eddie，不改用 Linear 單號、不猜。
 
     為什麼：Linear 的 PR 自動化靠分支名稱裡的 `e-<編號>` 對應工作單（合進 `release` 不動，其他分支合併是已完成；讀自 Linear 團隊設定頁，2026-12-16）；`release` 是快轉推送、沒有 PR，自動化不會觸發，所以「已完成」要手動設定。分支名稱 MUST NOT 含中文或全形符號，Linear 自動產生的 `gitBranchName` 常帶中文標題，不要直接用。
 11. 開發分支 MUST 從 `origin/dev` 開出，最後一次完整自測前先在開發分支上 `git merge origin/dev` 一次並跑完測試，之後 `dev` 前進照下面「`dev` 前進時」。例外有兩種：`hotfix/` 從 `origin/release` 開出、hotfix 分支不對 `dev` 開 PR，發版後經 `merge/release-*` 的 PR 合回 `dev`（規則 25、26）；Plan 群組裡要用到上游程式的 Plan，從直接上游推送的完整 SHA 開出，草稿 PR 暫以上游分支為 base，上游合進 `dev` 後改以 `dev` 為 base 並重審才合併；沒有相依的照常從 `origin/dev` 開、可同時派（規則 17）。
@@ -122,6 +125,7 @@ metadata:
     - 試車沒過或有 minor，退給寫的那一位（前端退前端、後端退後端、DB 退 DB）；試車通過才交 PR review，PR review 兼查密碼外洩等安全問題，有問題退寫的那一位；兩邊的退回各自最多 5 次。通過、必要 CI 全過後由 PR review 轉成正式 PR、出合併卡，不另做複審；有相依的上游合入後改以 `dev` 為 base，重核差異並重跑 CI，Eddie 依順序逐張合併。同一個 Spec 全部合入後 PR review 通知 Release review 一次（沒有 Spec 的 Plan 各一次），合併後不再整組試車；發版另由 Eddie 在發版卡選「發版」。
     - 派工後計劃與實際不符或要超過 5 個 Task（少見）：實作者停在安全點，直接交規格草擬，只停這一張；規格審計再審、重建憑證後繼續。取消或退出一張 Plan 先問 Eddie。
     - 最多兩層（Spec → Plan），Plan 底下不開子工作單。
+    - **YouTrack 新單**照 `elf-superspec` 的 `references/standard-flow.md` 第三至十二段（Eddie 2026-12-31 流程圖）；與上面幾項不同處，新單以該檔為準：有下游相依時開草稿 PR 就通知統籌與下一家（附分支、PR、提交版本），同時自己跑 runner 測試，之後一樣追草稿 PR 的 Code Review；能獨立驗收的由試車員個別試車，需要整合驗收的等相依計劃都寫完、自測、CI、Code Review 全過再整合試車；有上游的 PR 在 PR 審查轉正式後等上游合併，合併後同步最新 `dev`、重新確認測試與 CI 仍符合原驗收結果才出合併卡。仍在 Linear 的舊單照上面幾項與 `references/06-plan-groups.md`。
 
 **衝突處理與分支清理**
 
@@ -153,7 +157,7 @@ metadata:
 **hotfix 與發佈前 CI**
 
 25. 符合 Linear《流程總覽》「先判斷走哪條路」第 4 列時 MUST 走 hotfix（第 1、2、3 種皆同），**MUST 先完整讀 `references/08-hotfix.md`**（規則 25、26）。不讀也不能違反的：
-    - 從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；先開單、由規格審計審過才修，由主線角色處理（`references/08-hotfix.md`）。
+    - 從 `origin/release` 開 `hotfix/e-<編號>-<英文短名>`；先開單、由規格審計審過才修，由主線角色處理（`references/08-hotfix.md`）。新單照 `elf-superspec` 的 `references/standard-flow.md`「新單入口」開在 YouTrack；替仍在 Linear 的舊單開的 hotfix 單也是新單，MUST NOT 新增 Linear 單，該專案尚未配置 YouTrack 時停下請示 Eddie（該檔「工作單系統」第 7 項）。
     - 每個 hotfix 都對 `release` 開 draft PR，只供 PR 審查與 CI；先交試車員（`Test driver`）試車，通過後才送 PR 審查（elf-team-rules 與 elf-team-tools 例外：由統籌在 draft PR 上審核，不送試車員與 PR 審查，見 `references/08-hotfix.md`；自動審查在草稿時就跑，統籌審過、等 `review` 通過才快轉）；任何人 MUST NOT 用 GitHub 合併它，`release` 只用快轉更新。
     - 該提交 MUST 有 CI 結果；發佈照規則 28、39。
     - PR 審查不可用時，停下來告訴 Eddie；沒有回應時和其他交接一樣先交統籌；兩種都不自審、不派人代審、不當成通過；快轉失敗依規則 13 停下回報。
@@ -164,7 +168,7 @@ metadata:
     - **有失敗或執行中**：任何 conclusion 為 `failure`、`cancelled`、`timed_out`、`action_required`、`stale`，或 status 不是 `completed` → MUST NOT 發佈；失敗原因依規則 23 讀原文。`stale` 沒有可讀的 log，告訴使用者後重跑該 check（`gh run rerun`），再重新判斷。
     - **完全沒有 check runs**，先分兩種情況：
       - repo 有 `.github/workflows/`，但這個提交沒有觸發（例如 CI 沒有 `hotfix/**` 觸發，或規則 25 的 draft PR 還沒開）→ 先補上觸發方式、等 CI 跑完再判斷，MUST NOT 回報成「專案沒有 CI」；補了仍不觸發，依規則 25 當成 CI 不合規處理。
-      - repo 沒有任何 workflow（專案沒有 CI）→ MUST 停下，回報「發佈內容未經自動測試」，使用者**明確同意這次例外**（Eddie 在發版選項卡選「例外發版 vX.Y.Z（內容未經自動測試）」、發版審查記下「允許發版」，規則 39）才快轉，並建議開 Linear 工作單依 `elf-cicd-*` 補上 CI。
+      - repo 沒有任何 workflow（專案沒有 CI）→ MUST 停下，回報「發佈內容未經自動測試」，使用者**明確同意這次例外**（Eddie 在發版選項卡選「例外發版 vX.Y.Z（內容未經自動測試）」、發版審查記下「允許發版」，規則 39）才快轉，並建議依 `elf-cicd-*` 補上 CI；要不要開單由 Eddie 在規格草擬的選項卡決定（`elf-superspec` 的 `references/standard-flow.md`「新單入口」），AI 不自己開單。
 29. 發現 CI 不合規（以 `elf-cicd-*` 目前的規定為準，例如 push 觸發缺 `dev`、`hotfix/**`，`ci.yml` 裡有發版 job，或沒有彙總 job `ci`）時，MUST 回報並建議用 `chore/` 分支修正；MUST NOT 自行修改 CI 設定，也 MUST NOT 因此跳過規則 28 的檢查。
 
 **本機防護（git-guard）**
@@ -234,7 +238,7 @@ metadata:
     - 「允許發版」之後，快轉、打 tag、推送與派發都由發版審計員做完；只有 repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推、或寫明由 Eddie 執行時才由 Eddie 推，沒寫明不算禁止。
     - 有產品版號檔的 repo，候選提交裡的版號 MUST 等於卡上的版號才出發版卡；不等就先做版號 PR（hotfix 不出版號卡，退回實作者在同一個分支補改，規則 25「版號」）。
     - 任何 AI MUST NOT 推 `dev`，只有一個例外：規則 18 的上游同步；規則 26 的 hotfix 合回經 PR。
-    - 發版階段 MUST NOT 修改程式；發版後出問題不回退 `release`，告訴 Eddie 並走 hotfix。
+    - 發版階段 MUST NOT 修改程式；發版後出問題（Release CI、部署、版本生效或發版後驗證失敗）不改寫 `release`，停止並回報發版異常，由統籌與 Eddie 決定修復、回復或走 hotfix（Eddie 2026-12-31 流程圖第十四段；「回復」的做法未定，見 `elf-superspec` 的 `references/standard-flow.md`「待確認」，確認前不自己回復）。
     - 發版卡 MUST 另列「已上線未結單」（合併提交已在 `origin/release`、單還在驗證中），Eddie 選了才補結；卡上沒列的單不結。發版實際完成後（依卡快轉、`release-ff` 或 tag push 觸發 release workflow）由 Orca 發版後自動化（Linear《Linear 巡檢規則》W10）喚醒發版審查執行同一檢查，有單就出補結卡，不等下一張發版卡、不自動改狀態。接線狀態見 `references/open-items.md` 第 10 項：① 發版審查依卡快轉與 ② `release-ff` 已在 elf-team-tools PR #88 接好，#88 已在 elf-team-tools v0.4.47 發版；③ tag push 觸發 release workflow 未接，需 Eddie 開產品 repo 單；不寫人工備援（Eddie 2026-12-26 item 1616：「不寫，把三條發版路徑接完」）。
 40. 沒有產品版號檔的 repo（elf-team-rules、mcp-library）的發版與 tag 做法在 `references/09-release.md`。elf-team-rules 每次發版 MUST 打 annotated tag `vX.Y.Z`，版號由統籌依上一個版號定、做完告訴 Eddie（規則 39 例外）；已推送的 tag MUST NOT 移動或刪除。mcp-library 目前不打 tag。
 
@@ -339,6 +343,7 @@ origin/release ──開出──▶ hotfix/e-xx-name ──快轉──▶ rele
 
 - [ ] 已載入 `using-superpowers`、本 skill 與團隊流程入口（新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`）
 - [ ] 已確認 repo 類型（`BRANCHING.md` 或使用者確認）
+- [ ] 新單在 YouTrack、照 `elf-superspec` 的 `references/standard-flow.md`；沒有因為開單或查重失敗改開到 Linear；仍在 Linear 的舊單照原流程結案
 - [ ] 工作目錄乾淨、已 `git fetch --all --prune`
 - [ ] 提交在開發分支上，分支名稱符合 `<類型>/e-<編號>-<短名>`
 - [ ] 最後一次完整自測前已吸收最新 `origin/dev` 一次並跑過整套；交試車或開草稿 PR 前試合併一次，PR 開著時由 PR review 看衝突狀態，有衝突才合併重跑（規則 11「`dev` 前進時」）

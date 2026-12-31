@@ -2,6 +2,9 @@
 
 每次交接的共同做法（四步、補發通知、防重複啟動、群組對話、等待中的叫醒、交不出去）在 `references/orca-handoff.md`，本檔只寫這一組特有的。
 
+（**新單一律開在 YouTrack**，Eddie 2026-12-31：本檔寫「開單」的地方，新單照 `elf-superspec` 的 `references/standard-flow.md`「新單入口」經規格草擬的選項卡、由 Eddie 選「在 YouTrack 建立工作單」才開；MUST NOT 在 Linear 開新單，替仍在 Linear 的舊單開的也一樣，專案尚未配置 YouTrack 時停下請示 Eddie。寫「Linear」的地方，新單讀成同一個 YouTrack 專案；仍在 Linear 的舊單照原文做到結案。）
+規格審計與統籌的流程（退回、仲裁、核准卡、取消核准）新單照 `standard-flow.md` 第二、四段；計劃與實際不符照它的第六段（三級變更）。
+
 ## 設計階段專用交接
 
 設計原串（`elf-team` 群組裡設計階段的原串）先依 `references/orca-handoff.md` 同名專節，在設計原串可見回覆直接 @ 下一棒。以下一般送審表不授權演練寫入或另發通知。
