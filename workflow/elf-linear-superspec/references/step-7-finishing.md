@@ -2,7 +2,7 @@
 
 （原文自 `SKILL.md` 搬出；文中的「步驟 N」「與上游 superpowers 的分工」「待確認」等名稱，對照 `SKILL.md` 同名標題下寫的檔案。）
 
-> **YouTrack 新單**（Eddie 2026-12-31）照 `elf-superspec` 的 `references/standard-flow.md` 第十二至十五段：合併後在 YouTrack 改「驗證中」並通知統籌與相關下游；`dev` 的 CI 與整合驗證兩者都要有通過證據才進發版審查；發版審查不符合條件時列出未完成項目交統籌協調；發版後 Release CI、部署、版本生效、發版後驗證任一失敗，停止並回報，由統籌與 Eddie 決定修復、回復或 hotfix；結案時在 YouTrack 勾選、更新證據、計劃改已完成，規格的計劃全部完成才結案歸檔。清理關卡照舊（elf-team-rule 規則 19）。仍在 Linear 的舊單照本檔。
+> **YouTrack 新單**（Eddie 2026-12-31）照 `elf-superspec` 的 `references/standard-flow.md` 第十二至十五段：合併後在 YouTrack 改「驗證中」並通知統籌與相關下游；`dev` 的 CI 與整合驗證兩者都要有通過證據才進發版審查；發版審查不符合條件時列出未完成項目交統籌協調；發版後 Release CI、部署、版本生效、發版後驗證任一失敗，停止並回報，由統籌與 Eddie 決定修復、回復或 hotfix（只限新單；舊單照本檔與規則 39 原本的處置，不回退 `release`、告訴 Eddie 並走 hotfix；同一次發版同時含仍在 Linear 的舊單與 YouTrack 新單、而兩種處置衝突時，停止並交 Eddie 判定）；結案時在 YouTrack 勾選、更新證據、計劃改已完成，規格的計劃全部完成才結案歸檔。清理關卡照舊（elf-team-rule 規則 19）。仍在 Linear 的舊單照本檔。
 
 測試全綠、依《Linear 巡檢規則》對 Spec＋Plan 跑完巡檢全部規則、錯誤已修正，才繼續。草稿 PR 已在步驟 5-1 開出；試車與 PR 審查都通過後由 PR 審查轉正式並出合併卡，Eddie 合進 `dev` 並實測；hotfix 不出合併卡，見下表「hotfix」列。合併前不經過規格審計；任何 AI 都不合併（唯一例外：elf-team-rules 與 elf-team-tools 由統籌審核後合併並發版，elf-team-rule 規則 39），也不要求 Eddie 留言（他實測有問題才留言）。單一開發工作單按本單適用的規則巡檢，不要求補建 Spec／Plan。
 

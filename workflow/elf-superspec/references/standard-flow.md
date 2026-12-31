@@ -133,7 +133,7 @@
 1. 確認發版目標提交與核准版本一致、所有 checks 全綠（`elf-team-rule` 規則 28）；否就停止發版，回第十三段。
 2. `release` 從已驗證的 `origin/dev` 快轉（`--ff-only`）。失敗就**立即停止並回報 Eddie**，MUST NOT 強制推送或自行解決衝突。
 3. 建立版本 tag，推送 `release` 與 tag；推送失敗同樣立即停止並回報 Eddie。
-4. Release CI 全部通過、部署成功且版本生效、執行發版後驗證並通過，才進第十五段。任一項失敗：停止並回報發版異常，由統籌與 Eddie 決定修復、回復或 hotfix。`release` 照舊 MUST NOT 改寫歷史或 force push（`elf-team-rule` 規則 8）；「回復」是什麼做法見「待確認」第 7 項。
+4. Release CI 全部通過、部署成功且版本生效、執行發版後驗證並通過，才進第十五段。任一項失敗：停止並回報發版異常，由統籌與 Eddie 決定修復、回復或 hotfix。這是 YouTrack 新單的處置；仍在 Linear 的舊單照 `elf-team-rule` 規則 39 原本的處置（不回退 `release`，告訴 Eddie 並走 hotfix）；同一次發版同時含仍在 Linear 的舊單與 YouTrack 新單、而兩種處置衝突時，停止並交 Eddie 判定。`release` 照舊 MUST NOT 改寫歷史或 force push（`elf-team-rule` 規則 8）；「回復」是什麼做法見「待確認」第 7 項。
 
 ## 十五、結案與清理
 
@@ -152,6 +152,7 @@
 - 範圍外的發現只寫進後續清單、不開新單（`elf-linear-superspec` 的 `references/orca-no-new-tickets.md`）；要開單時照「新單入口」出卡。
 - hotfix（`elf-team-rule` 規則 25–27、`references/08-hotfix.md`）、版號單（`elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`）、維運單（`elf-linear-superspec`「維運單」）。
 - 核准憑證與 Guard、worktree 與分支（規則 10、11、31）、TDD 與兩道保險、`dev` 前進時（規則 11）、清理關卡（規則 19）、發版角色分離與「允許發版」（規則 39）。
+- 仍在 Linear 的舊單，發版後出問題照規則 39 原本的處置（不回退 `release`，告訴 Eddie 並走 hotfix），不套用第十四段第 4 項；同一次發版同時含仍在 Linear 的舊單與 YouTrack 新單、而兩種處置衝突時，停止並交 Eddie 判定。
 
 ## 兩庫特例
 

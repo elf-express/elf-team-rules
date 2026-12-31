@@ -238,7 +238,7 @@ metadata:
     - 「允許發版」之後，快轉、打 tag、推送與派發都由發版審計員做完；只有 repo 的 `AGENTS.md` 或 `BRANCHING.md` 寫明 AI 不推、或寫明由 Eddie 執行時才由 Eddie 推，沒寫明不算禁止。
     - 有產品版號檔的 repo，候選提交裡的版號 MUST 等於卡上的版號才出發版卡；不等就先做版號 PR（hotfix 不出版號卡，退回實作者在同一個分支補改，規則 25「版號」）。
     - 任何 AI MUST NOT 推 `dev`，只有一個例外：規則 18 的上游同步；規則 26 的 hotfix 合回經 PR。
-    - 發版階段 MUST NOT 修改程式；發版後出問題（Release CI、部署、版本生效或發版後驗證失敗）不改寫 `release`，停止並回報發版異常，由統籌與 Eddie 決定修復、回復或走 hotfix（Eddie 2026-12-31 流程圖第十四段；「回復」的做法未定，見 `elf-superspec` 的 `references/standard-flow.md`「待確認」，確認前不自己回復）。
+    - 發版階段 MUST NOT 修改程式。仍在 Linear 的舊單：發版後出問題不回退 `release`，告訴 Eddie 並走 hotfix。YouTrack 新單：照 `elf-superspec` 的 `references/standard-flow.md` 第十四段（Eddie 2026-12-31 流程圖）。同一次發版同時含仍在 Linear 的舊單與 YouTrack 新單、而兩種處置衝突時，停止並交 Eddie 判定。
     - 發版卡 MUST 另列「已上線未結單」（合併提交已在 `origin/release`、單還在驗證中），Eddie 選了才補結；卡上沒列的單不結。發版實際完成後（依卡快轉、`release-ff` 或 tag push 觸發 release workflow）由 Orca 發版後自動化（Linear《Linear 巡檢規則》W10）喚醒發版審查執行同一檢查，有單就出補結卡，不等下一張發版卡、不自動改狀態。接線狀態見 `references/open-items.md` 第 10 項：① 發版審查依卡快轉與 ② `release-ff` 已在 elf-team-tools PR #88 接好，#88 已在 elf-team-tools v0.4.47 發版；③ tag push 觸發 release workflow 未接，需 Eddie 開產品 repo 單；不寫人工備援（Eddie 2026-12-26 item 1616：「不寫，把三條發版路徑接完」）。
 40. 沒有產品版號檔的 repo（elf-team-rules、mcp-library）的發版與 tag 做法在 `references/09-release.md`。elf-team-rules 每次發版 MUST 打 annotated tag `vX.Y.Z`，版號由統籌依上一個版號定、做完告訴 Eddie（規則 39 例外）；已推送的 tag MUST NOT 移動或刪除。mcp-library 目前不打 tag。
 
