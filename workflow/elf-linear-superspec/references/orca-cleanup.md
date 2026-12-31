@@ -9,7 +9,7 @@
 | PR 已合併就算「完成」，可以列為可刪 | 合進 `dev` 不是清理的時點；要等發版完成、Plan 與 Spec 已完成、發版審計員留下發版證據（規則 19） | 發版出問題時要有現場可查 |
 | PR 已關閉也算「完成」 | PR 未合併就關閉多半是已取消的 Plan，AI 不刪、也不給刪除指令，由 Eddie 個案決定（規則 19「已取消的 Plan」） | 沒有發版證據可核對 |
 | 兩週沒有變更、沒有開著的 PR 就算「閒置」 | 選了「保留分支」的單、等發版的單、沒有 `release` 的 repo 的單都會長時間沒有變更，不因此清理 | 沒動靜不代表可以刪 |
-| 使用者挑了就用 `orca worktree rm` 移除 | 只用 `release-cleanup`（先 `--dry-run`、核對後自己輸入 `yes`），不用其他方式刪；Eddie 挑了也一樣要過規則 19 的時點與核對，條件沒滿足就不刪、回報原因 | `release-cleanup` 會逐項核對是否已進 `origin/release`，並一併處理本機與遠端分支 |
+| 使用者挑了就用 `orca worktree rm` 移除 | 只用 `release-cleanup`（先 `--dry-run`、核對後自己輸入 `yes`），不用其他方式刪；Eddie 挑了也一樣要過規則 19 的時點與核對，條件沒滿足就不刪、回報原因 | `release-cleanup` 會逐項核對是否已進 `origin/release`，並一併處理本機與遠端分支（顯式選用的 `--only-worktree`／`-OnlyWorktree` 只移除指定的本機 worktree，分支保留，見規則 19） |
 
 它每週的清單回報可以照常做（只讀不刪）；清單裡有 Linear 單的項目要標明目前能不能依規則 19 清理與原因。Orca 自動建立的 `.ocrca/…` 目錄只要分支或目錄名稱含單號（例：`.ocrca/e-<Spec>-spec`），就是該單的清理對象，沒用到也一樣，一律照規則 19 處理。只有分支與目錄名稱都不含 `e-<編號>` 的 worktree，以及沒有分支的資料夾型工作區，才不在規則 19 的範圍，照 `workspace-hygiene` skill 的檢查（未提交、未推送、還有 agent 或終端在跑）列出，由 Eddie 挑選。`workspace-hygiene` skill 已改成上表的做法，這份 skill 與每週清單由維運帶著。
 
