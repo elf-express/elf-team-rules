@@ -1,23 +1,35 @@
 ---
 name: elf-superspec
-description: 團隊開新需求、新功能，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。續做 Linear 工作單時，先用 elf-linear-superspec，若專案根目錄有 openspec/ 再載入本指引，單一開發工作單與 hotfix 也適用。
+description: 團隊開新需求、新功能、要開新工作單（新單一律開在 YouTrack，走 references/standard-flow.md 的 15 段標準流程），續做 YouTrack 工作單，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。續做仍在 Linear 的舊單時，先用 elf-linear-superspec，若專案根目錄有 openspec/ 再載入本指引，單一開發工作單與 hotfix 也適用。
 metadata:
-  version: 1.5.2
+  version: 1.6.0
   owner: Elf Express
 ---
 
 # SuperSpec
 
+## 新單入口（YouTrack）
+
+**新單一律開在 YouTrack，走 [標準流程](references/standard-flow.md)**（Eddie 2026-12-31 的 15 段流程圖）。要開新工作單、或從需求訪談走到發版與結案的任何一段，先完整讀該檔，從它的「新單入口」一節開始。不讀也不能違反的：
+
+- 聊天預設是討論，不寫入任何工作單系統；要開單時各出各的 Orca 原生開單卡（一般需求由規格草擬 `Spec drafting`，維運由 `Ops` 查重後出），卡上列專案、範圍、單種，只有 Eddie 明確選了「在 YouTrack 建立工作單」才由出卡的角色用既有的 MCP 建單；未回答、取消或選「繼續討論」都不寫入。
+- 查重或開單失敗時停下告訴 Eddie，MUST NOT 改開到 Linear；核准不等於開單；核准卡、合併卡、發版卡照舊由各自的角色出，同一件事不重複出卡。
+- 尚未配置 YouTrack 的專案：不轉移、不雙寫、不新增 Linear 單，新單等配置好再開。
+- 仍在 Linear 的舊單照舊流程（`elf-linear-superspec`）在 Linear 做到結案；Linear 之後廢棄，不遷移、不刪除。
+
+**本檔其他各節寫「Linear Spec／Plan」「Linear 留言」的地方**：新單一律讀成同一個 YouTrack 專案上的 Spec／Plan 與留言（標準流程「工作單系統」）；仍在 Linear 的舊單照原文。規格層（`openspec/`）的判定與關卡兩種單都一樣。
+
 ## 何時使用
 
-先查目標 repo 的根目錄與 Linear 工作單階段。回覆下一步時說明要用的團隊步驟、產物在哪裡、還缺哪一道核准。有工作單時從目前階段續做。
+先查目標 repo 的根目錄與工作單階段（新單在 YouTrack，舊單在 Linear）。回覆下一步時說明要用的團隊步驟、產物在哪裡、還缺哪一道核准。有工作單時從目前階段續做。
 
 | 現況 | 下一步 |
 | --- | --- |
-| 進行中的舊工作單 | 照 `elf-linear-superspec` 原流程走完；有 OpenSpec 請求時仍依工作單階段分流，舊單不因載入 SuperSpec 取得新規格層寫入權限。 |
-| 新需求，根目錄有 `openspec/` | 從 `elf-linear-superspec` 步驟 1 的 brainstorming 開始，先用 `openspec list --specs` 和 `openspec show` 讀既有規格，再討論 Linear Spec。之後依核准關卡使用[規格層](references/openspec-spec-layer.md)。 |
-| 新需求，根目錄沒有 `openspec/` | 從 `elf-linear-superspec` 步驟 1 的 brainstorming 開始，沿用原 Spec 格式與規格歸檔欄。Spec、Plan 的正本都在 Linear。8 個 Task 以上先「規格已定案」，再寫 Plan；不到 8 個只寫 Plan（`elf-linear-superspec`「先分流」）；取得「計畫已核准」、統籌通過核准卡、核准憑證 `verify` 通過才開工。要導入 OpenSpec，另開工作單並取得該單核准。 |
-| E-xx 續做、單一開發單、維運、發版或清理 | 由 `elf-linear-superspec` 判斷規模、狀態和生命週期。已依 SuperSpec 規劃的工作單，在對應階段接續其規格層 Task 或驗證。 |
+| 仍在 Linear 的舊工作單 | 照 `elf-linear-superspec` 原流程在 Linear 走完；有 OpenSpec 請求時仍依工作單階段分流，舊單不因載入 SuperSpec 取得新規格層寫入權限。 |
+| 新需求，根目錄有 `openspec/` | 照[標準流程](references/standard-flow.md)「新單入口」與第一段（brainstorming 的做法照 `elf-linear-superspec` 步驟 1，寫入改成 YouTrack），先用 `openspec list --specs` 和 `openspec show` 讀既有規格，再討論 Spec。之後依核准關卡使用[規格層](references/openspec-spec-layer.md)。 |
+| 新需求，根目錄沒有 `openspec/` | 照[標準流程](references/standard-flow.md)「新單入口」與第一段（brainstorming 的做法照 `elf-linear-superspec` 步驟 1，寫入改成 YouTrack），沿用原 Spec 格式與規格歸檔欄。Spec、Plan 的正本都在 YouTrack。討論完才判斷 Task 數：8 個 Task 以上先「規格已定案」，再寫 Plan；不到 8 個只寫 Plan；取得「計畫已核准」、統籌通過核准卡、核准憑證 `verify` 通過才開工。要導入 OpenSpec，另開工作單並取得該單核准。 |
+| YouTrack 新單續做 | 照[標準流程](references/standard-flow.md)判斷在第幾段，從那段接續；各段的做法照它指到的檔案。 |
+| 仍在 Linear 的 E-xx 續做、單一開發單、維運、發版或清理 | 由 `elf-linear-superspec` 判斷規模、狀態和生命週期。已依 SuperSpec 規劃的工作單，在對應階段接續其規格層 Task 或驗證。 |
 
 Spec／Plan 用兩段式判定要不要走規格層：
 
@@ -48,13 +60,13 @@ Spec 未定案時，依根目錄有無 `openspec/` 說明是否走規格層。�
 3. **查閱 OpenSpec 規格 MUST 優先用 CLI；查下一個 Task MUST 讀 Linear Plan。** OpenSpec CLI 用來找 capability 並讀需求及情境。MUST NOT 用 apply 指令或 apply skill 的清單挑下一個 Task。WHY：規格有固定的 capability 路徑，執行順序由受核准憑證保護的 Linear Plan 決定。
 4. **MUST 依 Linear Plan 執行、勾選和記錄證據。** SuperSpec MUST NOT 產生 `tasks.md`。遇到既有 `tasks.md`，MUST NOT 照做、委派或勾選，按下方情境 2 處理。WHY：核准憑證對 Linear Plan 描述算雜湊，平行清單會讓實作偏離核准內容。
 5. **沒有 `openspec/` MUST 走原本的 Linear 流程。** 不使用 OpenSpec 規格層或上游 OpenSpec skills，MUST NOT 因對話要求而自行 `openspec init` 或建立等價的目錄與設定。MUST NOT 載入或讀取上游 OpenSpec skill 的內文（`SKILL.md` 與其 references），使用者點名某個 `openspec-*` skill 也一樣，直接依本規則走原流程。導入走獨立工作單及其核准。WHY：上游 skills 同步到各工具，是否已有維護中的現況規格要看 repo。WHY（不讀內文）：讀了上游內文就會照它的步驟提問或執行，與原 Linear 流程互相拉扯；要不要用它只看本規則，不需要先讀它。
-6. **Spec 與 Plan MUST 走 Linear，寫入規格差異 MUST 通過核准關卡。** Spec 用 brainstorming 談到「規格已定案」，Plan 用 writing-plans 寫到「計畫已核准」，由規格審計建立憑證、實作者 `verify` 通過。這三個條件成立後，只有新流程的固定「寫規格差異」Task 可將定案驗收條件轉錄到 `openspec/changes/`，受原 Guard 保護；只有歸檔時才將該差異併入 `openspec/specs/`。核准前 MUST NOT 寫入，核准後 MUST NOT 在 change 加新決定。**現況校正例外**（Eddie 2026-12-29）：不到 8 個 Task、沒有 Spec 的 Plan，只把過時的現況規格改成符合已合併的行為時，以 Linear 上核准 Plan 的驗收條件作為轉錄依據，取代「規格已定案」；「計畫已核准」與憑證 `verify` 照舊，對應的說明文件可在同一張單一併改。新增或改變產品行為不適用，照本規則先定案 Spec。做法見[規格層操作](references/openspec-spec-layer.md)「沒有 Spec 的現況校正」。WHY：Linear 留言是定案與核准的正本，憑證只保護 Linear Plan，OpenSpec 差異供驗收追溯和日後歸檔。WHY（例外）：已合併的行為已經審查與驗收，校正現況規格不產生新決定；不到 8 個 Task 的工作沒有 Spec，只能以核准 Plan 為依據。
+6. **Spec 與 Plan MUST 走工作單（新單 YouTrack、仍在 Linear 的舊單 Linear；本條其他「Linear」照此讀），寫入規格差異 MUST 通過核准關卡。** Spec 用 brainstorming 談到「規格已定案」，Plan 用 writing-plans 寫到「計畫已核准」，由規格審計建立憑證、實作者 `verify` 通過。這三個條件成立後，只有新流程的固定「寫規格差異」Task 可將定案驗收條件轉錄到 `openspec/changes/`，受原 Guard 保護；只有歸檔時才將該差異併入 `openspec/specs/`。核准前 MUST NOT 寫入，核准後 MUST NOT 在 change 加新決定。**現況校正例外**（Eddie 2026-12-29）：不到 8 個 Task、沒有 Spec 的 Plan，只把過時的現況規格改成符合已合併的行為時，以 Linear 上核准 Plan 的驗收條件作為轉錄依據，取代「規格已定案」；「計畫已核准」與憑證 `verify` 照舊，對應的說明文件可在同一張單一併改。新增或改變產品行為不適用，照本規則先定案 Spec。做法見[規格層操作](references/openspec-spec-layer.md)「沒有 Spec 的現況校正」。WHY：Linear 留言是定案與核准的正本，憑證只保護 Linear Plan，OpenSpec 差異供驗收追溯和日後歸檔。WHY（例外）：已合併的行為已經審查與驗收，校正現況規格不產生新決定；不到 8 個 Task 的工作沒有 Spec，只能以核准 Plan 為依據。
 7. **團隊的 OpenSpec 請求 MUST 由 SuperSpec 依工作單分流。** 即使工具同時載入通用入口 `openspec`，有無 `openspec/` 都依本 skill 判斷下一步。團隊流程裡一律 MUST NOT 執行上游 13 份 OpenSpec skill 的工作流：`openspec`、`openspec-explore`、`openspec-propose`、`openspec-ff-change`、`openspec-new-change`、`openspec-continue-change`、`openspec-apply-change`、`openspec-onboard`、`openspec-archive-change`、`openspec-bulk-archive-change`、`openspec-sync-specs`、`openspec-verify-change`、`openspec-update-change`；使用者明指其中任何一份也一樣。MUST NOT 用上游 explore 主導需求；唯一保留的是規則 1 已允許的：有 `openspec/` 時用 `openspec-explore` 唯讀查現況規格與 change。歸檔只用 CLI `openspec archive <change> --yes`，MUST NOT 用 `openspec-archive-change`（含它的「Archive without syncing」選項）、`openspec-bulk-archive-change` 或 `openspec-sync-specs`。驗證只照團隊步驟 6，MUST NOT 用 `openspec-verify-change` 取代或補充。核准後要改需求照下方情境 1，MUST NOT 用 `openspec-update-change` 直接改 change。WHY：上游工作流產生自己的 proposal、design、tasks 或驅動實作，會繞過 Linear 的 Spec 定案、Plan 核准和 TDD 關卡；上游的歸檔與同步 skill 自己搬移、合併檔案，而且可以不同步就歸檔；上游的驗證與更新 skill 會產生另一套結論或直接改 change，繞過步驟 6 與重新核准。
 8. **MUST 依步驟 6 核對證據。** 有 `openspec/` 且採新流程時，另核對差異、現況規格和未受影響的行為。歸檔前先確認最後一張適用 Plan 的有效核准涵蓋歸檔。Plan 未列這一步就停下補計畫重審，不得先歸檔。核准涵蓋且步驟 6 的驗證通過後、交試車員試車與步驟 5-1 開草稿 PR 之前，在同一分支歸檔（歸檔屬步驟 6，Linear《流程步驟 6》「前提」與「做法」第 2 項）。WHY：驗收覆蓋變更及其他既有行為，歸檔提交才能與引入行為的 PR 一起追溯；試車後才歸檔會多一個提交，受測 SHA 對不上就要重新試車。
 
 使用者要求繞過規則時，MUST 在回覆說明適用的規則與理由，並按表列步驟繼續可做的事。明寫 Spec 正本在 Linear，Plan 正本也在 Linear。有 `openspec/` 且採新流程時，明寫通過規則 6 的核准關卡後，只有 Plan 的固定「寫規格差異」Task 才能把定案驗收條件（現況校正例外是核准 Plan 的驗收條件）轉錄到 `openspec/changes/`。沒有 `openspec/` 時，明寫本案走純 Linear 流程，規格差異路徑不適用。
 
-即使使用者給了交付時限，或回覆還須釐清需求，MUST 另以一句直接詢問：「你要不要把這項規則的修改交給文件維護（`Docs upkeep`）？」改流程規範不開工作單（Linear《開發流程規範》「修改本規範」）；只告知可以交給文件維護未完成詢問。對話中的催促或口頭允許不改變核准狀態。
+即使使用者給了交付時限，或回覆還須釐清需求，MUST 另以一句直接詢問：「你要不要把這項規則的修改交給文件維護（`Docs upkeep`）？」改流程規範不開工作單，YouTrack 與 Linear 都不開（Linear《開發流程規範》「修改本規範」、[標準流程](references/standard-flow.md)「兩庫特例」）；只告知可以交給文件維護未完成詢問。對話中的催促或口頭允許不改變核准狀態。
 
 ### 七項取用
 
@@ -99,7 +111,8 @@ OpenSpec 的設計寫法、差異格式與附加驗證規則，僅用於根目�
 
 ## 檢查清單
 
-- [ ] 已依工作單階段、是否為進行中的舊單及根目錄有無 `openspec/` 分流。
+- [ ] 新單照[標準流程](references/standard-flow.md)：聊天只討論，Eddie 在開單卡（一般需求是規格草擬的、維運是 `Ops` 的）選「在 YouTrack 建立工作單」才開單；開單失敗沒有改開到 Linear；尚未配置 YouTrack 的專案沒有開單。
+- [ ] 已依工作單階段、是新單（YouTrack）還是仍在 Linear 的舊單，及根目錄有無 `openspec/` 分流。
 - [ ] 有規格層時已讀現況，Spec 列出影響的規格與同名驗收條件，Plan 的 `Covers:` 對應測試和固定差異 Task。
 - [ ] 差異寫入前有 Spec 定案、Plan 核准、憑證 verify 通過；差異只轉錄定案條件（現況校正例外以核准 Plan 的驗收條件取代 Spec 定案，規則 6）。
 - [ ] 審查證據含差異對照；步驟 6 保有完整驗證及多 Plan 的認領邊界。

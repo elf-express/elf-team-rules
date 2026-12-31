@@ -1,14 +1,16 @@
 ---
 name: elf-linear-superspec
-description: 當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
+description: 仍在 Linear 的舊單用：當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模（新單一律開在 YouTrack，從 elf-superspec 的 references/standard-flow.md「新單入口」進入，不在 Linear 開單）。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 4.7.1
+  version: 5.0.0
   owner: Elf Express
 ---
 
 # Linear × superpowers 生命週期
 
-**標準流程**（Eddie 2026-12-28 定案）：8 個 Task 以上才寫 Spec；不到 8 個只寫 Plan，每張 Plan 最多 5 個 Task，每張各自驗收。Plan 由規格審計審過後發核准卡給統籌，統籌通過才依照計劃派工。實作者寫完後：計劃沒有相依就自己跑測試 → 開草稿 PR → 修到草稿 PR 的 code review 沒有問題（minor 也修）→ 試車員試車；有相依就自己跑測試、貼證據 → 開草稿 PR → 馬上通知順序上的下一家（不等 code review），全部寫完才一起送試車員。試車通過 → PR 審查（兼查密碼外洩等安全問題）→ PR 審查把草稿轉成正式 → 合併卡（Eddie 合併進 `dev`）→ 發版審查出發版卡（Eddie 選發版）→ 快轉。hotfix 只在正式版出問題時走（`references/orca-hotfix-version-tickets.md`）。
+> **適用範圍（Eddie 2026-12-31）**：新單一律開在 YouTrack，從 `elf-superspec` 的 `references/standard-flow.md`「新單入口」進入，照該檔的 15 段標準流程做；MUST NOT 在 Linear 開新單（含在舊 Spec 底下加 Plan、替舊單開 hotfix 單或版號單：一律開在 YouTrack，專案尚未配置 YouTrack 時停下請示 Eddie，不轉移、不雙寫）。本 skill 是**仍在 Linear 的舊單**照舊流程做到結案的做法；Linear 之後廢棄，舊單不遷移、不刪除。新單各段的做法（brainstorming、worktree、TDD、驗證、試車、審查、發版、清理）仍照本 skill 的 `references/step-*.md` 與 `references/orca-*.md`，記錄的地方改成同一個 YouTrack 專案，與 `standard-flow.md` 不同處新單以它為準。
+
+**舊單的標準流程**（Eddie 2026-12-28 定案；新單照 2026-12-31 的 `elf-superspec` `references/standard-flow.md`）：8 個 Task 以上才寫 Spec；不到 8 個只寫 Plan，每張 Plan 最多 5 個 Task，每張各自驗收。Plan 由規格審計審過後發核准卡給統籌，統籌通過才依照計劃派工。實作者寫完後：計劃沒有相依就自己跑測試 → 開草稿 PR → 修到草稿 PR 的 code review 沒有問題（minor 也修）→ 試車員試車；有相依就自己跑測試、貼證據 → 開草稿 PR → 馬上通知順序上的下一家（不等 code review），全部寫完才一起送試車員。試車通過 → PR 審查（兼查密碼外洩等安全問題）→ PR 審查把草稿轉成正式 → 合併卡（Eddie 合併進 `dev`）→ 發版審查出發版卡（Eddie 選發版）→ 快轉。hotfix 只在正式版出問題時走（`references/orca-hotfix-version-tickets.md`）。
 
 **Orca 機器人例外**：你的設定（SOUL）有「Read first」時，只讀它列的檔案，其他等做到那一步、或規則指到時才讀，開工前不用讀完本檔。這只改「什麼時候讀」，不免除任何規則：做到某一步、或規則指到某份檔案時，該處的「必讀」「MUST 先完整讀」照樣適用。沒有機器人角色的 AI（含實作者開的 worker）不適用本例外。機器人與你要做的事對應哪一份，見 `references/orca-roles.md` 開頭的表。
 
@@ -30,13 +32,13 @@ metadata:
 >
 > 版本紀錄在 `references/changelog.md`。
 
-Linear 是規格與計畫內容的唯一來源（single source of truth）。superpowers 各 skill 照常執行，但**產出寫進 Linear issue，不寫 `docs/superpowers/specs/`、`docs/superpowers/plans/` 檔案**（除非使用者明確要求另存）。superpowers 允許使用者偏好覆蓋這兩個預設位置。
+仍在 Linear 的舊單，Linear 是規格與計畫內容的唯一來源（single source of truth）；新單的唯一來源是同一個 YouTrack 專案（`elf-superspec` 的 `references/standard-flow.md`「工作單系統」）。superpowers 各 skill 照常執行，但**產出寫進 Linear issue，不寫 `docs/superpowers/specs/`、`docs/superpowers/plans/` 檔案**（除非使用者明確要求另存）。superpowers 允許使用者偏好覆蓋這兩個預設位置。
 
 本機副本只有兩種，都不是正本：步驟 1 實作者檢查用的 Spec 暫存檔（檢查完刪除），以及步驟 4 開工時匯出到 worktree `.superpowers/sdd/` 的 Plan 與 Spec，給 superpowers 的 ledger、task brief 與審查包使用（見步驟 4）。匯出檔不進版控；與 Linear 不一致時以 Linear 為準，重新匯出。
 
 階段 Guard 另用兩個小檔，只記單號與核准，也不是正本：步驟 3 核准後由規格審計用核准憑證建立器建立的核准憑證（核准卡），以及步驟 2 建的狀態檔。計畫有沒有核准，以 Plan 上的「計畫已核准」留言為準；憑證只是讓 Guard 讀得到的快取。
 
-每個步驟結束時，都要把結果回寫到對應的 Linear 單（改狀態、勾 checkbox 或留言），不能只停留在對話裡。讀不到 Linear MCP 時先告訴使用者，不要改寫到本地檔案。
+每個步驟結束時，都要把結果回寫到對應的工作單（舊單在 Linear，新單在 YouTrack；改狀態、勾 checkbox 或留言），不能只停留在對話裡。讀不到該系統的 MCP 時先告訴使用者，不要改寫到本地檔案，也不改寫到另一個系統。
 
 ## 與上游 superpowers 的分工
 
@@ -44,11 +46,13 @@ Linear 是規格與計畫內容的唯一來源（single source of truth）。sup
 
 ## 先分流：走哪條路
 
+要開新單時，先照 `elf-superspec` 的 `references/standard-flow.md`「新單入口」：聊天預設是討論，各出各的開單卡（一般需求由規格草擬、維運由 `Ops`），Eddie 選「在 YouTrack 建立工作單」才開在 YouTrack。下表的分法（Task 數、單種）新單也照用；寫 Linear 的地方新單改成 YouTrack。
+
 | 這件事… | 走 |
 |---|---|
 | 要 commit 到 repo，8 個 Task 以上 | 寫 Spec，再寫 Plan（步驟 1、3）；UIUX 設計師和規格草擬同時接 Eddie 的想法，設計稿和 Spec 一起送審 |
 | 要 commit 到 repo，不到 8 個 Task | 只寫 Plan，不寫 Spec（步驟 3）；每張 Plan 最多 5 個 Task（6、7 個 Task 就是兩張），驗收條件寫在各自的 Plan，每張各自驗收；有畫面時規格草擬判斷需要才叫 UIUX 設計師 |
-| 修改 Linear 流程文件、`elf-team-rules` 的規範與技能，或 `elf-team-tools` | 不開 Linear 單（兩個 repo 都不開）、不開 Spec／Plan、不送規格審計或其他各組審查、不需要核准憑證：文件維護（`Docs upkeep`）跟 Eddie 談好 → 交統籌（`Dispatcher`）審核 → 通過後由統籌合併 PR 並發版，不用再經過 Eddie，做完告訴他。為什麼：這三項是交給 AI 走的流程本身，由 Eddie、文件維護與統籌一起維護。範圍只限這兩個 repo，各是整個 repo（`references/superpowers-differences.md` 與 elf-team-rules 根目錄 `AGENTS.md`）。先改這兩個 repo，Linear 最後才改 |
+| 修改 Linear 流程文件、`elf-team-rules` 的規範與技能，或 `elf-team-tools` | 不開工作單（YouTrack 與 Linear 都不開，兩個 repo 都不開）、不開 Spec／Plan、不送規格審計或其他各組審查、不需要核准憑證：文件維護（`Docs upkeep`）跟 Eddie 談好 → 交統籌（`Dispatcher`）審核 → 通過後由統籌合併 PR 並發版，不用再經過 Eddie，做完告訴他。為什麼：這三項是交給 AI 走的流程本身，由 Eddie、文件維護與統籌一起維護。範圍只限這兩個 repo，各是整個 repo（`references/superpowers-differences.md` 與 elf-team-rules 根目錄 `AGENTS.md`）。先改這兩個 repo，Linear 最後才改 |
 | 正式版出問題（hotfix）、版號 | 單一開發工作單，各自的格式見 `references/orca-hotfix-version-tickets.md`；hotfix 只限正式版出問題、簡單的修復，範圍太大就回規格草擬走標準流程 |
 | 不 commit 到 repo（備份、AG 複寫、網路、主機、憑證、帳號、稽核佐證） | **維運單**（見文末「維運單」） |
 
@@ -65,6 +69,8 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 這種單不匯出、沒有 ledger：審查結果、決定不修的理由直接留言到該單。改到 skill 的單，另照步驟 3 的 writing-skills 做法先跑壓力情境再改。
 
 ## Linear 設定（ELF EXPRESS 團隊，key：E）
+
+只適用仍在 Linear 的舊單。YouTrack 新單的模板、標題、label、狀態、估點與自動化照該專案的實際設定，還沒核實的照 `elf-superspec` 的 `references/standard-flow.md`「待確認」停下，不套用本表、不猜。
 
 | 項目 | 值 |
 |---|---|
@@ -84,7 +90,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 
 | # | superpowers | 性質 | Linear 單 | 狀態 | 轉換條件／回寫內容 |
 |---|---|---|---|---|---|
-| 0 | 開單 | — | 8 個 Task 以上：新建 Spec＋子 Plan；不到 8 個：只建 Plan | 待規劃 | 套模板；負責人、專案、estimate；巡檢 R1–R7 自查；回報編號 |
+| 0 | 開單（只限 2026-12-31 前已在 Linear 開的舊單；新單照 `elf-superspec` 的 `references/standard-flow.md`「新單入口」開在 YouTrack） | — | 8 個 Task 以上：新建 Spec＋子 Plan；不到 8 個：只建 Plan | 待規劃 | 套模板；負責人、專案、estimate；巡檢 R1–R7 自查；回報編號 |
 | 1 | brainstorming | 只在寫 Spec 時 | Spec | 待規劃 → 進行中 | 規格草擬與 UIUX 設計師一起接 Eddie 的想法；逐段回放，確認後寫進 Spec；實作者檢查 → 結果補進 Spec；設計稿和 Spec 一起送規格審計；定案留言「規格已定案」 |
 | 3 | writing-plans | 必經 | Plan | 待規劃 → 待辦 | 有 Spec 時 Spec 已定案才開始；計劃盡可能減少相依性，每張只屬於前端、後端或 DB；寫完 5 項自審、設 estimate 後改待辦送審；規格審計留「計畫已核准」、建核准憑證，發核准卡給統籌；統籌通過才派工，或取消核准退回規格草擬 |
 | 2 | using-git-worktrees | 必經 | Plan | — | **統籌通過核准卡後才做**；分支用 Plan 編號；基線測試留言；提醒在 Orca 連 Plan 單；建狀態檔 |
@@ -127,7 +133,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 
   Plan 從開草稿 PR 到發版完成，狀態一直是「驗證中」：開草稿 PR、轉正式、PR 審查、合進 `dev` 都不會改變它，仍照留言紀錄判斷在步驟 5 或 7，不要回步驟 4；狀態與這裡寫的不符時，改回「驗證中」並留言觀察到的變化。
 
-- **新需求**：還沒載入 `elf-superspec` 就先載入，依它分流（新需求、新功能與 OpenSpec 請求先載入 `elf-superspec`；E-xx 續做、維運、發版、清理載入 `elf-linear-superspec`）。分流後要開單時，先判斷 Task 數（「先分流」）：8 個以上用 Linear 工具在團隊 `ELF EXPRESS` 套用模板 `Spec 設計規格` 建立 `[Spec] 主題`，確認底下有 `[Plan]` 子 issue（沒有就手動建：套用模板 `Plan 實作計畫`、parent 為此 Spec、label `Plan`、狀態 待規劃），並把子 issue 標題改成 `[Plan] 主題`；不到 8 個只套 `Plan 實作計畫` 建 `[Plan] 主題`（label `Plan`、狀態 待規劃），需要兩張就建兩張。標籤 `[前端]`、`[後端]`、`[DB]` 在寫 Plan、填 `實作角色：` 時才補進標題（`references/step-3-writing-plans.md`）。
+- **新需求**：還沒載入 `elf-superspec` 就先載入，照它的 `references/standard-flow.md`「新單入口」開在 YouTrack（聊天預設是討論，Eddie 在規格草擬的選項卡選「在 YouTrack 建立工作單」才開；查重或開單失敗停下告訴 Eddie，MUST NOT 改開到 Linear；專案尚未配置 YouTrack 時不開單、不轉移、不雙寫）。**MUST NOT 在 Linear 開新單**，在舊 Spec 底下加 Plan、替舊單開 hotfix 單或版號單也一樣。下面這段與之後幾項是 2026-12-31 前在 Linear 開單的做法，保留給讀舊單的開單紀錄與「舊單轉換規則」對照，不再用來開新單；YouTrack 新單的欄位照該專案實際設定（`standard-flow.md`「待確認」第 1 項）。原做法：分流後要開單時，先判斷 Task 數（「先分流」）：8 個以上用 Linear 工具在團隊 `ELF EXPRESS` 套用模板 `Spec 設計規格` 建立 `[Spec] 主題`，確認底下有 `[Plan]` 子 issue（沒有就手動建：套用模板 `Plan 實作計畫`、parent 為此 Spec、label `Plan`、狀態 待規劃），並把子 issue 標題改成 `[Plan] 主題`；不到 8 個只套 `Plan 實作計畫` 建 `[Plan] 主題`（label `Plan`、狀態 待規劃），需要兩張就建兩張。標籤 `[前端]`、`[後端]`、`[DB]` 在寫 Plan、填 `實作角色：` 時才補進標題（`references/step-3-writing-plans.md`）。
 - 建立後立即設定 **estimate**，依目前對需求規模的初估。
 - **每張單都要設負責人（Eddie）與專案**；找不到適合的專案就問使用者，不自行開專案、不留空。
 - Spec 加一個**工作類型** label；Plan 只加 `Plan`。
@@ -226,7 +232,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 
 ## 維運單（不 commit 到 repo 的工作）
 
-完整規則見《流程：維運單》。維運單由維運（`Ops`）開、由它做：Eddie 交代的，或固定檢查項目異常時（同一異常不重複開；`references/orca-roles.md` 維運列 ④）。
+完整規則見《流程：維運單》。**新的維運單也開在 YouTrack**，不在 Linear 開：由 `Ops` 查重後出自己的 Orca 原生開單卡，Eddie 明確選了「在 YouTrack 建立工作單」才由 `Ops` 建；未回答、取消、選「繼續討論」都不寫入，規格草擬不建維運單（Eddie 2026-12-31：「應該各出各的卡」，`elf-superspec` 的 `references/standard-flow.md`「新單入口」）。仍在 Linear 的舊維運單照下列做到結案。維運單由維運（`Ops`）開、由它做：Eddie 交代的，或固定檢查項目異常時（同一異常不重複開；`references/orca-roles.md` 維運列 ④）。
 
 - 標題 `[維運] 主題`；單一工作單、不建子單；label 工作類型 `維運`（涉及稽核加 `稽核`）；負責人與專案必填；estimate 選填。
 - 描述用範本：目的／影響範圍（系統、主機、IP、是否影響正式營運、是否停機）／回復方式（影響正式營運時必填）／檢查清單／結果。

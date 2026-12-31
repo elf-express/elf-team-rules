@@ -2,6 +2,8 @@
 
 （規則以 elf-team-rules 與 elf-team-tools 為準，Linear《流程步驟 2》「派工模型」只描述過程，兩邊不一致時以這兩個 repo 為準，Eddie 2026-12-28。）
 
+> **YouTrack 新單**（Eddie 2026-12-31，`elf-superspec` 的 `references/standard-flow.md` 第五段）：統籌確認相依順序，可並行的同時派工；實作者開工時向統籌回報開工，遇到阻塞立即回報，統籌判斷阻塞原因並協調。本檔的派工模型、照點數追進度、1 小時與「收到副本」新單照舊，寫「Linear」的地方讀成同一個 YouTrack 專案。
+
 **照難度套固定組合，寫程式的模型和審 PR 的模型配成一組**，之後照這一組做到 PR 審查結束，中間不再問。Eddie 2026-12-25（統籌的 item 1257）選「照難度固定」，選項說明：「困難和中等用 Claude 當時的預設 Opus 寫，簡單用最新 Sonnet 寫；都由 DeepSeek 最新 Flash 審」；卡上另寫：「核准、驗過憑證就直接派，單子不再停在我這關。你隨時可以指定別的組合；審查模型和寫的相同、或模型不能用時，我還是會問。」這取代 2026-12-24 的「兩種都一樣，派工前請我選模型」（item 986）。
 
 管統籌派的主線 Plan，以及 hotfix 單與版號單（`references/orca-hotfix-version-tickets.md`「派工與開工」）。不再開小修正單，要 commit 的走 Spec／Plan（`references/open-items.md`「決定 3 留下的待確認」）。下面寫「Plan」的地方，除了只講憑證、Spec 群組或疊加的句子，都包含這兩種單。
