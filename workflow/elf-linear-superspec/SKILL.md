@@ -46,7 +46,7 @@ metadata:
 
 ## 先分流：走哪條路
 
-要開新單時，先照 `elf-superspec` 的 `references/standard-flow.md`「新單入口」：聊天預設是討論，規格草擬出選項卡、Eddie 選「在 YouTrack 建立工作單」才開在 YouTrack。下表的分法（Task 數、單種）新單也照用；寫 Linear 的地方新單改成 YouTrack。
+要開新單時，先照 `elf-superspec` 的 `references/standard-flow.md`「新單入口」：聊天預設是討論，各出各的開單卡（一般需求由規格草擬、維運由 `Ops`），Eddie 選「在 YouTrack 建立工作單」才開在 YouTrack。下表的分法（Task 數、單種）新單也照用；寫 Linear 的地方新單改成 YouTrack。
 
 | 這件事… | 走 |
 |---|---|
@@ -232,7 +232,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 
 ## 維運單（不 commit 到 repo 的工作）
 
-完整規則見《流程：維運單》。**新的維運單也開在 YouTrack**，不在 Linear 開；是否也經規格草擬的選項卡、由誰出卡還沒定（`elf-superspec` 的 `references/standard-flow.md`「待確認」第 2 項），確認前要開新維運單時停下問 Eddie。仍在 Linear 的舊維運單照下列做到結案。維運單由維運（`Ops`）開、由它做：Eddie 交代的，或固定檢查項目異常時（同一異常不重複開；`references/orca-roles.md` 維運列 ④）。
+完整規則見《流程：維運單》。**新的維運單也開在 YouTrack**，不在 Linear 開：由 `Ops` 查重後出自己的 Orca 原生開單卡，Eddie 明確選了「在 YouTrack 建立工作單」才由 `Ops` 建；未回答、取消、選「繼續討論」都不寫入，規格草擬不建維運單（Eddie 2026-12-31：「應該各出各的卡」，`elf-superspec` 的 `references/standard-flow.md`「新單入口」）。仍在 Linear 的舊維運單照下列做到結案。維運單由維運（`Ops`）開、由它做：Eddie 交代的，或固定檢查項目異常時（同一異常不重複開；`references/orca-roles.md` 維運列 ④）。
 
 - 標題 `[維運] 主題`；單一工作單、不建子單；label 工作類型 `維運`（涉及稽核加 `稽核`）；負責人與專案必填；estimate 選填。
 - 描述用範本：目的／影響範圍（系統、主機、IP、是否影響正式營運、是否停機）／回復方式（影響正式營運時必填）／檢查清單／結果。

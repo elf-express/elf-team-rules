@@ -2,7 +2,7 @@
 
 （規則以 elf-team-rules 與 elf-team-tools 為準，Linear 只描述過程，兩邊不一致時以這兩個 repo 為準，Eddie 2026-12-28。）
 
-（**新單一律開在 YouTrack**，Eddie 2026-12-31：本檔寫「開單」的地方，新單照 `elf-superspec` 的 `references/standard-flow.md`「新單入口」經規格草擬的選項卡、由 Eddie 選「在 YouTrack 建立工作單」才開；MUST NOT 在 Linear 開新單，替仍在 Linear 的舊單開的也一樣，專案尚未配置 YouTrack 時停下請示 Eddie。寫「Linear」的地方，新單讀成同一個 YouTrack 專案；仍在 Linear 的舊單照原文做到結案。）
+（**新單一律開在 YouTrack**，Eddie 2026-12-31：本檔寫「開單」的地方，新單照 `elf-superspec` 的 `references/standard-flow.md`「新單入口」經各自的開單卡（一般需求由規格草擬出、維運由 `Ops` 出），Eddie 明確選了「在 YouTrack 建立工作單」才建；MUST NOT 在 Linear 開新單，替仍在 Linear 的舊單開的也一樣，專案尚未配置 YouTrack 時停下請示 Eddie。寫「Linear」的地方，新單讀成同一個 YouTrack 專案；仍在 Linear 的舊單照原文做到結案。）
 新的 hotfix 單與版號單在 YouTrack 用什麼模板、標題與 label，照該專案實際設定，還沒核實（`standard-flow.md`「待確認」第 1 項），核實前停下告訴 Eddie。
 
 hotfix 單只用在正式版出問題；版號單是發版前補版號。兩種都是一張單合寫規格與計畫，沒有核准憑證。
