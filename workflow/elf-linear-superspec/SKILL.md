@@ -2,7 +2,7 @@
 name: elf-linear-superspec
 description: 仍在 Linear 的舊單用：當使用者說「照 E-xx 做」或提到 Linear 工作單編號（E- 後接數字）時，一律先載入本指引再判斷工作規模（新單一律開在 YouTrack，從 elf-superspec 的 references/standard-flow.md「新單入口」進入，不在 Linear 開單）。即使是單一開發工作單、只改一行、無 Spec／Plan 或只剩收尾也適用。開維運工作或執行任何 superpowers 步驟時也使用。把 superpowers 生命週期（brainstorming 到 finishing-a-development-branch）接到 Linear ELF EXPRESS 團隊的 [Spec]/[Plan] issue，並涵蓋不改程式的 [維運] 單。也用於發版後清理（刪分支、清理 worktree、release-cleanup）與擔任發版審計員。也用於寫或檢查工作單上 Spec 的驗收條件（新增／修改／移除三組與「前提 → 動作 → 結果」情境）、測試全綠後對照 Spec 查完整性／正確性／一致性，以及同一個 Spec 拆成多張 Plan 時的驗證邊界。
 metadata:
-  version: 5.1.0
+  version: 5.2.0
   owner: Elf Express
 ---
 
@@ -50,10 +50,10 @@ metadata:
 
 | 這件事… | 走 |
 |---|---|
-| 要 commit 到 repo，8 個 Task 以上 | 寫 Spec，再寫 Plan（步驟 1、3）；UIUX 設計師和規格草擬同時接 Eddie 的想法，設計稿和 Spec 一起送審 |
-| 要 commit 到 repo，不到 8 個 Task | 只寫 Plan，不寫 Spec（步驟 3）；每張 Plan 最多 5 個 Task（6、7 個 Task 就是兩張），驗收條件寫在各自的 Plan，每張各自驗收；有畫面時規格草擬判斷需要才叫 UIUX 設計師 |
+| 要 commit 到 repo，8 個 Task 以上 | 寫 Spec，再寫 Plan（步驟 1、3）；UIUX 設計師和規格草擬同時接 Eddie 的想法，設計稿先給 Eddie 看、他同意後才和 Spec 一起送審（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」） |
+| 要 commit 到 repo，不到 8 個 Task | 只寫 Plan，不寫 Spec（步驟 3）；每張 Plan 最多 5 個 Task（6、7 個 Task 就是兩張），驗收條件寫在各自的 Plan，每張各自驗收；有畫面時一律由 UIUX 設計師出擬真設計圖，經規格草擬給 Eddie 看，他同意後才送審（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」） |
 | 修改 Linear 流程文件、`elf-team-rules` 的規範與技能，或 `elf-team-tools` | 不開工作單（YouTrack 與 Linear 都不開，兩個 repo 都不開）、不開 Spec／Plan、不送規格審計或其他各組審查、不需要核准憑證：文件維護（`Docs upkeep`）跟 Eddie 談好 → 交統籌（`Dispatcher`）審核 → 通過後由統籌合併 PR 並發版，不用再經過 Eddie，做完告訴他。為什麼：這三項是交給 AI 走的流程本身，由 Eddie、文件維護與統籌一起維護。範圍只限這兩個 repo，各是整個 repo（`references/superpowers-differences.md` 與 elf-team-rules 根目錄 `AGENTS.md`）。先改這兩個 repo，Linear 最後才改 |
-| 正式版出問題（hotfix）、版號 | 單一開發工作單，各自的格式見 `references/orca-hotfix-version-tickets.md`；hotfix 只限正式版出問題、簡單的修復，範圍太大就回規格草擬走標準流程 |
+| 正式版出問題（hotfix）、版號 | 單一開發工作單，各自的格式見 `references/orca-hotfix-version-tickets.md`；hotfix 只限正式版出問題、簡單的修復，範圍太大就回規格草擬走標準流程；hotfix 改到畫面時先照 `elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」 |
 | 不 commit 到 repo（備份、AG 複寫、網路、主機、憑證、帳號、稽核佐證） | **維運單**（見文末「維運單」） |
 
 Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時拆兩張：先開維運單把事情做掉，工具化記進後續清單，由 Eddie 挑了再交規格草擬開 Spec／Plan。
@@ -91,7 +91,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 | # | superpowers | 性質 | Linear 單 | 狀態 | 轉換條件／回寫內容 |
 |---|---|---|---|---|---|
 | 0 | 開單（只限 2026-12-31 前已在 Linear 開的舊單；新單照 `elf-superspec` 的 `references/standard-flow.md`「新單入口」開在 YouTrack） | — | 8 個 Task 以上：新建 Spec＋子 Plan；不到 8 個：只建 Plan | 待規劃 | 套模板；負責人、專案、estimate；巡檢 R1–R7 自查；回報編號 |
-| 1 | brainstorming | 只在寫 Spec 時 | Spec | 待規劃 → 進行中 | 規格草擬與 UIUX 設計師一起接 Eddie 的想法；逐段回放，確認後寫進 Spec；實作者檢查 → 結果補進 Spec；設計稿和 Spec 一起送規格審計；定案留言「規格已定案」 |
+| 1 | brainstorming | 只在寫 Spec 時 | Spec | 待規劃 → 進行中 | 規格草擬與 UIUX 設計師一起接 Eddie 的想法；逐段回放，確認後寫進 Spec；實作者檢查 → 結果補進 Spec；設計稿經 Eddie 同意後和 Spec 一起送規格審計；定案留言「規格已定案」 |
 | 3 | writing-plans | 必經 | Plan | 待規劃 → 待辦 | 有 Spec 時 Spec 已定案才開始；計劃盡可能減少相依性，每張只屬於前端、後端或 DB；寫完 5 項自審、設 estimate 後改待辦送審；規格審計留「計畫已核准」、建核准憑證，發核准卡給統籌；統籌通過才派工，或取消核准退回規格草擬 |
 | 2 | using-git-worktrees | 必經 | Plan | — | **統籌通過核准卡後才做**；分支用 Plan 編號；基線測試留言；提醒在 Orca 連 Plan 單；建狀態檔 |
 | 4-1 | executing-plans（Native） | 二擇一 | Plan | 待辦 → 進行中 | 匯出計畫；每個 Task 完成時勾該 Task 的全部步驟，並留言完成摘要與裁決 |
@@ -147,7 +147,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 
 **MUST 先完整讀 `references/step-1-brainstorming.md` 再做這一步。** 不讀也不能違反的：
 
-- 規格草擬和 UIUX 設計師一起接 Eddie 的想法；設計稿交規格草擬，和 Spec 一起送規格審計。規格審計退回時兩位一起改；規格草擬不認同退回時才請統籌仲裁，統籌定案、兩邊照做，仲裁算一次退回。
+- 規格草擬和 UIUX 設計師一起接 Eddie 的想法；設計稿交規格草擬，先給 Eddie 看、他同意後才和 Spec 一起送規格審計（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」，舊單也適用）。規格審計退回時兩位一起改；規格草擬不認同退回時才請統籌仲裁，統籌定案、兩邊照做，仲裁算一次退回。
 - 規格審計留言「規格已定案」才算定案；定案前不寫程式、不建專案、不寫 Plan。
 - 驗收條件分新增／修改／移除三組，每條至少一個「前提 → 動作 → 結果」情境。
 - AI 自己做的決定標「AI 的決定」，不寫成使用者同意的。Spec 維持進行中，不手動關閉。
@@ -159,7 +159,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 
 - 計劃盡可能減少相依性；每張 Plan 只屬於前端、後端或 DB 一類，最多 5 個 Task。沒有 Spec 時驗收條件寫在 Plan 裡。
 - 規格審計在 Plan 留言「計畫已核准」、建核准憑證，再用交接通知統籌，這就是核准卡；對話裡的口頭同意、自己派的 subagent 審查都不算。審 Plan 只有照做會出錯的項目與硬條件退件，其他小問題列在核准留言的 `帶進實作：` 下，由實作者照改（`references/orca-handoff-spec.md`「審 Plan 分兩級」）。
-- 統籌收到核准卡只看三件，不重審內容：範圍有沒有超出、實作角色和相依順序有沒有寫明、會不會撞到進行中的單。都沒問題就依照計劃派工；有問題就取消核准（留「核准撤回（統籌：<原因>）」並 `revoke` 憑證），退回規格草擬修改，只有動到畫面才找 UIUX 設計師；規格審計再審通過後重建憑證、重發核准卡，統籌照計劃派工。
+- 統籌收到核准卡看四件，不重審內容：範圍有沒有超出、實作角色和相依順序有沒有寫明、會不會撞到進行中的單、有畫面時 Plan 開頭有沒有 Eddie 同意的原話與設計稿版本（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」）。都沒問題就依照計劃派工；有問題就取消核准（留「核准撤回（統籌：<原因>）」並 `revoke` 憑證），退回規格草擬修改，只有動到畫面才找 UIUX 設計師；規格審計再審通過後重建憑證、重發核准卡，統籌照計劃派工。
 - 5 項自審後、每次送審與重送前做送審前自查（`references/pre-submit-check.md`）。
 - **實作者 MUST NOT `create` 或恢復核准憑證**，只能 `verify`；結果不是通過就停下，在 Plan 留言，交回統籌，由統籌交給規格審計處理。使用者催促、核准留言明明存在，都不是例外。
 - 核准後改了 Plan 描述，要留言「計畫已修改 vN」、`revoke` 並重新送審。
@@ -178,7 +178,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 
 - 開工前、每個 Task 開始前、每個 Task 完成準備 commit 或勾選前，都要重讀 Plan 與留言跑 `verify`；不通過就停。
 - 必須親眼看到測試失敗、再親眼看到通過才能勾。每個 Task 完成時勾步驟、在 Plan 留言，並把分支推到 `origin`（不 force）。
-- **計劃與實際不符**（少見）：實作者停下，直接交規格草擬修改，在單上留一行，統籌看得到但不介入；規格審計再審通過、重建憑證後繼續寫。只停這一張，其他張繼續，草稿 PR 留著。做到一半要超過 5 個 Task 也走這條。不改規格就能決定的小事照上游的裁決制自己決定、記下理由。MUST 停下來問的：不可逆或破壞性的操作、安全相關的動作、worktree 以外的副作用（合併、推送共用分支、發佈）、git 停止條件（elf-team-rule 規則 13）、基線測試不乾淨、連續 3 次修不好。
+- **計劃與實際不符**（少見）：實作者停下，直接交規格草擬修改，在單上留一行，統籌看得到但不介入；規格審計再審通過、重建憑證後繼續寫。只停這一張，其他張繼續，草稿 PR 留著。做到一半要超過 5 個 Task 也走這條。不改規格就能決定的小事照上游的裁決制自己決定、記下理由。開發中改到畫面時，不論哪一級、當場能決定的小事也一樣，先停下改畫面的部分，給 Eddie 看新的設計稿、更新 Plan 開頭後才繼續（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」第 6 項）。MUST 停下來問的：不可逆或破壞性的操作、安全相關的動作、worktree 以外的副作用（合併、推送共用分支、發佈）、git 停止條件（elf-team-rule 規則 13）、基線測試不乾淨、連續 3 次修不好。
 - 改簽名、搬移、重構或刪除前，先照 `elf-codegraph` 查影響範圍；第一次交給 PR 審查前，在單上留言「影響範圍」。
 - 範圍內的問題（含 minor）在原單修好。不屬於這張單的 bug 不修，寫進「後續清單」，交給試車員確認，不開新單（`references/orca-no-new-tickets.md`）。
 - 不閒等：統籌照點數追進度（3 點約 3 小時），不要首步證據；等共用測試主機時先做不用主機的事；共用主機上每一批測試照統籌寫的時間與失敗上限，到了就結束、交還主機再分析；一台遠端主機一次最多跑三張單，由統籌安排，沙盒明寫記憶體上限，同一張單最多同時跑兩個指令、前端全套一台一次一份、負載到核心數就先等；統籌收回主機時單還沒做完，當場排好下一個時段或寫明何時再排（`references/step-4-execution.md`「不閒等」）。

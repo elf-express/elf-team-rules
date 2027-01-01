@@ -8,7 +8,7 @@ description: |
   依原型或 Figma frame 實作畫面、把 Figma variables 或原型 CSS 變數對應到團隊 token 與 antd theme.token、
   字型 / 色彩 / 間距 / 圓角 / 陰影 / 深色模式決策、UI 文案語氣與中英標點、設計 vs 實作的視覺驗收或截圖比對時觸發。
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   owner: Elf Express
 ---
 
@@ -69,6 +69,8 @@ metadata:
 5. **MUST** 原型在 AI 設計工具中完成時，交接包依第 2.3 節格式放進 repo；在 Figma 完成時，交接 = Figma 連結（含 `node-id`）+ SPEC.md（見 [`references/workflow.md`](references/workflow.md) §6）。
 
 ### 2.2 審查與迭代（MUST）
+
+> 團隊工作單的畫面：擬真設計圖先給 Eddie 看（文字圖、線框不算），他同意後才送審、派工、開發；怎麼記、誰查，照 `elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」。
 
 6. **MUST** 每一輪回饋（文字、標註截圖）留在設計對話中，不另開私訊；標註截圖會成為交接包 `uploads/`。
    WHY：`chat1.md` 是唯一記錄「為什麼改」的地方（例：單字練習模式方向改了 5 次，最終版在第 838、982 行）。

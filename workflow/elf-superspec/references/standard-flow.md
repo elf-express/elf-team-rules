@@ -26,16 +26,27 @@
 6. **仍在 Linear 的舊單**：照舊流程（`elf-linear-superspec` 與它的 references）在 Linear 做到結案，證據、勾選、狀態也照舊記在 Linear。之後 Linear 廢棄：舊單不遷移到 YouTrack、不刪除。
 7. **從舊單衍生而要建立的新單**（在 Linear 舊 Spec 底下加 Plan、替舊單開 hotfix 單或版號單）：MUST NOT 新增 Linear 單，一律照「新單入口」開在 YouTrack。該專案尚未配置 YouTrack 時，停下請示 Eddie，不開單、不轉移、不雙寫（Eddie 2026-12-31）。
 
+## 有畫面先給 Eddie 看
+
+（Eddie 2027-01-02：「有牽連到畫面要先給我看」「下次開發有畫面一定要先看」。新單與仍在 Linear 的舊單都適用；Spec、只寫 Plan 的小單（不到 8 個 Task 也一樣）、hotfix 單，只要改到畫面都算。）
+
+1. **先出擬真設計圖給 Eddie 看。** UIUX 設計師（`UIUX designer`）出擬真設計圖，由規格草擬給 Eddie 看；文字圖、線框不算。
+2. **Eddie 同意之後才能送規格審計、派工、開發**，三步都擋。沒有他的同意，MUST NOT 送審、MUST NOT 派工、MUST NOT 開始開發。
+3. **記在 Plan 開頭**：Eddie 同意的原話（照抄，不改寫）與他同意的設計稿版本。送審 Spec 時還沒有 Plan，這兩項隨送審附上。
+4. **規格審計**：改到畫面的 Spec 或 Plan，查不到 Eddie 同意的原話與設計稿版本就不通過。
+5. **統籌**：派工前查 Plan 開頭這一項，沒有就不派工，取消核准退回規格草擬（第四段）。
+6. **開發中才改到畫面**（原計劃沒有畫面變更，或畫面要和 Eddie 同意的那一版不同）：先停下改畫面的部分，照第 1–3 項給 Eddie 看新的設計稿，他同意並更新 Plan 開頭後才繼續。
+
 ## 一、需求訪談與規格草擬
 
 1. Eddie 提出想法後，規格草擬先問「有沒有畫面？」。
-2. **有畫面**：UIUX 設計師（`UIUX designer`）和規格草擬一起討論需求與畫面。**沒有畫面**：規格草擬自己訪談、討論。
+2. **有畫面**：UIUX 設計師（`UIUX designer`）和規格草擬一起討論需求與畫面，設計稿先給 Eddie 看、他同意後才往下（「有畫面先給 Eddie 看」）。**沒有畫面**：規格草擬自己訪談、討論。
 3. 討論完才判斷 Task 數：**8 個 Task 以上**寫 Spec，有畫面時設計稿和 Spec 一起送規格審計（第二段）；**不到 8 個**只寫 Plan，多張 Plan 各自獨立驗收，有畫面時設計稿附在 Plan（第三段）。
 4. 訪談、回放、驗收條件格式與送審前自查照 `elf-linear-superspec` 的 `references/step-1-brainstorming.md` 與 `references/pre-submit-check.md`，寫入的地方改成 YouTrack 上的單。
 
 ## 二、規格審計與仲裁
 
-1. 規格審計（`Spec auditor`）審 Spec（含設計稿）。
+1. 規格審計（`Spec auditor`）審 Spec（含設計稿）；有畫面時先查 Eddie 的同意紀錄（「有畫面先給 Eddie 看」第 4 項）。
 2. **退回**：規格修改，有畫面時 UIUX 設計師把改好的設計交給規格草擬，規格草擬修改後再送審。
 3. **規格草擬不認同退回時才仲裁**：交統籌（`Dispatcher`）仲裁，統籌定案、兩邊照做，仲裁算一次退回。
 4. **通過**：規格審計留「規格已定案」，進第三段。退回次數上限照舊（同一張最多 5 次）。
@@ -46,13 +57,14 @@
 2. **拆分原則**（不符合就重新拆）：每張建議 3–5 個 Task、不得超過 5 個 Task、估點不得達 13 點（`elf-team-rule` 規則 16）。
 3. **一張計劃一位實作者**：每張只屬於前端、後端或 DB 一類。
 4. **有相依**：定義相依順序、上下游交付條件、API 契約與整合驗收範圍，寫在每張 Plan（順序上的上一家與下一家），並設 blocked by。**沒有相依**：各自獨立開發與驗收。
-5. 寫計劃的細節（Task 格式、5 項自審、estimate）照 `elf-linear-superspec` 的 `references/step-3-writing-plans.md`。
+5. 有畫面時，Plan 開頭寫 Eddie 同意的原話與設計稿版本（「有畫面先給 Eddie 看」第 3 項）。
+6. 寫計劃的細節（Task 格式、5 項自審、estimate）照 `elf-linear-superspec` 的 `references/step-3-writing-plans.md`。
 
 ## 四、計劃審計與核准
 
-1. 規格審計審計劃。**退回修改**：回第三段。
+1. 規格審計審計劃；有畫面時先查 Plan 開頭 Eddie 的同意紀錄（「有畫面先給 Eddie 看」第 4 項）。**退回修改**：回第三段。
 2. **通過**：規格審計留「計畫已核准」，發核准卡給統籌。核准憑證照「工作單系統」第 5 項。
-3. 統籌收到核准卡只看三件：範圍有沒有超出、實作角色與相依順序有沒有寫明、會不會撞到進行中的單。**核准**：依照計劃派工（第五段）。
+3. 統籌收到核准卡看四件：範圍有沒有超出、實作角色與相依順序有沒有寫明、會不會撞到進行中的單、有畫面時 Plan 開頭有沒有 Eddie 同意的原話與設計稿版本（「有畫面先給 Eddie 看」第 5 項）。**核准**：依照計劃派工（第五段）。
 4. **取消核准**：重新調整，有畫面時 UIUX 設計師提交、規格草擬修改，重新送規格審計；退回就再改，通過就重發核准卡給統籌。
 
 ## 五、派工與進度追蹤、阻塞判斷
@@ -73,7 +85,7 @@
 2. **計劃變更**（技術方案或工作範圍改變）：規格草擬修改計劃，送規格審計再審；退回就再改。通過後判斷需不需要重新核准：不需要就繼續開發；需要就重發核准卡給統籌（第四段第 3 項）。計劃描述改了照舊留「計畫已修改 vN」並撤回憑證。
 3. **重大變更**（需求、API 契約、驗收條件或跨計劃相依性改變）：暫停受影響的工作（不只發現的那一張），通知統籌與相關實作者，回第一段重新討論規格與計劃。
 
-做到一半要超過 5 個 Task，至少是計劃變更。誰判斷等級見「待確認」第 5 項。
+做到一半要超過 5 個 Task，至少是計劃變更。變更改到畫面時，不論哪一級都先照「有畫面先給 Eddie 看」第 6 項。誰判斷等級見「待確認」第 5 項。
 
 ## 七、開發完成與草稿 PR
 
@@ -150,7 +162,7 @@
 - 統籌追試車員與 PR 審查各 1 小時、從統籌收到「收到副本」起算、退回重送重新起算（`elf-linear-superspec` 的 `references/orca-dispatch-model.md`「照點數追進度」）。
 - 退回上限：試車、PR 審查各自最多 5 次，第 6 次仍不通過停下問 Eddie。
 - 範圍外的發現只寫進後續清單、不開新單（`elf-linear-superspec` 的 `references/orca-no-new-tickets.md`）；要開單時照「新單入口」出卡。
-- hotfix（`elf-team-rule` 規則 25–27、`references/08-hotfix.md`）、版號單（`elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`）、維運單（`elf-linear-superspec`「維運單」）。
+- hotfix 改到畫面時一樣先照「有畫面先給 Eddie 看」。hotfix（`elf-team-rule` 規則 25–27、`references/08-hotfix.md`）、版號單（`elf-linear-superspec` 的 `references/orca-hotfix-version-tickets.md`）、維運單（`elf-linear-superspec`「維運單」）。
 - 核准憑證與 Guard、worktree 與分支（規則 10、11、31）、TDD 與兩道保險、`dev` 前進時（規則 11）、清理關卡（規則 19）、發版角色分離與「允許發版」（規則 39）。
 - 仍在 Linear 的舊單，發版後出問題照規則 39 原本的處置（不回退 `release`，告訴 Eddie 並走 hotfix），不套用第十四段第 4 項；同一次發版同時含仍在 Linear 的舊單與 YouTrack 新單、而兩種處置衝突時，停止並交 Eddie 判定。
 
