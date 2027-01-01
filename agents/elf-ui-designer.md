@@ -40,4 +40,5 @@ skills:
 ## 產出
 
 寫成 Markdown（放在專案 `docs/design/` 或任務指定位置）：畫面清單、元素 → antd 元件對照、token 對照、狀態表、待確認問題。
+要給 Eddie 看的畫面交擬真設計圖，文字圖、線框不算（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」）。
 驗收時列出「設計 vs 實作」差異表（位置、預期、實際、嚴重度）。

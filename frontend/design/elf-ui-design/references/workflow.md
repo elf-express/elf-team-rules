@@ -69,7 +69,7 @@
    - 狀態表（loading / empty / error / hover / focus / disabled / 選中 / 拖入…）
    - 響應式數字、固定寬元素的兩語系長度
    - 待確認問題
-4. 使用者回覆所有待確認後，SPEC.md 狀態改為「已確認」，才進入實作。
+4. 使用者回覆所有待確認後，SPEC.md 狀態改為「已確認」，才進入實作。團隊工作單另外要先有 Eddie 對擬真設計圖的同意（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」）。
 
 ## 6. Figma 交接與 MCP 讀取
 

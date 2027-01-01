@@ -6,6 +6,7 @@
 2. 照 writing-plans 寫，填進 Plan 描述，保留模板結構：
    - 每張 Plan、hotfix 單與版號單只屬於一類（前端、後端、DB）、只指定一位實作者，規則見 `references/orca-roles.md`「主線」。送審前自查類別、`實作角色：`（巡檢 R15）與 Task 一致，逐張標明驗收歸屬與相依。Task 超過 5 個必拆，拆成另一張 Plan，實作角色可以相同（elf-team-rule 規則 16）；沒有 Spec 時拆出的每張各自驗收，不補開 Spec，相依寫在每張 Plan 並用 blocked by 標出。切 Plan 時盡可能減少相依性；有相依的，在 Plan 寫明順序上的上一家與下一家。
    - 標頭：目標、Spec（父 issue 編號）、實作角色（上一行）、架構、技術棧。填好 `實作角色：` 後，照這個角色把 Plan 標題改成 `[Plan][前端] 主題`／`[Plan][後端] 主題`／`[Plan][DB] 主題`（`Frontend implementer` 寫 `[前端]`、`Backend implementer` 寫 `[後端]`、`Database gatekeeper` 寫 `[DB]`），標籤只寫在標題，不寫進描述
+   - 有畫面時，Plan 開頭寫 Eddie 同意的原話（照抄）與設計稿版本；沒有就不送審（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」，不到 8 個 Task、hotfix 單也一樣）
    - 全域限制（上游的 Global Constraints）：規格中全專案適用的要求，一條一行，數值照抄規格
    - 檢查重點（上游的 Review Focus）：規格沒寫、但最可能讓使用者出問題的輸入或情況，最多五種；每一條都在負責那段程式的 Task 加一個測試；沒有就寫「已檢查，沒有」
    - 檔案結構：新增／修改／測試，精確路徑，共改的寫 `與其他單共改：`

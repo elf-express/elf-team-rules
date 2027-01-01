@@ -34,6 +34,7 @@
 ## Plan 與驗證
 
 - 8 個 Task 以上才寫 Spec，不到 8 個只寫 Plan；單一 Plan 建議 3–5 個 Task，超過 5 個必拆（同一類可以拆成多張 Plan）；估點 13 以上要拆；每張 Plan 只屬於前端、後端或 DB 一類、只有一位實作者。
+- 改到畫面的單（小單、hotfix、開發中才改也算）：先出擬真設計圖給 Eddie 看（文字圖、線框不算），他同意後才能送審、派工、開發；同意的原話與設計稿版本寫在 Plan 開頭（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」）。
 - 兩道保險不省略：① 全新、不同模型的審查者；② 實際驗證證據（指令、exit code、通過／失敗數）留言到工作單（新單 YouTrack，舊單 Linear）。沒有證據不說完成。
 - PR 合進 `dev` →「驗證中」；`release` 快轉且 checks 全綠、部署生效後才改「已完成」。
 
