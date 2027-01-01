@@ -56,7 +56,7 @@
 
 ## `orca-roles.md` 開頭的沿革（3.10.0 搬來）
 
-5.2.0（Eddie 2027-01-02：「有牽連到畫面要先給我看」「下次開發有畫面一定要先看」，同日選項卡五題；配合 elf-superspec 1.7.0、elf-ui-design 1.1.0、elf-team-rule 2.5.1）：改到畫面的單（Spec、不到 8 個 Task 只寫 Plan 的小單、hotfix 單、開發中才改畫面）一律先由 UIUX 設計師出擬真設計圖給 Eddie 看（文字圖、線框不算），他同意後才能送規格審計、派工、開發；同意的原話與設計稿版本寫在 Plan 開頭。規則寫在 `elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」，新單與舊單都適用，本 skill 各處指過去。拿掉三處相反的舊說法：不到 8 個 Task「規格草擬判斷需要才叫 UIUX 設計師」改為有畫面一律先出；統籌收到核准卡「只看三件」改為看四件（多查 Plan 開頭這一項）；UIUX 交付的畫面寫明是擬真設計圖。規格審計的必退硬條件加一條。還沒定、沒有寫：擬真設計圖用什麼工具做、「有畫面」怎麼判斷、YouTrack 的 Plan 範本。elf-team-tools 的機器人範本與 Linear 文件要跟著改，這個 PR 沒有動。
+5.2.0（Eddie 2027-01-02：「有牽連到畫面要先給我看」「下次開發有畫面一定要先看」，同日選項卡五題；配合 elf-superspec 1.7.0、elf-ui-design 1.1.0、elf-team-rule 2.5.1）：改到畫面的單（Spec、不到 8 個 Task 只寫 Plan 的小單、hotfix 單、開發中才改畫面）一律先由 UIUX 設計師出擬真設計圖給 Eddie 看（文字圖、線框不算），他同意後才能送規格審計、派工、開發；同意的原話與設計稿版本寫在 Plan 開頭。規則寫在 `elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」，新單與舊單都適用，本 skill 各處指過去。拿掉三處相反的舊說法：不到 8 個 Task「規格草擬判斷需要才叫 UIUX 設計師」改為有畫面一律先出；統籌收到核准卡「只看三件」改為看四件（多查 Plan 開頭這一項）；UIUX 交付的畫面寫明是擬真設計圖。規格審計的必退硬條件加一條。hotfix 的規則與單格式（elf-team-rule `references/08-hotfix.md`、`references/orca-hotfix-version-tickets.md`、hotfix 單送審列）和舊單步驟 4 的「計劃與實際不符」、當場修的小事，也指到那一節。還沒定、沒有寫：擬真設計圖用什麼工具做、「有畫面」怎麼判斷、YouTrack 的 Plan 範本。elf-team-tools 的機器人範本與 Linear 文件要跟著改，這個 PR 沒有動。
 
 5.1.0（2026-12-31，Eddie 經維運交派、統籌交文件維護；配合 elf-team-rule 2.5.0 與 elf-team-tools v0.4.74）：`release-cleanup` 新增顯式選用的 `--only-worktree`／`-OnlyWorktree` 模式，只移除指定且通過規則 19 的本機 worktree，本機與遠端分支、其他主機的工作區保留，既有關卡全部沿用，確認後清單變了就停止；不加時行為不變。改了 `references/orca-cleanup.md` 對照表最後一列；規則全文在 elf-team-rule 的 `references/07-cleanup.md`。
 

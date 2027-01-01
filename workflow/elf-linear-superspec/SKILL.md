@@ -51,9 +51,9 @@ metadata:
 | 這件事… | 走 |
 |---|---|
 | 要 commit 到 repo，8 個 Task 以上 | 寫 Spec，再寫 Plan（步驟 1、3）；UIUX 設計師和規格草擬同時接 Eddie 的想法，設計稿先給 Eddie 看、他同意後才和 Spec 一起送審（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」） |
-| 要 commit 到 repo，不到 8 個 Task | 只寫 Plan，不寫 Spec（步驟 3）；每張 Plan 最多 5 個 Task（6、7 個 Task 就是兩張），驗收條件寫在各自的 Plan，每張各自驗收；有畫面時一律由 UIUX 設計師先出設計稿給 Eddie 看，他同意後才送審（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」） |
+| 要 commit 到 repo，不到 8 個 Task | 只寫 Plan，不寫 Spec（步驟 3）；每張 Plan 最多 5 個 Task（6、7 個 Task 就是兩張），驗收條件寫在各自的 Plan，每張各自驗收；有畫面時一律由 UIUX 設計師出擬真設計圖，經規格草擬給 Eddie 看，他同意後才送審（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」） |
 | 修改 Linear 流程文件、`elf-team-rules` 的規範與技能，或 `elf-team-tools` | 不開工作單（YouTrack 與 Linear 都不開，兩個 repo 都不開）、不開 Spec／Plan、不送規格審計或其他各組審查、不需要核准憑證：文件維護（`Docs upkeep`）跟 Eddie 談好 → 交統籌（`Dispatcher`）審核 → 通過後由統籌合併 PR 並發版，不用再經過 Eddie，做完告訴他。為什麼：這三項是交給 AI 走的流程本身，由 Eddie、文件維護與統籌一起維護。範圍只限這兩個 repo，各是整個 repo（`references/superpowers-differences.md` 與 elf-team-rules 根目錄 `AGENTS.md`）。先改這兩個 repo，Linear 最後才改 |
-| 正式版出問題（hotfix）、版號 | 單一開發工作單，各自的格式見 `references/orca-hotfix-version-tickets.md`；hotfix 只限正式版出問題、簡單的修復，範圍太大就回規格草擬走標準流程 |
+| 正式版出問題（hotfix）、版號 | 單一開發工作單，各自的格式見 `references/orca-hotfix-version-tickets.md`；hotfix 只限正式版出問題、簡單的修復，範圍太大就回規格草擬走標準流程；hotfix 改到畫面時先照 `elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」 |
 | 不 commit 到 repo（備份、AG 複寫、網路、主機、憑證、帳號、稽核佐證） | **維運單**（見文末「維運單」） |
 
 Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時拆兩張：先開維運單把事情做掉，工具化記進後續清單，由 Eddie 挑了再交規格草擬開 Spec／Plan。
@@ -178,7 +178,7 @@ Task 數由規格草擬判斷，寫在送審留言。同一件事兩者都有時
 
 - 開工前、每個 Task 開始前、每個 Task 完成準備 commit 或勾選前，都要重讀 Plan 與留言跑 `verify`；不通過就停。
 - 必須親眼看到測試失敗、再親眼看到通過才能勾。每個 Task 完成時勾步驟、在 Plan 留言，並把分支推到 `origin`（不 force）。
-- **計劃與實際不符**（少見）：實作者停下，直接交規格草擬修改，在單上留一行，統籌看得到但不介入；規格審計再審通過、重建憑證後繼續寫。只停這一張，其他張繼續，草稿 PR 留著。做到一半要超過 5 個 Task 也走這條。不改規格就能決定的小事照上游的裁決制自己決定、記下理由。MUST 停下來問的：不可逆或破壞性的操作、安全相關的動作、worktree 以外的副作用（合併、推送共用分支、發佈）、git 停止條件（elf-team-rule 規則 13）、基線測試不乾淨、連續 3 次修不好。
+- **計劃與實際不符**（少見）：實作者停下，直接交規格草擬修改，在單上留一行，統籌看得到但不介入；規格審計再審通過、重建憑證後繼續寫。只停這一張，其他張繼續，草稿 PR 留著。做到一半要超過 5 個 Task 也走這條。不改規格就能決定的小事照上游的裁決制自己決定、記下理由。開發中改到畫面時，不論哪一級、當場能決定的小事也一樣，先停下改畫面的部分，給 Eddie 看新的設計稿、更新 Plan 開頭後才繼續（`elf-superspec` 的 `references/standard-flow.md`「有畫面先給 Eddie 看」第 6 項）。MUST 停下來問的：不可逆或破壞性的操作、安全相關的動作、worktree 以外的副作用（合併、推送共用分支、發佈）、git 停止條件（elf-team-rule 規則 13）、基線測試不乾淨、連續 3 次修不好。
 - 改簽名、搬移、重構或刪除前，先照 `elf-codegraph` 查影響範圍；第一次交給 PR 審查前，在單上留言「影響範圍」。
 - 範圍內的問題（含 minor）在原單修好。不屬於這張單的 bug 不修，寫進「後續清單」，交給試車員確認，不開新單（`references/orca-no-new-tickets.md`）。
 - 不閒等：統籌照點數追進度（3 點約 3 小時），不要首步證據；等共用測試主機時先做不用主機的事；共用主機上每一批測試照統籌寫的時間與失敗上限，到了就結束、交還主機再分析；一台遠端主機一次最多跑三張單，由統籌安排，沙盒明寫記憶體上限，同一張單最多同時跑兩個指令、前端全套一台一次一份、負載到核心數就先等；統籌收回主機時單還沒做完，當場排好下一個時段或寫明何時再排（`references/step-4-execution.md`「不閒等」）。
