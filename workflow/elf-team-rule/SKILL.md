@@ -95,7 +95,7 @@ metadata:
     - 無法確定 repo 類型，或 `BRANCHING.md` 與 remote 設定不一致
     - 使用者的要求違反本規範（例如「直接推到 main」）：說明違反哪一條，請使用者確認是否例外（規則 19 的清理關卡、規則 39 的「允許發版」與發版角色除外，不能以例外放行）
     - `git push` 被拒（non-fast-forward）：MUST NOT 改用 `pull --rebase`、`reset` 或 force push 讓它過
-    - `git push` 被 GitHub 推送保護（偵測到疑似密碼或密鑰）擋下：MUST NOT 略過保護或 force push，照 `elf-superspec` 的 `references/standard-flow.md`「密碼與測試密鑰」第 5 項
+    - `git push` 被 GitHub 推送保護（偵測到疑似密碼或密鑰）擋下：各角色 MUST NOT 自行略過保護或 force push；查證為誤判時只由 Eddie 本人在 GitHub 放行，照 `elf-superspec` 的 `references/standard-flow.md`「密碼與測試密鑰」第 5 項
     - 在本規範沒有指示的 detached HEAD 上準備提交（規則 26 的替代做法本身會 `git switch --detach origin/dev`，所以只擋本規範沒有指示的情況，不把 detached HEAD 整個列為停止條件）
     本條的停止條件優先於 `elf-linear-superspec` 的裁決制：裁決制只處理計畫與實際不符，上列情況一律照本條停下。
 14. 回報 MUST 包含：目前分支、執行的指令、錯誤訊息原文、判斷的原因、可選的處理方式。
