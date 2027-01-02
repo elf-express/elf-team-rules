@@ -2,7 +2,7 @@
 name: elf-superspec
 description: 團隊開新需求、新功能、要開新工作單（新單一律開在 YouTrack，走 references/standard-flow.md 的 15 段標準流程），續做 YouTrack 工作單，或使用者指定 SuperSpec、提到 OpenSpec 或 openspec-* skill（含只說「openspec」或問「OpenSpec 下一步是什麼？」）時使用。續做仍在 Linear 的舊單時，先用 elf-linear-superspec，若專案根目錄有 openspec/ 再載入本指引，單一開發工作單與 hotfix 也適用。
 metadata:
-  version: 1.7.0
+  version: 1.8.0
   owner: Elf Express
 ---
 
